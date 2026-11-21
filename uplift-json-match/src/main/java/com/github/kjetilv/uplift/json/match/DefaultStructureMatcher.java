@@ -20,8 +20,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     @Override
     public Optional<T> extract(T mask) {
         return pathsIn(mask)
-            .map(path -> path.extract(main))
-            .flatMap(Optional::stream)
+            .flatMap(path -> path.extract(main))
             .map(Extract::value)
             .reduce(str::combine);
     }
@@ -30,19 +29,18 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     public Map<Pointer<T>, Diff<T>> subdiff(T subset) {
         return Maps.toMap(pointersIn(subset)
             .sorted(Comparator.naturalOrder())
-            .map(pointer ->
-                Map.entry(
-                    pointer, pointer.get(subset)
-                        .filter(value -> !str.isNull(value))
-                        .map(value ->
-                            new Diff<>(value, pointer.get(main).orElse(null)))
-                ))
-            .filter(entry ->
-                entry.getValue()
-                    .filter(Diff::isDiff).isPresent())
+            .flatMap(pointer ->
+                pointer.get(subset)
+                    .filter(value -> !str.isNull(value))
+                    .map(value ->
+                        pointer.get(main)
+                            .findFirst()
+                            .map(f -> new Diff<>(value, f)))
+                    .flatMap(Optional::stream)
+                    .map(objectDiff ->
+                        Map.entry(pointer, objectDiff)))
             .map(entry ->
-                Map.entry(entry.getKey(), entry.getValue().get()))
-        );
+                Map.entry(entry.getKey(), entry.getValue())));
     }
 
     @SuppressWarnings("unchecked")
@@ -78,7 +76,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
             return str.mapArrayElements(
                 part, element ->
                     pointersIn(element).map(pointer ->
-                         Pointer.array(nextIndex.get(), pointer, str))
+                        Pointer.array(nextIndex.get(), pointer, str))
             );
         }
         return empty();

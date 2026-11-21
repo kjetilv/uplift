@@ -5,7 +5,7 @@ import module java.base;
 record PointerNodeImpl<T>(String name, Pointer<T> next, Structure<T> structure) implements Pointer.Node<T>, NameChain {
 
     @Override
-    public Optional<T> get(T main) {
+    public Stream<T> get(T main) {
         return structure.get(main, name).flatMap(next::get);
     }
 

@@ -17,7 +17,7 @@ public sealed interface Pointer<T> extends Comparable<Pointer<T>> {
         return (Leaf<T>) PointerLeafImpl.INSTANCE;
     }
 
-    Optional<T> get(T main);
+    Stream<T> get(T main);
 
     Object map(Object leaf);
 

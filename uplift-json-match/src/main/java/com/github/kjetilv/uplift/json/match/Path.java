@@ -15,5 +15,5 @@ sealed interface Path<T> permits Paths.Destination,
 
     Stream<Probe<T>> probe(T main, List<String> trace);
 
-    Optional<Extract<T>> extract(T main);
+    Stream<Extract<T>> extract(T main);
 }

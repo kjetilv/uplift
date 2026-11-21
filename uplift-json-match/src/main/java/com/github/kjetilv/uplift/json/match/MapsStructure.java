@@ -22,22 +22,22 @@ public final class MapsStructure implements Structure<Object> {
     }
 
     @Override
-    public Optional<Object> get(Object object, String field) {
+    public Stream<Object> get(Object object, String field) {
         return object instanceof Map<?, ?> map
-            ? Optional.ofNullable(map.get(field))
-            : Optional.empty();
+            ? Stream.ofNullable(map.get(field))
+            : Stream.empty();
     }
 
     @Override
-    public Optional<Object> get(Object array, int index) {
+    public Stream<Object> get(Object array, int index) {
         if (array instanceof Iterable<?> iterable) {
             var iterator = iterable.iterator();
             for (var i = 0; i < index; i++) {
                 iterator.next();
             }
-            return Optional.of(iterator).filter(Iterator::hasNext).map(Iterator::next);
+            return Stream.ofNullable(iterator).filter(Iterator::hasNext).map(Iterator::next);
         }
-        return Optional.empty();
+        return Stream.empty();
     }
 
     @Override

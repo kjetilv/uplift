@@ -5,7 +5,7 @@ import module java.base;
 record PointerArrayImpl<T>(int index, Pointer<T> elem, Structure<T> structure) implements Pointer.Array<T>, NameChain {
 
     @Override
-    public Optional<T> get(T main) {
+    public Stream<T> get(T main) {
         return structure.get(main, index);
     }
 

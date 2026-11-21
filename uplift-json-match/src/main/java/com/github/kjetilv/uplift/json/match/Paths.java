@@ -51,8 +51,8 @@ final class Paths {
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
-            return Optional.ofNullable(main)
+        public Stream<Extract<T>> extract(T main) {
+            return Stream.ofNullable(main)
                 .map(value -> () ->
                     value);
         }
@@ -73,8 +73,8 @@ final class Paths {
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
-            return Optional.ofNullable(main)
+        public Stream<Extract<T>> extract(T main) {
+            return Stream.ofNullable(main)
                 .map(value -> () ->
                     value);
         }
@@ -89,12 +89,12 @@ final class Paths {
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
-            return Optional.of(
+        public Stream<Extract<T>> extract(T main) {
+            return Stream.of(
                     Maps.toMap(objectFields.stream()
-                        .map(objectField ->
+                        .flatMap(objectField ->
                             entry(main, objectField)
-                        ).flatMap(Optional::stream)
+                        )
                     ))
                 .filter(map ->
                     !map.isEmpty())
@@ -102,7 +102,7 @@ final class Paths {
                     structure.toObject(map));
         }
 
-        private Optional<Map.Entry<String, T>> entry(T main, ObjectField<T> objectField) {
+        private Stream<Map.Entry<String, T>> entry(T main, ObjectField<T> objectField) {
             return objectField.extract(main)
                 .map(Extract::value)
                 .map(value ->
@@ -141,8 +141,8 @@ final class Paths {
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
-            return Optional.ofNullable(main)
+        public Stream<Extract<T>> extract(T main) {
+            return Stream.ofNullable(main)
                 .map(value -> () -> value);
         }
 
@@ -170,14 +170,12 @@ final class Paths {
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return structure.get(main, name)
-                .map(field ->
-                    next.probe(field, addTo(trace, name)))
-                .orElseGet(() ->
-                    Stream.of(Probe.DeadLeaf.deadEnd(main, trace)));
+                .flatMap(field ->
+                    next.probe(field, addTo(trace, name)));
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
+        public Stream<Extract<T>> extract(T main) {
             return structure.get(main, name).flatMap(next::extract);
         }
 
@@ -205,10 +203,9 @@ final class Paths {
         }
 
         @Override
-        public Optional<Extract<T>> extract(T main) {
-            return Optional.ofNullable(main)
-                .map(value -> () ->
-                    value);
+        public Stream<Extract<T>> extract(T main) {
+            return Stream.ofNullable(main)
+                .map(value -> () -> value);
         }
 
         private static <T> Probe<T> found(T expected, List<String> trace) {

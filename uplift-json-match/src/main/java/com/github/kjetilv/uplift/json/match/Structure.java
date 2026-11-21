@@ -31,9 +31,9 @@ public interface Structure<T> {
 
     boolean isArray(T array);
 
-    Optional<T> get(T object, String field);
+    Stream<T> get(T object, String field);
 
-    Optional<T> get(T array, int index);
+    Stream<T> get(T array, int index);
 
     Stream<T> arrayElements(T array);
 

@@ -5,8 +5,8 @@ import module java.base;
 record PointerLeafImpl<T>() implements Pointer.Leaf<T> {
 
     @Override
-    public Optional<T> get(T t) {
-        return Optional.of(t);
+    public Stream<T> get(T t) {
+        return Stream.ofNullable(t);
     }
 
     @Override
