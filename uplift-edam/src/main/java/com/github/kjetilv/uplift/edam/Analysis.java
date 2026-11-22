@@ -77,7 +77,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     /// No repeats of the item in the given timespan/history length.
     ///
     /// @param trigger Occurrence
-    record Single<K extends HashKind<K>>(Occurrence<K> trigger) implements Analysis<K> {
+    record Single<H extends HashKind<H>>(Occurrence<H> trigger) implements Analysis<H> {
 
         @Override
         public Timespan timespan() {
@@ -85,7 +85,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Occurrence<K> firstOccurrence() {
+        public Occurrence<H> firstOccurrence() {
             return trigger;
         }
 
@@ -105,7 +105,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public int count(Hash<K> hash) {
+        public int count(Hash<H> hash) {
             return 1;
         }
 
@@ -115,7 +115,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Optional<Repeats<K>> simpleMatch() {
+        public Optional<Repeats<H>> simpleMatch() {
             return Optional.empty();
         }
 
@@ -128,12 +128,12 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     /// Simple repeats of a single item, in the given timespan/history length.
     ///
     /// @param occurrences The occurrences
-    record Repeats<K extends HashKind<K>>(
-        List<Occurrence<K>> occurrences
-    ) implements Analysis<K> {
+    record Repeats<H extends HashKind<H>>(
+        List<Occurrence<H>> occurrences
+    ) implements Analysis<H> {
 
         @Override
-        public Occurrence<K> trigger() {
+        public Occurrence<H> trigger() {
             return occurrences.getLast();
         }
 
@@ -153,12 +153,12 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Occurrence<K> firstOccurrence() {
+        public Occurrence<H> firstOccurrence() {
             return occurrences.getFirst();
         }
 
         @Override
-        public Optional<Repeats<K>> simpleMatch() {
+        public Optional<Repeats<H>> simpleMatch() {
             return Optional.of(this);
         }
 
@@ -168,7 +168,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public int count(Hash<K> hash) {
+        public int count(Hash<H> hash) {
             return Math.toIntExact(occurrences.stream()
                 .filter(occ -> hash == null || hash.equals(occ.hash()))
                 .count());
@@ -187,10 +187,10 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     ///
     /// @param trigger Trigger for the analysis
     /// @param matches The matches
-    record Patterns<K extends HashKind<K>>(
-        Occurrence<K> trigger,
-        List<PatternMatch<K>> matches
-    ) implements Analysis<K> {
+    record Patterns<H extends HashKind<H>>(
+        Occurrence<H> trigger,
+        List<PatternMatch<H>> matches
+    ) implements Analysis<H> {
 
         public Patterns {
             requireNonNull(trigger, "occurrence");
@@ -230,7 +230,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public int count(Hash<K> hash) {
+        public int count(Hash<H> hash) {
             var occurrences = matches.stream().flatMap(patternMatch ->
                 patternMatch.occurrences()
                     .stream()
@@ -248,7 +248,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Optional<Repeats<K>> simpleMatch() {
+        public Optional<Repeats<H>> simpleMatch() {
             return matches.stream()
                 .filter(PatternMatch::isSimple)
                 .findFirst()
@@ -257,13 +257,13 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Stream<PatternMatch<K>> combinedMatches() {
+        public Stream<PatternMatch<H>> combinedMatches() {
             return matches.stream()
                 .filter(PatternMatch::isCombined);
         }
 
         @SafeVarargs
-        public final List<PatternOccurrence<K>> occurrences(Hash<K>... hashes) {
+        public final List<PatternOccurrence<H>> occurrences(Hash<H>... hashes) {
             return occurrences(List.of(hashes));
         }
 
@@ -271,7 +271,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         /// times the [triggers][#trigger()] has occurred
         ///
         /// @return Simple analysis
-        public Repeats<K> simple() {
+        public Repeats<H> simple() {
             var simplePattern = matches().stream()
                 .filter(PatternMatch::isSimple)
                 .findFirst()
@@ -285,7 +285,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
             return new Repeats<>(occurrences);
         }
 
-        public List<PatternOccurrence<K>> occurrences(List<Hash<K>> hashes) {
+        public List<PatternOccurrence<H>> occurrences(List<Hash<H>> hashes) {
             return matches.stream()
                 .filter(patternOccurrences1 ->
                     patternOccurrences1.hashPattern().hashes().equals(hashes))
@@ -294,7 +294,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
                 .toList();
         }
 
-        public Occurrence<K> firstOccurrence() {
+        public Occurrence<H> firstOccurrence() {
             return matches.stream()
                 .min(Comparator.comparing(PatternMatch::startTime))
                 .map(PatternMatch::firstOccurrence)

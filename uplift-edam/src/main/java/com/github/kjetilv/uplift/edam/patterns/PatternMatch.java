@@ -19,12 +19,12 @@ public record PatternMatch<H extends HashKind<H>>(
     Comparable<PatternMatch<H>>,
     Iterable<PatternOccurrence<H>> {
 
-    public static <K extends HashKind<K>> String toShortString(List<PatternMatch<K>> sequenceOccurrences) {
+    public static <H extends HashKind<H>> String toShortString(List<PatternMatch<H>> sequenceOccurrences) {
         return toShortString(sequenceOccurrences, null);
     }
 
-    public static <K extends HashKind<K>> String toShortString(
-        Collection<PatternMatch<K>> sequenceOccurrences,
+    public static <H extends HashKind<H>> String toShortString(
+        Collection<PatternMatch<H>> sequenceOccurrences,
         String delimiter
     ) {
         return sequenceOccurrences.stream()

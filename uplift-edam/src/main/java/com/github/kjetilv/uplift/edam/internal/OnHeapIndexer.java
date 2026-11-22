@@ -34,17 +34,17 @@ final class OnHeapIndexer<H extends HashKind<H>> extends AbstractIndexer<H> {
         }
     }
 
-    record IndexedSlot<K extends HashKind<K>>(int index, Hash<K>[] hashes, K kind)
-        implements Slot<K> {
+    record IndexedSlot<H extends HashKind<H>>(int index, Hash<H>[] hashes, H kind)
+        implements Slot<H> {
 
         @Override
-        public Hash<K> load() {
+        public Hash<H> load() {
             var hash = hashes[index];
             return hash == null ? kind.blank() : hash;
         }
 
         @Override
-        public void store(Hash<K> hash) {
+        public void store(Hash<H> hash) {
             hashes[index] = hash;
         }
     }

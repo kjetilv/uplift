@@ -45,8 +45,8 @@ record SequenceTracker<H extends HashKind<H>>(
         return repeats.size() == 1 && repeats.getFirst().isSimple();
     }
 
-    private static <K extends HashKind<K>> List<Occurrence<K>> simpleMatches(
-        List<PatternMatch<K>> matches
+    private static <H extends HashKind<H>> List<Occurrence<H>> simpleMatches(
+        List<PatternMatch<H>> matches
     ) {
         return matches.getFirst().occurrences()
             .stream()

@@ -14,10 +14,10 @@ record Progressions<H extends HashKind<H>>(
     List<PatternOccurrence<H>> progressing,
     List<PatternOccurrence<H>> completed
 ) {
-    static <K extends HashKind<K>> List<PatternMatch<K>> repeats(
-        Occurrence<K> occurrence,
-        List<HashPattern<K>> hashPatterns,
-        Stream<Occurrence<K>> occurrences
+    static <H extends HashKind<H>> List<PatternMatch<H>> repeats(
+        Occurrence<H> occurrence,
+        List<HashPattern<H>> hashPatterns,
+        Stream<Occurrence<H>> occurrences
     ) {
         return occurrences.reduce(
             new Progressions<>(occurrence, hashPatterns),
@@ -99,18 +99,18 @@ record Progressions<H extends HashKind<H>>(
             .toList();
     }
 
-    private static <K extends HashKind<K>> void checkMatch(PatternMatch<K> patternMatch) {
+    private static <H extends HashKind<H>> void checkMatch(PatternMatch<H> patternMatch) {
         if (!patternMatch.match()) {
             throw new IllegalStateException("Invariant failed, not a complete match: " + patternMatch);
         }
     }
 
-    private static <K extends HashKind<K>> Map<Hash<K>, List<HashPattern<K>>> group(List<HashPattern<K>> hashPatterns) {
+    private static <H extends HashKind<H>> Map<Hash<H>, List<HashPattern<H>>> group(List<HashPattern<H>> hashPatterns) {
         return hashPatterns.stream()
             .collect(Collectors.groupingBy(pattern -> pattern.hashes().getFirst()));
     }
 
-    private static <K extends HashKind<K>> PatternMatch<K> patternOccurrences(Map.Entry<HashPattern<K>, List<PatternOccurrence<K>>> entry) {
+    private static <H extends HashKind<H>> PatternMatch<H> patternOccurrences(Map.Entry<HashPattern<H>, List<PatternOccurrence<H>>> entry) {
         return new PatternMatch<>(entry.getKey(), entry.getValue());
     }
 

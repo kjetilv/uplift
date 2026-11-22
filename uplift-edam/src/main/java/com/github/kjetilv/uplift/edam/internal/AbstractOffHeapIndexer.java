@@ -15,13 +15,13 @@ abstract sealed class AbstractOffHeapIndexer<H extends HashKind<H>> extends Abst
     permits OffHeapIndexer128, OffHeapIndexer256 {
 
     @SuppressWarnings("unchecked")
-    static <K extends HashKind<K>> Indexer<Hash<K>> hashBuilder(
+    static <H extends HashKind<H>> Indexer<Hash<H>> hashBuilder(
         Arena arena,
         Window window,
-        HashBuilder<Bytes, K> hashBuilder,
+        HashBuilder<Bytes, H> hashBuilder,
         HashFun<Hash<?>> hashFun
     ) {
-        return (AbstractOffHeapIndexer<K>) switch (hashBuilder.kind()) {
+        return (AbstractOffHeapIndexer<H>) switch (hashBuilder.kind()) {
             case K128 _ -> new OffHeapIndexer128(arena, hashFun, window.count());
             case K256 _ -> new OffHeapIndexer256(arena, hashFun, window.count());
         };

@@ -73,13 +73,13 @@ abstract sealed class AbstractIndexer<H extends HashKind<H>> implements Indexer<
         return getClass().getSimpleName() + "[" + count + "/" + limit + "]";
     }
 
-    protected sealed interface Slot<K extends HashKind<K>> permits
+    protected sealed interface Slot<H extends HashKind<H>> permits
         OffHeapIndexer128.SegmentSlot128,
         OffHeapIndexer256.SegmentSlot256,
         OnHeapIndexer.IndexedSlot {
 
-        Hash<K> load();
+        Hash<H> load();
 
-        void store(Hash<K> hash);
+        void store(Hash<H> hash);
     }
 }

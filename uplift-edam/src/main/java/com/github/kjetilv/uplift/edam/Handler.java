@@ -27,36 +27,36 @@ public interface Handler<T, P extends Info<T, H>, H extends HashKind<H>> {
     Handling<T, P, H> handling(T item);
 
     @FunctionalInterface
-    interface With<T, P extends Info<T, K>, K extends HashKind<K>> {
+    interface With<T, P extends Info<T, H>, H extends HashKind<H>> {
 
-        default void with(Consumer<Analysis<K>> consumer) {
+        default void with(Consumer<Analysis<H>> consumer) {
             with((an, p) -> {
                 consumer.accept(an);
             });
         }
 
-        default void with(BiConsumer<Analysis<K>, P> processor) {
+        default void with(BiConsumer<Analysis<H>, P> processor) {
             with((kAnalysis, p) -> {
                 processor.accept(kAnalysis, p);
                 return null;
             });
         }
 
-        default <R> R with(Function<Analysis<K>, R> processor) {
+        default <R> R with(Function<Analysis<H>, R> processor) {
             return with((analysis, p) -> {
                 return processor.apply(analysis);
             });
         }
 
-        <R> R with(BiFunction<Analysis<K>, P, R> processor);
+        <R> R with(BiFunction<Analysis<H>, P, R> processor);
     }
 
-    interface Results<T, K extends HashKind<K>> {
+    interface Results<T, H extends HashKind<H>> {
 
         void singleOccurrence(T payload);
 
-        void multipleOccurrences(T source, List<Occurrence<K>> list);
+        void multipleOccurrences(T source, List<Occurrence<H>> list);
 
-        void patternOccurred(T source, List<PatternOccurrence<K>> patternOccurrences);
+        void patternOccurred(T source, List<PatternOccurrence<H>> patternOccurrences);
     }
 }
