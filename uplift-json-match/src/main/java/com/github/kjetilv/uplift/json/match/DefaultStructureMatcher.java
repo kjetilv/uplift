@@ -27,20 +27,13 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
 
     @Override
     public Map<Pointer<T>, Diff<T>> subdiff(T subset) {
-        return Maps.toMap(pointersIn(subset)
+        var entries = pointersIn(subset)
             .sorted(Comparator.naturalOrder())
             .flatMap(pointer ->
-                pointer.get(subset)
-                    .filter(value -> !str.isNull(value))
-                    .map(value ->
-                        pointer.get(main)
-                            .findFirst()
-                            .map(f -> new Diff<>(value, f)))
-                    .flatMap(Optional::stream)
-                    .map(objectDiff ->
-                        Map.entry(pointer, objectDiff)))
+                subdiff(pointer, subset))
             .map(entry ->
-                Map.entry(entry.getKey(), entry.getValue())));
+                Map.entry(entry.getKey(), entry.getValue()));
+        return Maps.toMap(entries);
     }
 
     @SuppressWarnings("unchecked")
@@ -48,12 +41,28 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     public Optional<T> diff(T subset) {
         return (Optional<T>) subdiff(subset).entrySet()
             .stream()
-            .map(entry -> entry.getKey()
-                .map(entry.getValue().found()))
+            .map(entry ->
+                entry.getKey()
+                    .map(entry.getValue().found()))
             .reduce(Combine::objects)
             .map(Map.class::cast)
             .map(diff ->
                 str.toObject(diff));
+    }
+
+    private Stream<Map.Entry<Pointer<T>, Diff<T>>> subdiff(Pointer<T> pointer, T subset) {
+        return pointer.get(subset)
+            .filter(value ->
+                !str.isNull(value))
+            .map(value ->
+                pointer.get(main)
+                    .findFirst()
+                    .map(first ->
+                        new Diff<>(value, first)))
+            .flatMap(Optional::stream)
+            .filter(Diff::isDiff)
+            .map(objectDiff ->
+                Map.entry(pointer, objectDiff));
     }
 
     private Stream<Pointer<T>> pointersIn(T part) {

@@ -52,3 +52,6 @@ dependency-reduced-pom.xml
 ###
 **/.classpath
 **/.project
+
+###
+.flattened-pom.xml

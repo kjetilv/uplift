@@ -170,8 +170,11 @@ final class Paths {
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return structure.get(main, name)
-                .flatMap(field ->
-                    next.probe(field, addTo(trace, name)));
+                .findFirst()
+                .map(field ->
+                    next.probe(field, addTo(trace, name)))
+                .orElseGet(() ->
+                    Stream.of(Probe.DeadLeaf.deadEnd(main, trace)));
         }
 
         @Override

@@ -3,8 +3,10 @@ package com.github.kjetilv.uplift.edam.throwables;
 import module java.base;
 import com.github.kjetilv.uplift.edam.Handler;
 import com.github.kjetilv.uplift.edam.HashFun;
+import com.github.kjetilv.uplift.edam.Info;
 import com.github.kjetilv.uplift.edam.Window;
 import com.github.kjetilv.uplift.edam.internal.InternalFactory;
+import com.github.kjetilv.uplift.edam.internal.ThrowableHasher;
 import com.github.kjetilv.uplift.edam.internal.Utils;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
@@ -23,7 +25,7 @@ public final class Throwables {
 
     public static final class OnHeap {
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(H kind) {
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(H kind) {
             return create(
                 null,
                 null,
@@ -34,7 +36,7 @@ public final class Throwables {
             );
         }
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(
             Window window,
             H kind,
             int maxLength,
@@ -50,7 +52,7 @@ public final class Throwables {
             );
         }
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(
             InstantSource now,
             Window window,
             H kind,
@@ -73,11 +75,11 @@ public final class Throwables {
 
     public static final class OffHeap {
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(H kind) {
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(H kind) {
             return create(Arena.ofAuto(), kind);
         }
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(Arena arena, H kind) {
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(Arena arena, H kind) {
             return create(
                 arena,
                 null,
@@ -90,7 +92,7 @@ public final class Throwables {
             );
         }
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(
             Arena arena,
             Window window,
             H kind,
@@ -109,7 +111,7 @@ public final class Throwables {
             );
         }
 
-        public static <H extends HashKind<H>> Handler<Throwable, ThrowableInfo<H>, H> create(
+        public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(
             Arena arena,
             InstantSource now,
             Window window,
@@ -124,9 +126,13 @@ public final class Throwables {
                 now == null ? Utils.Time.UTC_NOW : now,
                 window == null ? DEFAULT_WINDOW : window,
                 hashBuilder == null ? HashBuilder.forKind(kind) : hashBuilder,
+                new ThrowableHasher<>(
+                    messages,
+                    hashBuilder == null ? HashBuilder.forKind(kind) : hashBuilder
+                ),
+                new ThrowableInfoProvider<>(),
                 hashFun == null ? InternalFactory.JAVA : hashFun,
-                maxLength < 0 ? DEFAULT_LENGTH : maxLength,
-                messages
+                maxLength < 0 ? DEFAULT_LENGTH : maxLength
             );
         }
 

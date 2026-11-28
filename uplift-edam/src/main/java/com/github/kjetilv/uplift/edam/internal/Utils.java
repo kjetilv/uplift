@@ -58,13 +58,13 @@ public final class Utils {
         }
     }
 
-    static final class ThrowableUtils {
+    public static final class ThrowableUtils {
 
-        static List<String> lines(Throwable throwable) {
+        public static List<String> lines(Throwable throwable) {
             return lines(throwable, 0);
         }
 
-        static List<String> lines(Throwable throwable, int limit) {
+        public static List<String> lines(Throwable throwable, int limit) {
             return print(throwable, limit).lines()
                 .toList();
         }

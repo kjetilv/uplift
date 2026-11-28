@@ -26,17 +26,12 @@
         <url>https://github.com/kjetilv/uplift</url>
     </scm>
 
-    <!--
-      No parent. This repository is a git submodule of taninim-comp but must build on its
-      own, so it carries its own configuration rather than inheriting from the aggregator.
-    -->
-
     <properties>
         <revision>0.1.1-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
         <maven.compiler.compilerId>javac</maven.compiler.compilerId>
-        <maven.version.minimum>3.10.1</maven.version.minimum>
+        <maven.version.minimum>3.10.2</maven.version.minimum>
 
         <!--
           Preview features and the vector API are needed at compile time and at test runtime.
@@ -62,6 +57,7 @@
         <shade.plugin.version>3.6.2</shade.plugin.version>
         <exec.plugin.version>3.6.4</exec.plugin.version>
         <dependency.plugin.version>3.11.0</dependency.plugin.version>
+        <flatten.plugin.version>1.7.2</flatten.plugin.version>
 
         <!-- Dept of perf -->
         <jackson.version>3.2.4</jackson.version>
@@ -329,6 +325,35 @@
         </pluginManagement>
 
         <plugins>
+            <!--
+              Maven 3 does not replace ${revision} in installed and deployed poms. Without this,
+              consumers see parent version ${revision} and cannot resolve it.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten.plugin.version}</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

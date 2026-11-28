@@ -6,8 +6,8 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 public final class Analyzers {
 
-    public static <H extends HashKind<H>> Analyzer<Throwable, H> analyzer(
-        Hasher<Throwable, H> hasher,
+    public static <T, H extends HashKind<H>> Analyzer<T, H> analyzer(
+        Hasher<T, H> hasher,
         Storage<Occurrence<H>, H> storage,
         InstantSource now,
         int maxLength

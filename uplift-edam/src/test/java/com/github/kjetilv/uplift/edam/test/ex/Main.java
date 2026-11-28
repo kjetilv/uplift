@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.edam.test.ex;
 
 import module java.base;
 import com.github.kjetilv.uplift.edam.Analysis;
+import com.github.kjetilv.uplift.edam.Info;
 import com.github.kjetilv.uplift.edam.Window;
 import com.github.kjetilv.uplift.edam.throwables.ThrowableInfo;
 import com.github.kjetilv.uplift.edam.throwables.Throwables;
@@ -88,32 +89,36 @@ public final class Main {
         }
     }
 
-    private static void handler(Analysis<K256> analysis, ThrowableInfo<K256> info) {
-        log.info(
-            "Handled {} lines, {} chars: {}",
-            info.lines(),
-            info.volume(),
-            info.source().toString()
-        );
-        if (analysis instanceof Analysis.Patterns<?> patterns) {
-            log.info(
-                "{} {}\n  {} time{} in {} pattern{} in the last {}: {}",
-                info.causeChain(),
-                analysis.triggerHash(),
-                analysis.triggerHashCount(),
-                analysis.triggerHashCount() > 1 ? "s" : "",
-                analysis.distinctPatternsCount(),
-                analysis.distinctPatternsCount() > 1 ? "s" : "",
-                analysis.duration().truncatedTo(ChronoUnit.MILLIS),
-                analysis.toPatternMatchesString()
-            );
-            logSimple(patterns.simple(), info);
-        } else {
-            logSimple(analysis, info);
-        }
+    private Main() {
     }
 
-    private Main() {
+    private static void handler(Analysis<K256> analysis, Info<Throwable, K256> info) {
+        if (info instanceof ThrowableInfo<K256> throwableInfo) {
+            log.info(
+                "Handled {} lines, {} chars: {}",
+                throwableInfo.lines(),
+                throwableInfo.volume(),
+                throwableInfo.source().toString()
+            );
+            if (analysis instanceof Analysis.Patterns<?> patterns) {
+                log.info(
+                    "{} {}\n  {} time{} in {} pattern{} in the last {}: {}",
+                    throwableInfo.causeChain(),
+                    analysis.triggerHash(),
+                    analysis.triggerHashCount(),
+                    analysis.triggerHashCount() > 1 ? "s" : "",
+                    analysis.distinctPatternsCount(),
+                    analysis.distinctPatternsCount() > 1 ? "s" : "",
+                    analysis.duration().truncatedTo(ChronoUnit.MILLIS),
+                    analysis.toPatternMatchesString()
+                );
+                logSimple(patterns.simple(), throwableInfo);
+            } else {
+                log.info("Handled {}", throwableInfo);
+            }
+        } else {
+            log.info("Handled {}", info);
+        }
     }
 
     private static void logSimple(Analysis<?> analysis, ThrowableInfo<K256> info) {

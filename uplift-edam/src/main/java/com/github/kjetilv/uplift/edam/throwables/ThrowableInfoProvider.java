@@ -1,18 +1,19 @@
-package com.github.kjetilv.uplift.edam.internal;
+package com.github.kjetilv.uplift.edam.throwables;
 
 import module java.base;
+import com.github.kjetilv.uplift.edam.Info;
+import com.github.kjetilv.uplift.edam.InfoProvider;
 import com.github.kjetilv.uplift.edam.internal.Utils.ThrowableUtils;
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
-import com.github.kjetilv.uplift.edam.throwables.ThrowableInfo;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Throwables;
 
-record ThrowableInfoProvider<H extends HashKind<H>>(
+public record ThrowableInfoProvider<H extends HashKind<H>>(
     int briefCount
 ) implements
-    InfoProvider<Throwable, ThrowableInfo<H>, H> {
+    InfoProvider<Throwable, Info<Throwable, H>, H> {
 
-    ThrowableInfoProvider() {
+    public ThrowableInfoProvider() {
         this(1);
     }
 

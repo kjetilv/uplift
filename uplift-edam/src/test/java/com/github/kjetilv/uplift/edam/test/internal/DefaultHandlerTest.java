@@ -1,14 +1,10 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
-import com.github.kjetilv.uplift.edam.Analysis;
-import com.github.kjetilv.uplift.edam.Handler;
-import com.github.kjetilv.uplift.edam.Handling;
-import com.github.kjetilv.uplift.edam.Window;
+import com.github.kjetilv.uplift.edam.*;
 import com.github.kjetilv.uplift.edam.internal.Hasher;
 import com.github.kjetilv.uplift.edam.internal.ThrowableHasher;
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.edam.patterns.PatternMatch;
-import com.github.kjetilv.uplift.edam.throwables.ThrowableInfo;
 import com.github.kjetilv.uplift.edam.throwables.Throwables;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
@@ -34,7 +30,7 @@ class DefaultHandlerTest {
         HashBuilder.forKind(K128)
     );
 
-    private Handler<Throwable, ThrowableInfo<K128>, K128> handler;
+    private Handler<Throwable, Info<Throwable, K128>, K128> handler;
 
     private final RuntimeException re0 = new RuntimeException("a");
 
@@ -186,7 +182,7 @@ class DefaultHandlerTest {
         );
     }
 
-    private Handling<Throwable, ThrowableInfo<K128>, K128> result(RuntimeException e) {
+    private Handling<Throwable, Info<Throwable, K128>, K128> result(RuntimeException e) {
         tick();
         // a
         return handler.handling(e);
