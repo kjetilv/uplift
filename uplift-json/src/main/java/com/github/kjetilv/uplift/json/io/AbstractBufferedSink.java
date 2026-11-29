@@ -14,10 +14,33 @@ abstract sealed class AbstractBufferedSink
 
     private final int bufferSize;
 
+    private final boolean utf8;
+
     AbstractBufferedSink(Charset charset, int bufferSize) {
         this.bufferSize = bufferSize > 0 ? bufferSize : DEFAULT_BUFFER_SIZE;
         this.charset = charset == null ? UTF_8 : charset;
+        this.utf8 = this.charset.equals(UTF_8);
     }
+
+    /// Writes field names from a [shared cache][EncodedFields] when the charset is UTF-8
+    @Override
+    public final void acceptField(String field) {
+        if (utf8) {
+            write(EncodedFields.UTF_8_BYTES.get(field));
+        } else {
+            Sink.super.acceptField(field);
+        }
+    }
+
+    @Override
+    public final void accept(String string) {
+        write(string.getBytes(charset));
+    }
+
+    /// Writes encoded bytes. The bytes may be shared, and must not be changed.
+    ///
+    /// @param bytes Bytes
+    abstract void write(byte[] bytes);
 
     Charset charset() {
         return charset;

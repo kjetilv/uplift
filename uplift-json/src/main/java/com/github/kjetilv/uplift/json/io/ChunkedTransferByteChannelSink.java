@@ -30,8 +30,7 @@ public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
     }
 
     @Override
-    public void accept(String string) {
-        var bytes = string.getBytes(charset());
+    void write(byte[] bytes) {
         length += bytes.length;
         if (bytes.length > available()) {
             flush();

@@ -42,11 +42,13 @@ public record StringSink(StringBuilder sb) implements Sink {
 
     @Override
     public void acceptField(String field) {
-        JsonStrings.escape(field, sb.append('"')).append("\":");
+        sb.append(FIELDS.get(field));
     }
 
     @Override
     public long length() {
         return sb.length();
     }
+
+    private static final EncodedFields<String> FIELDS = new EncodedFields<>(Function.identity());
 }

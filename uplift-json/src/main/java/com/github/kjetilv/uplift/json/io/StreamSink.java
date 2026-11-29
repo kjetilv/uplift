@@ -2,11 +2,16 @@ package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
 
+import static com.github.kjetilv.uplift.json.io.JsonStrings.hex;
+
 /// Writes to an output stream through a small buffer. The buffer is written to the stream when it is full and
 /// on [#close()], so the sink must be closed. The stream itself is not closed.
 ///
-/// UTF-8 is encoded directly into the buffer, without intermediate strings or byte arrays. Other charsets
-/// are encoded with [String#getBytes(Charset)].
+/// For UTF-8, short ASCII strings are written straight into the buffer. Other strings are encoded with
+/// [String#getBytes(Charset)], which the JVM optimizes. The bytes are then scanned eight at a time for
+/// characters that need JSON escapes, and runs without escapes are copied as they are. Field names are
+/// encoded once and kept, see [EncodedFields]. Numbers and booleans are written without allocation.
+/// Other charsets are encoded with [String#getBytes(Charset)].
 ///
 /// Not thread-safe. This class holds mutable state, since it is the inner loop of all stream writes.
 final class StreamSink extends AbstractEncodingSink {
@@ -24,16 +29,23 @@ final class StreamSink extends AbstractEncodingSink {
     StreamSink(OutputStream outputStream, Charset charset) {
         super(charset);
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream");
-        this.utf8 = charset().equals(StandardCharsets.UTF_8);
+        this.utf8 = utf8();
         this.buffer = new byte[BUFFER_SIZE];
     }
 
     @Override
     public void accept(String string) {
-        if (utf8) {
-            encode(string, false);
-        } else {
+        if (!(utf8 && writeShortAscii(string, false))) {
             write(string.getBytes(charset()));
+        }
+    }
+
+    @Override
+    public void accept(boolean bool) {
+        if (utf8) {
+            write(bool ? TRUE : FALSE);
+        } else {
+            super.accept(bool);
         }
     }
 
@@ -70,7 +82,9 @@ final class StreamSink extends AbstractEncodingSink {
     @Override
     public void acceptEscaped(String string) {
         if (utf8) {
-            encode(string, true);
+            if (!writeShortAscii(string, true)) {
+                writeEscaped(string.getBytes(StandardCharsets.UTF_8));
+            }
         } else {
             accept(JsonStrings.escape(string));
         }
@@ -90,10 +104,7 @@ final class StreamSink extends AbstractEncodingSink {
     @Override
     public void acceptField(String field) {
         if (utf8) {
-            accept('"');
-            acceptEscaped(field);
-            accept('"');
-            accept(':');
+            write(EncodedFields.UTF_8_BYTES.get(field));
         } else {
             super.acceptField(field);
         }
@@ -114,53 +125,50 @@ final class StreamSink extends AbstractEncodingSink {
         return getClass().getSimpleName() + "[->" + outputStream + ']';
     }
 
-    /// Encodes as UTF-8, as [String#getBytes(Charset)] does: unpaired surrogates become `?`.
+    /// Writes a short ASCII string straight into the buffer, without allocation. For short strings, such as
+    /// punctuation, map keys and small values, this is faster than [String#getBytes(Charset)] and a scan.
     ///
     /// @param string String
     /// @param escape Whether to apply [JSON escapes][JsonStrings#escape(String)]
-    private void encode(String string, boolean escape) {
+    /// @return false if nothing was written, because the string is long or has a char that is not ASCII
+    private boolean writeShortAscii(String string, boolean escape) {
         var length = string.length();
-        var index = 0;
-        while (index < length) {
-            ensure(MAX_CHAR_LENGTH);
-            var end = Math.min(length, index + (buffer.length - position) / MAX_CHAR_LENGTH);
-            index = encode(string, index, end, escape);
+        if (length > MAX_SHORT_LENGTH) {
+            return false;
         }
-    }
-
-    /// Encodes a segment that is known to fit in the buffer. A surrogate pair may end one char after the
-    /// segment; it needs 4 bytes, less than the space reserved for its first char.
-    ///
-    /// @return Index of the next char to encode
-    private int encode(String string, int start, int end, boolean escape) {
-        var length = string.length();
-        var i = start;
-        for (; i < end; i++) {
+        ensure(length * MAX_ESCAPE_LENGTH);
+        var start = position;
+        for (var i = 0; i < length; i++) {
             var c = string.charAt(i);
-            if (c < 0x80) {
-                if (escape && JsonStrings.needsEscape(c)) {
-                    writeEscape(c);
-                } else {
-                    buffer[position++] = (byte) c;
-                }
-            } else if (c < 0x800) {
-                buffer[position++] = (byte) (0xC0 | c >> 6);
-                buffer[position++] = (byte) (0x80 | c & 0x3F);
-            } else if (!Character.isSurrogate(c)) {
-                buffer[position++] = (byte) (0xE0 | c >> 12);
-                buffer[position++] = (byte) (0x80 | c >> 6 & 0x3F);
-                buffer[position++] = (byte) (0x80 | c & 0x3F);
-            } else if (Character.isHighSurrogate(c) && i + 1 < length && Character.isLowSurrogate(string.charAt(i + 1))) {
-                var codePoint = Character.toCodePoint(c, string.charAt(++i));
-                buffer[position++] = (byte) (0xF0 | codePoint >> 18);
-                buffer[position++] = (byte) (0x80 | codePoint >> 12 & 0x3F);
-                buffer[position++] = (byte) (0x80 | codePoint >> 6 & 0x3F);
-                buffer[position++] = (byte) (0x80 | codePoint & 0x3F);
+            if (c >= 0x80) {
+                position = start;
+                return false;
+            }
+            if (escape && JsonStrings.needsEscape(c)) {
+                writeEscape(c);
             } else {
-                buffer[position++] = '?';
+                buffer[position++] = (byte) c;
             }
         }
-        return i;
+        return true;
+    }
+
+    /// Writes UTF-8 bytes of string content, with [JSON escapes][JsonStrings#escape(String)]. Runs of bytes
+    /// that need no escape are copied as they are.
+    ///
+    /// @param bytes UTF-8 bytes, as [String#getBytes(Charset)] returns them: unpaired surrogates are `?`
+    private void writeEscaped(byte[] bytes) {
+        var start = 0;
+        while (true) {
+            var escape = JsonStrings.firstEscape(bytes, start, bytes.length);
+            write(bytes, start, escape);
+            if (escape == bytes.length) {
+                return;
+            }
+            ensure(MAX_ESCAPE_LENGTH);
+            writeEscape((char) bytes[escape]);
+            start = escape + 1;
+        }
     }
 
     private void writeEscape(char c) {
@@ -170,23 +178,33 @@ final class StreamSink extends AbstractEncodingSink {
             buffer[position++] = 'u';
             buffer[position++] = '0';
             buffer[position++] = '0';
-            buffer[position++] = (byte) JsonStrings.hex(c >> 4);
-            buffer[position++] = (byte) JsonStrings.hex(c & 0xF);
+            buffer[position++] = (byte) hex(c >> 4);
+            buffer[position++] = (byte) hex(c & 0xF);
         } else {
             buffer[position++] = (byte) shortEscape.charAt(1);
         }
     }
 
     private void write(byte[] bytes) {
-        if (bytes.length > buffer.length - position) {
+        write(bytes, 0, bytes.length);
+    }
+
+    /// Writes a range of bytes. A range larger than the buffer goes straight to the stream, after the buffer.
+    ///
+    /// @param bytes Bytes
+    /// @param from  Start index
+    /// @param to    End index, exclusive
+    private void write(byte[] bytes, int from, int to) {
+        var length = to - from;
+        if (length > buffer.length - position) {
             flush();
-            if (bytes.length > buffer.length) {
-                writeOut(bytes, bytes.length);
+            if (length > buffer.length) {
+                writeOut(bytes, from, length);
                 return;
             }
         }
-        System.arraycopy(bytes, 0, buffer, position, bytes.length);
-        position += bytes.length;
+        System.arraycopy(bytes, from, buffer, position, length);
+        position += length;
     }
 
     private void ensure(int length) {
@@ -197,14 +215,14 @@ final class StreamSink extends AbstractEncodingSink {
 
     private void flush() {
         if (position > 0) {
-            writeOut(buffer, position);
+            writeOut(buffer, 0, position);
             position = 0;
         }
     }
 
-    private void writeOut(byte[] bytes, int length) {
+    private void writeOut(byte[] bytes, int offset, int length) {
         try {
-            outputStream.write(bytes, 0, length);
+            outputStream.write(bytes, offset, length);
             flushed += length;
         } catch (Exception e) {
             throw new IllegalStateException(this + " failed to write " + length + " bytes", e);
@@ -221,8 +239,15 @@ final class StreamSink extends AbstractEncodingSink {
 
     private static final int BUFFER_SIZE = 512;
 
-    /// Longest encoding of one char: a six-character unicode escape
-    private static final int MAX_CHAR_LENGTH = 6;
+    /// Longest escape: a six-character unicode escape
+    private static final int MAX_ESCAPE_LENGTH = 6;
+
+    /// Longest string for [#writeShortAscii(String, boolean)]. Its worst case, all escapes, fits in the buffer.
+    private static final int MAX_SHORT_LENGTH = 32;
+
+    private static final byte[] TRUE = Canonical.TRUE.getBytes(StandardCharsets.UTF_8);
+
+    private static final byte[] FALSE = Canonical.FALSE.getBytes(StandardCharsets.UTF_8);
 
     /// Sign and 19 digits
     private static final int MAX_LONG_LENGTH = 20;

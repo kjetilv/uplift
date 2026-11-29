@@ -1,13 +1,17 @@
 package com.github.kjetilv.uplift.json.test.io;
 
 import module java.base;
+import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
+import com.github.kjetilv.uplift.json.io.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
+import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.Sink;
 import org.junit.jupiter.api.Test;
 
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +42,38 @@ class ByteChannelSinksTest {
             }));
     }
 
+    /// Field names are written from a shared cache for UTF-8. Names with equal content but another identity,
+    /// names that need escapes, and names written again must all come out as the string sink writes them.
+    @Test
+    void writesFieldsSameAsStringSink() {
+        var expected = fieldsToString();
+        BUFFER_SIZES.forEach(bufferSize -> {
+            assertThat(new String(
+                writeFields(channel -> new BufferedByteChannelSink(channel, null, bufferSize)),
+                UTF_8
+            ))
+                .describedAs("Buffer size %d", bufferSize)
+                .isEqualTo(expected);
+            assertThat(dechunk(
+                writeFields(channel -> new ChunkedTransferByteChannelSink(channel, null, bufferSize)),
+                bufferSize
+            ))
+                .describedAs("Buffer size %d", bufferSize)
+                .isEqualTo(expected);
+        });
+        assertThat(new String(writeFields(channel -> new ByteChannelSink(channel, null)), UTF_8))
+            .isEqualTo(expected);
+    }
+
+    @Test
+    void writesFieldsInOtherCharsets() {
+        var expected = fieldsToString().getBytes(ISO_8859_1);
+        assertThat(writeFields(channel -> new BufferedByteChannelSink(channel, ISO_8859_1, 64)))
+            .isEqualTo(expected);
+        assertThat(writeFields(channel -> new ByteChannelSink(channel, ISO_8859_1)))
+            .isEqualTo(expected);
+    }
+
     @Test
     void chunkedWritesNoEmptyChunkBeforeTheEnd() {
         var value = Map.of("k", "x".repeat(100));
@@ -65,6 +101,47 @@ class ByteChannelSinksTest {
             "list", List.of(1, "two", Long.MIN_VALUE, "x".repeat(300))
         )
     );
+
+    private static final List<String> FIELD_NAMES = Stream.concat(
+            Stream.of("a", "æ", "😀", "q\"uote", "back\\slash", "new\nline", "\u0001", "x".repeat(64), "y".repeat(65)),
+            IntStream.range(0, 300).mapToObj(i -> "field" + i)
+        )
+        .toList();
+
+    private static final List<String> FIELD_NAME_COPIES = FIELD_NAMES.stream()
+        .map(String::new)
+        .toList();
+
+    private static void fields(Sink sink) {
+        FieldEvents events = new DefaultFieldEvents(sink);
+        for (var i = 0; i < FIELD_NAMES.size(); i++) {
+            events.string(FIELD_NAMES.get(i), "v")
+                .number(FIELD_NAME_COPIES.get(i), i)
+                .bool(FIELD_NAMES.get(i), true);
+        }
+        events.done();
+    }
+
+    private static String fieldsToString() {
+        var sb = new StringBuilder();
+        try (var sink = Sink.string(sb)) {
+            fields(sink);
+        }
+        return sb.toString();
+    }
+
+    private static byte[] writeFields(Function<WritableByteChannel, Sink> sink) {
+        var out = new ByteArrayOutputStream();
+        try (
+            var channel = Channels.newChannel(out);
+            var s = sink.apply(channel)
+        ) {
+            fields(s);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out.toByteArray();
+    }
 
     private static Map<String, Object> sequenced(Object... keysAndValues) {
         var map = new LinkedHashMap<String, Object>();

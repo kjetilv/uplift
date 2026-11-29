@@ -52,6 +52,61 @@ public final class JsonStrings {
         return c < 0x20 || c == '"' || c == '\\';
     }
 
+    /// Finds the first byte that [needs escape][#needsEscape(char)], in UTF-8 bytes. All such bytes are
+    /// ASCII, and the bytes of a multibyte UTF-8 sequence are all 0x80 or above, so a byte test is enough.
+    ///
+    /// Eight bytes are tested at a time, as a little-endian long.
+    ///
+    /// @param bytes UTF-8 bytes
+    /// @param from  Index to start at
+    /// @param to    End index, exclusive
+    /// @return Index of the first byte that needs escape, or `to` if there is none
+    static int firstEscape(byte[] bytes, int from, int to) {
+        var i = from;
+        while (i <= to - Long.BYTES) {
+            var special = special((long) LONGS.get(bytes, i));
+            if (special != 0) {
+                return i + (Long.numberOfTrailingZeros(special) >>> 3);
+            }
+            i += Long.BYTES;
+        }
+        while (i < to && !needsEscape(bytes[i])) {
+            i++;
+        }
+        return i;
+    }
+
+    private static boolean needsEscape(byte b) {
+        return b >= 0 && needsEscape((char) b);
+    }
+
+    /// Marks the bytes of a word that are a quote, a backslash or a control character, by setting their high
+    /// bits. Each test is the classic "has zero byte" or "has byte less than" bit trick. A test can also mark a
+    /// byte after a true match, through a borrow, but never before the first true match. The lowest mark is
+    /// therefore always the first byte that needs escape. Bytes of 0x80 and above are never marked.
+    ///
+    /// @param word Eight bytes, the first in the lowest bits
+    /// @return Marks, or 0 if no byte needs escape
+    private static long special(long word) {
+        var quotes = word ^ QUOTES;
+        var backslashes = word ^ BACKSLASHES;
+        return (quotes - ONES & ~quotes |
+                backslashes - ONES & ~backslashes |
+                word - SPACES & ~word) & HIGH_BITS;
+    }
+
+    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
+
+    private static final long ONES = 0x0101010101010101L;
+
+    private static final long HIGH_BITS = 0x8080808080808080L;
+
+    private static final long QUOTES = '"' * ONES;
+
+    private static final long BACKSLASHES = '\\' * ONES;
+
+    private static final long SPACES = ' ' * ONES;
+
     /// @param c A character that [needs escape][#needsEscape(char)]
     /// @return Its short escape, or null if it needs a unicode escape
     static String shortEscape(char c) {

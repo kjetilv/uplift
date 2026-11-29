@@ -37,7 +37,33 @@ class SinkEquivalenceTest {
         });
     }
 
-    /// Strings with every kind of char, placed at every offset around the buffer boundary
+    /// Short field names are encoded once and kept by the stream sink. Names with equal content but another
+    /// identity, names that need escapes, and more names than the cache has slots must all be written
+    /// correctly, also when written again.
+    @Test
+    void writesKeptFieldsSameAsStringSink() {
+        var names = Stream.concat(
+                Stream.of("a", "æ", "😀", "q\"uote", "back\\slash", "new\nline", "\u0001", "x".repeat(64)),
+                IntStream.range(0, 5000).mapToObj(i -> "field" + i)
+            )
+            .toList();
+        var copies = names.stream()
+            .map(String::new)
+            .toList();
+        Consumer<Sink> writer = sink -> {
+            FieldEvents events = new DefaultFieldEvents(sink);
+            for (var i = 0; i < names.size(); i++) {
+                events.string(names.get(i), "v").string(copies.get(i), "w").string(names.get(i), "v");
+            }
+            events.done();
+        };
+        var expected = toString(writer).getBytes(UTF_8);
+        assertThat(toBytes(UTF_8, writer)).isEqualTo(expected);
+        assertThat(toBytes(UTF_8, writer)).isEqualTo(expected);
+    }
+
+    /// Strings with every kind of char, placed at every offset around the buffer boundary, and at the offsets
+    /// around the length limit for short strings
     private static Stream<Object> values() {
         var samples = List.of(
             "😀",
@@ -50,9 +76,12 @@ class SinkEquivalenceTest {
             "\\",
             "\n",
             "\u0001",
-            "\u001f"
+            "\u001f",
+            "\u007f",
+            "\u0122\u015c\u010a",
+            "\t\"\\\r\u0000"
         );
-        var strings = IntStream.rangeClosed(490, 530)
+        var strings = IntStream.concat(IntStream.rangeClosed(0, 40), IntStream.rangeClosed(490, 530))
             .boxed()
             .flatMap(padding -> samples.stream()
                 .map(sample -> "a".repeat(padding) + sample + "b"));
