@@ -6,11 +6,10 @@ import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import com.github.kjetilv.uplift.lambda.LambdaLooper;
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 import com.github.kjetilv.uplift.util.Virtuals;
 
 @SuppressWarnings("unused")
-public class LambdaHarness implements RuntimeCloseable {
+public class LambdaHarness implements AutoCloseable {
 
     public static final CorsSettings CORS_DEFAULTS = new CorsSettings(
         List.of("*"),

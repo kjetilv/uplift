@@ -20,6 +20,22 @@
         </license>
     </licenses>
 
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/kjetilv/uplift</url>
+            <releases>
+                <checksumPolicy>fail</checksumPolicy>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </distributionManagement>
+
     <scm>
         <connection>scm:git:https://github.com/kjetilv/uplift</connection>
         <developerConnection>scm:git:https://github.com/kjetilv/uplift</developerConnection>
@@ -388,12 +404,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <distributionManagement>
-        <repository>
-            <id>github</id>
-            <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/kjetilv/uplift</url>
-        </repository>
-    </distributionManagement>
 </project>

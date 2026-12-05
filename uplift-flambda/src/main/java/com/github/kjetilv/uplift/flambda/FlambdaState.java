@@ -4,7 +4,6 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.util.Non;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 
 import static java.util.Objects.requireNonNull;
 
@@ -12,7 +11,7 @@ import static java.util.Objects.requireNonNull;
 ///
 /// Each request is pending from [#exchange(LambdaReq, Duration)] until it ends, by a response, a timeout,
 /// throttling or [#close()]. It is then removed. A response that arrives after the request ended is rejected.
-public final class FlambdaState implements RuntimeCloseable {
+public final class FlambdaState implements AutoCloseable {
 
     private final BlockingQueue<Pending> queue;
 

@@ -3,6 +3,7 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.kjetilv.uplift.json.JsonReader;
+import com.github.kjetilv.uplift.json.JsonWriter;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Measurement;
@@ -91,6 +92,8 @@ public class ReadBenchmark {
 
     private static final int X = 50_000;
 
+    private static JsonWriter<String, Tweet, StringBuilder> writer;
+
     static {
         try (
             var out = new ByteArrayOutputStream()
@@ -116,6 +119,7 @@ public class ReadBenchmark {
         }
         bReader = TweetRW.INSTANCE.bytesReader();
         reader = TweetRW.INSTANCE.stringReader();
+        writer = TweetRW.INSTANCE.stringWriter();
     }
 
     private static void doUplift(List<String> lines, LongAdder longAdder, int split) {
@@ -123,6 +127,8 @@ public class ReadBenchmark {
             for (var line : lines) {
                 var tweet = reader.read(line);
                 longAdder.add(tweet == null ? 0 : 1);
+                var string = writer.write(tweet);
+                longAdder.add(string == null ? 0 : 1);
             }
         }
     }
@@ -133,6 +139,8 @@ public class ReadBenchmark {
                 for (var line : lines) {
                     var tweet = objectMapper.readValue(line, Tweet.class);
                     longAdder.add(tweet == null ? 0 : 1);
+                    var string = objectMapper.writeValueAsString(line);
+                    longAdder.add(string == null ? 0 : 1);
                 }
             }
         } catch (Exception e) {

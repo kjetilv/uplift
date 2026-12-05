@@ -33,6 +33,8 @@ public final class Servers {
             case Result.OK(Server.Open openServer) -> {
                 try (openServer) {
                     return openServer.await(name);
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to close " + openServer, e);
                 }
             }
             case Result.Denied<?> denied -> {

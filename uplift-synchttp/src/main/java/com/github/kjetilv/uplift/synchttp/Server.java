@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.synchttp;
 
 import module java.base;
 import com.github.kjetilv.uplift.util.Print;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,7 +22,7 @@ public interface Server {
         Servers.Result<Server.Open> run(Processor processor);
     }
 
-    interface Open extends Server, RuntimeCloseable {
+    interface Open extends Server, AutoCloseable {
 
         Logger log = LoggerFactory.getLogger(Server.Open.class);
 
@@ -43,6 +42,9 @@ public interface Server {
         InetSocketAddress address();
 
         void join();
+
+        @Override
+        void close();
     }
 
     interface Closed extends Server {
@@ -50,7 +52,7 @@ public interface Server {
         Duration time();
     }
 
-    interface Processor extends RuntimeCloseable {
+    interface Processor extends AutoCloseable {
 
         /// Serves one connection, until it should be closed. Called once per connection, on a thread
         /// that serves only that connection. The caller closes the connection afterwards.

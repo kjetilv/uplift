@@ -3,13 +3,12 @@ package com.github.kjetilv.uplift.fq.flows;
 import module java.base;
 import com.github.kjetilv.uplift.fq.FqWriter;
 import com.github.kjetilv.uplift.fq.Fqs;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 
 import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.*;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newThreadPerTaskExecutor;
 
-final class DefaultFqFlows<T> implements FqFlows<T>, RuntimeCloseable {
+final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
 
     private final Name name;
 
@@ -108,7 +107,11 @@ final class DefaultFqFlows<T> implements FqFlows<T>, RuntimeCloseable {
         if (transition(STARTED, DONE)) {
             var sourceWriter = this.sourceWriter.get();
             if (sourceWriter != null) {
-                sourceWriter.close();
+                try {
+                    sourceWriter.close();
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to close " + sourceWriter, e);
+                }
             }
         }
     }

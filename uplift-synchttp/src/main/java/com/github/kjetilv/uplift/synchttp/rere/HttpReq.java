@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.synchttp.rere;
 
 import module java.base;
 import com.github.kjetilv.uplift.synchttp.HttpMethod;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 
 import static com.github.kjetilv.uplift.synchttp.HttpMethod.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -16,7 +15,7 @@ public record HttpReq(
     ReqHeaders headers,
     ReadableByteChannel body,
     Runnable closer
-) implements RuntimeCloseable {
+) implements AutoCloseable {
 
     public static final MemorySegment CONTENT_LENGTH = ms("content-length");
 

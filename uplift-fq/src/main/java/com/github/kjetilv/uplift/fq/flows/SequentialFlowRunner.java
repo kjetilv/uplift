@@ -26,6 +26,8 @@ final class SequentialFlowRunner<T> implements FlowRunner<T> {
                     process(flow, entries))
                 .forEach(entries ->
                     writer.write(entries.items()));
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to close " + fqs, e);
         }
     }
 

@@ -2,18 +2,13 @@ package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
 import module java.net.http;
-import com.github.kjetilv.uplift.synchttp.HttpCallbackProcessor;
-import com.github.kjetilv.uplift.synchttp.HttpHandler;
-import com.github.kjetilv.uplift.synchttp.Server;
-import com.github.kjetilv.uplift.synchttp.ServerSettings;
-import com.github.kjetilv.uplift.synchttp.Servers;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
+import com.github.kjetilv.uplift.synchttp.*;
 import com.github.kjetilv.uplift.util.Virtuals;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("unused")
-public final class Flambda implements RuntimeCloseable, Runnable {
+public final class Flambda implements AutoCloseable, Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(Flambda.class);
 
@@ -70,7 +65,13 @@ public final class Flambda implements RuntimeCloseable, Runnable {
             } catch (IllegalStateException e) {
                 log.debug("Shutdown in progress: {}", this);
             }
-            await(server -> server::close);
+            await(server -> () -> {
+                try {
+                    server.close();
+                } catch (Exception e) {
+                    throw new IllegalStateException("Failed to close " + server, e);
+                }
+            });
         }
     }
 
@@ -116,12 +117,12 @@ public final class Flambda implements RuntimeCloseable, Runnable {
         }
     }
 
+    private static final String NEXT_INVOCATION = "/2018-06-01/runtime/invocation/next";
+
     private static Server.Open openServer(InetAddress address, Integer port, HttpHandler handler) {
         return Servers.create(new InetSocketAddress(address, port == null ? 0 : port), ServerSettings.DEFAULT)
             .open(new HttpCallbackProcessor(handler));
     }
-
-    private static final String NEXT_INVOCATION = "/2018-06-01/runtime/invocation/next";
 
     @SuppressWarnings("HttpUrlsUsage")
     private static URI uri(InetSocketAddress address) {

@@ -1,12 +1,11 @@
 package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
 
 import static com.github.kjetilv.uplift.json.io.Canonical.FALSE;
 import static com.github.kjetilv.uplift.json.io.Canonical.TRUE;
 
-public sealed interface Sink extends RuntimeCloseable
+public sealed interface Sink extends AutoCloseable
     permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
 
     Pattern QUOTE = Pattern.compile("\"");

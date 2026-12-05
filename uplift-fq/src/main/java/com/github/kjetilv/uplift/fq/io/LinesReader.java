@@ -3,11 +3,9 @@ package com.github.kjetilv.uplift.fq.io;
 import module java.base;
 import module jdk.incubator.vector;
 
-import com.github.kjetilv.uplift.util.RuntimeCloseable;
-
 import static java.nio.channels.FileChannel.MapMode.READ_ONLY;
 
-public final class LinesReader implements Supplier<MemorySegment>, RuntimeCloseable {
+public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable {
 
     private final MemorySegment segment;
 
