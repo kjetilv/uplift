@@ -19,15 +19,21 @@ final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
 
     private final Canonicalizer<String, H> canonicalizer;
 
+    /// Called on collisions. If null, a collision throws [IllegalStateException]. See [ValueClimber].
     private final BiConsumer<Hash<H>, Object> collisionHandler;
+
+    private final boolean collisionChecks;
+
+    private final KeyHandler<String> keyHandler = new StringHandler();
 
     CachingJsonSession(
         H kind,
         CachingSettings cachingSettings,
         BiConsumer<Hash<H>, Object> collisionHandler
     ) {
-        this.collisionHandler = collisionHandler(cachingSettings, collisionHandler);
-        this.canonicalizer = canonicalizer(cachingSettings);
+        this.collisionHandler = collisionHandler;
+        this.collisionChecks = cachingSettings == null || cachingSettings.collisionsHappen();
+        this.canonicalizer = Canonicalizers.canonicalizer(!collisionChecks);
         this.hashStrategy = new DefaultHashStrategy<>(
             kind,
             LeafHasher.create(kind, PojoBytes.UNSUPPORTED),
@@ -40,35 +46,19 @@ final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
         return new ValueClimber<>(
             hashStrategy,
             canonicalizer,
-            new StringHandler(),
+            keyHandler,
             onDone,
             collisionHandler
         );
-    }
-
-    private static <H extends HashKind<H>> Canonicalizer<String, H> canonicalizer(CachingSettings settings) {
-        return Canonicalizers.canonicalizer(settings != null && settings.collisionsNeverHappen());
     }
 
     private static boolean preserveNull(CachingSettings cachingSettings) {
         return cachingSettings != null && cachingSettings.preserveNulls();
     }
 
-    private static <H extends HashKind<H>> BiConsumer<Hash<H>, Object> collisionHandler(
-        CachingSettings settings,
-        BiConsumer<Hash<H>, Object> handler
-    ) {
-        if ((settings == null || settings.collisionsHappen()) && handler == null) {
-            return (hash, object) -> {
-                throw new IllegalStateException(object + " collided with hash: " + hash);
-            };
-        }
-        return handler;
-    }
-
+    /// Keys are the names of [field tokens][Token.Field]. The parser already reuses tokens for repeated names,
+    /// so the names need no cache. The bytes of each name are kept for the session, for map hashing.
     private static final class StringHandler implements KeyHandler<String> {
-
-        private final Map<Object, String> keys = new ConcurrentHashMap<>();
 
         private final Map<String, Bytes> keyBytes = new ConcurrentHashMap<>();
 
@@ -80,15 +70,16 @@ final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
 
         @Override
         public String normalize(Object key) {
-            var normalized = keys.get(key);
-            return normalized != null ? normalized : keys.computeIfAbsent(key, _ -> ((Token.Field) key).value());
+            return key instanceof Token.Field field ? field.value() : key.toString();
         }
     }
 
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" +
-               (collisionHandler == null ? "optimistic" : "collisionHandler:" + collisionHandler) +
+               (!collisionChecks ? "noCollisionChecks"
+                   : collisionHandler == null ? "collisionsThrow"
+                       : "collisionHandler:" + collisionHandler) +
                " strategy:" + hashStrategy +
                "]";
     }

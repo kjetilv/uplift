@@ -74,6 +74,36 @@ class JsonSessionTest {
     }
 
     @Test
+    void passesOnRootNull() {
+        for (var preserveNulls : List.of(false, true)) {
+            var called = new AtomicBoolean();
+            var reference = new AtomicReference<>("not set");
+            var jsonSession = CachingJsonSessions.create(HashKind.K256, new CachingSettings(preserveNulls, false));
+            Json.instance().parse(
+                "null",
+                jsonSession.callbacks(value -> {
+                    called.set(true);
+                    reference.set((String) value);
+                })
+            );
+            assertThat(called).describedAs("preserveNulls: %s", preserveNulls).isTrue();
+            assertThat(reference).hasNullValue();
+        }
+    }
+
+    @Test
+    void passesOnRootScalars() {
+        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var reference = new AtomicReference<>();
+        Json.instance().parse("42", jsonSession.callbacks(reference::set));
+        assertThat(reference).hasValue(42L);
+        Json.instance().parse("\"s\"", jsonSession.callbacks(reference::set));
+        assertThat(reference).hasValue("s");
+        Json.instance().parse("true", jsonSession.callbacks(reference::set));
+        assertThat(reference).hasValue(true);
+    }
+
+    @Test
     void testListsSession() {
         var reference = new AtomicReference<>();
         var jsonSession = CachingJsonSessions.create(HashKind.K256);

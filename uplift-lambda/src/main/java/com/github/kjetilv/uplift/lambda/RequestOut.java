@@ -3,6 +3,7 @@ package com.github.kjetilv.uplift.lambda;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import com.github.kjetilv.uplift.kernel.io.Range;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,6 +25,11 @@ public record RequestOut(
     boolean isBase64Encoded,
     String body
 ) implements Headered {
+
+    public RequestOut {
+        headers = resolve(headers);
+        queryStringParameters = resolve(queryStringParameters);
+    }
 
     public RequestOut(
         String httpMethod,
@@ -55,6 +61,12 @@ public record RequestOut(
     }
 
     private static final String VERSION = "2.0";
+
+    private static Map<String, Object> resolve(Map<String, Object> queryStringParameters) {
+        return queryStringParameters == null || queryStringParameters.isEmpty()
+            ? Collections.emptyMap()
+            : Map.copyOf(queryStringParameters);
+    }
 
     /// Request context. Format 1.0 events have more fields, which are not read.
     public record RequestContext(

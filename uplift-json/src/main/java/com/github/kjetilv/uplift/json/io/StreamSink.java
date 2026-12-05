@@ -35,7 +35,7 @@ final class StreamSink extends AbstractEncodingSink {
 
     @Override
     public void accept(String string) {
-        if (!(utf8 && writeShortAscii(string, false))) {
+        if (!utf8 || !writeShortAscii(string, false)) {
             write(string.getBytes(charset()));
         }
     }

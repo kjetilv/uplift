@@ -16,6 +16,18 @@ public record LambdaPayload(
     Map<?, ?> source
 ) {
 
+    public LambdaPayload {
+        queryParameters = queryParameters == null || queryParameters.isEmpty()
+            ? Collections.emptyMap()
+            : Map.copyOf(queryParameters);
+        headers = headers == null || headers.isEmpty()
+            ? Collections.emptyMap()
+            : Map.copyOf(headers);
+        source = source == null || source.isEmpty()
+            ? Collections.emptyMap()
+            : Map.copyOf(source);
+    }
+
     public static LambdaPayload parse(String json) {
         return payload(json, RequestOutRW.INSTANCE.stringReader().read(json));
     }

@@ -17,10 +17,9 @@ final class ListClimber<H extends HashKind<H>> extends StructureClimber<H> {
         HashStrategy<H> hashStrategy,
         KeyHandler<String> keyHandler,
         Callbacks parent,
-        Consumer<HashedTree<String, H>> cacher,
         Consumer<HashedTree<String, H>> onDone
     ) {
-        super(hashStrategy, keyHandler, cacher, onDone, parent);
+        super(hashStrategy, keyHandler, onDone, parent);
     }
 
     @Override

@@ -1,0 +1,129 @@
+package com.github.kjetilv.uplift.json.mame.test;
+
+import module java.base;
+import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import org.junit.jupiter.api.Test;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/// Sessions must share values with both hash kinds, for several values in one input, and between parses
+/// on different threads.
+class SessionUseTest {
+
+    @Test
+    void k128SharesEqualValues() {
+        var session = CachingJsonSessions.create128();
+
+        var first = parse(session, """
+            { "a": { "b": [ 1, "x" ] }, "c": { "b": [ 1, "x" ] } }
+            """);
+        var second = parse(session, """
+            { "c": { "b": [ 1, "x" ] }, "a": { "b": [ 1, "x" ] } }
+            """);
+
+        assertThat(first).isEqualTo(Map.of(
+            "a", Map.of("b", List.of(1L, "x")),
+            "c", Map.of("b", List.of(1L, "x"))
+        ));
+        assertThat(first.get("a")).isSameAs(first.get("c"));
+        assertThat(second).isSameAs(first);
+    }
+
+    @Test
+    void parseMultiPassesOnEachValue() {
+        var session = CachingJsonSessions.create256();
+        var values = new ArrayList<>();
+
+        Json.instance().parseMulti(MULTI, session.callbacks(values::add));
+
+        assertMultiValues(values);
+    }
+
+    @Test
+    void parseMultiFromStreamPassesOnEachValue() {
+        var session = CachingJsonSessions.create256();
+        var values = new ArrayList<>();
+
+        Json.instance().parseMulti(new ByteArrayInputStream(MULTI.getBytes(UTF_8)), session.callbacks(values::add));
+
+        assertMultiValues(values);
+    }
+
+    @Test
+    void concurrentParsesShareValues() throws Exception {
+        var session = CachingJsonSessions.create256();
+        var start = new CountDownLatch(1);
+        List<Future<List<Map<String, Object>>>> futures;
+        try (var executor = Executors.newFixedThreadPool(THREADS)) {
+            futures = IntStream.range(0, THREADS)
+                .mapToObj(thread -> executor.submit(() -> {
+                    start.await();
+                    return IntStream.range(0, PARSES)
+                        .mapToObj(i -> parse(session, DOCUMENTS.get((thread + i) % DOCUMENTS.size())))
+                        .toList();
+                }))
+                .toList();
+            start.countDown();
+        }
+        var results = new ArrayList<Map<String, Object>>();
+        for (var future : futures) {
+            results.addAll(future.get());
+        }
+
+        var first = results.getFirst();
+        assertThat(first).isEqualTo(Map.of(
+            "id", 1L,
+            "tags", List.of("a", "b"),
+            "owner", Map.of("name", "n", "roles", List.of("r"))
+        ));
+        assertThat(results)
+            .hasSize(THREADS * PARSES)
+            .allSatisfy(result -> assertThat(result).isSameAs(first));
+    }
+
+    private static final int THREADS = 8;
+
+    private static final int PARSES = 200;
+
+    /// Equal documents, with keys in different orders
+    private static final List<String> DOCUMENTS = List.of(
+        """
+            { "id": 1, "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] } }
+            """,
+        """
+            { "owner": { "roles": [ "r" ], "name": "n" }, "id": 1, "tags": [ "a", "b" ] }
+            """,
+        """
+            { "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] }, "id": 1 }
+            """
+    );
+
+    private static final String MULTI = """
+        { "a": { "b": 1 } }
+        { "a": { "b": 1 } }
+        null
+        [ 1, "x" ]
+        42
+        """;
+
+    private static void assertMultiValues(List<Object> values) {
+        assertThat(values).containsExactly(
+            Map.of("a", Map.of("b", 1L)),
+            Map.of("a", Map.of("b", 1L)),
+            null,
+            List.of(1L, "x"),
+            42L
+        );
+        assertThat(values.get(1)).isSameAs(values.get(0));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parse(JsonSession session, String json) {
+        var reference = new AtomicReference<>();
+        Json.instance().parse(json, session.callbacks(reference::set));
+        return (Map<String, Object>) reference.get();
+    }
+}

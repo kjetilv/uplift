@@ -16,6 +16,15 @@ public record ResponseIn(
     String reqId
 ) implements Headered {
 
+    public ResponseIn {
+        headers = headers == null || headers.isEmpty()
+            ? Collections.emptyMap()
+            : Map.copyOf(headers);
+        cookies = cookies == null || cookies.isEmpty()
+            ? Collections.emptyList()
+            : List.copyOf(cookies);
+    }
+
     public ResponseIn(int statusCode, Map<String, Object> headers, String body, boolean isBase64Encoded, String reqId) {
         this(statusCode, headers, null, body, isBase64Encoded, reqId);
     }

@@ -98,7 +98,9 @@ class LambdaPayloadTest {
         ));
     }
 
-    public static final String SAMPLE = """
+    public static final String SAMPLE =
+        //language=json
+        """
         {
           "resource": "/audio/{track}",
           "path": "/audio/QT59MOx-O_yKtqj1GXOQwpg.m4a",

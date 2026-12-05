@@ -5,6 +5,18 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.JsonSession;
 
+/// Creates [JSON sessions][JsonSession] that share equal values between parses. A session keeps one
+/// canonical instance of each distinct map, list and leaf value it has parsed. A later parse that contains
+/// an equal value gets the same instance.
+///
+/// The parsed values are immutable. Note these properties:
+/// * The order of keys in a map is not kept. Map hashes do not depend on key order, so two maps with the
+///   same entries in a different order share one instance. The iteration order of a map is not specified,
+///   and JSON written from it can have its keys in a different order than the input.
+/// * The cache of a session has no limit and no eviction. It holds all distinct values and key names that
+///   the session has parsed, long strings included, for the life of the session. Use a session for a
+///   bounded set of inputs, and release it when they are parsed.
+/// * Sessions are thread-safe. Each call to [JsonSession#callbacks(Consumer)] is for one parse at a time.
 @SuppressWarnings("unused")
 public final class CachingJsonSessions {
 

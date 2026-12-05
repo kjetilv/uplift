@@ -14,19 +14,15 @@ final class MapClimber<H extends HashKind<H>> extends StructureClimber<H> {
 
     private final Map<String, HashedTree<String, H>> map = new HashMap<>();
 
-    private final KeyHandler<String> keyHandler;
-
     private String currentField;
 
     MapClimber(
         HashStrategy<H> hashStrategy,
         KeyHandler<String> keyHandler,
         Callbacks parent,
-        Consumer<HashedTree<String, H>> cacher,
         Consumer<HashedTree<String, H>> onDone
     ) {
-        super(hashStrategy, keyHandler, cacher, onDone, parent);
-        this.keyHandler = keyHandler;
+        super(hashStrategy, keyHandler, onDone, parent);
     }
 
     @Override
@@ -42,7 +38,7 @@ final class MapClimber<H extends HashKind<H>> extends StructureClimber<H> {
 
     @Override
     protected HashedTree<String, H> hashedTree(HashBuilder<Bytes, H> builder) {
-        return new HashedTree.Node<>(StructureHashes.map(builder, map, keyHandler), map);
+        return new HashedTree.Node<>(StructureHashes.map(builder, map, keyHandler()), map);
     }
 
     @Override

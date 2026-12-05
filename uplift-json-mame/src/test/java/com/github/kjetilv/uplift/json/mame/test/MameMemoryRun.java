@@ -1,56 +1,54 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
 import module java.base;
+import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 
+/// Parses JSON files, or JSONL files, with one caching session, and prints memory use before and after.
+/// This is a program to run by hand, not a test.
+///
+/// Arguments: paths of the files to parse
 @SuppressWarnings("JavaPrintToLogpoint")
-public final class MameTest {
+public final class MameMemoryRun {
 
     static void main(String[] args) {
         var list = Collections.synchronizedList(new ArrayList<>());
-        var unhashed = Collections.synchronizedList(new ArrayList<>());
-
-        var session = new AtomicReference<JsonSession>();
-        session.set(CachingJsonSessions.create(K128));
         IO.println("Before go: " + Mem.create());
         var goStart = Instant.now();
-        var callbacks = session.get().callbacks(list::add);
-//        Callbacks callbacks = new ValueCallbacks(list::add);
-        var cachingCallbacks = new AtomicReference<>(callbacks);
-        var json = Json.instance(CachingJsonSessions.create(K128));
+        var callbacks = new AtomicReference<>(CachingJsonSessions.create(K128).callbacks(list::add));
+        var json = Json.instance();
         if (Arrays.stream(args).anyMatch(arg -> arg.endsWith(".jsonl"))) {
             lines(args).forEach(line ->
-                json.parse(line, cachingCallbacks.get())
-            );
+                json.parse(line, callbacks.get()));
         } else {
             Arrays.stream(args)
-                .forEach(arg -> {
-                    try (InputStream inputStream = new BufferedInputStream(Files.newInputStream(Path.of(arg)))) {
-                        json.parse(inputStream, cachingCallbacks.get());
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+                .forEach(arg ->
+                    parse(json, Path.of(arg), callbacks.get()));
         }
         var putTime = Duration.between(goStart, Instant.now()).toMillis();
         IO.println("After put (" + putTime + "ms): " + Mem.create());
         System.gc();
         IO.println(list.size());
-        IO.println(unhashed.size());
         IO.println("After parse: " + Mem.create());
         var gcStart = Instant.now();
-        cachingCallbacks.set(null);
-        session.set(null);
+        callbacks.set(null);
         System.gc();
         var gcTime = Duration.between(gcStart, Instant.now()).toMillis();
         IO.println("After GC (" + gcTime + "ms): " + Mem.create());
     }
 
-    private MameTest() {
+    private MameMemoryRun() {
+    }
+
+    private static void parse(Json json, Path path, Callbacks callbacks) {
+        try (InputStream inputStream = new BufferedInputStream(Files.newInputStream(path))) {
+            json.parse(inputStream, callbacks);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Stream<String> lines(String[] args) {

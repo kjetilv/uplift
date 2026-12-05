@@ -21,19 +21,19 @@ abstract sealed class StructureClimber<H extends HashKind<H>>
     StructureClimber(
         HashStrategy<H> hashStrategy,
         KeyHandler<String> keyHandler,
-        Consumer<HashedTree<String, H>> cacher,
         Consumer<HashedTree<String, H>> onDone,
         Callbacks parent
     ) {
-        super(hashStrategy, keyHandler, cacher);
+        super(hashStrategy, keyHandler);
         this.onDone = onDone;
         this.parent = parent;
         this.newBuilder = hashStrategy.supplier();
     }
 
+    /// Keeps a completed child. Children are not canonicalized here: the root canonicalizes the whole tree
+    /// once, when it is complete.
     @Override
     protected final void done(HashedTree<String, H> tree) {
-        cache(tree);
         set(tree);
     }
 

@@ -13,28 +13,24 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
 
     private final KeyHandler<String> keyHandler;
 
-    private final Consumer<HashedTree<String, H>> cacher;
-
     private final HashStrategy<H> hashStrategy;
 
     AbstractClimber(
         HashStrategy<H> hashStrategy,
-        KeyHandler<String> keyHandler,
-        Consumer<HashedTree<String, H>> cacher
+        KeyHandler<String> keyHandler
     ) {
-        this.hashStrategy = Objects.requireNonNull(hashStrategy, "climbingStrategy");
+        this.hashStrategy = Objects.requireNonNull(hashStrategy, "hashStrategy");
         this.keyHandler = Objects.requireNonNull(keyHandler, "keyHandler");
-        this.cacher = Objects.requireNonNull(cacher, "cacher");
     }
 
     @Override
     public final Callbacks arrayStarted() {
-        return new ListClimber<>(hashStrategy, keyHandler, this, cacher, this::done);
+        return new ListClimber<>(hashStrategy, keyHandler, this, this::done);
     }
 
     @Override
     public final Callbacks objectStarted() {
-        return new MapClimber<>(hashStrategy, keyHandler, this, cacher, this::done);
+        return new MapClimber<>(hashStrategy, keyHandler, this, this::done);
     }
 
     @Override
@@ -60,12 +56,12 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
         return this;
     }
 
-    protected void cache(HashedTree<String, H> tree) {
-        cacher.accept(tree);
-    }
-
     protected String normalized(Token.Field key) {
         return keyHandler.normalize(key);
+    }
+
+    protected KeyHandler<String> keyHandler() {
+        return keyHandler;
     }
 
     protected abstract void done(HashedTree<String, H> tree);
