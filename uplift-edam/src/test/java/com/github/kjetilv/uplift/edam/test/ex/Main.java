@@ -92,6 +92,7 @@ public final class Main {
     private Main() {
     }
 
+    @SuppressWarnings("LoggingSimilarMessage")
     private static void handler(Analysis<K256> analysis, Info<Throwable, K256> info) {
         if (info instanceof ThrowableInfo<K256> throwableInfo) {
             log.info(
@@ -114,7 +115,7 @@ public final class Main {
                 );
                 logSimple(patterns.simple(), throwableInfo);
             } else {
-                log.info("Handled {}", throwableInfo);
+                   log.info("Handled {}", throwableInfo);
             }
         } else {
             log.info("Handled {}", info);
