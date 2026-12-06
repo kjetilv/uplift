@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.mame;
+package com.github.kjetilv.uplift.json.mame.impl;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 

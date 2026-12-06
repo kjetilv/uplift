@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.mame;
+package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
@@ -17,8 +17,6 @@ final class ValueClimber<H extends HashKind<H>>
 
     private final BiConsumer<Hash<H>, Object> collisionHandler;
 
-    private final Canonicalizer<String, H> canonicalizer;
-
     ValueClimber(
         HashStrategy<H> hashStrategy,
         Canonicalizer<String, H> canonicalizer,
@@ -26,13 +24,12 @@ final class ValueClimber<H extends HashKind<H>>
         Consumer<Object> onDone,
         BiConsumer<Hash<H>, Object> collisionHandler
     ) {
-        super(hashStrategy, keyHandler);
-        this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
+        super(hashStrategy, canonicalizer, keyHandler);
         this.onDone = Objects.requireNonNull(onDone, "onDone");
         this.collisionHandler = collisionHandler;
     }
 
-    /// A null value at the root is always passed on. The [null setting][CachingSettings#preserveNulls()]
+    /// A null value at the root is always passed on. The [null setting][com.github.kjetilv.uplift.json.mame.CachingSettings#preserveNulls()]
     /// only applies to values in maps and lists.
     @Override
     public Callbacks nuul() {
@@ -44,7 +41,7 @@ final class ValueClimber<H extends HashKind<H>>
     /// collision handler gets the colliding part. The value is then passed on as parsed, without shared parts.
     @Override
     protected void done(HashedTree<String, H> tree) {
-        var canonical = canonicalizer.canonical(tree);
+        var canonical = canonicalizer().canonical(tree);
         if (canonical instanceof CanonicalValue.Collision<H>(var hash, var value)) {
             if (collisionHandler == null) {
                 throw new IllegalStateException("Unhandled collision: " + hash + " -> " + value);

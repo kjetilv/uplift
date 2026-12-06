@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.mame;
+package com.github.kjetilv.uplift.json.mame.impl;
 
 import com.github.kjetilv.uplift.edamame.*;
 import com.github.kjetilv.uplift.hash.Hash;
@@ -6,14 +6,18 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import com.github.kjetilv.uplift.util.Bytes;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
+/// A [JSON session][JsonSession] that shares equal values between parses. Create it with
+/// [com.github.kjetilv.uplift.json.mame.CachingJsonSessions].
+public final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
 
     private final HashStrategy<H> hashStrategy;
 
@@ -26,17 +30,33 @@ final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
 
     private final KeyHandler<String> keyHandler = new StringHandler();
 
-    CachingJsonSession(
+    /// @param kind             Hash kind
+    /// @param cachingSettings  Settings, null means the defaults
+    /// @param collisionHandler Called on collisions, null means that a collision throws
+    public CachingJsonSession(
         H kind,
         CachingSettings cachingSettings,
         BiConsumer<Hash<H>, Object> collisionHandler
     ) {
+        this(kind, cachingSettings, collisionHandler, LeafHasher.create(kind, PojoBytes.UNSUPPORTED));
+    }
+
+    /// @param kind             Hash kind
+    /// @param cachingSettings  Settings, null means the defaults
+    /// @param collisionHandler Called on collisions, null means that a collision throws
+    /// @param leafHasher       Hashes leaf values. Tests use this to cause collisions.
+    public CachingJsonSession(
+        H kind,
+        CachingSettings cachingSettings,
+        BiConsumer<Hash<H>, Object> collisionHandler,
+        LeafHasher<H> leafHasher
+    ) {
         this.collisionHandler = collisionHandler;
-        this.collisionChecks = cachingSettings == null || cachingSettings.collisionsHappen();
+        this.collisionChecks = cachingSettings == null || !cachingSettings.collisionsNeverHappen();
         this.canonicalizer = Canonicalizers.canonicalizer(!collisionChecks);
         this.hashStrategy = new DefaultHashStrategy<>(
             kind,
-            LeafHasher.create(kind, PojoBytes.UNSUPPORTED),
+            Objects.requireNonNull(leafHasher, "leafHasher"),
             preserveNull(cachingSettings)
         );
     }

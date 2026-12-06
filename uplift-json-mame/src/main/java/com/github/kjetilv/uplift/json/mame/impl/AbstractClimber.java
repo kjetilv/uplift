@@ -1,6 +1,7 @@
-package com.github.kjetilv.uplift.json.mame;
+package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -15,27 +16,31 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
 
     private final HashStrategy<H> hashStrategy;
 
+    private final Canonicalizer<String, H> canonicalizer;
+
     AbstractClimber(
         HashStrategy<H> hashStrategy,
+        Canonicalizer<String, H> canonicalizer,
         KeyHandler<String> keyHandler
     ) {
         this.hashStrategy = Objects.requireNonNull(hashStrategy, "hashStrategy");
+        this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
         this.keyHandler = Objects.requireNonNull(keyHandler, "keyHandler");
     }
 
     @Override
-    public final Callbacks arrayStarted() {
-        return new ListClimber<>(hashStrategy, keyHandler, this, this::done);
-    }
-
-    @Override
     public final Callbacks objectStarted() {
-        return new MapClimber<>(hashStrategy, keyHandler, this, this::done);
+        return new MapClimber<>(hashStrategy, canonicalizer, keyHandler, this, this::done);
     }
 
     @Override
-    public final Callbacks bool(boolean bool) {
-        return doneLeaf(bool);
+    public final Callbacks arrayStarted() {
+        return new ListClimber<>(hashStrategy, canonicalizer, keyHandler, this, this::done);
+    }
+
+    @Override
+    public final Callbacks string(Token.Str str) {
+        return doneLeaf(str.value());
     }
 
     @Override
@@ -44,8 +49,8 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
     }
 
     @Override
-    public final Callbacks string(Token.Str str) {
-        return doneLeaf(str.value());
+    public final Callbacks bool(boolean bool) {
+        return doneLeaf(bool);
     }
 
     @Override
@@ -62,6 +67,10 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
 
     protected KeyHandler<String> keyHandler() {
         return keyHandler;
+    }
+
+    protected Canonicalizer<String, H> canonicalizer() {
+        return canonicalizer;
     }
 
     protected abstract void done(HashedTree<String, H> tree);

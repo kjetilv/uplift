@@ -9,6 +9,7 @@ import static com.github.kjetilv.uplift.hash.HashKind.K128;
 /// argument `copy`, the memoized maps are taken with [com.github.kjetilv.uplift.edamame.MapsMemoizer#maps(boolean)].
 public final class MemoizerFootprint {
 
+    @SuppressWarnings("JavaPrintToLogpoint")
     static void main(String[] args) {
         var copy = args.length > 0 && args[0].equals("copy");
         MemoizerData.maps(1);
@@ -21,8 +22,6 @@ public final class MemoizerFootprint {
             memoizer.put(i, maps.get(i));
         }
         var memoized = copy ? memoizer.maps(true) : memoizer.maps();
-        memoizer = null;
-        maps = null;
         var after = used();
 
         IO.println("Lines: " + memoized.size());

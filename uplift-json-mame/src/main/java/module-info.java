@@ -6,4 +6,5 @@ module uplift.json.mame {
     requires uplift.edamame;
 
     exports com.github.kjetilv.uplift.json.mame;
+    exports com.github.kjetilv.uplift.json.mame.impl to uplift.json.mame.test;
 }

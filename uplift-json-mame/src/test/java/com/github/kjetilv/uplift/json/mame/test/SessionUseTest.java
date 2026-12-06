@@ -1,9 +1,11 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
 import module java.base;
+import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import org.junit.jupiter.api.Test;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -30,6 +32,22 @@ class SessionUseTest {
         ));
         assertThat(first.get("a")).isSameAs(first.get("c"));
         assertThat(second).isSameAs(first);
+    }
+
+    @Test
+    void sharesDuplicatesInsideOneDocument() {
+        for (var collisionsNeverHappen : List.of(false, true)) {
+            var session = CachingJsonSessions.create(HashKind.K256, new CachingSettings(false, collisionsNeverHappen));
+
+            var value = parse(session, """
+                { "a": { "b": [ 1, { "c": "x" } ] }, "d": [ { "b": [ 1, { "c": "x" } ] }, { "c": "x" } ] }
+                """);
+
+            var a = (Map<?, ?>) value.get("a");
+            var d = (List<?>) value.get("d");
+            assertThat(d.get(0)).describedAs("collisionsNeverHappen: %s", collisionsNeverHappen).isSameAs(a);
+            assertThat(d.get(1)).isSameAs(((List<?>) a.get("b")).get(1));
+        }
     }
 
     @Test

@@ -64,6 +64,34 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
         }
     }
 
+    /// A part of the tree that is already canonical. A [Canonicalizer] returns it as it is, without a lookup.
+    /// Use this to canonicalize parts of a tree as soon as they are complete, so that the parts that are
+    /// not canonical can be released early.
+    ///
+    /// Only use canonical values from the canonicalizer that will get the tree. Do not use a
+    /// [collision][CanonicalValue.Collision]: its value is only the colliding part.
+    ///
+    /// @param canonical Canonical value
+    record Canonical<MK, K extends HashKind<K>>(CanonicalValue<K> canonical) implements HashedTree<MK, K> {
+
+        public Canonical {
+            Objects.requireNonNull(canonical, "canonical");
+            if (canonical instanceof CanonicalValue.Collision<K>) {
+                throw new IllegalArgumentException("Not canonical: " + canonical);
+            }
+        }
+
+        @Override
+        public Hash<K> hash() {
+            return canonical.hash();
+        }
+
+        @Override
+        public Object unwrap() {
+            return canonical.value();
+        }
+    }
+
     /// Null value, which may occur in a list. Has the [null][HashKind#blank()] hash.
     record Null<MK, K extends HashKind<K>>(HashKind<K> kind)
         implements HashedTree<MK, K> {

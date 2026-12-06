@@ -6,6 +6,7 @@
 module uplift.json.mame.test {
     requires org.assertj.core;
     requires org.junit.jupiter.api;
+    requires uplift.edamame;
     requires uplift.hash;
     requires uplift.json;
     requires uplift.json.mame;

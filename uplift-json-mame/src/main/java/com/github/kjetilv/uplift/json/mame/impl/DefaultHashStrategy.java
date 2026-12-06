@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.mame;
+package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
 import com.github.kjetilv.uplift.edamame.HashedTree;

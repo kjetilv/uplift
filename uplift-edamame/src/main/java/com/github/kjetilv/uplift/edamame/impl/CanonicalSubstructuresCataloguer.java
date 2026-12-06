@@ -80,6 +80,7 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>>
                     : canonicalize(value, hash, leaves, t -> new CanonicalValue.Leaf<>(hash, t));
             }
             case HashedTree.Null<?, H>(var kind) -> CanonicalValue.Null.instanceFor(kind);
+            case HashedTree.Canonical<?, H>(var canonical) -> canonical;
         };
     }
 
@@ -116,6 +117,8 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>>
                 canonical instanceof List<?> known && known.size() == list.size() && sameElements(known, list);
             case HashedTree.Leaf<?, H>(_, var value) -> value.equals(canonical);
             case HashedTree.Null<?, H> _ -> canonical == null;
+            case HashedTree.Canonical<?, H>(var known) -> canonical == known.value() ||
+                                                         Objects.equals(canonical, known.value());
         };
     }
 
