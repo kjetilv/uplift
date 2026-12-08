@@ -9,5 +9,6 @@ module uplift.s3.test {
     requires uplift.kernel;
     requires uplift.s3;
 
-    opens com.github.kjetilv.uplift.s3.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.s3.test to
+            org.junit.platform.commons;
 }

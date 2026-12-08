@@ -1,19 +1,22 @@
 package com.github.kjetilv.uplift.lambda;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.FlogsContext;
 import com.github.kjetilv.uplift.util.Throwables;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
-
-import static java.util.Objects.requireNonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class LambdaLooper implements Runnable, AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(LambdaLooper.class);
+
+    /// Key of the AWS request ID in the [FlogsContext]
+    public static final String REQUEST_ID = "requestId";
 
     private final String name;
 
@@ -46,14 +49,13 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     private final AtomicReference<Throwable> lastException = new AtomicReference<>();
 
     LambdaLooper(
-        String name,
-        InvocationSource source,
-        LambdaHandler lambdaHandler,
-        ResponseResolver responseResolver,
-        InvocationSink sink,
-        ResultLog resultLog,
-        InstantSource time
-    ) {
+            String name,
+            InvocationSource source,
+            LambdaHandler lambdaHandler,
+            ResponseResolver responseResolver,
+            InvocationSink sink,
+            ResultLog resultLog,
+            InstantSource time) {
         this.name = requireNonNull(name, "name");
         this.source = requireNonNull(source, "source");
         this.lambdaHandler = requireNonNull(lambdaHandler, "handler");
@@ -68,12 +70,10 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     public void run() {
         log.info("{}: Loop started", name);
         Stream.generate(source::next)
-            .takeWhile(Optional::isPresent)
-            .flatMap(Optional::stream)
-            .map(future -> future
-                .thenCompose(this::run)
-                .whenComplete(this::handleOutcome))
-            .forEach(CompletableFuture::join);
+                .takeWhile(Optional::isPresent)
+                .flatMap(Optional::stream)
+                .map(future -> future.thenCompose(this::run).whenComplete(this::handleOutcome))
+                .forEach(CompletableFuture::join);
     }
 
     @Override
@@ -85,22 +85,15 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     /// handler, the response resolver and the sink run in the scope. Stages that the sink runs later, on other
     /// threads, do not get the request ID.
     private CompletableFuture<Invocation> run(Invocation invocation) {
-        return FlogsContext.where(REQUEST_ID, invocation.id())
-            .call(() -> process(invocation));
+        return FlogsContext.where(REQUEST_ID, invocation.id()).call(() -> process(invocation));
     }
 
     private CompletableFuture<Invocation> process(Invocation invocation) {
         var executed = executeLambda(invocation);
-        var prepared = executed.completed(
-            () ->
-                responseResolver.resolve(executed),
-            time
-        );
+        var prepared = executed.completed(() -> responseResolver.resolve(executed), time);
         var received = sink.receive(prepared);
         var marked = received.completedAt(time);
-        return marked
-            .whenComplete(this::updateStats)
-            .exceptionally(this::fatalInvocation);
+        return marked.whenComplete(this::updateStats).exceptionally(this::fatalInvocation);
     }
 
     private void handleOutcome(Invocation qr, Throwable e) {
@@ -113,12 +106,8 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
             }
             return;
         }
-        var combined = combine(
-            e,
-            qr.requestFailure() instanceof CompletionException ce
-                ? ce.getCause()
-                : qr.requestFailure()
-        );
+        var combined =
+                combine(e, qr.requestFailure() instanceof CompletionException ce ? ce.getCause() : qr.requestFailure());
         lastException.set(combined);
         if (connectOrTimeout(combined)) {
             log.warn("Connection failed, pausing {}ms: {}", WAIT_MS, combined.toString());
@@ -130,17 +119,10 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
 
     private Invocation executeLambda(Invocation invocation) {
         try {
-            return invocation.result(
-                () -> lambdaHandler.handle(invocation.payload()),
-                time
-            );
+            return invocation.result(() -> lambdaHandler.handle(invocation.payload()), time);
         } catch (Exception e) {
             try {
-                return invocation.result(
-                    LambdaResult::internalError,
-                    e,
-                    time
-                );
+                return invocation.result(LambdaResult::internalError, e, time);
             } finally {
                 initiatedFail.increment();
             }
@@ -174,20 +156,14 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     }
 
     private LongAdder counter(Invocation invocation, Throwable throwable) {
-        return resultLog.ok(invocation, throwable)
-            ? completedOk
-            : completedFail;
+        return resultLog.ok(invocation, throwable) ? completedOk : completedFail;
     }
-
-    /// Key of the AWS request ID in the [FlogsContext]
-    public static final String REQUEST_ID = "requestId";
 
     private static final long WAIT_MS = Duration.ofSeconds(1).toMillis();
 
     private static boolean connectOrTimeout(Throwable throwable) {
         return Stream.of(ConnectException.class, HttpConnectTimeoutException.class)
-            .anyMatch(type ->
-                Throwables.chain(throwable).anyMatch(type::isInstance));
+                .anyMatch(type -> Throwables.chain(throwable).anyMatch(type::isInstance));
     }
 
     private static Throwable combine(Throwable throwable, Throwable failure) {
@@ -200,11 +176,11 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
 
     @SuppressWarnings("MagicNumber")
     private static boolean shouldlog(Duration timeSinceLast, long count) {
-        return timeSinceLast.getSeconds() > 60 ||
-               count <= 5 ||
-               count % 5 == 0 && count <= 25 ||
-               count % 10 == 0 && count <= 100 ||
-               count % 25 == 0;
+        return timeSinceLast.getSeconds() > 60
+                || count <= 5
+                || count % 5 == 0 && count <= 25
+                || count % 10 == 0 && count <= 100
+                || count % 25 == 0;
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -220,18 +196,9 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     @Override
     public String toString() {
         var count = completedOk.longValue() + completedFail.longValue();
-        var duration = count > 0
-            ? Duration.ofMillis(this.duration.get().toMillis() / count)
-            : Duration.ZERO;
-        return "%s[%s@%s: init:%s ok:%s fail:%s avg:%s]".formatted(
-            name,
-            lambdaHandler,
-            startTime,
-            initiated,
-            completedOk,
-            completedFail,
-            duration
-        );
+        var duration = count > 0 ? Duration.ofMillis(this.duration.get().toMillis() / count) : Duration.ZERO;
+        return "%s[%s@%s: init:%s ok:%s fail:%s avg:%s]"
+                .formatted(name, lambdaHandler, startTime, initiated, completedOk, completedFail, duration);
     }
 
     public interface ResponseResolver {

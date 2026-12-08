@@ -6,15 +6,13 @@ final class Params {
 
     static Optional<String> param(String original, String pattern, String name) {
         return Optional.of(replace(unstarred(pattern), name))
-            .map(Pattern::compile)
-            .map(regex -> regex.matcher(original))
-            .filter(Matcher::matches)
-            .map(matcher ->
-                matcher.group(1));
+                .map(Pattern::compile)
+                .map(regex -> regex.matcher(original))
+                .filter(Matcher::matches)
+                .map(matcher -> matcher.group(1));
     }
 
-    private Params() {
-    }
+    private Params() {}
 
     private static final String PATTERN = "([\\w\\-]*)";
 

@@ -1,14 +1,14 @@
 package com.github.kjetilv.uplift.lambda;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Throwables;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import static java.util.Objects.requireNonNull;
 
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Throwables;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-
-import static java.util.Objects.requireNonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 final class HttpInvocationSource implements InvocationSource {
 
@@ -31,11 +31,10 @@ final class HttpInvocationSource implements InvocationSource {
     private final AtomicBoolean closed = new AtomicBoolean();
 
     HttpInvocationSource(
-        Function<HttpRequest, CompletableFuture<HttpResponse<InputStream>>> fetch,
-        URI endpoint,
-        Duration timeout,
-        InstantSource time
-    ) {
+            Function<HttpRequest, CompletableFuture<HttpResponse<InputStream>>> fetch,
+            URI endpoint,
+            Duration timeout,
+            InstantSource time) {
         this.fetch = requireNonNull(fetch, "fetch");
         this.endpoint = requireNonNull(endpoint, "api");
         this.time = () -> {
@@ -71,13 +70,10 @@ final class HttpInvocationSource implements InvocationSource {
         if (closed.get()) {
             return Optional.empty();
         }
-        var exceptionally =
-            fetch.apply(request)
+        var exceptionally = fetch.apply(request)
                 .thenApply(this::resetDisconnected)
-                .thenApply(res ->
-                    invocationId(res)
-                        .map(id ->
-                            toInvocation(id, toPayload(res)))
+                .thenApply(res -> invocationId(res)
+                        .map(id -> toInvocation(id, toPayload(res)))
                         .orElseGet(this::failedInvocation))
                 .exceptionally(this::failedInvocation);
 
@@ -94,15 +90,12 @@ final class HttpInvocationSource implements InvocationSource {
 
     private Invocation failedInvocation(Throwable throwable) {
         var closedExceptions = Throwables.chain(throwable)
-            .filter(e ->
-                e instanceof ConnectException || e instanceof ClosedChannelException)
-            .toList();
+                .filter(e -> e instanceof ConnectException || e instanceof ClosedChannelException)
+                .toList();
         if (closedExceptions.isEmpty()) {
             log.warn("Failed to fetch {}", request, throwable);
         } else {
-            var printed = closedExceptions.stream()
-                .map(Throwable::toString)
-                .collect(Collectors.joining(", "));
+            var printed = closedExceptions.stream().map(Throwable::toString).collect(Collectors.joining(", "));
             log.warn("Failed to fetch {}, connection closed: {}", request, printed);
         }
 
@@ -132,18 +125,16 @@ final class HttpInvocationSource implements InvocationSource {
     }
 
     private static Optional<String> invocationId(HttpResponse<? extends InputStream> pollResponse) {
-        return pollResponse.headers().allValues("Lambda-Runtime-Aws-Request-Id")
-            .stream()
-            .filter(Objects::nonNull)
-            .filter(value -> !value.isBlank())
-            .findFirst();
+        return pollResponse.headers().allValues("Lambda-Runtime-Aws-Request-Id").stream()
+                .filter(Objects::nonNull)
+                .filter(value -> !value.isBlank())
+                .findFirst();
     }
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[@" + endpoint +
-               " requests:" + requestsMade +
-               (requestsFailed.longValue() > 0 ? " (" + requestsFailed + " failed)" : "") +
-               "]";
+        return getClass().getSimpleName() + "[@" + endpoint + " requests:"
+                + requestsMade + (requestsFailed.longValue() > 0 ? " (" + requestsFailed + " failed)" : "")
+                + "]";
     }
 }

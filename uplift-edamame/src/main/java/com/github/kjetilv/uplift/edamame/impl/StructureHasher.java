@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
+import static com.github.kjetilv.uplift.edamame.impl.Tag.LIST;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.MAP;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.edamame.StructureHashes;
@@ -8,9 +12,6 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Bytes;
-
-import static com.github.kjetilv.uplift.edamame.impl.Tag.LIST;
-import static com.github.kjetilv.uplift.edamame.impl.Tag.MAP;
 
 /// Hashes maps and lists from the hashes of their parts. Use via [StructureHashes].
 public final class StructureHasher {
@@ -26,23 +27,19 @@ public final class StructureHasher {
     /// @param keyHandler Provides key bytes
     /// @return Hash of the map
     public static <K, H extends HashKind<H>> Hash<H> hashMap(
-        HashBuilder<Bytes, H> builder,
-        Map<K, ? extends HashedTree<K, H>> map,
-        KeyHandler<K> keyHandler
-    ) {
+            HashBuilder<Bytes, H> builder, Map<K, ? extends HashedTree<K, H>> map, KeyHandler<K> keyHandler) {
         var hb = MAP.tag(builder);
         HashBuilder<Hash<H>, H> hashHb = hb.map(Hash::toBytes);
         hb.hash(Bytes.intBytes(map.size()));
-        map.entrySet()
-            .stream()
-            .map(entry ->
-                new HashedEntry<>(keyHandler.bytes(entry.getKey()), entry.getValue().hash()))
-            .sorted(HashedEntry.order())
-            .forEachOrdered(entry -> {
-                hb.hash(Bytes.intBytes(entry.keyBytes().length()));
-                hb.hash(entry.keyBytes());
-                hashHb.hash(entry.valueHash());
-            });
+        map.entrySet().stream()
+                .map(entry -> new HashedEntry<>(
+                        keyHandler.bytes(entry.getKey()), entry.getValue().hash()))
+                .sorted(HashedEntry.order())
+                .forEachOrdered(entry -> {
+                    hb.hash(Bytes.intBytes(entry.keyBytes().length()));
+                    hb.hash(entry.keyBytes());
+                    hashHb.hash(entry.valueHash());
+                });
         return hb.build();
     }
 
@@ -52,9 +49,7 @@ public final class StructureHasher {
     /// @param list    List of hashed trees
     /// @return Hash of the list
     public static <H extends HashKind<H>> Hash<H> hashList(
-        HashBuilder<Bytes, H> builder,
-        List<? extends HashedTree<?, H>> list
-    ) {
+            HashBuilder<Bytes, H> builder, List<? extends HashedTree<?, H>> list) {
         var hb = LIST.tag(builder);
         HashBuilder<Hash<H>, H> hashHb = hb.map(Hash::toBytes);
         hb.hash(Bytes.intBytes(list.size()));
@@ -62,8 +57,7 @@ public final class StructureHasher {
         return hb.build();
     }
 
-    private StructureHasher() {
-    }
+    private StructureHasher() {}
 
     /// Map entry as hashed: key bytes and value hash.
     private record HashedEntry<H extends HashKind<H>>(Bytes keyBytes, Hash<H> valueHash) {
@@ -77,10 +71,16 @@ public final class StructureHasher {
 
         private static final Comparator<HashedEntry<?>> ORDER = (one, other) -> {
             var keyOrder = Arrays.compareUnsigned(
-                one.keyBytes().bytes(), one.keyBytes().offset(), one.keyBytes().offset() + one.keyBytes().length(),
-                other.keyBytes().bytes(), other.keyBytes().offset(), other.keyBytes().offset() + other.keyBytes().length()
-            );
-            return keyOrder != 0 ? keyOrder : Arrays.compareUnsigned(one.valueHash().bytes(), other.valueHash().bytes());
+                    one.keyBytes().bytes(),
+                    one.keyBytes().offset(),
+                    one.keyBytes().offset() + one.keyBytes().length(),
+                    other.keyBytes().bytes(),
+                    other.keyBytes().offset(),
+                    other.keyBytes().offset() + other.keyBytes().length());
+            return keyOrder != 0
+                    ? keyOrder
+                    : Arrays.compareUnsigned(
+                            one.valueHash().bytes(), other.valueHash().bytes());
         };
     }
 }

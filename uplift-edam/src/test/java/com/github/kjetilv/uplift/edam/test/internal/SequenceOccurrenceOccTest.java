@@ -1,15 +1,14 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
-import com.github.kjetilv.uplift.edam.patterns.HashPattern;
-import com.github.kjetilv.uplift.edam.patterns.Occurrence;
-import com.github.kjetilv.uplift.edam.patterns.PatternOccurrence;
-import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.github.kjetilv.uplift.edam.patterns.HashPattern;
+import com.github.kjetilv.uplift.edam.patterns.Occurrence;
+import com.github.kjetilv.uplift.edam.patterns.PatternOccurrence;
+import java.time.Instant;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("OptionalGetWithoutIsPresent")
 class SequenceOccurrenceOccTest {
@@ -39,8 +38,8 @@ class SequenceOccurrenceOccTest {
         assertFalse(occ2.matchesNext(h3));
 
         var done = occ2.matchingOccurrence(to2)
-            .flatMap(o ->
-                o.matchingOccurrence(to3)).get();
+                .flatMap(o -> o.matchingOccurrence(to3))
+                .get();
 
         assertTrue(done.match());
     }

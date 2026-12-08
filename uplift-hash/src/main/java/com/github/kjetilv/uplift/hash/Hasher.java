@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.hash;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
+
+import module java.base;
 
 public class Hasher {
 
@@ -12,11 +12,9 @@ public class Hasher {
             hashTo(builder, System.in);
         } else {
             Arrays.stream(args)
-                .map(path ->
-                    path.replace("~", System.getProperty("user.home")))
-                .map(Hasher::toInputStream)
-                .forEach(in ->
-                    hashTo(builder, in));
+                    .map(path -> path.replace("~", System.getProperty("user.home")))
+                    .map(Hasher::toInputStream)
+                    .forEach(in -> hashTo(builder, in));
         }
         IO.println(builder.build().digest());
     }

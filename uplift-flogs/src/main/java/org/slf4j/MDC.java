@@ -1,6 +1,7 @@
 package org.slf4j;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.FlogsContext;
 import com.github.kjetilv.uplift.flogs.internal.IgnoredContextChanges;
 import org.slf4j.spi.MDCAdapter;
@@ -56,8 +57,7 @@ public final class MDC {
         return Adapter.INSTANCE;
     }
 
-    private MDC() {
-    }
+    private MDC() {}
 
     private static final MDCCloseable NO_OP_CLOSEABLE = new MDCCloseable();
 
@@ -67,16 +67,13 @@ public final class MDC {
 
     public static final class MDCCloseable implements Closeable {
 
-        private MDCCloseable() {
-        }
+        private MDCCloseable() {}
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 
     private enum Adapter implements MDCAdapter {
-
         INSTANCE;
 
         @Override

@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.hash;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Bytes;
-
 import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
 import static com.github.kjetilv.uplift.hash.StrUtils.*;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Bytes;
 
 /// A hash, of a certain [kind][HashKind].  Can be created with [128 bits][K128#of(long, long)] or
 /// [256 bits][K256#of(long, long, long, long)].
@@ -64,9 +65,7 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
     }
 
     static <H extends HashKind<H>> String toShortHashString(List<Hash<H>> hashes) {
-        return hashes.stream()
-            .map(Hash::toShortString)
-            .collect(Collectors.joining("—"));
+        return hashes.stream().map(Hash::toShortString).collect(Collectors.joining("—"));
     }
 
     /// @return Unique string representation
@@ -121,7 +120,8 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
             throw new IllegalArgumentException(this + ": Invalid length: " + length + ", should be >= 2");
         }
         if (length > kind().digestLength() + 2) {
-            throw new IllegalArgumentException(this + ": Invalid length: " + length + ", should <= " + kind().digestLength() + 2);
+            throw new IllegalArgumentException(
+                    this + ": Invalid length: " + length + ", should <= " + kind().digestLength() + 2);
         }
         return par(digest().substring(0, length - 2));
     }

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaClientSettings;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
@@ -11,11 +12,8 @@ import com.github.kjetilv.uplift.util.Virtuals;
 @SuppressWarnings("unused")
 public class LambdaHarness implements AutoCloseable {
 
-    public static final CorsSettings CORS_DEFAULTS = new CorsSettings(
-        List.of("*"),
-        List.of("GET"),
-        Collections.emptyList()
-    );
+    public static final CorsSettings CORS_DEFAULTS =
+            new CorsSettings(List.of("*"), List.of("GET"), Collections.emptyList());
 
     private final String name;
 
@@ -30,65 +28,35 @@ public class LambdaHarness implements AutoCloseable {
     private final ExecutorService executor;
 
     public LambdaHarness(String name, LambdaHandler lambdaHandler) {
-        this(
-            name,
-            lambdaHandler,
-            null,
-            null,
-            null,
-            null
-        );
+        this(name, lambdaHandler, null, null, null, null);
     }
 
-    public LambdaHarness(
-        String name,
-        LambdaHandler lambdaHandler,
-        CorsSettings cors,
-        InstantSource time
-    ) {
-        this(
-            name,
-            lambdaHandler,
-            null,
-            null,
-            cors,
-            time
-        );
+    public LambdaHarness(String name, LambdaHandler lambdaHandler, CorsSettings cors, InstantSource time) {
+        this(name, lambdaHandler, null, null, cors, time);
     }
 
     @SuppressWarnings("resource")
     private LambdaHarness(
-        String name,
-        LambdaHandler lambdaHandler,
-        FlambdaSettings flambdaSettings,
-        LambdaClientSettings lambdaClientSettings,
-        CorsSettings corsSettings,
-        InstantSource time
-    ) {
+            String name,
+            LambdaHandler lambdaHandler,
+            FlambdaSettings flambdaSettings,
+            LambdaClientSettings lambdaClientSettings,
+            CorsSettings corsSettings,
+            InstantSource time) {
         this.name = Objects.requireNonNull(name, "name");
         this.handler = Objects.requireNonNull(lambdaHandler, "lambdaHandler");
 
-        var settings = flambdaSettings != null ? flambdaSettings
-            : new FlambdaSettings(
-                name,
-                _64K,
-                SHORT_Q,
-                corsSettings != null ? corsSettings
-                    : CORS_DEFAULTS,
-                resolve(time)
-            );
+        var settings = flambdaSettings != null
+                ? flambdaSettings
+                : new FlambdaSettings(
+                        name, _64K, SHORT_Q, corsSettings != null ? corsSettings : CORS_DEFAULTS, resolve(time));
 
         var clientSettings = lambdaClientSettings != null
-            ? lambdaClientSettings.time(resolve(time))
-            : new LambdaClientSettings(new EmptyEnv(), resolve(time));
+                ? lambdaClientSettings.time(resolve(time))
+                : new LambdaClientSettings(new EmptyEnv(), resolve(time));
 
         this.flambda = new Flambda(settings);
-        var managed = Lambda.managed(
-            name,
-            this.flambda.lambdaUri(),
-            clientSettings,
-            handler
-        );
+        var managed = Lambda.managed(name, this.flambda.lambdaUri(), clientSettings, handler);
 
         this.looper = managed.looper(name);
         this.executor = Virtuals.executor(name);
@@ -119,8 +87,8 @@ public class LambdaHarness implements AutoCloseable {
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" +
-               name + "/" + handler + " @ " +
-               flambda.apiUri() + " -> λ" + flambda.lambdaUri().getPort() + "]";
+        return getClass().getSimpleName() + "[" + name
+                + "/" + handler + " @ " + flambda.apiUri()
+                + " -> λ" + flambda.lambdaUri().getPort() + "]";
     }
 }

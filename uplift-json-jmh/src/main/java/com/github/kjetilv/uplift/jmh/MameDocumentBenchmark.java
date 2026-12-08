@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
@@ -37,11 +38,11 @@ public class MameDocumentBenchmark {
         };
     }
 
+    private static final int LINES = 10_000;
+
     private static Object parse(com.github.kjetilv.uplift.json.JsonSession session, InputStream in) {
         var reference = new AtomicReference<>();
         Json.instance().parse(in, session.callbacks(reference::set));
         return reference.get();
     }
-
-    private static final int LINES = 10_000;
 }

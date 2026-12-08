@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 

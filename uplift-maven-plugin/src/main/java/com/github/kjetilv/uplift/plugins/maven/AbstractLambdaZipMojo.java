@@ -1,13 +1,12 @@
 package com.github.kjetilv.uplift.plugins.maven;
 
 import com.github.kjetilv.uplift.plugins.core.FileIO;
-import org.apache.maven.artifact.Artifact;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugins.annotations.Parameter;
-
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
+import org.apache.maven.artifact.Artifact;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.Parameter;
 
 /// Base for the goals that need the lambda zips staged where the container can see them.
 ///
@@ -33,35 +32,27 @@ public abstract class AbstractLambdaZipMojo extends AbstractCdkMojo {
             return;
         }
         List<Artifact> zips = project.getArtifacts().stream()
-            .filter(artifact -> "zip".equals(artifact.getType()))
-            .filter(artifact -> artifact.getFile() != null)
-            .toList();
+                .filter(artifact -> "zip".equals(artifact.getType()))
+                .filter(artifact -> artifact.getFile() != null)
+                .toList();
         if (zips.isEmpty()) {
-            throw new MojoExecutionException(
-                "No zips configured, and no dependencies of type zip. Declare the lambda "
-                + "modules with <type>zip</type>, or set uplift.lambdaZips.");
+            throw new MojoExecutionException("No zips configured, and no dependencies of type zip. Declare the lambda "
+                    + "modules with <type>zip</type>, or set uplift.lambdaZips.");
         }
-        zips.forEach(artifact ->
-            FileIO.copyTo(
-                artifact.getFile().toPath(),
-                upliftDir(),
-                artifact.getArtifactId() + ".zip"
-            ));
+        zips.forEach(
+                artifact -> FileIO.copyTo(artifact.getFile().toPath(), upliftDir(), artifact.getArtifactId() + ".zip"));
     }
 
     /// The staged zips, by the names they were given above.
     protected final List<Path> stagedZips() {
         if (lambdaZips == null || lambdaZips.isEmpty()) {
-            return project.getArtifacts()
-                .stream()
-                .filter(artifact -> "zip".equals(artifact.getType()))
-                .map(artifact ->
-                    upliftDir().resolve(artifact.getArtifactId() + ".zip"))
-                .toList();
+            return project.getArtifacts().stream()
+                    .filter(artifact -> "zip".equals(artifact.getType()))
+                    .map(artifact -> upliftDir().resolve(artifact.getArtifactId() + ".zip"))
+                    .toList();
         }
         return lambdaZips.stream()
-            .map(zip ->
-                upliftDir().resolve(zip.toPath().getFileName()))
-            .toList();
+                .map(zip -> upliftDir().resolve(zip.toPath().getFileName()))
+                .toList();
     }
 }

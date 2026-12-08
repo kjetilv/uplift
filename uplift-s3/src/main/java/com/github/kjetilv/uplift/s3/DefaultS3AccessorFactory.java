@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.s3;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.Env;
 
 final class DefaultS3AccessorFactory implements S3AccessorFactory {
@@ -20,11 +21,8 @@ final class DefaultS3AccessorFactory implements S3AccessorFactory {
     public S3Accessor create() {
         synchronized (createLock) {
             return s3Accessor != null
-                ? s3Accessor
-                : (s3Accessor = S3Accessor.fromEnvironment(
-                    env,
-                    Executors.newVirtualThreadPerTaskExecutor()
-                ));
+                    ? s3Accessor
+                    : (s3Accessor = S3Accessor.fromEnvironment(env, Executors.newVirtualThreadPerTaskExecutor()));
         }
     }
 }

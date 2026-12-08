@@ -1,17 +1,17 @@
 package com.github.kjetilv.uplift.fq.paths.ffm;
 
+import static com.github.kjetilv.uplift.util.SafeFiles.sizeOf;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.AccessProvider;
 import com.github.kjetilv.uplift.fq.io.ChannelIO;
 import com.github.kjetilv.uplift.fq.paths.Reader;
 import com.github.kjetilv.uplift.fq.paths.Writer;
 import jdk.incubator.vector.VectorSpecies;
 
-import static com.github.kjetilv.uplift.util.SafeFiles.sizeOf;
-import static java.util.Objects.requireNonNull;
-
-public final class ChannelAccessProvider<T>
-    implements AccessProvider<Path, T> {
+public final class ChannelAccessProvider<T> implements AccessProvider<Path, T> {
 
     private final Supplier<Arena> arena;
 
@@ -24,12 +24,11 @@ public final class ChannelAccessProvider<T>
     private final Supplier<ByteBuffer> linebreak;
 
     public ChannelAccessProvider(
-        Supplier<Arena> arena,
-        byte separator,
-        Function<MemorySegment, T> fromMemorySegment,
-        Function<T, ByteBuffer> toByteBuffer,
-        Supplier<ByteBuffer> linebreak
-    ) {
+            Supplier<Arena> arena,
+            byte separator,
+            Function<MemorySegment, T> fromMemorySegment,
+            Function<T, ByteBuffer> toByteBuffer,
+            Supplier<ByteBuffer> linebreak) {
         this.arena = arena == null ? Arena::ofAuto : arena;
         this.separator = separator > 0 ? (byte) '\n' : separator;
         this.fromMemorySegment = requireNonNull(fromMemorySegment, "fromMemorySegment");
@@ -42,27 +41,17 @@ public final class ChannelAccessProvider<T>
         var size = sizeOf(source);
         if (size < LENGTH) {
             throw new IllegalStateException(
-                "File too small, must be at least " + LENGTH + " bytes: " + source + " (" + size + " bytes)");
+                    "File too small, must be at least " + LENGTH + " bytes: " + source + " (" + size + " bytes)");
         }
-        return new ChannelReader<>(
-            ChannelIO.randomAccessFile(source),
-            separator,
-            arena.get(),
-            fromMemorySegment
-        );
+        return new ChannelReader<>(ChannelIO.randomAccessFile(source), separator, arena.get(), fromMemorySegment);
     }
 
     @Override
     public Writer<T> writer(Path source) {
-        return new ChannelWriter<>(
-            ChannelIO.randomAccessFile(source, true),
-            toByteBuffer,
-            linebreak
-        );
+        return new ChannelWriter<>(ChannelIO.randomAccessFile(source, true), toByteBuffer, linebreak);
     }
 
-    private static final VectorSpecies<Byte> SPECIES =
-        VectorSpecies.ofPreferred(byte.class);
+    private static final VectorSpecies<Byte> SPECIES = VectorSpecies.ofPreferred(byte.class);
 
     private static final int LENGTH = SPECIES.length();
 

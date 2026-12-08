@@ -1,35 +1,31 @@
 package com.github.kjetilv.uplift.s3;
 
+import static java.net.http.HttpClient.Version.HTTP_1_1;
+
 import module java.base;
 import module java.net.http;
+
 import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.kernel.EnvLookup;
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import com.github.kjetilv.uplift.kernel.io.Range;
 
-import static java.net.http.HttpClient.Version.HTTP_1_1;
-
 @SuppressWarnings("unused")
 public interface S3Accessor {
 
     static S3Accessor fromEnvironment(Env env, Executor executor) {
-        var client = HttpClient.newBuilder()
-            .executor(executor)
-            .version(HTTP_1_1)
-            .build();
+        var client =
+                HttpClient.newBuilder().executor(executor).version(HTTP_1_1).build();
         return new DefaultS3Accessor(
-            env,
-            client,
-            Optional.ofNullable(
-                EnvLookup.get("taninim.bucket", "TANINIM_BUCKET")
-            ).orElse("taninim-water"),
-            null
-        );
+                env,
+                client,
+                Optional.ofNullable(EnvLookup.get("taninim.bucket", "TANINIM_BUCKET"))
+                        .orElse("taninim-water"),
+                null);
     }
 
     default Stream<String> list(String prefix) {
-        return listInfos(prefix).stream()
-            .map(RemoteInfo::key);
+        return listInfos(prefix).stream().map(RemoteInfo::key);
     }
 
     default Collection<RemoteInfo> listInfos(String prefix) {
@@ -41,12 +37,9 @@ public interface S3Accessor {
     }
 
     default Map<String, Long> remoteSizes(String prefix) {
-        return remoteInfos(prefix).entrySet()
-            .stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> entry.getValue().size()
-            ));
+        return remoteInfos(prefix).entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, entry -> entry.getValue().size()));
     }
 
     default OptionalLong remoteSize(String name) {
@@ -54,8 +47,7 @@ public interface S3Accessor {
     }
 
     default Optional<RemoteInfo> remoteInfo(String name) {
-        return Optional.ofNullable(remoteInfos(name))
-            .map(remoteInfos -> remoteInfos.get(name));
+        return Optional.ofNullable(remoteInfos(name)).map(remoteInfos -> remoteInfos.get(name));
     }
 
     default Optional<Instant> lastModifiedRemote(String name) {
@@ -92,7 +84,7 @@ public interface S3Accessor {
         var bytes = BytesIO.readInputStream(inputStream);
         if (length >= 0 && bytes.length != length) {
             throw new IllegalArgumentException(
-                "Expected " + length + " bytes for " + remoteName + ", got " + bytes.length);
+                    "Expected " + length + " bytes for " + remoteName + ", got " + bytes.length);
         }
         put(remoteName, bytes);
     }
@@ -111,11 +103,7 @@ public interface S3Accessor {
 
     void remove(Collection<String> objects);
 
-    record RemoteInfo(
-        String key,
-        Instant lastModified,
-        long size
-    ) {
+    record RemoteInfo(String key, Instant lastModified, long size) {
 
         @Override
         public String toString() {

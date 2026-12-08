@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
@@ -15,12 +16,11 @@ final class ListClimber<H extends HashKind<H>> extends StructureClimber<H> {
     private final List<HashedTree<String, H>> list = new ArrayList<>();
 
     ListClimber(
-        HashStrategy<H> hashStrategy,
-        Canonicalizer<String, H> canonicalizer,
-        KeyHandler<String> keyHandler,
-        Callbacks parent,
-        Consumer<HashedTree<String, H>> onDone
-    ) {
+            HashStrategy<H> hashStrategy,
+            Canonicalizer<String, H> canonicalizer,
+            KeyHandler<String> keyHandler,
+            Callbacks parent,
+            Consumer<HashedTree<String, H>> onDone) {
         super(hashStrategy, canonicalizer, keyHandler, onDone, parent);
     }
 

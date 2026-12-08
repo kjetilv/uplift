@@ -10,9 +10,9 @@ public final class HttpReqException extends RuntimeException {
     /// @return The first [HttpReqException] in the cause chain, if any
     public static Optional<HttpReqException> find(Throwable throwable) {
         return Stream.iterate(throwable, Objects::nonNull, Throwable::getCause)
-            .filter(HttpReqException.class::isInstance)
-            .map(HttpReqException.class::cast)
-            .findFirst();
+                .filter(HttpReqException.class::isInstance)
+                .map(HttpReqException.class::cast)
+                .findFirst();
     }
 
     static HttpReqException badRequest(String message) {

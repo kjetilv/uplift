@@ -27,8 +27,7 @@ public final class Hashes {
         return Base64.getEncoder().encodeToString(digest);
     }
 
-    private Hashes() {
-    }
+    private Hashes() {}
 
     private static final ThreadLocal<MessageDigest> MD5 = ThreadLocal.withInitial(() -> {
         try {

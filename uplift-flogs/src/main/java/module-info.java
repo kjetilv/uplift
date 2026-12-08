@@ -18,5 +18,6 @@ module uplift.flogs {
     // For the floggers
     exports com.github.kjetilv.uplift.flogs;
 
-    provides java.lang.System.LoggerFinder with com.github.kjetilv.uplift.flogs.FloggerFinder;
+    provides java.lang.System.LoggerFinder with
+            com.github.kjetilv.uplift.flogs.FloggerFinder;
 }

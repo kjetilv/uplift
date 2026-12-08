@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.fq.paths.Writer;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.ReadException;
-
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
@@ -18,10 +17,9 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 public class JsonAccessProvider implements AccessProvider<Path, Map<String, Object>> {
+    private final Supplier<Arena> arena;
 
     private final Json json;
-
-    private final Supplier<Arena> arena;
 
     private final byte[] ln;
 
@@ -37,13 +35,13 @@ public class JsonAccessProvider implements AccessProvider<Path, Map<String, Obje
             MemorySegment result;
             var arena1 = arena.get();
             try {
-                result = randomAccessFile.getChannel()
-                    .map(
-                        FileChannel.MapMode.READ_ONLY,
-                        0,
-                        randomAccessFile.length(),
-                        arena1 == null ? Arena.ofAuto() : arena1
-                    );
+                result = randomAccessFile
+                        .getChannel()
+                        .map(
+                                FileChannel.MapMode.READ_ONLY,
+                                0,
+                                randomAccessFile.length(),
+                                arena1 == null ? Arena.ofAuto() : arena1);
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to map " + randomAccessFile, e);
             }
@@ -52,17 +50,17 @@ public class JsonAccessProvider implements AccessProvider<Path, Map<String, Obje
             return new Reader<>() {
 
                 @Override
+                public void close() {
+                    ChannelIO.close(randomAccessFile, source);
+                }
+
+                @Override
                 public Map<String, Object> read() {
                     try {
                         return json.map(bytesSource);
                     } catch (ReadException e) {
                         return null;
                     }
-                }
-
-                @Override
-                public void close() {
-                    ChannelIO.close(randomAccessFile, source);
                 }
             };
         } catch (Exception e) {
@@ -78,15 +76,15 @@ public class JsonAccessProvider implements AccessProvider<Path, Map<String, Obje
         return new Writer<>() {
 
             @Override
+            public void close() {
+                ChannelIO.close(randomAccessFile, source);
+            }
+
+            @Override
             public Writer<Map<String, Object>> write(Map<String, Object> line) {
                 json.write(line, channel);
                 ln(channel, source);
                 return this;
-            }
-
-            @Override
-            public void close() {
-                ChannelIO.close(randomAccessFile, source);
             }
         };
     }
@@ -102,5 +100,4 @@ public class JsonAccessProvider implements AccessProvider<Path, Map<String, Obje
             }
         }
     }
-
 }

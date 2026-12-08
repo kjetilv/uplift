@@ -9,8 +9,12 @@ module uplift.edam.test {
     requires uplift.hash;
     requires uplift.flogs;
 
-    opens com.github.kjetilv.uplift.edam.test to org.junit.platform.commons;
-    opens com.github.kjetilv.uplift.edam.test.internal to org.junit.platform.commons;
-    opens com.github.kjetilv.uplift.edam.test.patterns to org.junit.platform.commons;
-    opens com.github.kjetilv.uplift.edam.test.ex to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.edam.test to
+            org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.edam.test.internal to
+            org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.edam.test.patterns to
+            org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.edam.test.ex to
+            org.junit.platform.commons;
 }

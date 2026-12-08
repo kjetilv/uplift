@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,9 +17,6 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Execution(ExecutionMode.CONCURRENT)
 public class CompilerTestCase {
@@ -43,18 +44,13 @@ public class CompilerTestCase {
     /// @param java Java code
     /// @param jsons JSON expressions that should survive parsing, writing, and parsing back
     protected void verifyRoundTrip(String java, String... jsons) {
-        for (var source : List.of(
-            withImports(java),
-            addPackage(withImports(java))
-        )) {
+        for (var source : List.of(withImports(java), addPackage(withImports(java)))) {
             session = compilerSession(source);
             assertThat(session.compilationFailed())
-                .describedAs(
-                    "%sackaged version: Compilation failed:\n%s",
-                    source.startsWith("package") ? "P" : "Unp",
-                    session.compileError()
-                )
-                .isFalse();
+                    .describedAs(
+                            "%sackaged version: Compilation failed:\n%s",
+                            source.startsWith("package") ? "P" : "Unp", session.compileError())
+                    .isFalse();
             for (var json : jsons) {
                 session.readAndVerify(json);
             }
@@ -68,18 +64,15 @@ public class CompilerTestCase {
     /// @param json     JSON to read
     /// @param expected JSON with the values expected to be written
     protected void verifyWritten(String java, String json, String expected) {
-        for (var source : List.of(
-            withImports(java),
-            addPackage(withImports(java))
-        )) {
+        for (var source : List.of(withImports(java), addPackage(withImports(java)))) {
             session = compilerSession(source);
             assertThat(session.compilationFailed())
-                .describedAs("Compilation failed:\n%s", session.compileError())
-                .isFalse();
+                    .describedAs("Compilation failed:\n%s", session.compileError())
+                    .isFalse();
             var written = session.write(session.read(json));
             assertThat(Json.instance().read(written))
-                .describedAs("Written from %s: %s", json, written)
-                .isEqualTo(Json.instance().read(expected));
+                    .describedAs("Written from %s: %s", json, written)
+                    .isEqualTo(Json.instance().read(expected));
         }
     }
 
@@ -89,19 +82,16 @@ public class CompilerTestCase {
     /// @param java  Java code
     /// @param jsons JSON expressions
     protected void verifyValuesKept(String java, String... jsons) {
-        for (var source : List.of(
-            withImports(java),
-            addPackage(withImports(java))
-        )) {
+        for (var source : List.of(withImports(java), addPackage(withImports(java)))) {
             session = compilerSession(source);
             assertThat(session.compilationFailed())
-                .describedAs("Compilation failed:\n%s", session.compileError())
-                .isFalse();
+                    .describedAs("Compilation failed:\n%s", session.compileError())
+                    .isFalse();
             for (var json : jsons) {
                 var written = session.write(session.read(json));
                 assertThat(Json.instance().read(written))
-                    .describedAs("Written from %s: %s", json, written)
-                    .isEqualTo(Json.instance().read(json));
+                        .describedAs("Written from %s: %s", json, written)
+                        .isEqualTo(Json.instance().read(json));
             }
         }
     }
@@ -114,16 +104,16 @@ public class CompilerTestCase {
     protected void verifyReadFails(String java, String json, String message) {
         session = compilerSession(withImports(java));
         assertThat(session.compilationFailed())
-            .describedAs("Compilation failed:\n%s", session.compileError())
-            .isFalse();
+                .describedAs("Compilation failed:\n%s", session.compileError())
+                .isFalse();
         assertThatThrownBy(() -> session.read(json))
-            .describedAs("Read from %s", json)
-            .satisfies(e -> assertThat(
-                Stream.iterate(e, Objects::nonNull, Throwable::getCause)
-                    .map(Throwable::getMessage)
-                    .filter(Objects::nonNull)
-                    .anyMatch(text -> text.contains(message))
-            ).describedAs("Cause chain of %s mentions %s", e, message).isTrue());
+                .describedAs("Read from %s", json)
+                .satisfies(e -> assertThat(Stream.iterate(e, Objects::nonNull, Throwable::getCause)
+                                .map(Throwable::getMessage)
+                                .filter(Objects::nonNull)
+                                .anyMatch(text -> text.contains(message)))
+                        .describedAs("Cause chain of %s mentions %s", e, message)
+                        .isTrue());
     }
 
     /// Verify that two JSON expressions are read to equal objects.
@@ -132,17 +122,12 @@ public class CompilerTestCase {
     /// @param json JSON expression
     /// @param expectedJson JSON expression that should read to the same object
     protected void verifyReadsAs(String java, String json, String expectedJson) {
-        for (var source : List.of(
-            withImports(java),
-            addPackage(withImports(java))
-        )) {
+        for (var source : List.of(withImports(java), addPackage(withImports(java)))) {
             session = compilerSession(source);
             assertThat(session.compilationFailed())
-                .describedAs("Compilation failed:\n%s", session.compileError())
-                .isFalse();
-            assertThat(session.read(json))
-                .describedAs("Read from %s", json)
-                .isEqualTo(session.read(expectedJson));
+                    .describedAs("Compilation failed:\n%s", session.compileError())
+                    .isFalse();
+            assertThat(session.read(json)).describedAs("Read from %s", json).isEqualTo(session.read(expectedJson));
         }
     }
 
@@ -153,14 +138,14 @@ public class CompilerTestCase {
     protected void verifyCompilationFails(String java, String expectedMessage) {
         session = compilerSession(withImports(java));
         assertThat(session.compilationFailed())
-            .describedAs("Compilation should fail")
-            .isTrue();
+                .describedAs("Compilation should fail")
+                .isTrue();
         assertThat(Stream.iterate(session.compileError(), Objects::nonNull, Throwable::getCause)
-            .map(Throwable::getMessage)
-            .filter(Objects::nonNull)
-            .anyMatch(message -> message.contains(expectedMessage)))
-            .describedAs("Compilation error should mention `%s`: %s", expectedMessage, session.compileError())
-            .isTrue();
+                        .map(Throwable::getMessage)
+                        .filter(Objects::nonNull)
+                        .anyMatch(message -> message.contains(expectedMessage)))
+                .describedAs("Compilation error should mention `%s`: %s", expectedMessage, session.compileError())
+                .isTrue();
         session = null;
     }
 
@@ -170,69 +155,69 @@ public class CompilerTestCase {
     }
 
     private String testName() {
-        return PARS.matcher(testInfo.getDisplayName())
-            .replaceAll("")
-            .toLowerCase(Locale.ROOT);
+        return PARS.matcher(testInfo.getDisplayName()).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
     private void afterExecutionCallback(ExtensionContext context) {
         var generatedFiles = Stream.ofNullable(session)
-            .map(Session::generatedFiles)
-            .flatMap(List::stream)
-            .sorted(Comparator.comparing(path -> {
-                try {
-                    return Files.getLastModifiedTime(path);
-                } catch (Exception e) {
-                    return FileTime.from(Instant.EPOCH);
-                }
-            }))
-            .toList();
+                .map(Session::generatedFiles)
+                .flatMap(List::stream)
+                .sorted(Comparator.comparing(path -> {
+                    try {
+                        return Files.getLastModifiedTime(path);
+                    } catch (Exception e) {
+                        return FileTime.from(Instant.EPOCH);
+                    }
+                }))
+                .toList();
         link();
         Optional.ofNullable(session)
-            .map(Session::compileError)
-            .or(context::getExecutionException)
-            .ifPresentOrElse(
-                compileError -> {
-                    log.error("Compilation failed", compileError);
-                    if (session == null) {
-                        log.warn("Session not created, aborting print phase");
-                        return;
-                    }
-                    log.info("Generated files failed: {}", session.generatedFilesDir().toUri());
-                    Stream.iterate(compileError, Objects::nonNull, Throwable::getCause)
-                        .forEach(cause -> {
-                            var top = Arrays.stream(cause.getStackTrace())
-                                .takeWhile(beforeCutoff(context))
-                                .toArray(StackTraceElement[]::new);
-                            cause.setStackTrace(top);
-                        });
-
-                    generatedFiles.stream()
-                        .filter(causes(compileError))
-                        .findFirst()
-                        .ifPresentOrElse(
-                            offendingFile -> {
-                                print(offendingFile);
-                                log.error("That didn't work!", compileError);
-                            },
-                            () -> {
-                                generatedFiles.forEach(this::print);
-                                log.error(
-                                    "That didn't work! Not sure where the error occurred, {} files generated",
-                                    generatedFiles.size(),
-                                    compileError
-                                );
+                .map(Session::compileError)
+                .or(context::getExecutionException)
+                .ifPresentOrElse(
+                        compileError -> {
+                            log.error("Compilation failed", compileError);
+                            if (session == null) {
+                                log.warn("Session not created, aborting print phase");
+                                return;
                             }
-                        );
-                    log.info("Generated files failed: {}", session.generatedFilesDir().toUri());
-                },
-                () -> {
-                    generatedFiles.forEach(this::print);
-                    if (PRINT_GENERATED) {
-                        log.info("That worked out nicely");
-                    }
-                }
-            );
+                            log.info(
+                                    "Generated files failed: {}",
+                                    session.generatedFilesDir().toUri());
+                            Stream.iterate(compileError, Objects::nonNull, Throwable::getCause)
+                                    .forEach(cause -> {
+                                        var top = Arrays.stream(cause.getStackTrace())
+                                                .takeWhile(beforeCutoff(context))
+                                                .toArray(StackTraceElement[]::new);
+                                        cause.setStackTrace(top);
+                                    });
+
+                            generatedFiles.stream()
+                                    .filter(causes(compileError))
+                                    .findFirst()
+                                    .ifPresentOrElse(
+                                            offendingFile -> {
+                                                print(offendingFile);
+                                                log.error("That didn't work!", compileError);
+                                            },
+                                            () -> {
+                                                generatedFiles.forEach(this::print);
+                                                log.error(
+                                                        "That didn't work! Not sure where the error occurred, {} files"
+                                                                + " generated",
+                                                        generatedFiles.size(),
+                                                        compileError);
+                                            });
+                            log.info(
+                                    "Generated files failed: {}",
+                                    session.generatedFilesDir().toUri());
+                        },
+                        () -> {
+                            generatedFiles.forEach(this::print);
+                            if (PRINT_GENERATED) {
+                                log.info("That worked out nicely");
+                            }
+                        });
         session = null;
         afterTestExecutionCallback = null;
     }
@@ -246,39 +231,27 @@ public class CompilerTestCase {
             var tempFiles = session.generatedDir();
             var localCopy = Path.of("build/generated/sources/annotationProcessor/java/main/");
             var localCopyPackage = session.packageDir()
-                .map(localCopy::resolve)
-                .map(CompilerTestCase::createDirs)
-                .orElse(localCopy);
-            var tempfilesPackage = session.packageDir()
-                .map(tempFiles::resolve).orElse(tempFiles);
-            try (
-                var files = Files.walk(localCopyPackage)
-                    .filter(Files::isRegularFile)
-            ) {
+                    .map(localCopy::resolve)
+                    .map(CompilerTestCase::createDirs)
+                    .orElse(localCopy);
+            var tempfilesPackage = session.packageDir().map(tempFiles::resolve).orElse(tempFiles);
+            try (var files = Files.walk(localCopyPackage).filter(Files::isRegularFile)) {
                 files.forEach(CompilerTestCase::rm);
             }
-            try (
-                var dirs = Files.walk(localCopyPackage)
-                    .filter(Files::isDirectory).sorted(LONGEST_FIRST)
-            ) {
+            try (var dirs =
+                    Files.walk(localCopyPackage).filter(Files::isDirectory).sorted(LONGEST_FIRST)) {
                 dirs.forEach(CompilerTestCase::rm);
             }
-            try (
-                var dirs = Files.walk(tempfilesPackage)
-                    .filter(Files::isDirectory)
-            ) {
+            try (var dirs = Files.walk(tempfilesPackage).filter(Files::isDirectory)) {
                 createDirs(tempfilesPackage, localCopyPackage, dirs);
             }
-            try (
-                var files = Files.walk(tempfilesPackage)
-                    .filter(Files::isRegularFile)
-            ) {
+            try (var files = Files.walk(tempfilesPackage).filter(Files::isRegularFile)) {
                 copyFiles(tempfilesPackage, localCopyPackage, files);
             }
             try (var dirs = Files.walk(localCopy)) {
                 dirs.filter(Files::isDirectory)
-                    .filter(CompilerTestCase::isEmpty)
-                    .forEach(CompilerTestCase::rm);
+                        .filter(CompilerTestCase::isEmpty)
+                        .forEach(CompilerTestCase::rm);
             }
         } catch (Exception e) {
             if (session.compileError() == null) {
@@ -307,30 +280,30 @@ public class CompilerTestCase {
 
     private static final Pattern PARS = Pattern.compile("\\(\\)");
 
-    private static final Comparator<Path> LONGEST_FIRST = Comparator.comparing(Path::getNameCount).reversed();
+    private static final Comparator<Path> LONGEST_FIRST =
+            Comparator.comparing(Path::getNameCount).reversed();
 
     private static final boolean PRINT_GENERATED = Boolean.getBoolean("print-generated");
 
     @SuppressWarnings({"EmptyClass"})
     private static String withImports(String java) {
-        //language=java
+        // language=java
         return """
-                   import module java.base;
-                   import module java.net.http;
-                   
-                   """ + "@" + JsonRecord.class.getName() +
-               """
-                   
-                   """ + java;
+            import module java.base;
+            import module java.net.http;
+
+            """ + "@" + JsonRecord.class.getName() + """
+
+            """ + java;
     }
 
     @SuppressWarnings("EmptyClass")
     private static String addPackage(String java) {
-        //language=java
+        // language=java
         return """
-                   package junker.barabas.TESTNAME;
-                   
-                   """ + java;
+            package junker.barabas.TESTNAME;
+
+            """ + java;
     }
 
     private static boolean isEmpty(Path dir) {
@@ -350,9 +323,7 @@ public class CompilerTestCase {
     }
 
     private static void createDirs(Path source, Path target, Stream<Path> paths) {
-        paths.map(source::relativize)
-            .map(target::resolve)
-            .forEach(CompilerTestCase::createDirs);
+        paths.map(source::relativize).map(target::resolve).forEach(CompilerTestCase::createDirs);
     }
 
     private static Path createDirs(Path path) {
@@ -376,24 +347,22 @@ public class CompilerTestCase {
 
     private static Predicate<StackTraceElement> beforeCutoff(ExtensionContext context) {
         return context.getTestMethod()
-            .map(method ->
-                method.getDeclaringClass().getName() + "." + method.getName())
-            .map(cutoff -> {
-                var cutoffSeen = new AtomicBoolean();
-                return (Predicate<StackTraceElement>) stackTraceElement -> {
-                    if (cutoffSeen.get()) {
-                        return false;
-                    }
-                    cutoffSeen.set(stackTraceElement.toString().contains(cutoff));
-                    return true;
-                };
-            })
-            .orElse(_ -> true);
+                .map(method -> method.getDeclaringClass().getName() + "." + method.getName())
+                .map(cutoff -> {
+                    var cutoffSeen = new AtomicBoolean();
+                    return (Predicate<StackTraceElement>) stackTraceElement -> {
+                        if (cutoffSeen.get()) {
+                            return false;
+                        }
+                        cutoffSeen.set(stackTraceElement.toString().contains(cutoff));
+                        return true;
+                    };
+                })
+                .orElse(_ -> true);
     }
 
     private static Predicate<Path> causes(Throwable compileError) {
         var message = compileError.toString();
-        return path ->
-            message.contains(path.getFileName().toString());
+        return path -> message.contains(path.getFileName().toString());
     }
 }

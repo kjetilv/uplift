@@ -61,13 +61,8 @@ public sealed interface HashKind<H extends HashKind<H>> {
     /// @return A random hash
     Hash<H> random();
 
-    record K128(
-        String algorithm,
-        int bits,
-        int digestLength,
-        String digestPadding,
-        Hash<K128> blank
-    ) implements HashKind<K128> {
+    record K128(String algorithm, int bits, int digestLength, String digestPadding, Hash<K128> blank)
+            implements HashKind<K128> {
 
         private K128() {
             this("MD5", 128, 22, "==", BLANK_128);
@@ -93,10 +88,7 @@ public sealed interface HashKind<H extends HashKind<H>> {
         @Override
         public Hash<K128> random() {
             var u = UUID.randomUUID();
-            return K128.of(
-                u.getMostSignificantBits(),
-                u.getLeastSignificantBits()
-            );
+            return K128.of(u.getMostSignificantBits(), u.getLeastSignificantBits());
         }
 
         public Hash<K128> of(long l0, long l1) {
@@ -106,13 +98,8 @@ public sealed interface HashKind<H extends HashKind<H>> {
         private static final Hash<K128> BLANK_128 = new Hash.H128(0L, 0L);
     }
 
-    record K256(
-        String algorithm,
-        int bits,
-        int digestLength,
-        String digestPadding,
-        Hash<K256> blank
-    ) implements HashKind<K256> {
+    record K256(String algorithm, int bits, int digestLength, String digestPadding, Hash<K256> blank)
+            implements HashKind<K256> {
 
         private K256() {
             this("SHA3-256", 256, 43, "=", BLANK_256);
@@ -132,11 +119,10 @@ public sealed interface HashKind<H extends HashKind<H>> {
             var u0 = UUID.randomUUID();
             var u1 = UUID.randomUUID();
             return K256.of(
-                u0.getMostSignificantBits(),
-                u0.getLeastSignificantBits(),
-                u1.getMostSignificantBits(),
-                u1.getLeastSignificantBits()
-            );
+                    u0.getMostSignificantBits(),
+                    u0.getLeastSignificantBits(),
+                    u1.getMostSignificantBits(),
+                    u1.getLeastSignificantBits());
         }
 
         public Hash<K256> of(long l0, long l1, long l2, long l3) {

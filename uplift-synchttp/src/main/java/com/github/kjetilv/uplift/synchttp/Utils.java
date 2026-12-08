@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.synchttp;
 
+import static java.lang.foreign.ValueLayout.JAVA_BYTE;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
+
 import jdk.incubator.vector.ByteVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
-
-import static java.lang.foreign.ValueLayout.JAVA_BYTE;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 public final class Utils {
 
@@ -17,10 +18,7 @@ public final class Utils {
     public static final ByteOrder BYTE_ORDER = ByteOrder.nativeOrder();
 
     public static String string(MemorySegment memorySegment, long offset, long length) {
-        return new String(
-            memorySegment.asSlice(offset, length).toArray(JAVA_BYTE),
-            UTF_8
-        );
+        return new String(memorySegment.asSlice(offset, length).toArray(JAVA_BYTE), UTF_8);
     }
 
     /// @return Offset of the first `b` in `[offset, offset + length)`, or -1
@@ -28,9 +26,8 @@ public final class Utils {
         var end = offset + length;
         var walker = offset;
         for (; walker + BYTE_VECTOR_LENGTH <= end; walker += BYTE_VECTOR_LENGTH) {
-            var position = vectorFrom(segment, walker)
-                .compare(VectorOperators.EQ, b)
-                .firstTrue();
+            var position =
+                    vectorFrom(segment, walker).compare(VectorOperators.EQ, b).firstTrue();
             if (position < BYTE_VECTOR_LENGTH) {
                 return walker + position;
             }
@@ -106,8 +103,7 @@ public final class Utils {
         return ByteVector.fromMemorySegment(BYTE_SPECIES, segment, offset, BYTE_ORDER);
     }
 
-    private Utils() {
-    }
+    private Utils() {}
 
     private static int hex(byte b) {
         return Character.digit(b, 16);

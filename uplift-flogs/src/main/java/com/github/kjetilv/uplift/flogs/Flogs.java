@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.flogs;
 
-import module java.base;
-import org.slf4j.LoggerFactory;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("unused")
 public final class Flogs {
@@ -29,24 +30,19 @@ public final class Flogs {
     }
 
     public static org.slf4j.Logger initializeAndGet(
-        String logger,
-        LogLevel logLevel,
-        LogFormatter<LogEntry> formatter
-    ) {
+            String logger, LogLevel logLevel, LogFormatter<LogEntry> formatter) {
         initialize(logLevel, null, null, formatter);
         return LoggerFactory.getLogger(logger);
     }
 
     public static org.slf4j.Logger initializeAndGet(
-        String logger,
-        LogLevel logLevel,
-        Consumer<String> printer,
-        InstantSource time,
-        LogFormatter<LogEntry> formatter
-    ) {
-        settings.updateAndGet(existing -> existing == null
-            ? new Settings(logLevel, printer, time, formatter)
-            : existing);
+            String logger,
+            LogLevel logLevel,
+            Consumer<String> printer,
+            InstantSource time,
+            LogFormatter<LogEntry> formatter) {
+        settings.updateAndGet(
+                existing -> existing == null ? new Settings(logLevel, printer, time, formatter) : existing);
         return LoggerFactory.getLogger(logger);
     }
 
@@ -71,24 +67,19 @@ public final class Flogs {
     }
 
     public static org.slf4j.Logger initializeAndGet(
-        Class<?> logger,
-        LogLevel logLevel,
-        LogFormatter<LogEntry> formatter
-    ) {
+            Class<?> logger, LogLevel logLevel, LogFormatter<LogEntry> formatter) {
         initialize(logLevel, null, null, formatter);
         return LoggerFactory.getLogger(logger);
     }
 
     public static org.slf4j.Logger initializeAndGet(
-        Class<?> logger,
-        LogLevel logLevel,
-        Consumer<String> printer,
-        InstantSource time,
-        LogFormatter<LogEntry> formatter
-    ) {
-        settings.updateAndGet(existing -> existing == null
-            ? new Settings(logLevel, printer, time, formatter)
-            : existing);
+            Class<?> logger,
+            LogLevel logLevel,
+            Consumer<String> printer,
+            InstantSource time,
+            LogFormatter<LogEntry> formatter) {
+        settings.updateAndGet(
+                existing -> existing == null ? new Settings(logLevel, printer, time, formatter) : existing);
         return LoggerFactory.getLogger(logger);
     }
 
@@ -113,14 +104,9 @@ public final class Flogs {
     }
 
     public static void initialize(
-        LogLevel logLevel,
-        Consumer<String> printer,
-        InstantSource time,
-        LogFormatter<LogEntry> formatter
-    ) {
-        settings.updateAndGet(existing -> existing == null
-            ? new Settings(logLevel, printer, time, formatter)
-            : existing);
+            LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
+        settings.updateAndGet(
+                existing -> existing == null ? new Settings(logLevel, printer, time, formatter) : existing);
     }
 
     /// @return The configured level, or [LogLevel#DEFAULT] if flogs is not initialized yet. Does not
@@ -138,8 +124,7 @@ public final class Flogs {
         return loggers.computeIfAbsent(name, Flogs::flogger);
     }
 
-    private Flogs() {
-    }
+    private Flogs() {}
 
     private static final Map<String, Logger> loggers = new ConcurrentHashMap<>();
 
@@ -147,47 +132,26 @@ public final class Flogs {
 
     private static final AtomicReference<Floggers> floggersRef = new AtomicReference<>();
 
-    private static final Supplier<Floggers> floggers = () ->
-        floggersRef.updateAndGet(existingRef -> {
-            if (existingRef != null) {
-                return existingRef;
-            }
-            var settings = Flogs.settings.updateAndGet(existingSettings ->
-                existingSettings == null
-                    ? new Settings()
-                    : existingSettings);
-            return new Floggers(settings.printer(), settings);
-        });
+    private static final Supplier<Floggers> floggers = () -> floggersRef.updateAndGet(existingRef -> {
+        if (existingRef != null) {
+            return existingRef;
+        }
+        var settings = Flogs.settings.updateAndGet(
+                existingSettings -> existingSettings == null ? new Settings() : existingSettings);
+        return new Floggers(settings.printer(), settings);
+    });
 
     private static Flogger flogger(String name) {
         return floggers.get().create(name);
     }
 
-    record Settings(
-        LogLevel logLevel,
-        Consumer<String> printer,
-        InstantSource time,
-        LogFormatter<LogEntry> formatter
-    ) {
+    record Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
 
-        Settings(
-            LogLevel logLevel,
-            Consumer<String> printer,
-            InstantSource time,
-            LogFormatter<LogEntry> formatter
-        ) {
-            this.logLevel = logLevel != null
-                ? logLevel
-                : LogLevel.DEFAULT;
-            this.printer = printer != null
-                ? printer
-                : IO::println;
-            this.time = time != null
-                ? time
-                : Instant::now;
-            this.formatter = formatter != null
-                ? formatter
-                : LogFormatter.DEFAULT;
+        Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
+            this.logLevel = logLevel != null ? logLevel : LogLevel.DEFAULT;
+            this.printer = printer != null ? printer : IO::println;
+            this.time = time != null ? time : Instant::now;
+            this.formatter = formatter != null ? formatter : LogFormatter.DEFAULT;
         }
 
         private Settings() {

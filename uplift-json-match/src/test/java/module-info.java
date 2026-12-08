@@ -5,5 +5,6 @@ module uplift.json.match.test {
     requires uplift.json.match;
     requires org.assertj.core;
 
-    opens com.github.kjetilv.uplift.json.match.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.json.match.test to
+            org.junit.platform.commons;
 }

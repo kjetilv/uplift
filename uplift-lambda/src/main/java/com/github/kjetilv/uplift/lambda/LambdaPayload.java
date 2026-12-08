@@ -1,32 +1,20 @@
 package com.github.kjetilv.uplift.lambda;
 
+import static com.github.kjetilv.uplift.lambda.Utils.printBody;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import com.github.kjetilv.uplift.util.Maps;
 
-import static com.github.kjetilv.uplift.lambda.Utils.printBody;
-
 @SuppressWarnings("unused")
 public record LambdaPayload(
-    String method,
-    String path,
-    Map<String, String> queryParameters,
-    Map<String, String> headers,
-    String body,
-    Map<?, ?> source
-) {
-
-    public LambdaPayload {
-        queryParameters = queryParameters == null || queryParameters.isEmpty()
-            ? Collections.emptyMap()
-            : Map.copyOf(queryParameters);
-        headers = headers == null || headers.isEmpty()
-            ? Collections.emptyMap()
-            : Map.copyOf(headers);
-        source = source == null || source.isEmpty()
-            ? Collections.emptyMap()
-            : Map.copyOf(source);
-    }
+        String method,
+        String path,
+        Map<String, String> queryParameters,
+        Map<String, String> headers,
+        String body,
+        Map<?, ?> source) {
 
     public static LambdaPayload parse(String json) {
         return payload(json, RequestOutRW.INSTANCE.stringReader().read(json));
@@ -34,6 +22,14 @@ public record LambdaPayload(
 
     public static LambdaPayload parse(InputStream json) {
         return payload(json, RequestOutRW.INSTANCE.streamReader().read(json));
+    }
+
+    public LambdaPayload {
+        queryParameters = queryParameters == null || queryParameters.isEmpty()
+                ? Collections.emptyMap()
+                : Map.copyOf(queryParameters);
+        headers = headers == null || headers.isEmpty() ? Collections.emptyMap() : Map.copyOf(headers);
+        source = source == null || source.isEmpty() ? Collections.emptyMap() : Map.copyOf(source);
     }
 
     public boolean isPost() {
@@ -74,13 +70,11 @@ public record LambdaPayload(
     }
 
     public Optional<String> header(String header) {
-        return headers.entrySet()
-            .stream()
-            .filter(entry ->
-                String.valueOf(entry.getKey()).equalsIgnoreCase(header))
-            .map(Map.Entry::getValue)
-            .map(String::valueOf)
-            .findFirst();
+        return headers.entrySet().stream()
+                .filter(entry -> String.valueOf(entry.getKey()).equalsIgnoreCase(header))
+                .map(Map.Entry::getValue)
+                .map(String::valueOf)
+                .findFirst();
     }
 
     public String body() {
@@ -108,24 +102,22 @@ public record LambdaPayload(
 
     private static LambdaPayload lambda10(RequestOut req) {
         return new LambdaPayload(
-            req.httpMethod(),
-            req.path(),
-            Maps.mapValues(req.queryStringParameters(), String::valueOf),
-            Maps.mapValues(req.headers(), String::valueOf),
-            reqBody(req),
-            null
-        );
+                req.httpMethod(),
+                req.path(),
+                Maps.mapValues(req.queryStringParameters(), String::valueOf),
+                Maps.mapValues(req.headers(), String::valueOf),
+                reqBody(req),
+                null);
     }
 
     private static LambdaPayload lambda20(RequestOut req) {
         return new LambdaPayload(
-            req.requestContext().http().method(),
-            req.requestContext().http().path(),
-            Maps.mapValues(req.queryStringParameters(), String::valueOf),
-            Maps.mapValues(req.headers(), String::valueOf),
-            reqBody(req),
-            null
-        );
+                req.requestContext().http().method(),
+                req.requestContext().http().path(),
+                Maps.mapValues(req.queryStringParameters(), String::valueOf),
+                Maps.mapValues(req.headers(), String::valueOf),
+                reqBody(req),
+                null);
     }
 
     private static String reqBody(RequestOut req) {
@@ -141,7 +133,7 @@ public record LambdaPayload(
             return value.toString().trim();
         }
         throw new IllegalArgumentException(
-            "No string field `" + key + "`" + (map.isEmpty() ? ", no query params" : " in query params: " + map));
+                "No string field `" + key + "`" + (map.isEmpty() ? ", no query params" : " in query params: " + map));
     }
 
     private static String base64(String bodyString) {
@@ -150,9 +142,9 @@ public record LambdaPayload(
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" + method + " " + path +
-               (queryParameters == null || queryParameters.isEmpty() ? BLANK : "﹖" + queryParameters) +
-               (body == null || body.isBlank() ? BLANK : " ⨁ " + printBody(body)) +
-               "]]";
+        return getClass().getSimpleName() + "[" + method + " " + path
+                + (queryParameters == null || queryParameters.isEmpty() ? BLANK : "﹖" + queryParameters)
+                + (body == null || body.isBlank() ? BLANK : " ⨁ " + printBody(body))
+                + "]]";
     }
 }

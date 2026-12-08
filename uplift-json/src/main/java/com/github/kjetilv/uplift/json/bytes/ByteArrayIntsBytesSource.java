@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.json.bytes;
 
 /// Source over a byte array, scanned in place
 public final class ByteArrayIntsBytesSource extends AbstractIntsBytesSource {
-
     public ByteArrayIntsBytesSource(byte[] bytes) {
         super(bytes, 0, bytes.length);
     }

@@ -10,5 +10,6 @@ module uplift.edamame.test {
     requires uplift.util;
     requires org.assertj.core;
 
-    opens com.github.kjetilv.uplift.edamame.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.edamame.test to
+            org.junit.platform.commons;
 }

@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.hash;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Bytes;
-
 import static java.util.Objects.requireNonNull;
 import static java.util.Spliterator.IMMUTABLE;
 import static java.util.Spliterator.NONNULL;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Bytes;
 
 /// Stateful interface for building hashes from input type `T`. Not thread-safe: use one builder per thread at
 /// a time.
@@ -32,18 +33,9 @@ public interface HashBuilder<T, H extends HashKind<H>> {
     }
 
     static Function<InputStream, Stream<Bytes>> inputStream2Bytes() {
-        return is ->
-            StreamSupport.stream(
-                Spliterators.spliteratorUnknownSize(
-                    new BytesIterator(is),
-                    IMMUTABLE & NONNULL
-                ),
-                false
-            );
+        return is -> StreamSupport.stream(
+                Spliterators.spliteratorUnknownSize(new BytesIterator(is), IMMUTABLE & NONNULL), false);
     }
-
-    /// @return Hash kind
-    H kind();
 
     /// Add items
     ///
@@ -62,6 +54,9 @@ public interface HashBuilder<T, H extends HashKind<H>> {
         items.forEach(this::hash);
         return this;
     }
+
+    /// @return Hash kind
+    H kind();
 
     /// Add to the hash
     ///

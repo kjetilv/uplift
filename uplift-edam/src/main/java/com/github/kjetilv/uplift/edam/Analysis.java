@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.edam;
 
+import static com.github.kjetilv.uplift.edam.internal.Utils.Lists.requireNotEmpty;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.patterns.*;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-
-import static com.github.kjetilv.uplift.edam.internal.Utils.Lists.requireNotEmpty;
-import static java.util.Objects.requireNonNull;
 
 /// Analysis of repeated occurrences.  Spans
 @SuppressWarnings("unused")
@@ -85,11 +86,6 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Occurrence<H> firstOccurrence() {
-            return trigger;
-        }
-
-        @Override
         public Duration duration() {
             return Duration.ZERO;
         }
@@ -97,6 +93,11 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         @Override
         public int distinctOccurrencesCount() {
             return 1;
+        }
+
+        @Override
+        public Occurrence<H> firstOccurrence() {
+            return trigger;
         }
 
         @Override
@@ -128,23 +129,11 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     /// Simple repeats of a single item, in the given timespan/history length.
     ///
     /// @param occurrences The occurrences
-    record Repeats<H extends HashKind<H>>(
-        List<Occurrence<H>> occurrences
-    ) implements Analysis<H> {
-
-        @Override
-        public Occurrence<H> trigger() {
-            return occurrences.getLast();
-        }
+    record Repeats<H extends HashKind<H>>(List<Occurrence<H>> occurrences) implements Analysis<H> {
 
         @Override
         public Duration duration() {
             return Duration.between(startTime(), lastTime());
-        }
-
-        @Override
-        public Timespan timespan() {
-            return new Timespan(startTime(), lastTime());
         }
 
         @Override
@@ -158,8 +147,8 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Optional<Repeats<H>> simpleMatch() {
-            return Optional.of(this);
+        public Occurrence<H> trigger() {
+            return occurrences.getLast();
         }
 
         @Override
@@ -170,15 +159,24 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         @Override
         public int count(Hash<H> hash) {
             return Math.toIntExact(occurrences.stream()
-                .filter(occ -> hash == null || hash.equals(occ.hash()))
-                .count());
+                    .filter(occ -> hash == null || hash.equals(occ.hash()))
+                    .count());
         }
 
         @Override
         public String toPatternMatchesString() {
-            return Hash.toShortHashString(occurrences.stream()
-                .map(Occurrence::hash)
-                .toList());
+            return Hash.toShortHashString(
+                    occurrences.stream().map(Occurrence::hash).toList());
+        }
+
+        @Override
+        public Optional<Repeats<H>> simpleMatch() {
+            return Optional.of(this);
+        }
+
+        @Override
+        public Timespan timespan() {
+            return new Timespan(startTime(), lastTime());
         }
     }
 
@@ -187,16 +185,13 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     ///
     /// @param trigger Trigger for the analysis
     /// @param matches The matches
-    record Patterns<H extends HashKind<H>>(
-        Occurrence<H> trigger,
-        List<PatternMatch<H>> matches
-    ) implements Analysis<H> {
+    record Patterns<H extends HashKind<H>>(Occurrence<H> trigger, List<PatternMatch<H>> matches)
+            implements Analysis<H> {
 
         public Patterns {
             requireNonNull(trigger, "occurrence");
             requireNotEmpty(matches, "sequences");
-            if (matches.stream()
-                    .filter(PatternMatch::isSimple).count() != 1) {
+            if (matches.stream().filter(PatternMatch::isSimple).count() != 1) {
                 throw new IllegalArgumentException("Execpted exactly one simple match, got: " + matches);
             }
         }
@@ -207,14 +202,13 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         }
 
         @Override
-        public Timespan timespan() {
-            return new Timespan(startTime(), lastTime());
+        public Stream<PatternMatch<H>> combinedMatches() {
+            return matches.stream().filter(PatternMatch::isCombined);
         }
 
         @Override
         public int distinctOccurrencesCount() {
-            return Math.toIntExact(
-                matches.stream()
+            return Math.toIntExact(matches.stream()
                     .map(PatternMatch::occurrences)
                     .flatMap(Collection::stream)
                     .map(PatternOccurrence::occurrences)
@@ -224,6 +218,13 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
                     .count());
         }
 
+        public Occurrence<H> firstOccurrence() {
+            return matches.stream()
+                    .min(Comparator.comparing(PatternMatch::startTime))
+                    .map(PatternMatch::firstOccurrence)
+                    .orElseThrow();
+        }
+
         @Override
         public int distinctPatternsCount() {
             return matches.size();
@@ -231,14 +232,10 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
 
         @Override
         public int count(Hash<H> hash) {
-            var occurrences = matches.stream().flatMap(patternMatch ->
-                patternMatch.occurrences()
-                    .stream()
-                    .flatMap(patternOccurrence ->
-                        patternOccurrence.occurrences()
-                            .stream()
-                            .filter(occurrence ->
-                                hash == null || hash.equals(occurrence.hash()))));
+            var occurrences = matches.stream()
+                    .flatMap(patternMatch -> patternMatch.occurrences().stream()
+                            .flatMap(patternOccurrence -> patternOccurrence.occurrences().stream()
+                                    .filter(occurrence -> hash == null || hash.equals(occurrence.hash()))));
             return Math.toIntExact(occurrences.distinct().count());
         }
 
@@ -250,16 +247,15 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         @Override
         public Optional<Repeats<H>> simpleMatch() {
             return matches.stream()
-                .filter(PatternMatch::isSimple)
-                .findFirst()
-                .flatMap(PatternMatch::singleOccurrence)
-                .map(Repeats::new);
+                    .filter(PatternMatch::isSimple)
+                    .findFirst()
+                    .flatMap(PatternMatch::singleOccurrence)
+                    .map(Repeats::new);
         }
 
         @Override
-        public Stream<PatternMatch<H>> combinedMatches() {
-            return matches.stream()
-                .filter(PatternMatch::isCombined);
+        public Timespan timespan() {
+            return new Timespan(startTime(), lastTime());
         }
 
         @SafeVarargs
@@ -273,42 +269,30 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
         /// @return Simple analysis
         public Repeats<H> simple() {
             var simplePattern = matches().stream()
-                .filter(PatternMatch::isSimple)
-                .findFirst()
-                .orElseThrow(() ->
-                    new IllegalStateException("No simple occurrence found: " + this));
-            var occurrences = simplePattern.occurrences()
-                .stream()
-                .map(PatternOccurrence::occurrences)
-                .flatMap(Collection::stream)
-                .toList();
+                    .filter(PatternMatch::isSimple)
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("No simple occurrence found: " + this));
+            var occurrences = simplePattern.occurrences().stream()
+                    .map(PatternOccurrence::occurrences)
+                    .flatMap(Collection::stream)
+                    .toList();
             return new Repeats<>(occurrences);
         }
 
         public List<PatternOccurrence<H>> occurrences(List<Hash<H>> hashes) {
             return matches.stream()
-                .filter(patternOccurrences1 ->
-                    patternOccurrences1.hashPattern().hashes().equals(hashes))
-                .map(PatternMatch::occurrences)
-                .flatMap(List::stream)
-                .toList();
-        }
-
-        public Occurrence<H> firstOccurrence() {
-            return matches.stream()
-                .min(Comparator.comparing(PatternMatch::startTime))
-                .map(PatternMatch::firstOccurrence)
-                .orElseThrow();
+                    .filter(patternOccurrences1 ->
+                            patternOccurrences1.hashPattern().hashes().equals(hashes))
+                    .map(PatternMatch::occurrences)
+                    .flatMap(List::stream)
+                    .toList();
         }
 
         @Override
         public String toString() {
-            return getClass().getSimpleName() + "[" + trigger + ": " +
-                   "/" + matches.size() +
-                   "<" + matches.stream()
-                       .map(PatternMatch::toString)
-                       .collect(Collectors.joining(",")) +
-                   ">]";
+            return getClass().getSimpleName() + "[" + trigger + ": /"
+                    + matches.size() + "<"
+                    + matches.stream().map(PatternMatch::toString).collect(Collectors.joining(",")) + ">]";
         }
     }
 }

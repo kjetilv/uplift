@@ -1,13 +1,14 @@
 package com.github.kjetilv.uplift.synchttp.read;
 
+import static java.lang.foreign.ValueLayout.JAVA_BYTE;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.Utils;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.rere.ReqHeader;
 import com.github.kjetilv.uplift.synchttp.rere.ReqHeaders;
 import com.github.kjetilv.uplift.synchttp.rere.ReqLine;
-
-import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 
 /// Reads requests from one connection, one at a time, into one buffer.
 ///
@@ -146,8 +147,8 @@ public final class HttpReqReader {
             return reqLine;
         }
         throw reqLine.version().startsWith("HTTP/")
-            ? HttpReqException.versionNotSupported("Version not supported: " + reqLine.version())
-            : HttpReqException.badRequest("Malformed request line: " + string(0, end));
+                ? HttpReqException.versionNotSupported("Version not supported: " + reqLine.version())
+                : HttpReqException.badRequest("Malformed request line: " + string(0, end));
     }
 
     private List<ReqHeader> headers(ReadableByteChannel channel, int requestLineFeed) {
@@ -192,22 +193,17 @@ public final class HttpReqReader {
                 throw HttpReqException.notImplemented("Transfer-Encoding not supported: " + transferEncoding);
             }
             return new ChunkedBody(
-                channel,
-                segment.asSlice(bodyStart, available - bodyStart).asByteBuffer(),
-                size,
-                expectsContinue
-            );
+                    channel, segment.asSlice(bodyStart, available - bodyStart).asByteBuffer(), size, expectsContinue);
         }
         if (contentLength <= 0) {
             return BodyBytes.empty();
         }
         var buffered = Math.toIntExact(Math.min(available - bodyStart, contentLength));
         return new BodyBytes(
-            channel,
-            segment.asSlice(bodyStart, buffered).asByteBuffer(),
-            contentLength - buffered,
-            expectsContinue
-        );
+                channel,
+                segment.asSlice(bodyStart, buffered).asByteBuffer(),
+                contentLength - buffered,
+                expectsContinue);
     }
 
     /// Moves unparsed data to the start of the buffer
@@ -280,10 +276,9 @@ public final class HttpReqReader {
     private static final int DEFAULT_SIZE = 1 << 12;
 
     private static final MemorySegment TRANSFER_ENCODING =
-        MemorySegment.ofArray("transfer-encoding".getBytes(StandardCharsets.UTF_8));
+            MemorySegment.ofArray("transfer-encoding".getBytes(StandardCharsets.UTF_8));
 
-    private static final MemorySegment EXPECT =
-        MemorySegment.ofArray("expect".getBytes(StandardCharsets.UTF_8));
+    private static final MemorySegment EXPECT = MemorySegment.ofArray("expect".getBytes(StandardCharsets.UTF_8));
 
     /// Max digits in a content length. 18 digits always fit in a long.
     private static final int MAX_CONTENT_LENGTH_DIGITS = 18;

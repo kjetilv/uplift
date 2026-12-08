@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.json.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
@@ -8,32 +12,28 @@ import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 /// Invalid input always fails with a [ReadException], not wrapped, with the position in the input.
 class ParseErrorTest {
 
     @Test
     void invalidInputThrowsReadException() {
         List.of(
-                "{\"a\": [1, }}",
-                "{\"a\": troo}",
-                "{\"a\": \"x",
-                "{\"a\": 007}",
-                "[1,]",
-                "{\"a\" 1}",
-                "@",
-                "{\"a\": {\"b\": {\"c\": tru}}}",
-                "{\"a\": {\"b\": {\"c\": [1 2]}}}",
-                "{\"a\": {\"b\": {\"c\": \"\\u12\"}}}"
-            )
-            .forEach(json -> {
-                var thrown = catchThrowable(() -> JSON.read(json));
-                assertThat(thrown).as(json).isInstanceOf(ReadException.class);
-                assertThat(((ReadException) thrown).position()).as(json).isNotNegative();
-                assertThat(thrown.getMessage()).as(json).contains("byte");
-            });
+                        "{\"a\": [1, }}",
+                        "{\"a\": troo}",
+                        "{\"a\": \"x",
+                        "{\"a\": 007}",
+                        "[1,]",
+                        "{\"a\" 1}",
+                        "@",
+                        "{\"a\": {\"b\": {\"c\": tru}}}",
+                        "{\"a\": {\"b\": {\"c\": [1 2]}}}",
+                        "{\"a\": {\"b\": {\"c\": \"\\u12\"}}}")
+                .forEach(json -> {
+                    var thrown = catchThrowable(() -> JSON.read(json));
+                    assertThat(thrown).as(json).isInstanceOf(ReadException.class);
+                    assertThat(((ReadException) thrown).position()).as(json).isNotNegative();
+                    assertThat(thrown.getMessage()).as(json).contains("byte");
+                });
     }
 
     @Test
@@ -49,24 +49,22 @@ class ParseErrorTest {
     @Test
     void contentAfterValueIsRejected() {
         List.of("1 2", "{} x", "truex", "[1]]", "\"a\" \"b\"", "null,")
-            .forEach(json ->
-                assertThat(catchThrowable(() -> JSON.read(json)))
-                    .as(json)
-                    .isInstanceOf(ReadException.class));
-        assertThat(catchThrowable(() -> JSON.parse("{} {}", new DefaultJsonSession().callbacks(_ -> {
-        }))))
-            .isInstanceOf(ReadException.class);
+                .forEach(json -> assertThat(catchThrowable(() -> JSON.read(json)))
+                        .as(json)
+                        .isInstanceOf(ReadException.class));
+        assertThat(catchThrowable(() -> JSON.parse("{} {}", new DefaultJsonSession().callbacks(_ -> {}))))
+                .isInstanceOf(ReadException.class);
     }
 
     @Test
     void streamSourceEndsCleanly() {
         assertThat(JSON.read(new ByteArrayInputStream("{\"a\": [1, 2]}  ".getBytes(StandardCharsets.UTF_8))))
-            .isEqualTo(Map.of("a", List.of(1L, 2L)));
+                .isEqualTo(Map.of("a", List.of(1L, 2L)));
         assertThat(catchThrowable(() -> JSON.read(new ByteArrayInputStream("{} x".getBytes(StandardCharsets.UTF_8)))))
-            .isInstanceOf(ReadException.class);
+                .isInstanceOf(ReadException.class);
         assertThat(catchThrowable(() -> JSON.read(new ByteArrayInputStream("\"abc".getBytes(StandardCharsets.UTF_8)))))
-            .isInstanceOf(ReadException.class)
-            .hasMessageContaining("Unterminated");
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Unterminated");
     }
 
     @Test
@@ -75,9 +73,8 @@ class ParseErrorTest {
         var reference = new AtomicReference<>();
 
         JSON.parse(
-            new ChannelIntSource(Channels.newChannel(input), 8),
-            new DefaultJsonSession().callbacks(reference::set)
-        );
+                new ChannelIntSource(Channels.newChannel(input), 8),
+                new DefaultJsonSession().callbacks(reference::set));
 
         assertThat(reference).hasValue(Map.of("a", 1L));
         assertThat(input.readAllBytes()).asString(StandardCharsets.UTF_8).isEqualTo("NEXT");
@@ -100,14 +97,14 @@ class ParseErrorTest {
         assertThat(catchThrowable(() -> JSON.read("[\uFEFF1]"))).isInstanceOf(ReadException.class);
         assertThat(catchThrowable(() -> JSON.read(" \uFEFF{}"))).isInstanceOf(ReadException.class);
         assertThat(catchThrowable(() -> JSON.read(new byte[] {(byte) 0xEF, (byte) 0xBB, '{', '}'})))
-            .isInstanceOf(ReadException.class);
+                .isInstanceOf(ReadException.class);
     }
 
     @Test
     void nonAsciiFirstByteIsNotEndOfInput() {
         assertThat(catchThrowable(() -> JSON.read("\u00e6")))
-            .isInstanceOf(ReadException.class)
-            .hasMessageContaining("Unrecognized character");
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Unrecognized character");
     }
 
     @Test
@@ -125,16 +122,15 @@ class ParseErrorTest {
     @Test
     void nestingBeyondLimitIsRejected() {
         List.of(
-                "[".repeat(1001) + "]".repeat(1001),
-                "{\"a\":".repeat(1000) + "{}" + "}".repeat(1000),
-                "[".repeat(100_000) + "]".repeat(100_000),
-                "[{\"a\":".repeat(50_000)
-            )
-            .forEach(json -> {
-                var thrown = catchThrowable(() -> JSON.read(json));
-                assertThat(thrown).isInstanceOf(ReadException.class);
-                assertThat(thrown.getMessage()).contains("Nesting deeper than 1000");
-            });
+                        "[".repeat(1001) + "]".repeat(1001),
+                        "{\"a\":".repeat(1000) + "{}" + "}".repeat(1000),
+                        "[".repeat(100_000) + "]".repeat(100_000),
+                        "[{\"a\":".repeat(50_000))
+                .forEach(json -> {
+                    var thrown = catchThrowable(() -> JSON.read(json));
+                    assertThat(thrown).isInstanceOf(ReadException.class);
+                    assertThat(thrown.getMessage()).contains("Nesting deeper than 1000");
+                });
     }
 
     @Test

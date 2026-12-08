@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.jmh;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 import com.github.kjetilv.uplift.util.GzipUtils;
@@ -9,8 +12,6 @@ import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Measurement;
 import org.openjdk.jmh.annotations.Warmup;
 import tools.jackson.databind.ObjectMapper;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
 
 @SuppressWarnings("MethodMayBeStatic")
 @Fork
@@ -25,19 +26,16 @@ public class CacheBenchmark {
         try (var lines = Files.lines(tmp)) {
             List<Object> list = new ArrayList<>();
             var callbacks = jsonSession.callbacks(list::add);
-            lines.forEach(line ->
-                json.parse(line, callbacks)
-            );
+            lines.forEach(line -> json.parse(line, callbacks));
             return list;
         }
     }
 
     @Benchmark
-    public Object  readJsonUncached() throws Exception {
+    public Object readJsonUncached() throws Exception {
         var json = Json.instance();
         try (var lines = Files.lines(tmp)) {
-            return lines.map(json::read)
-                .toList();
+            return lines.map(json::read).toList();
         }
     }
 
@@ -46,13 +44,13 @@ public class CacheBenchmark {
         var objectMapper = new ObjectMapper();
         try (var lines = Files.lines(tmp)) {
             return lines.map(line -> {
-                    try {
-                        return objectMapper.readValue(line, Map.class);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                })
-                .toList();
+                        try {
+                            return objectMapper.readValue(line, Map.class);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .toList();
         }
     }
 

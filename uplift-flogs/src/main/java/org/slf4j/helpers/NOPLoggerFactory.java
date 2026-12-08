@@ -5,7 +5,6 @@ import org.slf4j.Logger;
 
 @SuppressWarnings("unused")
 public record NOPLoggerFactory() implements ILoggerFactory {
-
     public Logger getLogger(String name) {
         return NOP_LOGGER;
     }

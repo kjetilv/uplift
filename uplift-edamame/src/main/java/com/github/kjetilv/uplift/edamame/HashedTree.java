@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.edamame;
 
+import static com.github.kjetilv.uplift.util.Maps.transformMap;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Collectioons;
-
-import static com.github.kjetilv.uplift.util.Maps.transformMap;
 
 /// A hashed tree mirrors a structure we want to store, decorating each part of the tree with a unique
 /// [hash][#hash()].
@@ -23,10 +24,7 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     /// @param hash Hash
     /// @param map  Map
     /// @param <MK>  Type of key in the map
-    record Node<MK, K extends HashKind<K>>(
-        Hash<K> hash,
-        Map<MK, HashedTree<MK, K>> map
-    ) implements HashedTree<MK, K> {
+    record Node<MK, K extends HashKind<K>>(Hash<K> hash, Map<MK, HashedTree<MK, K>> map) implements HashedTree<MK, K> {
 
         @Override
         public Object unwrap() {
@@ -38,10 +36,7 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     ///
     /// @param hash Hash
     /// @param list List
-    record Nodes<MK, K extends HashKind<K>>(
-        Hash<K> hash,
-        List<HashedTree<MK, K>> list
-    ) implements HashedTree<MK, K> {
+    record Nodes<MK, K extends HashKind<K>>(Hash<K> hash, List<HashedTree<MK, K>> list) implements HashedTree<MK, K> {
 
         @Override
         public Object unwrap() {
@@ -53,10 +48,7 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     ///
     /// @param hash  Hash
     /// @param value Leaf
-    record Leaf<MK, K extends HashKind<K>>(
-        Hash<K> hash,
-        Object value
-    ) implements HashedTree<MK, K> {
+    record Leaf<MK, K extends HashKind<K>>(Hash<K> hash, Object value) implements HashedTree<MK, K> {
 
         @Override
         public Object unwrap() {
@@ -93,8 +85,7 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     }
 
     /// Null value, which may occur in a list. Has the [null][HashKind#blank()] hash.
-    record Null<MK, K extends HashKind<K>>(HashKind<K> kind)
-        implements HashedTree<MK, K> {
+    record Null<MK, K extends HashKind<K>>(HashKind<K> kind) implements HashedTree<MK, K> {
 
         @SuppressWarnings("unchecked")
         public static <K, H extends HashKind<H>> Null<K, H> instanceFor(H kind) {

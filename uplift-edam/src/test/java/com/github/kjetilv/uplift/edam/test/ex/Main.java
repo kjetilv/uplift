@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.edam.test.ex;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K256;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.Analysis;
 import com.github.kjetilv.uplift.edam.Info;
 import com.github.kjetilv.uplift.edam.Window;
@@ -8,8 +11,6 @@ import com.github.kjetilv.uplift.edam.throwables.ThrowableInfo;
 import com.github.kjetilv.uplift.edam.throwables.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K256;
 
 public final class Main {
 
@@ -20,102 +21,46 @@ public final class Main {
     static void main() {
         var window = new Window(Duration.ofMinutes(1), 128);
         try (var arena = Arena.ofConfined()) {
-            var handler = Throwables.OffHeap.create(
-                arena,
-                window,
-                K256,
-                4,
-                true
-            );
+            var handler = Throwables.OffHeap.create(arena, window, K256, 4, true);
             var intConsumer = intConsumer();
             Stream.of(
-                    1,
-                    2,
-                    3,
-                    4,
-                    5,
-                    null,
-                    null,
-                    0,
-                    null,
-                    6,
-                    0,
-                    null,
-                    null,
-                    0,
-                    null,
-                    7,
-                    null,
-                    0,
-                    null,
-                    7,
-                    null,
-                    0,
-                    null,
-                    7,
-                    null,
-                    0,
-                    null,
-                    7,
-                    null,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    null,
-                    9,
-                    null,
-                    null,
-                    2,
-                    null,
-                    null,
-                    2,
-                    null,
-                    null,
-                    11,
-                    11,
-                    2,
-                    8,
-                    null
-                )
-                .forEach(i -> {
-                    try {
-                        process(i, intConsumer);
-                    } catch (Exception e) {
-                        handler.handle(e).with(Main::handler);
-                    }
-                });
+                            1, 2, 3, 4, 5, null, null, 0, null, 6, 0, null, null, 0, null, 7, null, 0, null, 7, null, 0,
+                            null, 7, null, 0, null, 7, null, 0, 0, 0, 0, 0, null, 9, null, null, 2, null, null, 2, null,
+                            null, 11, 11, 2, 8, null)
+                    .forEach(i -> {
+                        try {
+                            process(i, intConsumer);
+                        } catch (Exception e) {
+                            handler.handle(e).with(Main::handler);
+                        }
+                    });
         }
     }
 
-    private Main() {
-    }
+    private Main() {}
 
     @SuppressWarnings("LoggingSimilarMessage")
     private static void handler(Analysis<K256> analysis, Info<Throwable, K256> info) {
         if (info instanceof ThrowableInfo<K256> throwableInfo) {
             log.info(
-                "Handled {} lines, {} chars: {}",
-                throwableInfo.lines(),
-                throwableInfo.volume(),
-                throwableInfo.source().toString()
-            );
+                    "Handled {} lines, {} chars: {}",
+                    throwableInfo.lines(),
+                    throwableInfo.volume(),
+                    throwableInfo.source().toString());
             if (analysis instanceof Analysis.Patterns<?> patterns) {
                 log.info(
-                    "{} {}\n  {} time{} in {} pattern{} in the last {}: {}",
-                    throwableInfo.causeChain(),
-                    analysis.triggerHash(),
-                    analysis.triggerHashCount(),
-                    analysis.triggerHashCount() > 1 ? "s" : "",
-                    analysis.distinctPatternsCount(),
-                    analysis.distinctPatternsCount() > 1 ? "s" : "",
-                    analysis.duration().truncatedTo(ChronoUnit.MILLIS),
-                    analysis.toPatternMatchesString()
-                );
+                        "{} {}\n  {} time{} in {} pattern{} in the last {}: {}",
+                        throwableInfo.causeChain(),
+                        analysis.triggerHash(),
+                        analysis.triggerHashCount(),
+                        analysis.triggerHashCount() > 1 ? "s" : "",
+                        analysis.distinctPatternsCount(),
+                        analysis.distinctPatternsCount() > 1 ? "s" : "",
+                        analysis.duration().truncatedTo(ChronoUnit.MILLIS),
+                        analysis.toPatternMatchesString());
                 logSimple(patterns.simple(), throwableInfo);
             } else {
-                   log.info("Handled {}", throwableInfo);
+                log.info("Handled {}", throwableInfo);
             }
         } else {
             log.info("Handled {}", info);
@@ -126,14 +71,11 @@ public final class Main {
         var brief = analysis.triggerHashCount() > 2;
         var hash = analysis.triggerHash();
         log.warn(
-            "{} {}\n {} {}",
-            info.causeChain(),
-            hash.toLongString(),
-            brief
-                ? hash.toString()
-                : hash.toShortString(),
-            String.join("\n", brief ? info.brief() : info.full())
-        );
+                "{} {}\n {} {}",
+                info.causeChain(),
+                hash.toLongString(),
+                brief ? hash.toString() : hash.toShortString(),
+                String.join("\n", brief ? info.brief() : info.full()));
     }
 
     private static void process(Integer i, IntConsumer intConsumer) {
@@ -160,8 +102,6 @@ public final class Main {
     }
 
     private static int odd(int i) {
-        return i % 2 == 0
-            ? odd(i / 2)
-            : i;
+        return i % 2 == 0 ? odd(i / 2) : i;
     }
 }

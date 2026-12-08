@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.synchttp;
 
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.GET;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.read.HttpReqReader;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.rere.ReqHeader;
 import org.junit.jupiter.api.Test;
-
-import static com.github.kjetilv.uplift.synchttp.HttpMethod.GET;
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.assertj.core.api.Assertions.assertThat;
 
 class HttpReqReaderTest {
 
@@ -29,22 +30,18 @@ class HttpReqReaderTest {
 
     @Test
     void shortRequestNoBody() throws Exception {
-        try (
-            var channel = channel(SHORT_REQ);
-            var request = parse(channel);
-            var reader = reader(request)
-        ) {
+        try (var channel = channel(SHORT_REQ);
+                var request = parse(channel);
+                var reader = reader(request)) {
             assertThat(reader.readLine()).isNull();
         }
     }
 
     @Test
     void shortRequestTrimmedNoBody() throws Exception {
-        try (
-            var channel = channel(SHORT_REQ.trim());
-            var request = parse(channel);
-            var reader = reader(request)
-        ) {
+        try (var channel = channel(SHORT_REQ.trim());
+                var request = parse(channel);
+                var reader = reader(request)) {
             assertThat(reader.readLine()).isNull();
         }
     }
@@ -56,11 +53,9 @@ class HttpReqReaderTest {
 
     @Test
     void shortRequestWLineBreaksNoBdy() throws Exception {
-        try (
-            var channel = channel(HTTP_LINE_BREAKS);
-            var request = parse(channel);
-            var reader = reader(request)
-        ) {
+        try (var channel = channel(HTTP_LINE_BREAKS);
+                var request = parse(channel);
+                var reader = reader(request)) {
             assertThat(request.method()).isSameAs(GET);
             assertThat(reader.readLine()).isNull();
         }
@@ -68,23 +63,20 @@ class HttpReqReaderTest {
 
     @Test
     void shortRequestWLineBreaksNoBody() throws Exception {
-        try (
-            var channel = channel(HTTP_LINE_BREAKS);
-            var request = parse(channel);
-            var reader = reader(request)
-        ) {
+        try (var channel = channel(HTTP_LINE_BREAKS);
+                var request = parse(channel);
+                var reader = reader(request)) {
             assertThat(reader.readLine()).isNull();
         }
     }
 
     @Test
     void contentLength() throws Exception {
-        try (
-            var channel = channel(GET_CONTENT_LEN);
-            var request = parse(channel);
-        ) {
-            assertThat(request.headers()).singleElement().satisfies(header ->
-                assertThat(header.isContentLength()).isTrue());
+        try (var channel = channel(GET_CONTENT_LEN);
+                var request = parse(channel); ) {
+            assertThat(request.headers())
+                    .singleElement()
+                    .satisfies(header -> assertThat(header.isContentLength()).isTrue());
             assertThat(request.contentLength()).isEqualTo(10);
         }
     }
@@ -110,19 +102,18 @@ class HttpReqReaderTest {
             var httpRequest = parse(channel);
             assertThat(httpRequest.method()).isSameAs(GET);
             assertThat(httpRequest.reqLine()).hasToString("GET /foo/bar HTTP/1.1");
-            assertThat(httpRequest.header(0)).isNotNull().satisfies(hdr ->
-                assertHeader(hdr, "foo: bar"));
-            assertThat(httpRequest.header(1)).isNotNull().satisfies(hdr ->
-                assertHeader(hdr, "zipp: zoot"));
-            assertThat(httpRequest.header(2)).isNotNull().satisfies(hdr ->
-                assertHeader(hdr, "Content-Type: application:json"));
-            assertThat(httpRequest.header(3)).isNotNull().satisfies(hdr ->
-                assertHeader(
-                    hdr,
-                    "veryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeader: x"
-                ));
-            assertThat(httpRequest.header(4)).isNotNull().satisfies(hdr ->
-                assertHeader(hdr, "Content-Length: 10"));
+            assertThat(httpRequest.header(0)).isNotNull().satisfies(hdr -> assertHeader(hdr, "foo: bar"));
+            assertThat(httpRequest.header(1)).isNotNull().satisfies(hdr -> assertHeader(hdr, "zipp: zoot"));
+            assertThat(httpRequest.header(2))
+                    .isNotNull()
+                    .satisfies(hdr -> assertHeader(hdr, "Content-Type: application:json"));
+            assertThat(httpRequest.header(3))
+                    .isNotNull()
+                    .satisfies(hdr -> assertHeader(
+                            hdr,
+                            "veryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeaderveryLongHeader:"
+                                    + " x"));
+            assertThat(httpRequest.header(4)).isNotNull().satisfies(hdr -> assertHeader(hdr, "Content-Length: 10"));
             try (var linesReader = reader(httpRequest)) {
                 assertThat(linesReader.readLine()).isEqualTo("sdf");
                 assertThat(linesReader.readLine()).isEqualTo("sdf");
@@ -180,7 +171,7 @@ class HttpReqReaderTest {
         GET foo/bar HTTP/1.1\r
         foo: bar\r
         \r
-        
+
         """;
 
     private static final String LONG_REQ = """
@@ -193,8 +184,8 @@ class HttpReqReaderTest {
         \r
         sdf
         sdf
-        
-        
+
+
         """;
 
     private static final String ROOT = """

@@ -1,15 +1,14 @@
 package com.github.kjetilv.uplift.kernel.util;
 
-import com.github.kjetilv.uplift.util.OnDemand;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.github.kjetilv.uplift.util.OnDemand;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class OnDemandTest {
 
@@ -18,21 +17,21 @@ class OnDemandTest {
     void test() {
         var epo = Instant.EPOCH;
         var times = Arrays.asList(
-            epo,
-            epo.plusSeconds(10),
-            epo.plusSeconds(20),
-            epo.plusSeconds(30),
-            epo.plusSeconds(40),
-            epo.plusSeconds(50),
-            epo.plusSeconds(60),
-            epo.plusSeconds(70),
-            epo.plusSeconds(700),
-            epo.plusSeconds(7000),
-            epo.plusSeconds(7001),
-            epo.plusSeconds(7002),
-            epo.plusSeconds(7003),
-            epo.plusSeconds(8000)
-        ).iterator();
+                        epo,
+                        epo.plusSeconds(10),
+                        epo.plusSeconds(20),
+                        epo.plusSeconds(30),
+                        epo.plusSeconds(40),
+                        epo.plusSeconds(50),
+                        epo.plusSeconds(60),
+                        epo.plusSeconds(70),
+                        epo.plusSeconds(700),
+                        epo.plusSeconds(7000),
+                        epo.plusSeconds(7001),
+                        epo.plusSeconds(7002),
+                        epo.plusSeconds(7003),
+                        epo.plusSeconds(8000))
+                .iterator();
 
         var onDemand = new OnDemand(times::next);
 

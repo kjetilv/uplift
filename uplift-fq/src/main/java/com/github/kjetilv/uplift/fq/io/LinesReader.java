@@ -1,9 +1,9 @@
 package com.github.kjetilv.uplift.fq.io;
 
+import static java.nio.channels.FileChannel.MapMode.READ_ONLY;
+
 import module java.base;
 import module jdk.incubator.vector;
-
-import static java.nio.channels.FileChannel.MapMode.READ_ONLY;
 
 public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable {
 
@@ -81,8 +81,8 @@ public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable
     private void nextMask() {
         try {
             var vector = maskStart + LENGTH <= size
-                ? vectorFrom(maskStart)
-                : vectorFrom(size - LENGTH).slice(endSlice);
+                    ? vectorFrom(maskStart)
+                    : vectorFrom(size - LENGTH).slice(endSlice);
             mask = vector.compare(VectorOperators.EQ, separator);
         } finally {
             maskStart += LENGTH;
@@ -113,13 +113,7 @@ public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable
 
     private static MemorySegment memorySegment(RandomAccessFile file, Arena arena) {
         try {
-            return file.getChannel()
-                .map(
-                    READ_ONLY,
-                    0,
-                    file.length(),
-                    arena == null ? Arena.ofAuto() : arena
-                );
+            return file.getChannel().map(READ_ONLY, 0, file.length(), arena == null ? Arena.ofAuto() : arena);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to map " + file, e);
         }

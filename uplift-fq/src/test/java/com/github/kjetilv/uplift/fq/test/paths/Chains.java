@@ -1,19 +1,15 @@
 package com.github.kjetilv.uplift.fq.test.paths;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.paths.PathFqs;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 final class Chains {
 
-    static void assertChain(
-        int chainLength,
-        int batchSize,
-        int items,
-        PathFqs<byte[], String> pathFqs
-    ) {
+    static void assertChain(int chainLength, int batchSize, int items, PathFqs<byte[], String> pathFqs) {
         List<CompletableFuture<Void>> chain = new ArrayList<>();
 
         var format = "foo-G%d.txt";
@@ -30,40 +26,33 @@ final class Chains {
             pathFqs.init(linkName, precedingLinkName);
 
             chain.add(CompletableFuture.runAsync(
-                () -> {
-                    pathFqs.reader(precedingLinkName).batches(batchSize)
-                        .forEach(lines ->
-                            lines.forEach(line ->
-                                writer.write(line + "-" + finalI)
-                            ));
-                    writer.close();
-                },
-                executor
-            ));
+                    () -> {
+                        pathFqs.reader(precedingLinkName)
+                                .batches(batchSize)
+                                .forEach(lines -> lines.forEach(line -> writer.write(line + "-" + finalI)));
+                        writer.close();
+                    },
+                    executor));
         }
 
         chain.add(CompletableFuture.runAsync(
-            () -> {
-                try (var source = pathFqs.writer(initialName)) {
-                    for (var j = 0; j < items; j++) {
-                        source.write("G-0");
+                () -> {
+                    try (var source = pathFqs.writer(initialName)) {
+                        for (var j = 0; j < items; j++) {
+                            source.write("G-0");
+                        }
                     }
-                }
-            },
-            executor
-        ));
+                },
+                executor));
 
         chain.forEach(CompletableFuture::join);
 
-        var line = "G-" + IntStream.range(0, chainLength)
-            .mapToObj(String::valueOf)
-            .collect(Collectors.joining("-"));
+        var line =
+                "G-" + IntStream.range(0, chainLength).mapToObj(String::valueOf).collect(Collectors.joining("-"));
 
-        assertThat(pathFqs.reader(Name.of("foo-G" + (chainLength - 1) + ".txt"))
-            .stream())
-            .isNotEmpty()
-            .allSatisfy(l ->
-                assertThat(l).isEqualTo(line));
+        assertThat(pathFqs.reader(Name.of("foo-G" + (chainLength - 1) + ".txt")).stream())
+                .isNotEmpty()
+                .allSatisfy(l -> assertThat(l).isEqualTo(line));
     }
 
     static void assertSimpleWriteRead(PathFqs<?, String> pfq) {
@@ -81,9 +70,7 @@ final class Chains {
         assertThat(puller.next()).isNull();
     }
 
-    private Chains() {
-
-    }
+    private Chains() {}
 
     static final int INT = 9999;
 }

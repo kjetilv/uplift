@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.fq.io;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.Fio;
 
 public record ByteBufferStringFio(Charset cs) implements Fio<ByteBuffer, String> {

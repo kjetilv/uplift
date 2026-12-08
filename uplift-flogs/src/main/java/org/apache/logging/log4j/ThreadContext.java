@@ -1,6 +1,7 @@
 package org.apache.logging.log4j;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.FlogsContext;
 import com.github.kjetilv.uplift.flogs.internal.IgnoredContextChanges;
 
@@ -122,11 +123,9 @@ public final class ThreadContext {
     }
 
     /// Has no effect. Flogs needs no initialization.
-    public static void init() {
-    }
+    public static void init() {}
 
-    private ThreadContext() {
-    }
+    private ThreadContext() {}
 
     private static void ignored(String operation, String key) {
         IgnoredContextChanges.report(ThreadContext.class, operation, key);

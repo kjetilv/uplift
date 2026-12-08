@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -22,14 +23,13 @@ final class CursorImpl<H extends HashKind<H>> implements Storage.Cursor<Occurren
     private final BiPredicate<Occurrence<H>, Instant> timeCutoff;
 
     CursorImpl(
-        Hash<H> hash,
-        Instant cutoffTime,
-        long index,
-        Function<Long, Occurrence<H>> getter,
-        LongPredicate indexCutoff,
-        int step,
-        BiPredicate<Occurrence<H>, Instant> timeCutoff
-    ) {
+            Hash<H> hash,
+            Instant cutoffTime,
+            long index,
+            Function<Long, Occurrence<H>> getter,
+            LongPredicate indexCutoff,
+            int step,
+            BiPredicate<Occurrence<H>, Instant> timeCutoff) {
         this.hash = hash;
         this.cutoffTime = cutoffTime;
         this.index = index;
@@ -37,6 +37,11 @@ final class CursorImpl<H extends HashKind<H>> implements Storage.Cursor<Occurren
         this.indexCutoff = indexCutoff;
         this.step = step;
         this.timeCutoff = timeCutoff;
+    }
+
+    @Override
+    public Stream<Occurrence<H>> spool(Instant limit) {
+        return stream(this::next, occurrence -> timeCutoff.test(occurrence, limit));
     }
 
     @Override
@@ -54,14 +59,5 @@ final class CursorImpl<H extends HashKind<H>> implements Storage.Cursor<Occurren
                 index += step;
             }
         }
-    }
-
-    @Override
-    public Stream<Occurrence<H>> spool(Instant limit) {
-        return stream(
-            this::next,
-            occurrence ->
-                timeCutoff.test(occurrence, limit)
-        );
     }
 }

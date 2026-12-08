@@ -5,6 +5,19 @@ import module java.base;
 @SuppressWarnings("unused") // Used from generated code
 public interface FieldEvents {
 
+    default FieldEvents stringArray(String field, char[] values) {
+        var strings = values == null
+                ? null
+                : IntStream.range(0, values.length)
+                        .mapToObj(i -> String.valueOf(values[i]))
+                        .toList();
+        return stringArray(field, strings);
+    }
+
+    default <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
+        return stringArray(field, values == null ? null : Arrays.asList(values), toString);
+    }
+
     FieldEvents string(String field, String value);
 
     FieldEvents number(String field, Number value);
@@ -36,18 +49,6 @@ public interface FieldEvents {
     FieldEvents boolArray(String field, boolean[] value);
 
     FieldEvents stringArray(String field, String[] values);
-
-    default FieldEvents stringArray(String field, char[] values) {
-        var strings = values == null ? null
-            : IntStream.range(0, values.length)
-                .mapToObj(i -> String.valueOf(values[i]))
-                .toList();
-        return stringArray(field, strings);
-    }
-
-    default <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
-        return stringArray(field, values == null ? null : Arrays.asList(values), toString);
-    }
 
     FieldEvents stringArray(String field, List<String> values);
 

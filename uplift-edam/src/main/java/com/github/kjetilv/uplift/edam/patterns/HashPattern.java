@@ -1,19 +1,17 @@
 package com.github.kjetilv.uplift.edam.patterns;
 
-import module java.base;
-import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.hash.HashKind;
-
 import static com.github.kjetilv.uplift.edam.internal.Utils.Lists.requireNotEmpty;
 import static java.util.Objects.requireNonNull;
 
+import module java.base;
+
+import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashKind;
+
 /// @param hashes Hashes in this pattern
 @SuppressWarnings("unused")
-public record HashPattern<H extends HashKind<H>>(
-    List<Hash<H>> hashes
-) implements
-    Comparable<HashPattern<H>>,
-    Iterable<Hash<H>> {
+public record HashPattern<H extends HashKind<H>>(List<Hash<H>> hashes)
+        implements Comparable<HashPattern<H>>, Iterable<Hash<H>> {
 
     @SafeVarargs
     @SuppressWarnings("unused")
@@ -32,14 +30,12 @@ public record HashPattern<H extends HashKind<H>>(
     public String toShortString(String delimiter) {
         var len = length();
         return len == 1
-            ? shortHashes().getFirst()
-            : "[" + len + "/" + String.join(delimiter == null ? "" : delimiter, shortHashes()) + "]";
+                ? shortHashes().getFirst()
+                : "[" + len + "/" + String.join(delimiter == null ? "" : delimiter, shortHashes()) + "]";
     }
 
     public List<String> shortHashes() {
-        return hashes.stream()
-            .map(Hash::toShortString)
-            .toList();
+        return hashes.stream().map(Hash::toShortString).toList();
     }
 
     @Override
@@ -67,28 +63,24 @@ public record HashPattern<H extends HashKind<H>>(
     }
 
     public int count(Hash<H> hash) {
-        return Math.toIntExact(hashes.stream()
-            .filter(hash::equals).count());
+        return Math.toIntExact(hashes.stream().filter(hash::equals).count());
     }
 
     public HashPattern<H> cyclicSubPattern() {
         var base = Cycles.find(hashes);
-        return base.size() == hashes.size()
-            ? this
-            : new HashPattern<>(base);
+        return base.size() == hashes.size() ? this : new HashPattern<>(base);
     }
 
     public boolean isCandidate(Hash<H> start, Hash<H> end) {
         return hashes.size() == 1 && start.equals(end) && hashes.getFirst().equals(start)
-               || hashes.size() > 1 && hashes.getFirst().equals(start) && hashes.getLast().equals(end);
+                || hashes.size() > 1
+                        && hashes.getFirst().equals(start)
+                        && hashes.getLast().equals(end);
     }
 
     public HashPattern<H> with(HashPattern<H> hashPattern) {
         return new HashPattern<>(
-            Stream.of(hashes(), hashPattern.hashes())
-                .flatMap(List::stream)
-                .toList()
-        );
+                Stream.of(hashes(), hashPattern.hashes()).flatMap(List::stream).toList());
     }
 
     public int length() {
@@ -114,10 +106,7 @@ public record HashPattern<H extends HashKind<H>>(
     }
 
     public PatternOccurrence<H> at(Instant... times) {
-        return new PatternOccurrence<>(
-            this,
-            zip(Arrays.asList(times), hashes, Occurrence::new)
-        );
+        return new PatternOccurrence<>(this, zip(Arrays.asList(times), hashes, Occurrence::new));
     }
 
     public boolean isSimple() {
@@ -133,12 +122,9 @@ public record HashPattern<H extends HashKind<H>>(
     }
 
     private String toStringCustom(Function<Hash<H>, String> toString) {
-        return getClass().getSimpleName() + "[/" + hashes.size() + ":" +
-               "<" +
-               hashStream()
-                   .map(toString)
-                   .collect(Collectors.joining(" ")) +
-               ">]";
+        return getClass().getSimpleName() + "[/" + hashes.size() + ":<"
+                + hashStream().map(toString).collect(Collectors.joining(" "))
+                + ">]";
     }
 
     private static <T1, T2, R> List<R> zip(Iterable<T1> t1, Iterable<T2> t2, BiFunction<T1, T2, R> f) {

@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.flogs;
 
-import module java.base;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
 
 @SuppressWarnings("unused")
 final class Flogger implements Logger {
@@ -42,11 +42,6 @@ final class Flogger implements Logger {
     }
 
     @Override
-    public String name(boolean shorten) {
-        return shorten ? shortName : name;
-    }
-
-    @Override
     public boolean isEnabled(LogLevel logLevel) {
         return settings.isEnabled(logLevel);
     }
@@ -64,11 +59,15 @@ final class Flogger implements Logger {
         }
     }
 
+    @Override
+    public String name(boolean shorten) {
+        return shorten ? shortName : name;
+    }
+
     private String logLine(LogLevel level, String msg, Object[] args) {
         try {
-            return settings.formatter().format(
-                LogEntry.create(settings.time().instant(), name, shortName, level, msg, args)
-            );
+            return settings.formatter()
+                    .format(LogEntry.create(settings.time().instant(), name, shortName, level, msg, args));
         } catch (Exception e) {
             var description = level + " " + name + ": " + msg + " " + Arrays.deepToString(args);
             STDERR.println("Logging failed: " + description);
@@ -97,26 +96,23 @@ final class Flogger implements Logger {
         var className = split[split.length - 1];
         var count = new AtomicInteger(1);
         return Arrays.stream(split)
-                   .limit(split.length - 1)
-                   .map(p -> {
-                       var len = p.length();
-                       return len < count.get()
-                           ? p
-                           : p.substring(0, Math.min(len, count.getAndIncrement()));
-                   })
-                   .collect(Collectors.joining(".")) + "." + className;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        return obj == this ||
-               obj instanceof Flogger logger &&
-               Objects.equals(sourceName, logger.sourceName);
+                        .limit(split.length - 1)
+                        .map(p -> {
+                            var len = p.length();
+                            return len < count.get() ? p : p.substring(0, Math.min(len, count.getAndIncrement()));
+                        })
+                        .collect(Collectors.joining("."))
+                + "." + className;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(sourceName);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj == this || obj instanceof Flogger logger && Objects.equals(sourceName, logger.sourceName);
     }
 
     @Override

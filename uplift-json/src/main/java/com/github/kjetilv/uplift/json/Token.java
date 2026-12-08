@@ -1,34 +1,24 @@
 package com.github.kjetilv.uplift.json;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import module java.base;
+
 @SuppressWarnings("ALL")
-public sealed interface Token permits
-    Token.BeginObject,
-    Token.BeginArray,
-    Token.Colon,
-    Token.Comma,
-    Token.EndArray,
-    Token.EndObject,
-    Token.False,
-    Token.Field,
-    Token.SkipField,
-    Token.Null,
-    Token.Number,
-    Token.Str,
-    Token.True {
-
-    default boolean is(TokenType tokenType) {
-        return tokenType() == tokenType;
-    }
-
-    default boolean isValue() {
-        return tokenType().isValue();
-    }
-
-    TokenType tokenType();
+public sealed interface Token
+        permits Token.BeginObject,
+                Token.BeginArray,
+                Token.Colon,
+                Token.Comma,
+                Token.EndArray,
+                Token.EndObject,
+                Token.False,
+                Token.Field,
+                Token.SkipField,
+                Token.Null,
+                Token.Number,
+                Token.Str,
+                Token.True {
 
     Token.BeginObject BEGIN_OBJECT = new BeginObject(TokenType.BEGIN_OBJECT);
 
@@ -49,6 +39,16 @@ public sealed interface Token permits
     Token.Null NULL = new Null(TokenType.NULL);
 
     Token.SkipField SKIP_FIELD = new SkipField();
+
+    default boolean is(TokenType tokenType) {
+        return tokenType() == tokenType;
+    }
+
+    default boolean isValue() {
+        return tokenType().isValue();
+    }
+
+    TokenType tokenType();
 
     record BeginObject(TokenType tokenType) implements Token {
 

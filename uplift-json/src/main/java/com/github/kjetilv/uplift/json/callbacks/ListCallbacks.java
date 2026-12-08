@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.callbacks;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
@@ -24,19 +25,24 @@ public final class ListCallbacks implements Callbacks {
     }
 
     @Override
+    public Callbacks objectEnded() {
+        throw new IllegalStateException(this + " cannot end an object");
+    }
+
+    @Override
     public Callbacks arrayStarted() {
         return new ListCallbacks(this, list::add);
     }
 
     @Override
-    public Callbacks arrayEnded() {
-        onDone.accept(list);
-        return parent;
+    public Callbacks string(Token.Str str) {
+        list.add(str.value());
+        return this;
     }
 
     @Override
-    public Callbacks string(Token.Str str) {
-        list.add(str.value());
+    public Callbacks number(Token.Number number) {
+        list.add(number.number());
         return this;
     }
 
@@ -53,13 +59,8 @@ public final class ListCallbacks implements Callbacks {
     }
 
     @Override
-    public Callbacks number(Token.Number number) {
-        list.add(number.number());
-        return this;
-    }
-
-    @Override
-    public Callbacks objectEnded() {
-        throw new IllegalStateException(this + " cannot end an object");
+    public Callbacks arrayEnded() {
+        onDone.accept(list);
+        return parent;
     }
 }

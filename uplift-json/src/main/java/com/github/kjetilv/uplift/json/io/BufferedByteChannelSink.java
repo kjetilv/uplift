@@ -12,11 +12,7 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
 
     private long length;
 
-    public BufferedByteChannelSink(
-        WritableByteChannel byteChannel,
-        Charset charset,
-        int bufferSize
-    ) {
+    public BufferedByteChannelSink(WritableByteChannel byteChannel, Charset charset, int bufferSize) {
         super(charset, bufferSize);
         this.byteChannel = Objects.requireNonNull(byteChannel, "byteChannel");
         this.buffer = ByteBuffer.allocateDirect(bufferSize());
@@ -25,6 +21,12 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
     @Override
     public void close() {
         flush();
+    }
+
+    /// @return Bytes accepted so far, written or buffered
+    @Override
+    public long length() {
+        return length;
     }
 
     @Override
@@ -38,12 +40,6 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
         } else {
             buffer.put(bytes);
         }
-    }
-
-    /// @return Bytes accepted so far, written or buffered
-    @Override
-    public long length() {
-        return length;
     }
 
     private void flush() {

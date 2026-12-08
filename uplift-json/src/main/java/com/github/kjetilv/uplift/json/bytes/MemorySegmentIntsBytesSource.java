@@ -1,7 +1,8 @@
 package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 /// Source over a memory segment, copied in chunks. Use [#of(MemorySegment)] to scan a heap segment over a byte
 /// array in place.
@@ -15,17 +16,12 @@ public final class MemorySegmentIntsBytesSource extends AbstractIntsBytesSource 
     @SuppressWarnings("NumericCastThatLosesPrecision")
     public static BytesSource of(MemorySegment segment) {
         return segment.heapBase()
-            .filter(byte[].class::isInstance)
-            .map(byte[].class::cast)
-            .filter(_ -> segment.byteSize() <= Integer.MAX_VALUE)
-            .<AbstractIntsBytesSource>map(array ->
-                new ByteArrayIntsBytesSource(
-                    array,
-                    Math.toIntExact(segment.address()),
-                    (int) segment.byteSize()
-                ))
-            .orElseGet(() ->
-                new MemorySegmentIntsBytesSource(segment));
+                .filter(byte[].class::isInstance)
+                .map(byte[].class::cast)
+                .filter(_ -> segment.byteSize() <= Integer.MAX_VALUE)
+                .<AbstractIntsBytesSource>map(array -> new ByteArrayIntsBytesSource(
+                        array, Math.toIntExact(segment.address()), (int) segment.byteSize()))
+                .orElseGet(() -> new MemorySegmentIntsBytesSource(segment));
     }
 
     private final MemorySegment segment;

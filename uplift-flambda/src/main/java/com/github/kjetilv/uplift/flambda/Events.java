@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.lambda.RequestOut;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.rere.ReqHeader;
@@ -24,42 +25,35 @@ final class Events {
         var domainName = String.valueOf(headers.getOrDefault("host", "localhost"));
         var text = text(body);
         return new RequestOut(
-            VERSION,
-            ROUTE_KEY,
-            null,
-            null,
-            rawPath,
-            rawQueryString,
-            cookies.isEmpty() ? null : cookies,
-            headers,
-            query.isEmpty() ? null : query,
-            new RequestOut.RequestContext(
-                ACCOUNT_ID,
-                API_ID,
-                domainName,
-                domainName.split("\\.")[0],
-                new RequestOut.RequestContext.Http(
-                    method,
-                    rawPath,
-                    httpReq.reqLine().version(),
-                    SOURCE_IP,
-                    (String) headers.get("user-agent")
-                ),
-                requestId,
+                VERSION,
                 ROUTE_KEY,
-                STAGE,
-                TIME_FORMAT.format(time),
-                time.toEpochMilli()
-            ),
-            body.length > 0 && text == null,
-            body.length == 0 ? null
-                : text != null ? text
-                    : Base64.getEncoder().encodeToString(body)
-        );
+                null,
+                null,
+                rawPath,
+                rawQueryString,
+                cookies.isEmpty() ? null : cookies,
+                headers,
+                query.isEmpty() ? null : query,
+                new RequestOut.RequestContext(
+                        ACCOUNT_ID,
+                        API_ID,
+                        domainName,
+                        domainName.split("\\.")[0],
+                        new RequestOut.RequestContext.Http(
+                                method, rawPath, httpReq.reqLine().version(), SOURCE_IP, (String)
+                                        headers.get("user-agent")),
+                        requestId,
+                        ROUTE_KEY,
+                        STAGE,
+                        TIME_FORMAT.format(time),
+                        time.toEpochMilli()),
+                body.length > 0 && text == null,
+                body.length == 0
+                        ? null
+                        : text != null ? text : Base64.getEncoder().encodeToString(body));
     }
 
-    private Events() {
-    }
+    private Events() {}
 
     private static final String VERSION = "2.0";
 
@@ -74,39 +68,38 @@ final class Events {
     /// The client address is not available from the server
     private static final String SOURCE_IP = "127.0.0.1";
 
-    private static final DateTimeFormatter TIME_FORMAT =
-        DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH).withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern(
+                    "dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
+            .withZone(ZoneOffset.UTC);
 
     private static Map<String, Object> headers(HttpReq httpReq) {
-        return httpReq.headers()
-            .stream()
-            .filter(header -> !header.is("cookie"))
-            .collect(Collectors.toMap(
-                header -> header.name().toLowerCase(Locale.ROOT),
-                ReqHeader::value,
-                (value1, value2) -> value1 + "," + value2,
-                LinkedHashMap::new
-            ));
+        return httpReq.headers().stream()
+                .filter(header -> !header.is("cookie"))
+                .collect(Collectors.toMap(
+                        header -> header.name().toLowerCase(Locale.ROOT),
+                        ReqHeader::value,
+                        (value1, value2) -> value1 + "," + value2,
+                        LinkedHashMap::new));
     }
 
     private static List<String> cookies(HttpReq httpReq) {
-        return httpReq.headers()
-            .stream()
-            .filter(header -> header.is("cookie"))
-            .flatMap(header -> Arrays.stream(header.value().split(";")))
-            .map(String::strip)
-            .filter(cookie -> !cookie.isEmpty())
-            .toList();
+        return httpReq.headers().stream()
+                .filter(header -> header.is("cookie"))
+                .flatMap(header -> Arrays.stream(header.value().split(";")))
+                .map(String::strip)
+                .filter(cookie -> !cookie.isEmpty())
+                .toList();
     }
 
     /// @return The body as text, or null if it is not valid UTF-8
     private static String text(byte[] body) {
         try {
-            return StandardCharsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(body))
-                .toString();
+            return StandardCharsets.UTF_8
+                    .newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(body))
+                    .toString();
         } catch (CharacterCodingException e) {
             return null;
         }

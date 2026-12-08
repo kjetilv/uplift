@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.LeafHasher;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -10,9 +14,6 @@ import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import com.github.kjetilv.uplift.json.mame.impl.CachingJsonSession;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// Hash collisions are forced with a leaf hasher that gives the strings `"a"` and `"b"` the same hash.
 class CollisionTest {
@@ -76,18 +77,12 @@ class CollisionTest {
 
         assertThatThrownBy(() -> parse(session, """
             { "y": "b" }
-            """))
-            .isInstanceOf(IllegalStateException.class);
+            """)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void noCollisionChecksGivesKnownValue() {
-        var session = new CachingJsonSession<>(
-            HashKind.K256,
-            new CachingSettings(false, true),
-            null,
-            COLLIDING
-        );
+        var session = new CachingJsonSession<>(HashKind.K256, new CachingSettings(false, true), null, COLLIDING);
         parse(session, """
             { "y": "a" }
             """);
@@ -100,8 +95,7 @@ class CollisionTest {
     private static final LeafHasher<K256> REAL = LeafHasher.create(HashKind.K256);
 
     /// Hashes `"b"` as `"a"`, and all other leaves correctly
-    private static final LeafHasher<K256> COLLIDING = leaf ->
-        REAL.hash("b".equals(leaf) ? "a" : leaf);
+    private static final LeafHasher<K256> COLLIDING = leaf -> REAL.hash("b".equals(leaf) ? "a" : leaf);
 
     private static JsonSession session(BiConsumer<Hash<K256>, Object> collisionHandler) {
         return new CachingJsonSession<>(HashKind.K256, null, collisionHandler, COLLIDING);

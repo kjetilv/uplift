@@ -1,21 +1,14 @@
 package com.github.kjetilv.uplift.flogs.test;
 
+import static org.assertj.core.api.Assertions.*;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.FlogsContext;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.LogBuilder;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
-import org.apache.logging.log4j.ThreadContext;
+import org.apache.logging.log4j.*;
 import org.apache.logging.log4j.message.Message;
 import org.apache.logging.log4j.util.Supplier;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// The Log4j API sends each call to [Logger#log(Level, Marker, String, Object...)], calls suppliers only when
 /// the level is enabled, and logs through flogs.
@@ -31,8 +24,10 @@ class Log4jTest {
         logger.error("e");
         logger.fatal("f");
         logger.log(Level.INFO, "l");
-        assertThat(logger.calls).extracting(Call::level)
-            .containsExactly(Level.TRACE, Level.DEBUG, Level.INFO, Level.WARN, Level.ERROR, Level.FATAL, Level.INFO);
+        assertThat(logger.calls)
+                .extracting(Call::level)
+                .containsExactly(
+                        Level.TRACE, Level.DEBUG, Level.INFO, Level.WARN, Level.ERROR, Level.FATAL, Level.INFO);
     }
 
     @Test
@@ -43,13 +38,14 @@ class Log4jTest {
         logger.info("{}", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
         logger.info("{}", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
         logger.info("{}", new Object[] {"a", "b"});
-        assertThat(logger.calls).extracting(Call::params).containsExactly(
-            List.of(1),
-            List.of(1, 2),
-            List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
-            List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
-            List.of("a", "b")
-        );
+        assertThat(logger.calls)
+                .extracting(Call::params)
+                .containsExactly(
+                        List.of(1),
+                        List.of(1, 2),
+                        List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+                        List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+                        List.of("a", "b"));
     }
 
     @Test
@@ -59,27 +55,25 @@ class Log4jTest {
         logger.error("failed", exception);
         logger.error("failed {}", "x", exception);
         logger.error("failed", (Throwable) null);
-        assertThat(logger.calls).extracting(Call::params).containsExactly(
-            List.of(exception),
-            List.of("x", exception),
-            List.of()
-        );
+        assertThat(logger.calls)
+                .extracting(Call::params)
+                .containsExactly(List.of(exception), List.of("x", exception), List.of());
     }
 
     @Test
     void logsTextOfMessageObjects() {
         var logger = new Recording(Level.TRACE);
         var exception = new IllegalStateException("boom");
-        logger.info((Object) 42);
-        logger.info((CharSequence) new StringBuilder("chars {}"));
+        logger.info(42);
+        logger.info(new StringBuilder("chars {}"));
         logger.info(message("formatted {}", exception));
         logger.info(message("formatted", null), exception);
-        assertThat(logger.calls).containsExactly(
-            new Call(Level.INFO, null, "42", List.of()),
-            new Call(Level.INFO, null, "chars {}", List.of()),
-            new Call(Level.INFO, null, "formatted {}", List.of(exception)),
-            new Call(Level.INFO, null, "formatted", List.of(exception))
-        );
+        assertThat(logger.calls)
+                .containsExactly(
+                        new Call(Level.INFO, null, "42", List.of()),
+                        new Call(Level.INFO, null, "chars {}", List.of()),
+                        new Call(Level.INFO, null, "formatted {}", List.of(exception)),
+                        new Call(Level.INFO, null, "formatted", List.of(exception)));
     }
 
     @Test
@@ -94,11 +88,11 @@ class Log4jTest {
         logger.info(supplier);
         logger.info("x {} {}", supplier, () -> message("m", null));
         logger.info(() -> message("from message supplier", null));
-        assertThat(logger.calls).containsExactly(
-            new Call(Level.INFO, null, "supplied 1", List.of()),
-            new Call(Level.INFO, null, "x {} {}", List.of("supplied 2", "m")),
-            new Call(Level.INFO, null, "from message supplier", List.of())
-        );
+        assertThat(logger.calls)
+                .containsExactly(
+                        new Call(Level.INFO, null, "supplied 1", List.of()),
+                        new Call(Level.INFO, null, "x {} {}", List.of("supplied 2", "m")),
+                        new Call(Level.INFO, null, "from message supplier", List.of()));
     }
 
     @Test
@@ -107,10 +101,10 @@ class Log4jTest {
         var marker = MarkerManager.getMarker("audit");
         logger.warn(marker, "w {}", 1);
         logger.log(Level.ERROR, marker, "e");
-        assertThat(logger.calls).containsExactly(
-            new Call(Level.WARN, marker, "w {}", List.of(1)),
-            new Call(Level.ERROR, marker, "e", List.of())
-        );
+        assertThat(logger.calls)
+                .containsExactly(
+                        new Call(Level.WARN, marker, "w {}", List.of(1)),
+                        new Call(Level.ERROR, marker, "e", List.of()));
         assertThat(MarkerManager.getMarker("audit")).isSameAs(marker);
         assertThat(marker.isInstanceOf("audit")).isTrue();
     }
@@ -123,12 +117,12 @@ class Log4jTest {
         logger.printf(Level.INFO, "%d", "not a number");
         logger.catching(exception);
         assertThat(logger.throwing(Level.WARN, exception)).isSameAs(exception);
-        assertThat(logger.calls).containsExactly(
-            new Call(Level.INFO, null, "a=1", List.of()),
-            new Call(Level.INFO, null, "%d [not a number]", List.of()),
-            new Call(Level.ERROR, null, "Catching", List.of(exception)),
-            new Call(Level.WARN, null, "Throwing", List.of(exception))
-        );
+        assertThat(logger.calls)
+                .containsExactly(
+                        new Call(Level.INFO, null, "a=1", List.of()),
+                        new Call(Level.INFO, null, "%d [not a number]", List.of()),
+                        new Call(Level.ERROR, null, "Catching", List.of(exception)),
+                        new Call(Level.WARN, null, "Throwing", List.of(exception)));
     }
 
     @Test
@@ -138,15 +132,17 @@ class Log4jTest {
         assertThat(logger.atInfo()).isSameAs(LogBuilder.NOOP);
         assertThat(logger.atLevel(Level.ERROR)).isSameAs(LogBuilder.NOOP);
         assertThatCode(() -> {
-            logger.atError()
-                .withMarker(MarkerManager.getMarker("m"))
-                .withThrowable(new IllegalStateException("boom"))
-                .withLocation()
-                .log("x {}", 1);
-            logger.atWarn().log("x {}", (Supplier<?>) () -> called.getAndSet(true));
-            logger.always().log();
-            assertThat(logger.atDebug().logAndGet(() -> message("m", null))).isNull();
-        }).doesNotThrowAnyException();
+                    logger.atError()
+                            .withMarker(MarkerManager.getMarker("m"))
+                            .withThrowable(new IllegalStateException("boom"))
+                            .withLocation()
+                            .log("x {}", 1);
+                    logger.atWarn().log("x {}", (Supplier<?>) () -> called.getAndSet(true));
+                    logger.always().log();
+                    assertThat(logger.atDebug().logAndGet(() -> message("m", null)))
+                            .isNull();
+                })
+                .doesNotThrowAnyException();
         assertThat(called).isFalse();
         assertThat(logger.calls).isEmpty();
     }
@@ -164,10 +160,17 @@ class Log4jTest {
         var notice = Level.forName("NOTICE", 350);
         assertThat(Level.forName("notice", 1)).isSameAs(notice);
         assertThat(Level.values())
-            .isSorted()
-            .containsSubsequence(
-                Level.OFF, Level.FATAL, Level.ERROR, Level.WARN, notice, Level.INFO, Level.DEBUG, Level.TRACE, Level.ALL
-            );
+                .isSorted()
+                .containsSubsequence(
+                        Level.OFF,
+                        Level.FATAL,
+                        Level.ERROR,
+                        Level.WARN,
+                        notice,
+                        Level.INFO,
+                        Level.DEBUG,
+                        Level.TRACE,
+                        Level.ALL);
     }
 
     @Test
@@ -195,12 +198,13 @@ class Log4jTest {
         var logger = LogManager.getLogger("log4j.flogs");
         var formatter = LogManager.getFormatterLogger("log4j.flogs");
         assertThatCode(() -> {
-            logger.error("plain {}", 1, new IllegalStateException("boom"));
-            logger.error((String) null);
-            logger.log(Level.OFF, "never");
-            formatter.error("%s and %d", "x", 2);
-            formatter.error("%d", "not a number", new IllegalStateException("boom"));
-        }).doesNotThrowAnyException();
+                    logger.error("plain {}", 1, new IllegalStateException("boom"));
+                    logger.error((String) null);
+                    logger.log(Level.OFF, "never");
+                    formatter.error("%s and %d", "x", 2);
+                    formatter.error("%d", "not a number", new IllegalStateException("boom"));
+                })
+                .doesNotThrowAnyException();
     }
 
     @Test
@@ -221,13 +225,14 @@ class Log4jTest {
     void threadContextChangesHaveNoEffect() {
         FlogsContext.where("req", "r1").run(() -> {
             assertThatCode(() -> {
-                ThreadContext.put("a", "1");
-                ThreadContext.putAll(Map.of("b", "2"));
-                ThreadContext.remove("req");
-                ThreadContext.clearAll();
-                ThreadContext.push("n");
-                assertThat(ThreadContext.pop()).isEmpty();
-            }).doesNotThrowAnyException();
+                        ThreadContext.put("a", "1");
+                        ThreadContext.putAll(Map.of("b", "2"));
+                        ThreadContext.remove("req");
+                        ThreadContext.clearAll();
+                        ThreadContext.push("n");
+                        assertThat(ThreadContext.pop()).isEmpty();
+                    })
+                    .doesNotThrowAnyException();
             assertThat(ThreadContext.getImmutableContext()).containsExactly(Map.entry("req", "r1"));
             assertThat(ThreadContext.getDepth()).isZero();
         });
@@ -237,19 +242,18 @@ class Log4jTest {
         return new Message() {
 
             @Override
-            public String getFormattedMessage() {
-                return text;
+            public Throwable getThrowable() {
+                return throwable;
             }
 
             @Override
-            public Throwable getThrowable() {
-                return throwable;
+            public String getFormattedMessage() {
+                return text;
             }
         };
     }
 
-    record Call(Level level, Marker marker, String message, List<Object> params) {
-    }
+    record Call(Level level, Marker marker, String message, List<Object> params) {}
 
     /// Records calls at and above a threshold
     private static final class Recording implements Logger {
@@ -263,13 +267,13 @@ class Log4jTest {
         }
 
         @Override
-        public String getName() {
-            return "recording";
+        public Level getLevel() {
+            return threshold;
         }
 
         @Override
-        public Level getLevel() {
-            return threshold;
+        public String getName() {
+            return "recording";
         }
 
         @Override

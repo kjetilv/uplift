@@ -1,16 +1,17 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
-import module java.base;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
 
 public interface Session {
 
     default Path generatedFilesDir() {
         return generatedFiles().stream()
-            .map(Path::getParent).distinct()
-            .findFirst().orElseThrow(() ->
-                new IllegalStateException(this + ": No generated files"));
+                .map(Path::getParent)
+                .distinct()
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(this + ": No generated files"));
     }
 
     default boolean compilationFailed() {
@@ -21,16 +22,16 @@ public interface Session {
         var object = read(json);
         var rewrittenJson = write(object);
         assertThat(rewrittenJson)
-            .describedAs("No json written for " + object)
-            .isNotNull()
-            .describedAs("Blank json written for " + object)
-            .isNotBlank();
+                .describedAs("No json written for " + object)
+                .isNotNull()
+                .describedAs("Blank json written for " + object)
+                .isNotBlank();
         var rereadObject = read(rewrittenJson);
         assertThat(rereadObject)
-            .describedAs("Null parsed from: " + rewrittenJson)
-            .isNotNull()
-            .describedAs("Re-read object different from original: %s <> %s (original)", rereadObject, object)
-            .isEqualTo(object);
+                .describedAs("Null parsed from: " + rewrittenJson)
+                .isNotNull()
+                .describedAs("Re-read object different from original: %s <> %s (original)", rereadObject, object)
+                .isEqualTo(object);
     }
 
     Throwable compileError();

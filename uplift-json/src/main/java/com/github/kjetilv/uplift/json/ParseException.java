@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.json;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
-
 import module java.base;
+
+import com.github.kjetilv.uplift.json.io.ReadException;
 
 /// A valid token in the wrong place.
 public final class ParseException extends ReadException {
@@ -20,18 +20,18 @@ public final class ParseException extends ReadException {
     /// @param token    Token found
     /// @param expected Token types expected
     public ParseException(Object source, long position, Token token, TokenType... expected) {
-        this(source + ": Invalid token `" + token + "`, expected " + tokens(expected), position, List.of(), token, expected);
+        this(
+                source + ": Invalid token `" + token + "`, expected " + tokens(expected),
+                position,
+                List.of(),
+                token,
+                expected);
     }
 
     private ParseException(String text, long position, List<String> fieldPath, Token token, TokenType[] expected) {
         super(text, position, fieldPath);
         this.token = token;
         this.expected = expected;
-    }
-
-    @Override
-    protected ReadException withFieldPath(List<String> fieldPath) {
-        return new ParseException(text(), position(), fieldPath, token, expected);
     }
 
     public Collection<TokenType> getExpected() {
@@ -42,12 +42,15 @@ public final class ParseException extends ReadException {
         return token;
     }
 
+    @Override
+    protected ReadException withFieldPath(List<String> fieldPath) {
+        return new ParseException(text(), position(), fieldPath, token, expected);
+    }
+
     private static String tokens(TokenType... expected) {
         if (expected.length == 1) {
             return expected[0].toString();
         }
-        return Arrays.stream(expected)
-            .map(Enum::name)
-            .collect(Collectors.joining(", "));
+        return Arrays.stream(expected).map(Enum::name).collect(Collectors.joining(", "));
     }
 }

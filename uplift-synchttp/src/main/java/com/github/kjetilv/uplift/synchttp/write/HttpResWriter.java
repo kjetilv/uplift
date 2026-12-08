@@ -3,16 +3,14 @@ package com.github.kjetilv.uplift.synchttp.write;
 import com.github.kjetilv.uplift.synchttp.Utils;
 import com.github.kjetilv.uplift.synchttp.rere.HttpRes;
 import com.github.kjetilv.uplift.util.Throwables;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.WritableByteChannel;
 import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class HttpResWriter {
-
     private static final Logger log = LoggerFactory.getLogger(HttpResWriter.class);
 
     private final WritableByteChannel out;
@@ -41,7 +39,7 @@ public class HttpResWriter {
                 var written = writeBody(body);
                 if (written != response.contentLength()) {
                     throw new IllegalStateException(
-                        "Expected " + response.contentLength() + " bytes, but wrote " + written + ": " + response);
+                            "Expected " + response.contentLength() + " bytes, but wrote " + written + ": " + response);
                 }
             }
         } catch (Exception e) {
@@ -51,16 +49,6 @@ public class HttpResWriter {
                 throw new IllegalStateException("Failed to write " + response, e);
             }
         }
-    }
-
-    private int writeBody(ReadableByteChannel body) {
-        var written = 0;
-        var buffer = ByteBuffer.allocateDirect(8192);
-        while (Utils.didRead(body, buffer)) {
-            written += write(buffer);
-            buffer.clear();
-        }
-        return written;
     }
 
     private int write(ByteBuffer buffer) {
@@ -75,6 +63,15 @@ public class HttpResWriter {
         return written;
     }
 
-    private static final byte[] LN = {'\r', '\n'};
+    private int writeBody(ReadableByteChannel body) {
+        var written = 0;
+        var buffer = ByteBuffer.allocateDirect(8192);
+        while (Utils.didRead(body, buffer)) {
+            written += write(buffer);
+            buffer.clear();
+        }
+        return written;
+    }
 
+    private static final byte[] LN = {'\r', '\n'};
 }

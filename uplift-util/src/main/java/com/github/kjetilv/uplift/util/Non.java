@@ -68,6 +68,5 @@ public final class Non {
         return l;
     }
 
-    private Non() {
-    }
+    private Non() {}
 }

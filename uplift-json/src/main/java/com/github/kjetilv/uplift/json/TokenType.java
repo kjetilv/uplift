@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json;
 import module java.base;
 
 public enum TokenType {
-
     BEGIN_ARRAY(true),
     BEGIN_OBJECT(true),
     BOOL(true),
@@ -14,6 +13,10 @@ public enum TokenType {
     NULL(true),
     NUMBER(true),
     STRING(true);
+
+    public static TokenType[] valueTokens() {
+        return Arrays.stream(values()).filter(t -> t.value).toArray(TokenType[]::new);
+    }
 
     private final boolean value;
 
@@ -27,9 +30,5 @@ public enum TokenType {
 
     public boolean isValue() {
         return value;
-    }
-
-    public static TokenType[] valueTokens() {
-        return Arrays.stream(values()).filter(t -> t.value).toArray(TokenType[]::new);
     }
 }

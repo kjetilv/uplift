@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.fq.flows;
 
-import module java.base;
-import com.github.kjetilv.uplift.fq.Fqs;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.fq.Fqs;
 
 @SuppressWarnings("unused")
 public interface FqFlows<T> {

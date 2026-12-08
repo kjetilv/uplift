@@ -4,12 +4,12 @@ import module java.base;
 
 public interface HashFun<T> extends ToLongFunction<T> {
 
+    int DEFAULT_SIZE_MULTIPLE = 1_000;
+
     @Override
     default long applyAsLong(T value) {
         return compute(value);
     }
-
-    long compute(T value);
 
     default int sizeMultiple() {
         return DEFAULT_SIZE_MULTIPLE;
@@ -22,5 +22,5 @@ public interface HashFun<T> extends ToLongFunction<T> {
         throw new IllegalArgumentException("count should be > 0: " + itemCount);
     }
 
-    int DEFAULT_SIZE_MULTIPLE = 1_000;
+    long compute(T value);
 }

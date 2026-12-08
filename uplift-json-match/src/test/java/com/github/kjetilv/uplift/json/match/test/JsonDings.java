@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match.test;
 import com.github.kjetilv.uplift.json.Json;
 
 final class JsonDings {
-
     public static String write(Object json) {
         try {
             return Json.INSTANCE.write(json);
@@ -12,9 +11,7 @@ final class JsonDings {
         }
     }
 
-    static Object json(
-        String content
-    ) {
+    static Object json(String content) {
         try {
             return Json.INSTANCE.read(content);
         } catch (Exception e) {
@@ -22,9 +19,7 @@ final class JsonDings {
         }
     }
 
-    static Object jsonObject(
-        String content
-    ) {
+    static Object jsonObject(String content) {
         try {
             return Json.INSTANCE.read(content);
         } catch (Exception e) {
@@ -40,6 +35,5 @@ final class JsonDings {
         }
     }
 
-    private JsonDings() {
-    }
+    private JsonDings() {}
 }

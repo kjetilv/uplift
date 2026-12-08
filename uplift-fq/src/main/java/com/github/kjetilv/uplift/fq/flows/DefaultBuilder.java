@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.fq.flows;
 
-import module java.base;
-import com.github.kjetilv.uplift.fq.Fqs;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.fq.Fqs;
 
 final class DefaultBuilder<T> implements FqFlows.Builder<T> {
 
@@ -24,6 +25,21 @@ final class DefaultBuilder<T> implements FqFlows.Builder<T> {
     DefaultBuilder(Name name, Fqs<T> fqs) {
         this.name = requireNonNull(name, "name");
         this.fqs = requireNonNull(fqs, "fqs");
+    }
+
+    @Override
+    public With<T> then(Name to) {
+        requireNonNull(to, "to");
+        return from(flows.isEmpty() ? name : flows.getLast().to(), to);
+    }
+
+    public FqFlows.Builder.To<T> from(Name from) {
+        requireNonNull(name, "name");
+        return to -> process -> {
+            var flow = new Flow<>(from, to, process);
+            flows.add(validated(flow));
+            return this;
+        };
     }
 
     @Override
@@ -75,62 +91,27 @@ final class DefaultBuilder<T> implements FqFlows.Builder<T> {
     }
 
     @Override
-    public With<T> then(Name to) {
-        requireNonNull(to, "to");
-        return from(flows.isEmpty() ? name : flows.getLast().to(), to);
-    }
-
-    public FqFlows.Builder.To<T> from(Name from) {
-        requireNonNull(name, "name");
-        return to ->
-            process -> {
-                var flow = new Flow<>(from, to, process);
-                flows.add(validated(flow));
-                return this;
-            };
-    }
-
-    @Override
     public FqFlows<T> build() {
         Flows.validateAll(flows);
-        var handler = this.handler == null
-            ? fail()
-            : this.handler;
+        var handler = this.handler == null ? fail() : this.handler;
         var runner = new SequentialFlowRunner<>(
-            handler,
-            batchSize == null || batchSize < 2
-                ? singleRunner()
-                : batchRunner()
-        );
-        return new DefaultFqFlows<>(
-            name,
-            fqs,
-            timeout,
-            runner,
-            flows
-        );
+                handler, batchSize == null || batchSize < 2 ? singleRunner() : batchRunner());
+        return new DefaultFqFlows<>(name, fqs, timeout, runner, flows);
     }
 
     private Flow<T> validated(Flow<T> flow) {
         requireNonNull(flow, "flow");
-        var combined = Stream.concat(this.flows.stream(), Stream.of(flow))
-            .toList();
+        var combined = Stream.concat(this.flows.stream(), Stream.of(flow)).toList();
         Flows.validate(combined);
         return flow;
     }
 
     private SequentialFlowRunner.EntryStreamer<T> singleRunner() {
-        return (flow, reader) ->
-            reader.stream()
-                .map(item ->
-                    Entries.single(flow.to(), item));
+        return (flow, reader) -> reader.stream().map(item -> Entries.single(flow.to(), item));
     }
 
     private SequentialFlowRunner.EntryStreamer<T> batchRunner() {
-        return (flow, reader) ->
-            reader.batches(batchSize)
-                .map(items ->
-                    Entries.of(flow.name(), items));
+        return (flow, reader) -> reader.batches(batchSize).map(items -> Entries.of(flow.name(), items));
     }
 
     private FqFlows.ErrorHandler<T> fail() {

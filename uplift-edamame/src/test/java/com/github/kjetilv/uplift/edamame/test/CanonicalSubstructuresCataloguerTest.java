@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.edamame.LeafHasher;
@@ -13,19 +17,15 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.fail;
-
 class CanonicalSubstructuresCataloguerTest {
 
     @Test
     void testLeaf() {
         TreeHasher<K, K128> hasher = new RecursiveTreeHasher<>(
-            () -> HashBuilder.forKind(HashKind.K128),
-            KeyHandler.defaultHandler(),
-            LeafHasher.create(HashKind.K128, PojoBytes.HASHCODE),
-            HashKind.K128
-        );
+                () -> HashBuilder.forKind(HashKind.K128),
+                KeyHandler.defaultHandler(),
+                LeafHasher.create(HashKind.K128, PojoBytes.HASHCODE),
+                HashKind.K128);
         var cataloguer = CanonicalSubstructuresCataloguer.<K, K128>create();
         Supplier<Object> newObject = () -> new BigDecimal("42");
 
@@ -46,11 +46,10 @@ class CanonicalSubstructuresCataloguerTest {
     @Test
     void testMap() {
         TreeHasher<K, K128> hasher = new RecursiveTreeHasher<>(
-            () -> HashBuilder.forKind(HashKind.K128),
-            K::ey,
-            LeafHasher.create(HashKind.K128, PojoBytes.HASHCODE),
-            HashKind.K128
-        );
+                () -> HashBuilder.forKind(HashKind.K128),
+                K::ey,
+                LeafHasher.create(HashKind.K128, PojoBytes.HASHCODE),
+                HashKind.K128);
         var cataloguer = CanonicalSubstructuresCataloguer.<K, K128>create();
 
         var key = copySupplier("foo");

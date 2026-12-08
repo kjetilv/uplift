@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.MapsMemoizer;
 import com.github.kjetilv.uplift.edamame.MapsMemoizers;
 import com.github.kjetilv.uplift.hash.HashKind;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 /// Stores random trees, for both hash kinds, and checks:
 /// * What is read back equals what was stored, with empty values left out
@@ -28,36 +29,30 @@ class RoundTripPropertyTest {
     private static final int DEPTH = 4;
 
     private static <H extends HashKind<H>> Stream<DynamicTest> roundTrips(H kind) {
-        return SEEDS.stream()
-            .map(seed -> dynamicTest(kind + " seed " + seed, () -> roundTrip(kind, seed)));
+        return SEEDS.stream().map(seed -> dynamicTest(kind + " seed " + seed, () -> roundTrip(kind, seed)));
     }
 
     private static <H extends HashKind<H>> void roundTrip(H kind, long seed) {
         var random = new Random(seed);
         MapsMemoizer<Integer, String> memoizer = MapsMemoizers.create(kind);
         var inputs = IntStream.range(0, TREES)
-            .mapToObj(_ -> RandomTrees.map(random, DEPTH))
-            .toList();
+                .mapToObj(_ -> RandomTrees.map(random, DEPTH))
+                .toList();
 
         IntStream.range(0, TREES).forEach(id -> memoizer.put(id, inputs.get(id)));
-        IntStream.range(0, TREES).forEach(id ->
-            memoizer.put(TREES + id, (Map<?, ?>) RandomTrees.shuffledCopy(inputs.get(id), random)));
+        IntStream.range(0, TREES)
+                .forEach(id -> memoizer.put(TREES + id, (Map<?, ?>) RandomTrees.shuffledCopy(inputs.get(id), random)));
 
         assertThat(memoizer.size()).isEqualTo(2 * TREES);
         IntStream.range(0, TREES).forEach(id -> {
-            assertThat(memoizer.get(id))
-                .as("tree %d", id)
-                .isEqualTo(RandomTrees.expected(inputs.get(id)));
+            assertThat(memoizer.get(id)).as("tree %d", id).isEqualTo(RandomTrees.expected(inputs.get(id)));
             assertThat(memoizer.get(TREES + id))
-                .as("shuffled copy of tree %d", id)
-                .isSameAs(memoizer.get(id));
+                    .as("shuffled copy of tree %d", id)
+                    .isSameAs(memoizer.get(id));
         });
 
         var maps = memoizer.maps(true);
         RandomTrees.assertEqualPartsShared(
-            IntStream.range(0, 2 * TREES)
-                .mapToObj(maps::get)
-                .toList()
-        );
+                IntStream.range(0, 2 * TREES).mapToObj(maps::get).toList());
     }
 }

@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
 import module java.net.http;
+
 import com.github.kjetilv.uplift.synchttp.*;
 import com.github.kjetilv.uplift.util.Virtuals;
 import org.slf4j.Logger;
@@ -35,13 +36,11 @@ public final class Flambda implements AutoCloseable, Runnable {
         this.apiServer = openServer(settings.address(), settings.apiPort(), apiHandler);
         this.lambdaServer = openServer(settings.address(), settings.lambdaPort(), flambdaHandler);
 
-        this.shutdownHook = Virtuals.thread(
-            Flambda.class.getSimpleName().toLowerCase(Locale.ROOT) + "-shutdown",
-            () -> {
-                log.info("Shutting down {}", this);
-                close();
-            }
-        );
+        this.shutdownHook =
+                Virtuals.thread(Flambda.class.getSimpleName().toLowerCase(Locale.ROOT) + "-shutdown", () -> {
+                    log.info("Shutting down {}", this);
+                    close();
+                });
         Runtime.getRuntime().addShutdownHook(shutdownHook);
         log.info("{} started", this);
     }
@@ -121,7 +120,7 @@ public final class Flambda implements AutoCloseable, Runnable {
 
     private static Server.Open openServer(InetAddress address, Integer port, HttpHandler handler) {
         return Servers.create(new InetSocketAddress(address, port == null ? 0 : port), ServerSettings.DEFAULT)
-            .open(new HttpCallbackProcessor(handler));
+                .open(new HttpCallbackProcessor(handler));
     }
 
     @SuppressWarnings("HttpUrlsUsage")

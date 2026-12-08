@@ -1,14 +1,14 @@
 package com.github.kjetilv.uplift.json.samplegen.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 import com.github.kjetilv.uplift.json.samplegen.User;
 import com.github.kjetilv.uplift.json.samplegen.Users;
-import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.Test;
-
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,19 +16,25 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
+import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.Test;
 
 public class JsonRecordTest {
 
-    public static final JsonReader<String, User> STRING_READER =
-        Users.INSTANCE.stringReader();
+    // language=json
+    public static final String JSON_ADDRESS = """
+        { "address":
+          {
+            "streetName": "None Street",
+            "houseNumber": 1729,
+            "modifier": "B",
+            "adjacents": [ "C" ],
+            "code": 1450
+          }
+        }
+        """;
 
-    public static final JsonWriter<String, User, StringBuilder> WRITER =
-        Users.INSTANCE.stringWriter();
-
-    //language=json
+    // language=json
     public static final String JSON_USER = """
         {
           "name": "Kjetil",
@@ -75,24 +81,24 @@ public class JsonRecordTest {
         }
         """;
 
-    //language=json
-    public static final String JSON_ADDRESS = """
-        { "address":
-          {
-            "streetName": "None Street",
-            "houseNumber": 1729,
-            "modifier": "B",
-            "adjacents": [ "C" ],
-            "code": 1450
-          }
-        }
-        """;
+    public static final JsonReader<String, User> STRING_READER = Users.INSTANCE.stringReader();
+
+    public static final JsonWriter<String, User, StringBuilder> WRITER = Users.INSTANCE.stringWriter();
+
+    @Test
+    void mapToUser() {
+        var uuid = UUID.randomUUID();
+
+        var userMap = Json.instance().map(JSON_USER.formatted(uuid));
+        var user = Users.INSTANCE.read(userMap, User.class);
+        assertThat(user).isEqualTo(expectedUser(uuid));
+    }
 
     @Test
     void parseShortUser() {
         var json =
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "tags": {
                     "foos": {
@@ -102,21 +108,13 @@ public class JsonRecordTest {
                   }
                 }
                 """;
-        var readUser = Users.INSTANCE.stringReader(CachingJsonSessions.create128()).read(json);
+        var readUser =
+                Users.INSTANCE.stringReader(CachingJsonSessions.create128()).read(json);
 
         assertThat(readUser.tags().get("foos"))
-            .asInstanceOf(MAP)
-            .containsEntry("foo1", "bar")
-            .containsEntry("foo2", "zot");
-    }
-
-    @Test
-    void mapToUser() {
-        var uuid = UUID.randomUUID();
-
-        var userMap = Json.instance().map(JSON_USER.formatted(uuid));
-        var user = Users.INSTANCE.read(userMap, User.class);
-        assertThat(user).isEqualTo(expectedUser(uuid));
+                .asInstanceOf(MAP)
+                .containsEntry("foo1", "bar")
+                .containsEntry("foo2", "zot");
     }
 
     @Test
@@ -130,28 +128,18 @@ public class JsonRecordTest {
 
         assertThat(readUser.toString()).isEqualTo(expectedUser.toString());
         var addressJson = JSON_ADDRESS;
-        assertThat(STRING_READER
-            .read(addressJson)
-            .address())
-            .isEqualTo(
-                new User.Address(
-                    "None Street",
-                    1729,
-                    User.Address.Modifier.B,
-                    List.of(User.Address.Modifier.C),
-                    1450,
-                    null
-                )
-            );
+        assertThat(STRING_READER.read(addressJson).address())
+                .isEqualTo(new User.Address(
+                        "None Street", 1729, User.Address.Modifier.B, List.of(User.Address.Modifier.C), 1450, null));
 
         var sb = new StringBuilder();
-//        Callbacks callbacks = JsonWriter.writer(user, new StringSink(sb));
-//        callbacks.objectStarted()
-//            .field("name").string(user.name())
-//            .field("birthYear").number(user.birthYear())
-//            .field("address")
-//            .objectStarted().field("streetName").string(user.address().streetName()).objectEnded()
-//            .field("aliases").arrayStarted()
+        //        Callbacks callbacks = JsonWriter.writer(user, new StringSink(sb));
+        //        callbacks.objectStarted()
+        //            .field("name").string(user.name())
+        //            .field("birthYear").number(user.birthYear())
+        //            .field("address")
+        //            .objectStarted().field("streetName").string(user.address().streetName()).objectEnded()
+        //            .field("aliases").arrayStarted()
 
         WRITER.write(readUser, sb);
 
@@ -162,44 +150,25 @@ public class JsonRecordTest {
 
     private static @NonNull User expectedUser(UUID uuid) {
         return new User(
-            "Kjetil",
-            1973,
-            Instant.ofEpochMilli(100L),
-            new User.Address(
-                "\"None\" Street",
-                1729,
-                User.Address.Modifier.B,
-                List.of(User.Address.Modifier.C),
-                1450,
-                List.of(
-                    new User.Address.Resident(
-                        "foo", true,
-                        null,
-                        Map.of("zip", "zot")
-                    ),
-                    new User.Address.Resident(
-                        "bar", false, uuid, Map.of("foo", "bar")
-                    )
-                )
-            ),
-            true,
-            (byte) 127,
-            List.of("MrX", "Foo"),
-            List.of(
-                50,
-                60,
-                70
-            ),
-            Stream.of(
-                    Map.entry("good", "evil"),
-                    Map.entry("1", 2L),
-                    Map.entry("foo", true)
-                )
-                .collect(Collectors.toMap(
-                    Map.Entry::getKey, Map.Entry::getValue, (o, _) -> o,
-                    LinkedHashMap::new
-                )),
-            "123.23"
-        );
+                "Kjetil",
+                1973,
+                Instant.ofEpochMilli(100L),
+                new User.Address(
+                        "\"None\" Street",
+                        1729,
+                        User.Address.Modifier.B,
+                        List.of(User.Address.Modifier.C),
+                        1450,
+                        List.of(
+                                new User.Address.Resident("foo", true, null, Map.of("zip", "zot")),
+                                new User.Address.Resident("bar", false, uuid, Map.of("foo", "bar")))),
+                true,
+                (byte) 127,
+                List.of("MrX", "Foo"),
+                List.of(50, 60, 70),
+                Stream.of(Map.entry("good", "evil"), Map.entry("1", 2L), Map.entry("foo", true))
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey, Map.Entry::getValue, (o, _) -> o, LinkedHashMap::new)),
+                "123.23");
     }
 }

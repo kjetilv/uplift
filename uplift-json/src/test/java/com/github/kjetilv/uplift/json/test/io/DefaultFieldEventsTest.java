@@ -15,5 +15,4 @@ class DefaultFieldEventsTest {
         events.done();
         System.out.println(sb);
     }
-
 }

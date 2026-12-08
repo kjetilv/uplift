@@ -14,8 +14,7 @@ public record MarkerImpl(String name) implements Marker {
     }
 
     @Override
-    public void add(Marker reference) {
-    }
+    public void add(Marker reference) {}
 
     @Override
     public boolean remove(Marker reference) {

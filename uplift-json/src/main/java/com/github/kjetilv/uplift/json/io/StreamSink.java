@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.json.io;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.json.io.JsonStrings.hex;
+
+import module java.base;
 
 /// Writes to an output stream through a small buffer. The buffer is written to the stream when it is full and
 /// on [#close()], so the sink must be closed. The stream itself is not closed.
@@ -34,28 +34,11 @@ final class StreamSink extends AbstractEncodingSink {
     }
 
     @Override
-    public void accept(String string) {
-        if (!utf8 || !writeShortAscii(string, false)) {
-            write(string.getBytes(charset()));
-        }
-    }
-
-    @Override
     public void accept(boolean bool) {
         if (utf8) {
             write(bool ? TRUE : FALSE);
         } else {
             super.accept(bool);
-        }
-    }
-
-    @Override
-    public void accept(char c) {
-        if (utf8 && c < 0x80) {
-            ensure(1);
-            buffer[position++] = (byte) c;
-        } else {
-            accept(JsonStrings.string(c));
         }
     }
 
@@ -77,6 +60,16 @@ final class StreamSink extends AbstractEncodingSink {
             remaining /= 10;
         }
         position = end;
+    }
+
+    @Override
+    public void accept(char c) {
+        if (utf8 && c < 0x80) {
+            ensure(1);
+            buffer[position++] = (byte) c;
+        } else {
+            accept(JsonStrings.string(c));
+        }
     }
 
     @Override
@@ -111,18 +104,20 @@ final class StreamSink extends AbstractEncodingSink {
     }
 
     @Override
-    public long length() {
-        return flushed + position;
-    }
-
-    @Override
     public void close() {
         flush();
     }
 
     @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[->" + outputStream + ']';
+    public void accept(String string) {
+        if (!utf8 || !writeShortAscii(string, false)) {
+            write(string.getBytes(charset()));
+        }
+    }
+
+    @Override
+    public long length() {
+        return flushed + position;
     }
 
     /// Writes a short ASCII string straight into the buffer, without allocation. For short strings, such as
@@ -229,14 +224,6 @@ final class StreamSink extends AbstractEncodingSink {
         }
     }
 
-    private static int digits(long value) {
-        var digits = 1;
-        for (var remaining = value; remaining >= 10; remaining /= 10) {
-            digits++;
-        }
-        return digits;
-    }
-
     private static final int BUFFER_SIZE = 512;
 
     /// Longest escape: a six-character unicode escape
@@ -251,4 +238,17 @@ final class StreamSink extends AbstractEncodingSink {
 
     /// Sign and 19 digits
     private static final int MAX_LONG_LENGTH = 20;
+
+    private static int digits(long value) {
+        var digits = 1;
+        for (var remaining = value; remaining >= 10; remaining /= 10) {
+            digits++;
+        }
+        return digits;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[->" + outputStream + ']';
+    }
 }

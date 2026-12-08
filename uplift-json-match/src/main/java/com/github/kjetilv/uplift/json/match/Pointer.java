@@ -35,6 +35,5 @@ public sealed interface Pointer<T> extends Comparable<Pointer<T>> {
         Pointer<T> elem();
     }
 
-    non-sealed interface Leaf<T> extends Pointer<T> {
-    }
+    non-sealed interface Leaf<T> extends Pointer<T> {}
 }

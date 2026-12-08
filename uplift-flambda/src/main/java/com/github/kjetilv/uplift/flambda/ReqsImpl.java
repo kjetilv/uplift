@@ -18,21 +18,12 @@ record ReqsImpl(URI uri) implements Reqs {
 
     @Override
     public CompletableFuture<HttpResponse<String>> execute(String method, String body) {
-        return execute(
-            method,
-            body,
-            body != null && looksJsony(body.trim())
-        );
+        return execute(method, body, body != null && looksJsony(body.trim()));
     }
 
     @Override
     public CompletableFuture<HttpResponse<String>> execute(
-        String method,
-        URI uri,
-        Map<String, String> headers,
-        String body,
-        boolean json
-    ) {
+            String method, URI uri, Map<String, String> headers, String body, boolean json) {
         Objects.requireNonNull(method, "method");
         try {
             var resolvedUri = resolve(uri);
@@ -42,29 +33,26 @@ record ReqsImpl(URI uri) implements Reqs {
             }
 
             var bodyPublisher = body == null || body.isBlank()
-                ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofString(body);
+                    ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(body);
 
             builder.method(method, bodyPublisher);
             if (body != null && json) {
                 builder.header("Content-Type", "application/json");
             }
 
-            return CLIENT.sendAsync(
-                builder.build(),
-                HttpResponse.BodyHandlers.ofString()
-            );
+            return CLIENT.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofString());
         } catch (Exception e) {
             throw new IllegalStateException("Failed to execute " + method + " " + uri, e);
         }
     }
 
-    /// Shared by all instances. Closing a client waits for its requests, which made every call synchronous.
-    private static final HttpClient CLIENT = HttpClient.newHttpClient();
-
     private URI resolve(URI uri) {
         return uri == null ? uri() : uri().resolve(uri);
     }
+
+    /// Shared by all instances. Closing a client waits for its requests, which made every call synchronous.
+    private static final HttpClient CLIENT = HttpClient.newHttpClient();
 
     private static boolean looksJsony(String body) {
         return contained("{", body, "}") || contained("[", body, "]");

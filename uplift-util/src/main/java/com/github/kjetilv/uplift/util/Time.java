@@ -10,7 +10,5 @@ public final class Time {
         return UTC_CLOCK::instant;
     }
 
-    private Time() {
-
-    }
+    private Time() {}
 }

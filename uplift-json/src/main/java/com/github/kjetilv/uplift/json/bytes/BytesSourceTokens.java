@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class BytesSourceTokens implements Tokens {
 
@@ -23,13 +24,13 @@ public final class BytesSourceTokens implements Tokens {
     }
 
     @Override
-    public boolean done() {
-        return bytesSource.done();
+    public long position() {
+        return bytesSource.position();
     }
 
     @Override
-    public long position() {
-        return bytesSource.position();
+    public boolean done() {
+        return bytesSource.done();
     }
 
     @Override
@@ -72,7 +73,8 @@ public final class BytesSourceTokens implements Tokens {
     private Token numberToken() {
         var number = bytesSource.spoolNumber(numberParser);
         if (number == null) {
-            throw new ReadException("Invalid number", "<" + bytesSource.lexeme().string() + ">", bytesSource.position());
+            throw new ReadException(
+                    "Invalid number", "<" + bytesSource.lexeme().string() + ">", bytesSource.position());
         }
         return new Token.Number(number);
     }
@@ -139,39 +141,6 @@ public final class BytesSourceTokens implements Tokens {
         return number.scale() == 0 ? integer(number) : number;
     }
 
-    /// @param number Number with scale 0
-    /// @return [Long] if in range, otherwise [BigInteger]
-    private static java.lang.Number integer(BigDecimal number) {
-        return number.precision() <= MAX_SAFE_LONG_DIGITS ||
-               number.compareTo(LONG_MIN) >= 0 && number.compareTo(LONG_MAX) <= 0
-            ? number.longValue()
-            : number.toBigInteger();
-    }
-
-    /// @return Index of the first non-digit at or after `from`
-    private static int digits(byte[] bytes, int from, int end) {
-        var i = from;
-        while (i < end && bytes[i] >= '0' && bytes[i] <= '9') {
-            i++;
-        }
-        return i;
-    }
-
-    private static long accumulate(byte[] bytes, int from, int to, long initial) {
-        var value = initial;
-        for (var i = from; i < to; i++) {
-            value = value * 10 + bytes[i] - '0';
-        }
-        return value;
-    }
-
-    /// Any integer with this many digits or fewer fits in a long
-    private static final int MAX_SAFE_LONG_DIGITS = 18;
-
-    private static final BigDecimal LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE);
-
-    private static final BigDecimal LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE);
-
     private Token.False alse() {
         bytesSource.skip('a', 'l', 's', 'e');
         return Token.FALSE;
@@ -190,11 +159,44 @@ public final class BytesSourceTokens implements Tokens {
     private Token fail(String msg, String details) {
         var position = bytesSource.position();
         var tail = Stream.generate(bytesSource::chomp)
-            .takeWhile(i -> i > 0)
-            .limit(100)
-            .map(Character::toString)
-            .collect(Collectors.joining());
+                .takeWhile(i -> i > 0)
+                .limit(100)
+                .map(Character::toString)
+                .collect(Collectors.joining());
         throw new ReadException(msg, "<" + details + "><" + tail + ">", position);
+    }
+
+    /// Any integer with this many digits or fewer fits in a long
+    private static final int MAX_SAFE_LONG_DIGITS = 18;
+
+    private static final BigDecimal LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE);
+
+    private static final BigDecimal LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE);
+
+    /// @param number Number with scale 0
+    /// @return [Long] if in range, otherwise [BigInteger]
+    private static java.lang.Number integer(BigDecimal number) {
+        return number.precision() <= MAX_SAFE_LONG_DIGITS
+                        || number.compareTo(LONG_MIN) >= 0 && number.compareTo(LONG_MAX) <= 0
+                ? number.longValue()
+                : number.toBigInteger();
+    }
+
+    /// @return Index of the first non-digit at or after `from`
+    private static int digits(byte[] bytes, int from, int end) {
+        var i = from;
+        while (i < end && bytes[i] >= '0' && bytes[i] <= '9') {
+            i++;
+        }
+        return i;
+    }
+
+    private static long accumulate(byte[] bytes, int from, int to, long initial) {
+        var value = initial;
+        for (var i = from; i < to; i++) {
+            value = value * 10 + bytes[i] - '0';
+        }
+        return value;
     }
 
     @Override

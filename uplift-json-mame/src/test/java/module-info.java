@@ -11,5 +11,6 @@ module uplift.json.mame.test {
     requires uplift.json;
     requires uplift.json.mame;
 
-    opens com.github.kjetilv.uplift.json.mame.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.json.mame.test to
+            org.junit.platform.commons;
 }

@@ -1,7 +1,9 @@
 package com.github.kjetilv.uplift.json.events;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.*;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 abstract class AbstractJsonReader<S, T extends Record> implements JsonReader<S, T> {
 

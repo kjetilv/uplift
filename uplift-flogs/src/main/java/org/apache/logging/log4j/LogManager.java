@@ -1,6 +1,7 @@
 package org.apache.logging.log4j;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 
 /// Gives Log4j loggers that log through flogs. There is one logger for each name.
@@ -52,9 +53,7 @@ public final class LogManager {
     public static Logger getFormatterLogger(String name) {
         var loggerName = name == null ? caller() : name;
         return FORMATTER_LOGGERS.computeIfAbsent(
-            loggerName,
-            _ -> new Log4jLogger(loggerName, Flogs.get(loggerName), true)
-        );
+                loggerName, _ -> new Log4jLogger(loggerName, Flogs.get(loggerName), true));
     }
 
     public static Logger getRootLogger() {
@@ -66,19 +65,15 @@ public final class LogManager {
     }
 
     /// Has no effect. Flogs writes each line when it is logged.
-    public static void shutdown() {
-    }
+    public static void shutdown() {}
 
     /// Has no effect. Flogs writes each line when it is logged.
-    public static void shutdown(boolean currentContext) {
-    }
+    public static void shutdown(boolean currentContext) {}
 
     /// Has no effect. Flogs writes each line when it is logged.
-    public static void shutdown(boolean currentContext, boolean allContexts) {
-    }
+    public static void shutdown(boolean currentContext, boolean allContexts) {}
 
-    private LogManager() {
-    }
+    private LogManager() {}
 
     private static final Map<String, Logger> LOGGERS = new ConcurrentHashMap<>();
 
@@ -90,10 +85,9 @@ public final class LogManager {
 
     /// @return The name of the first class in the stack that is not this class
     private static String caller() {
-        return WALKER.walk(frames -> frames
-            .map(StackWalker.StackFrame::getClassName)
-            .filter(name -> !name.equals(THIS_CLASS))
-            .findFirst()
-            .orElse(ROOT_LOGGER_NAME));
+        return WALKER.walk(frames -> frames.map(StackWalker.StackFrame::getClassName)
+                .filter(name -> !name.equals(THIS_CLASS))
+                .findFirst()
+                .orElse(ROOT_LOGGER_NAME));
     }
 }

@@ -1,7 +1,8 @@
 package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 /// Source over the remaining bytes of a buffer, from its position to its limit. The buffer's position is not
 /// changed. A buffer backed by an array is scanned in place.
@@ -14,10 +15,7 @@ public final class ByteBufferIntsBytesSource extends AbstractIntsBytesSource {
     public static BytesSource of(ByteBuffer bytes) {
         if (bytes.hasArray()) {
             return new ByteArrayIntsBytesSource(
-                bytes.array(),
-                bytes.arrayOffset() + bytes.position(),
-                bytes.remaining()
-            );
+                    bytes.array(), bytes.arrayOffset() + bytes.position(), bytes.remaining());
         }
         return new ByteBufferIntsBytesSource(bytes);
     }

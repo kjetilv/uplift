@@ -1,20 +1,20 @@
 package com.github.kjetilv.uplift.json.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// Escape sequences in strings and field names, when reading and writing.
 class StringEscapeTest {
 
     @Test
     void decodesNamedEscapes() {
-        assertThat(readAll("\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t\""))
-            .isEqualTo("\" \\ / \b \f \n \r \t");
+        assertThat(readAll("\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t\"")).isEqualTo("\" \\ / \b \f \n \r \t");
     }
 
     @Test
@@ -61,14 +61,14 @@ class StringEscapeTest {
     @Test
     void rejectsUnterminatedString() {
         assertThatThrownBy(() -> JSON.read("\"abc"))
-            .isInstanceOf(ReadException.class)
-            .hasMessageContaining("Unterminated");
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Unterminated");
     }
 
     @Test
     void decodesEscapesInFieldNames() {
         assertThat(readAll("{\"a\\\"b\": 1, \"c\\nd\": 2, \"\\u0041\": 3}"))
-            .isEqualTo(Map.of("a\"b", 1L, "c\nd", 2L, "A", 3L));
+                .isEqualTo(Map.of("a\"b", 1L, "c\nd", 2L, "A", 3L));
     }
 
     @Test
@@ -91,9 +91,8 @@ class StringEscapeTest {
 
     @Test
     void roundTripsAllControlCharacters() {
-        var value = IntStream.range(0, 0x20)
-            .mapToObj(Character::toString)
-            .collect(Collectors.joining()) + "\u007f\u00e6\uD83D\uDE00";
+        var value = IntStream.range(0, 0x20).mapToObj(Character::toString).collect(Collectors.joining())
+                + "\u007f\u00e6\uD83D\uDE00";
         var written = JSON.write(List.of(value));
 
         assertThat(written.chars().filter(c -> c < 0x20)).isEmpty();

@@ -6,8 +6,4 @@ package com.github.kjetilv.uplift.json.mame;
 ///                              Only use this with [K256][com.github.kjetilv.uplift.hash.HashKind.K256] hashes,
 ///                              or with trusted input. [K128][com.github.kjetilv.uplift.hash.HashKind.K128] uses
 ///                              MD5, for which colliding inputs can be constructed on purpose.
-public record CachingSettings(
-    boolean preserveNulls,
-    boolean collisionsNeverHappen
-) {
-}
+public record CachingSettings(boolean preserveNulls, boolean collisionsNeverHappen) {}

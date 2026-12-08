@@ -2,7 +2,6 @@ package org.apache.commons.logging;
 
 @SuppressWarnings("unused")
 public interface Log {
-
     void debug(Object message);
 
     void debug(Object message, Throwable t);

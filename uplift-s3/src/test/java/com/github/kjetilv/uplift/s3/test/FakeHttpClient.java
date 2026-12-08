@@ -6,18 +6,6 @@ import module java.net.http;
 /// [HttpClient] that records requests and answers them with a responder function.
 final class FakeHttpClient extends HttpClient {
 
-    record Exchange(HttpRequest request, String body) {
-    }
-
-    record Reply(int status, String body) {
-    }
-
-    @FunctionalInterface
-    interface Responder {
-
-        Reply reply(Exchange exchange) throws IOException;
-    }
-
     private final Responder responder;
 
     private final List<Exchange> exchanges = new CopyOnWriteArrayList<>();
@@ -26,13 +14,54 @@ final class FakeHttpClient extends HttpClient {
         this.responder = responder;
     }
 
-    List<Exchange> exchanges() {
-        return List.copyOf(exchanges);
+    @Override
+    public Optional<CookieHandler> cookieHandler() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Duration> connectTimeout() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Redirect followRedirects() {
+        return Redirect.NEVER;
+    }
+
+    @Override
+    public Optional<ProxySelector> proxy() {
+        return Optional.empty();
+    }
+
+    @Override
+    public SSLContext sslContext() {
+        return null;
+    }
+
+    @Override
+    public SSLParameters sslParameters() {
+        return null;
+    }
+
+    @Override
+    public Optional<Authenticator> authenticator() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Version version() {
+        return Version.HTTP_1_1;
+    }
+
+    @Override
+    public Optional<Executor> executor() {
+        return Optional.empty();
     }
 
     @Override
     public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler)
-        throws IOException {
+            throws IOException {
         var exchange = new Exchange(request, requestBody(request));
         exchanges.add(exchange);
         var reply = responder.reply(exchange);
@@ -123,92 +152,57 @@ final class FakeHttpClient extends HttpClient {
 
     @Override
     public <T> CompletableFuture<HttpResponse<T>> sendAsync(
-        HttpRequest request,
-        HttpResponse.BodyHandler<T> responseBodyHandler
-    ) {
+            HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) {
         throw new UnsupportedOperationException();
     }
 
     @Override
     public <T> CompletableFuture<HttpResponse<T>> sendAsync(
-        HttpRequest request,
-        HttpResponse.BodyHandler<T> responseBodyHandler,
-        HttpResponse.PushPromiseHandler<T> pushPromiseHandler
-    ) {
+            HttpRequest request,
+            HttpResponse.BodyHandler<T> responseBodyHandler,
+            HttpResponse.PushPromiseHandler<T> pushPromiseHandler) {
         throw new UnsupportedOperationException();
     }
 
-    @Override
-    public Optional<CookieHandler> cookieHandler() {
-        return Optional.empty();
-    }
-
-    @Override
-    public Optional<Duration> connectTimeout() {
-        return Optional.empty();
-    }
-
-    @Override
-    public Redirect followRedirects() {
-        return Redirect.NEVER;
-    }
-
-    @Override
-    public Optional<ProxySelector> proxy() {
-        return Optional.empty();
-    }
-
-    @Override
-    public SSLContext sslContext() {
-        return null;
-    }
-
-    @Override
-    public SSLParameters sslParameters() {
-        return null;
-    }
-
-    @Override
-    public Optional<Authenticator> authenticator() {
-        return Optional.empty();
-    }
-
-    @Override
-    public Version version() {
-        return Version.HTTP_1_1;
-    }
-
-    @Override
-    public Optional<Executor> executor() {
-        return Optional.empty();
+    List<Exchange> exchanges() {
+        return List.copyOf(exchanges);
     }
 
     private static String requestBody(HttpRequest request) {
         var collected = new ByteArrayOutputStream();
-        request.bodyPublisher().ifPresent(publisher ->
-            publisher.subscribe(new Flow.Subscriber<>() {
+        request.bodyPublisher()
+                .ifPresent(publisher -> publisher.subscribe(new Flow.Subscriber<>() {
 
-                @Override
-                public void onSubscribe(Flow.Subscription subscription) {
-                    subscription.request(Long.MAX_VALUE);
-                }
+                    @Override
+                    public void onSubscribe(Flow.Subscription subscription) {
+                        subscription.request(Long.MAX_VALUE);
+                    }
 
-                @Override
-                public void onNext(ByteBuffer item) {
-                    var bytes = new byte[item.remaining()];
-                    item.get(bytes);
-                    collected.writeBytes(bytes);
-                }
+                    @Override
+                    public void onNext(ByteBuffer item) {
+                        var bytes = new byte[item.remaining()];
+                        item.get(bytes);
+                        collected.writeBytes(bytes);
+                    }
 
-                @Override
-                public void onError(Throwable throwable) {
-                    throw new IllegalStateException(throwable);
-                }
+                    @Override
+                    public void onError(Throwable throwable) {
+                        throw new IllegalStateException(throwable);
+                    }
 
-                @Override
-                public void onComplete() {
-                }
-            }));
+                    @Override
+                    public void onComplete() {}
+                }));
         return collected.toString(StandardCharsets.UTF_8);
+    }
+
+    record Exchange(HttpRequest request, String body) {}
+
+    record Reply(int status, String body) {}
+
+    @FunctionalInterface
+    interface Responder {
+
+        Reply reply(Exchange exchange) throws IOException;
     }
 }

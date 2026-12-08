@@ -2,6 +2,13 @@ package com.github.kjetilv.uplift.plugins.maven;
 
 import com.github.kjetilv.uplift.plugins.core.Docker;
 import com.github.kjetilv.uplift.plugins.core.NativeImage;
+import java.io.File;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import javax.inject.Inject;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -11,25 +18,16 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
 
-import javax.inject.Inject;
-import java.io.File;
-import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-
 /// Builds a GraalVM native image in a container and attaches the result as a zip artifact.
 ///
 /// The zip is attached rather than left on disk, because the deploy goal runs in a different
 /// module and Maven has no way to reach into another module's build directory.
 @SuppressWarnings("unused")
 @Mojo(
-    name = "native-lambda",
-    defaultPhase = LifecyclePhase.PACKAGE,
-    requiresDependencyResolution = ResolutionScope.RUNTIME,
-    threadSafe = true
-)
+        name = "native-lambda",
+        defaultPhase = LifecyclePhase.PACKAGE,
+        requiresDependencyResolution = ResolutionScope.RUNTIME,
+        threadSafe = true)
 public class NativeLambdaMojo extends AbstractMojo {
 
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
@@ -87,25 +85,24 @@ public class NativeLambdaMojo extends AbstractMojo {
         Path zipFile = uplift.resolve(identifier + ".zip");
 
         NativeImage.Spec spec = new NativeImage.Spec(
-            identifier,
-            arch != null && !arch.isBlank() ? arch : System.getProperty("os.arch"),
-            main,
-            URI.create(javaDist),
-            buildsite != null && !buildsite.isBlank() ? buildsite : shortGroupName() + "-buildsite",
-            zipFile,
-            classPath(),
-            enablePreview,
-            addModules,
-            otherOptions
-        );
+                identifier,
+                arch != null && !arch.isBlank() ? arch : System.getProperty("os.arch"),
+                main,
+                URI.create(javaDist),
+                buildsite != null && !buildsite.isBlank() ? buildsite : shortGroupName() + "-buildsite",
+                zipFile,
+                classPath(),
+                enablePreview,
+                addModules,
+                otherOptions);
         try {
             Path built = new NativeImage(
-                spec,
-                uplift,
-                buildSubDirectory("uplift/classpath"),
-                new Docker(dockerBinary, new MavenLog(getLog())),
-                new MavenLog(getLog())
-            ).build("dependencies of " + project.getArtifactId());
+                            spec,
+                            uplift,
+                            buildSubDirectory("uplift/classpath"),
+                            new Docker(dockerBinary, new MavenLog(getLog())),
+                            new MavenLog(getLog()))
+                    .build("dependencies of " + project.getArtifactId());
 
             projectHelper.attachArtifact(project, "zip", built.toFile());
             getLog().info("Attached " + built.getFileName() + " as a zip artifact");
@@ -135,8 +132,7 @@ public class NativeLambdaMojo extends AbstractMojo {
         File own = project.getArtifact() == null ? null : project.getArtifact().getFile();
         if (own == null) {
             throw new MojoExecutionException(
-                "No jar built for " + project.getArtifactId()
-                + ". This goal must run after package, not before.");
+                    "No jar built for " + project.getArtifactId() + ". This goal must run after package, not before.");
         }
         classPath.add(own.toPath());
         return classPath;
@@ -158,5 +154,5 @@ public class NativeLambdaMojo extends AbstractMojo {
     }
 
     private static final String GRAAL_DIST =
-        "https://gds.oracle.com/download/graal/25i5/latest/graalvm-jdk-25i5-25_linux-aarch64_bin.tar.gz";
+            "https://gds.oracle.com/download/graal/25i5/latest/graalvm-jdk-25i5-25_linux-aarch64_bin.tar.gz";
 }

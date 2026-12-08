@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
 import module jdk.incubator.vector;
+
 import com.github.kjetilv.uplift.edam.HashFun;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -34,8 +35,7 @@ final class OnHeapIndexer<H extends HashKind<H>> extends AbstractIndexer<H> {
         }
     }
 
-    record IndexedSlot<H extends HashKind<H>>(int index, Hash<H>[] hashes, H kind)
-        implements Slot<H> {
+    record IndexedSlot<H extends HashKind<H>>(int index, Hash<H>[] hashes, H kind) implements Slot<H> {
 
         @Override
         public Hash<H> load() {

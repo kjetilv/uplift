@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
@@ -10,9 +11,8 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.util.Bytes;
 
-abstract sealed class StructureClimber<H extends HashKind<H>>
-    extends AbstractClimber<H>
-    permits ListClimber, MapClimber {
+abstract sealed class StructureClimber<H extends HashKind<H>> extends AbstractClimber<H>
+        permits ListClimber, MapClimber {
 
     private final Supplier<HashBuilder<Bytes, H>> newBuilder;
 
@@ -21,12 +21,11 @@ abstract sealed class StructureClimber<H extends HashKind<H>>
     private final Consumer<HashedTree<String, H>> onDone;
 
     StructureClimber(
-        HashStrategy<H> hashStrategy,
-        Canonicalizer<String, H> canonicalizer,
-        KeyHandler<String> keyHandler,
-        Consumer<HashedTree<String, H>> onDone,
-        Callbacks parent
-    ) {
+            HashStrategy<H> hashStrategy,
+            Canonicalizer<String, H> canonicalizer,
+            KeyHandler<String> keyHandler,
+            Consumer<HashedTree<String, H>> onDone,
+            Callbacks parent) {
         super(hashStrategy, canonicalizer, keyHandler);
         this.onDone = onDone;
         this.parent = parent;
@@ -41,10 +40,7 @@ abstract sealed class StructureClimber<H extends HashKind<H>>
     /// and reports it.
     @Override
     protected final void done(HashedTree<String, H> tree) {
-        set(tree instanceof HashedTree.Null<String, H>
-            ? tree
-            : canonicalPart(tree)
-        );
+        set(tree instanceof HashedTree.Null<String, H> ? tree : canonicalPart(tree));
     }
 
     /// The structure is hashed when it is complete, from the children it actually holds.
@@ -63,8 +59,6 @@ abstract sealed class StructureClimber<H extends HashKind<H>>
 
     private HashedTree<String, H> canonicalPart(HashedTree<String, H> tree) {
         var canonical = canonicalizer().canonical(tree);
-        return canonical instanceof CanonicalValue.Collision<H>
-            ? tree
-            : new HashedTree.Canonical<>(canonical);
+        return canonical instanceof CanonicalValue.Collision<H> ? tree : new HashedTree.Canonical<>(canonical);
     }
 }

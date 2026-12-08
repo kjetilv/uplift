@@ -6,10 +6,6 @@ import module java.net.http;
 @SuppressWarnings("unused")
 public interface Reqs {
 
-    Reqs path(URI uri);
-
-    Reqs path(String uri);
-
     default CompletableFuture<HttpResponse<String>> get() {
         return execute("GET");
     }
@@ -50,21 +46,22 @@ public interface Reqs {
         return execute(method, (URI) null, null, body, json);
     }
 
-    CompletableFuture<HttpResponse<String>> execute(String method, String body);
-
     default CompletableFuture<HttpResponse<String>> execute(
-        String method, Map<String, String> headers, String body, boolean json
-    ) {
+            String method, Map<String, String> headers, String body, boolean json) {
         return execute(method, (URI) null, headers, body, json);
     }
 
     default CompletableFuture<HttpResponse<String>> execute(
-        String method, String uri, Map<String, String> headers, String body, boolean json
-    ) {
+            String method, String uri, Map<String, String> headers, String body, boolean json) {
         return execute(method, URI.create(uri), headers, body, json);
     }
 
+    Reqs path(URI uri);
+
+    Reqs path(String uri);
+
+    CompletableFuture<HttpResponse<String>> execute(String method, String body);
+
     CompletableFuture<HttpResponse<String>> execute(
-        String method, URI uri, Map<String, String> headers, String body, boolean json
-    );
+            String method, URI uri, Map<String, String> headers, String body, boolean json);
 }

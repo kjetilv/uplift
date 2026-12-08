@@ -1,13 +1,13 @@
 package com.github.kjetilv.uplift.json.events;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-abstract class AbstractJsonWriter<S, T extends Record, O>
-    implements JsonWriter<S, T, O> {
+abstract class AbstractJsonWriter<S, T extends Record, O> implements JsonWriter<S, T, O> {
 
     private final ObjectWriter<T> objectWriter;
 

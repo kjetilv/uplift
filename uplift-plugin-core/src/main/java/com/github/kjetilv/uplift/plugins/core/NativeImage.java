@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.plugins.core;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.plugins.core.Dist.Type.FILE;
+
+import module java.base;
 
 /**
  * Builds a native lambda binary by rendering a Dockerfile, building the image, running it
@@ -20,13 +20,7 @@ public final class NativeImage {
 
     private final Log log;
 
-    public NativeImage(
-        Spec spec,
-        Path upliftDir,
-        Path classpathDir,
-        Docker docker,
-        Log log
-    ) {
+    public NativeImage(Spec spec, Path upliftDir, Path classpathDir, Docker docker, Log log) {
         this.spec = spec;
         this.upliftDir = upliftDir;
         this.classpathDir = classpathDir;
@@ -66,24 +60,15 @@ public final class NativeImage {
 
         docker.run(upliftDir, "build --tag " + spec.buildsite() + ":latest " + upliftDir);
         docker.run(upliftDir, "build --tag " + spec.identifier() + ":latest " + upliftDir);
-        docker.run(
-            upliftDir,
-            "run -v " + upliftDir.toAbsolutePath() + ":/out " + spec.buildsite() + ":latest"
-        );
+        docker.run(upliftDir, "run -v " + upliftDir.toAbsolutePath() + ":/out " + spec.buildsite() + ":latest");
 
         return zip(upliftDir.resolve(spec.identifier()), spec.zipFile());
     }
 
     private SequencedMap<String, String> parameters(Dist dist, List<Path> classPath) {
         var distLines = switch (dist.type()) {
-            case FILE -> Templates.renderResource(
-                TEMPLATE_DISTFILE,
-                Map.of("distfile", dist.uriString())
-            );
-            case HTTP -> Templates.renderResource(
-                TEMPLATE_DISTURI,
-                Map.of("disturi", dist.uriString())
-            );
+            case FILE -> Templates.renderResource(TEMPLATE_DISTFILE, Map.of("distfile", dist.uriString()));
+            case HTTP -> Templates.renderResource(TEMPLATE_DISTURI, Map.of("disturi", dist.uriString()));
         };
         SequencedMap<String, String> parameters = LinkedHashMap.newLinkedHashMap(9);
         parameters.put("buildsite", spec.buildsite());
@@ -115,13 +100,9 @@ public final class NativeImage {
     private static final String CONTAINED_CLASSPATH = "/out/classpath/";
 
     private static Path zip(Path source, Path zipFile) {
-        Path target = zipFile == null
-            ? Path.of(Objects.requireNonNull(source, "source") + ".zip")
-            : zipFile;
-        try (
-            OutputStream out = Files.newOutputStream(target);
-            ZipOutputStream zip = new ZipOutputStream(out)
-        ) {
+        Path target = zipFile == null ? Path.of(Objects.requireNonNull(source, "source") + ".zip") : zipFile;
+        try (OutputStream out = Files.newOutputStream(target);
+                ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry(ENTRY));
             try (InputStream in = Files.newInputStream(source)) {
                 in.transferTo(zip);
@@ -139,21 +120,19 @@ public final class NativeImage {
 
     private static String contained(List<Path> classPath) {
         return classPath.stream()
-            .map(entry -> CONTAINED_CLASSPATH + entry.getFileName())
-            .collect(Collectors.joining(":"));
+                .map(entry -> CONTAINED_CLASSPATH + entry.getFileName())
+                .collect(Collectors.joining(":"));
     }
 
     public record Spec(
-        String identifier,
-        String arch,
-        String main,
-        URI javaDist,
-        String buildsite,
-        Path zipFile,
-        List<Path> classPath,
-        boolean enablePreview,
-        String addModules,
-        String otherOptions
-    ) {
-    }
+            String identifier,
+            String arch,
+            String main,
+            URI javaDist,
+            String buildsite,
+            Path zipFile,
+            List<Path> classPath,
+            boolean enablePreview,
+            String addModules,
+            String otherOptions) {}
 }

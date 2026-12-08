@@ -3,12 +3,7 @@ package com.github.kjetilv.uplift.edam.patterns;
 import module java.base;
 
 @SuppressWarnings("unused")
-public record Timespan(
-    Instant start,
-    Instant end
-) implements
-    Spanning,
-    Comparable<Timespan> {
+public record Timespan(Instant start, Instant end) implements Spanning, Comparable<Timespan> {
 
     public static Timespan of(Spanning... spannings) {
         return of(Stream.of(spannings));
@@ -19,12 +14,7 @@ public record Timespan(
     }
 
     static Timespan of(Stream<? extends Spanning> spannings) {
-        return spannings.reduce(
-            NONE,
-            (timespan, spanning) ->
-                timespan.and(spanning.timespan()),
-            Timespan::and
-        );
+        return spannings.reduce(NONE, (timespan, spanning) -> timespan.and(spanning.timespan()), Timespan::and);
     }
 
     public Timespan(Instant start) {
@@ -62,13 +52,8 @@ public record Timespan(
         var otherStart = timespan.start;
         var otherEnd = timespan.end;
         return new Timespan(
-            start == null || otherStart.isBefore(start)
-                ? otherStart
-                : start,
-            end == null || otherEnd.isAfter(end)
-                ? otherEnd
-                : end
-        );
+                start == null || otherStart.isBefore(start) ? otherStart : start,
+                end == null || otherEnd.isAfter(end) ? otherEnd : end);
     }
 
     static final Timespan NONE = new Timespan(null);

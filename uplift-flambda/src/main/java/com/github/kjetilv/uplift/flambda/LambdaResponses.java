@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.lambda.ResponseIn;
 import com.github.kjetilv.uplift.lambda.ResponseInRW;
@@ -28,16 +29,15 @@ final class LambdaResponses {
                 return new Outcome.Malformed("Invalid response: " + e.getMessage());
             }
             return in.statusCode() < 100 || in.statusCode() > 599
-                ? new Outcome.Malformed("Invalid status code: " + in.statusCode())
-                : new Outcome.Response(in);
+                    ? new Outcome.Malformed("Invalid status code: " + in.statusCode())
+                    : new Outcome.Response(in);
         }
         return new Outcome.Response(new ResponseIn(
-            200,
-            Map.of("content-type", "application/json"),
-            json instanceof String string ? string : new String(bytes, StandardCharsets.UTF_8),
-            false,
-            null
-        ));
+                200,
+                Map.of("content-type", "application/json"),
+                json instanceof String string ? string : new String(bytes, StandardCharsets.UTF_8),
+                false,
+                null));
     }
 
     /// @param bytes     Posted error, a JSON object with `errorType` and `errorMessage`, or empty
@@ -50,13 +50,10 @@ final class LambdaResponses {
         } catch (Exception e) {
             error = Map.of();
         }
-        var type = error.get("errorType") instanceof String string ? string
-            : errorType != null ? errorType
-                : "Unknown";
+        var type = error.get("errorType") instanceof String string ? string : errorType != null ? errorType : "Unknown";
         var message = error.get("errorMessage") instanceof String string ? string : "";
         return new Outcome.FunctionError(type, message);
     }
 
-    private LambdaResponses() {
-    }
+    private LambdaResponses() {}
 }

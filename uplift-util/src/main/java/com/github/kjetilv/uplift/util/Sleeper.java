@@ -17,68 +17,35 @@ public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
         return deferred(description, timeout, null, null);
     }
 
-    public static Supplier<Sleeper> deferred(
-        Supplier<String> description,
-        LongConsumer doze
-    ) {
+    public static Supplier<Sleeper> deferred(Supplier<String> description, LongConsumer doze) {
         return deferred(description, null, doze, null);
     }
 
-    public static Supplier<Sleeper> deferred(
-        Supplier<String> description,
-        LongConsumer doze,
-        Consumer<State> onMax
-    ) {
+    public static Supplier<Sleeper> deferred(Supplier<String> description, LongConsumer doze, Consumer<State> onMax) {
         return deferred(description, null, doze, onMax);
     }
 
-    public static Supplier<Sleeper> deferred(
-        Supplier<String> description,
-        LongConsumer doze,
-        Duration timeout
-    ) {
+    public static Supplier<Sleeper> deferred(Supplier<String> description, LongConsumer doze, Duration timeout) {
         return deferred(description, timeout, doze, null);
     }
 
-    public static Supplier<Sleeper> deferred(
-        Supplier<String> description,
-        Duration timeout,
-        Consumer<State> onMax
-    ) {
+    public static Supplier<Sleeper> deferred(Supplier<String> description, Duration timeout, Consumer<State> onMax) {
         return deferred(description, timeout, null, onMax);
     }
 
     public static Supplier<Sleeper> deferred(
-        Supplier<String> description,
-        Duration timeout,
-        LongConsumer doze,
-        Consumer<State> onMax
-    ) {
+            Supplier<String> description, Duration timeout, LongConsumer doze, Consumer<State> onMax) {
         var ref = new AtomicReference<Sleeper>();
-        return () -> ref.updateAndGet(existing ->
-            existing == null
-                ? new Sleeper(description.get(), 0L, 0L, doze, timeout, onMax)
-                : existing);
+        return () -> ref.updateAndGet(
+                existing -> existing == null ? new Sleeper(description.get(), 0L, 0L, doze, timeout, onMax) : existing);
     }
 
     private Sleeper(
-        String description,
-        double time,
-        long maxTime,
-        LongConsumer doze,
-        Duration timeout,
-        Consumer<State> onMax
-    ) {
+            String description, double time, long maxTime, LongConsumer doze, Duration timeout, Consumer<State> onMax) {
         var now = Instant.now();
         var deadline = timeout == null ? null : now.plus(timeout);
         var state = new State(
-            description,
-            time > 0d ? time : MIN_SLEEP,
-            maxTime > 0 ? maxTime : MAX_SLEEP,
-            0L,
-            now,
-            deadline
-        );
+                description, time > 0d ? time : MIN_SLEEP, maxTime > 0 ? maxTime : MAX_SLEEP, 0L, now, deadline);
         this(state, doze == null ? defaultDoze() : doze, onMax);
     }
 
@@ -118,13 +85,7 @@ public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
     }
 
     public record State(
-        String description,
-        double time,
-        double maxTime,
-        double slept,
-        Instant starting,
-        Instant deadline
-    ) {
+            String description, double time, double maxTime, double slept, Instant starting, Instant deadline) {
 
         public Duration duration() {
             var now = Instant.now();
@@ -142,14 +103,7 @@ public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
         }
 
         private State increasedTime() {
-            return new State(
-                description,
-                Math.min(time * SQRT_2, maxTime),
-                maxTime,
-                slept + time,
-                starting,
-                deadline
-            );
+            return new State(description, Math.min(time * SQRT_2, maxTime), maxTime, slept + time, starting, deadline);
         }
 
         private boolean onMaxTime() {

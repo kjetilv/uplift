@@ -1,11 +1,10 @@
 package com.github.kjetilv.uplift.plugins.maven;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.ResolutionScope;
-
-import java.io.IOException;
-import java.nio.file.Files;
 
 /// Deploys the stack, then reports what is now running.
 @SuppressWarnings("unused")

@@ -7,6 +7,6 @@ public final class Sessions {
     public static Session session(String source, Path tempDirectory) {
         return SessionsImpl.session(source, tempDirectory);
     }
-    private Sessions() {
-    }
+
+    private Sessions() {}
 }

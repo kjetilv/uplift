@@ -1,6 +1,7 @@
 package org.apache.commons.logging;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.Logger;
 
@@ -15,8 +16,7 @@ public final class LogFactory {
         return logger(Flogs.get(Objects.requireNonNull(name, "name")));
     }
 
-    private LogFactory() {
-    }
+    private LogFactory() {}
 
     private static final Map<String, Log> LOGGERS = new HashMap<>();
 

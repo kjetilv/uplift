@@ -1,38 +1,22 @@
 package com.github.kjetilv.uplift.json.gen.test.tokens;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
 import org.junit.jupiter.api.Test;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.assertj.core.api.Assertions.assertThat;
-
 class TokenTableTest {
-
-    private static final List<String> NAMES = List.of(
-        "q",
-        "singular",
-        "qoz",
-        "foo",
-        "bar",
-        "baz",
-        "biz",
-        "bizz",
-        "goobarzot",
-        "goobarzip",
-        "goozotzot",
-        "goozotzip",
-        "goozotzix"
-    );
 
     @Test
     void findsCanonicalInstances() {
         var fields = fields(NAMES);
         var table = new TokenTable(fields);
-        fields.forEach(field ->
-            assertThat(table.get(bytes(field.value()))).isSameAs(field));
+        fields.forEach(field -> assertThat(table.get(bytes(field.value()))).isSameAs(field));
     }
 
     @Test
@@ -97,21 +81,19 @@ class TokenTableTest {
     void multiByteNames() {
         var fields = fields(List.of("blåbær", "blåbærsyltetøy", "ærfugl", "øl", "ål", "日本", "日本語"));
         var table = new TokenTable(fields);
-        fields.forEach(field ->
-            assertThat(table.get(bytes(field.value()))).isSameAs(field));
+        fields.forEach(field -> assertThat(table.get(bytes(field.value()))).isSameAs(field));
         assertUnknown(table, "blåbar", "øx", "日", "日本人", "al");
     }
 
     @Test
     void wideAndDeep() {
         var names = IntStream.range(0, 2000)
-            .mapToObj(i -> "f" + Integer.toString(i * 7919, 36))
-            .distinct()
-            .toList();
+                .mapToObj(i -> "f" + Integer.toString(i * 7919, 36))
+                .distinct()
+                .toList();
         var fields = fields(names);
         var table = new TokenTable(fields);
-        fields.forEach(field ->
-            assertThat(table.get(bytes(field.value()))).isSameAs(field));
+        fields.forEach(field -> assertThat(table.get(bytes(field.value()))).isSameAs(field));
         names.forEach(name -> {
             assertThat(table.get(bytes(name + "_"))).isNull();
             assertThat(table.get(bytes("_" + name.substring(1)))).isNull();
@@ -122,13 +104,12 @@ class TokenTableTest {
     void collidingSampledHashesUseFullHash() {
         // Same length, first, middle and last byte: all collide under the sampled hash
         var names = IntStream.range(0, 400)
-            .mapToObj(i -> "a%02xb%02xc".formatted(i / 20, i % 20))
-            .toList();
+                .mapToObj(i -> "a%02xb%02xc".formatted(i / 20, i % 20))
+                .toList();
         var fields = fields(names);
         var table = new TokenTable(fields);
         assertThat(table.toString()).contains("full");
-        fields.forEach(field ->
-            assertThat(table.get(bytes(field.value()))).isSameAs(field));
+        fields.forEach(field -> assertThat(table.get(bytes(field.value()))).isSameAs(field));
         assertUnknown(table, "a99b99c", "a00b00d", "a00b0c");
     }
 
@@ -144,22 +125,35 @@ class TokenTableTest {
         assertThat(TokenResolver.DEFAULT.get(i -> buffer[i], 3, 3)).isEqualTo(new Token.Field("foo"));
     }
 
+    private static final List<String> NAMES = List.of(
+            "q",
+            "singular",
+            "qoz",
+            "foo",
+            "bar",
+            "baz",
+            "biz",
+            "bizz",
+            "goobarzot",
+            "goobarzip",
+            "goozotzot",
+            "goozotzip",
+            "goozotzix");
+
     private static void assertUnknown(TokenTable table, String... names) {
         for (var name : names) {
             assertThat(table.get(bytes(name)))
-                .describedAs("Unknown name `%s`", name)
-                .isNull();
+                    .describedAs("Unknown name `%s`", name)
+                    .isNull();
             var buffer = bytes("\"" + name + "\"");
             assertThat(table.get(buffer, 1, buffer.length - 2))
-                .describedAs("Unknown name `%s` at offset", name)
-                .isNull();
+                    .describedAs("Unknown name `%s` at offset", name)
+                    .isNull();
         }
     }
 
     private static List<Token.Field> fields(List<String> names) {
-        return names.stream()
-            .map(Token.Field::new)
-            .toList();
+        return names.stream().map(Token.Field::new).toList();
     }
 
     private static byte[] bytes(String s) {

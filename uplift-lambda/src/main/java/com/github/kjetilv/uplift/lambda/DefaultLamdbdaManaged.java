@@ -1,13 +1,13 @@
 package com.github.kjetilv.uplift.lambda;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Virtuals;
+import static java.util.Objects.requireNonNull;
 
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Virtuals;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-
-import static java.util.Objects.requireNonNull;
 
 final class DefaultLamdbdaManaged implements LamdbdaManaged {
 
@@ -21,12 +21,7 @@ final class DefaultLamdbdaManaged implements LamdbdaManaged {
 
     private final HttpClient client;
 
-    DefaultLamdbdaManaged(
-        String name,
-        URI lambdaUri,
-        LambdaClientSettings settings,
-        LambdaHandler handler
-    ) {
+    DefaultLamdbdaManaged(String name, URI lambdaUri, LambdaClientSettings settings, LambdaHandler handler) {
         this.name = name;
         this.lambdaUri = requireNonNull(lambdaUri, "lambdaUri");
         this.settings = requireNonNull(settings, "settings");
@@ -34,8 +29,13 @@ final class DefaultLamdbdaManaged implements LamdbdaManaged {
 
         var builder = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1);
         this.client = applyTimeouts(this.settings, builder)
-            .executor(Virtuals.executor(name))
-            .build();
+                .executor(Virtuals.executor(name))
+                .build();
+    }
+
+    @Override
+    public void close() {
+        client.close();
     }
 
     @Override
@@ -45,34 +45,16 @@ final class DefaultLamdbdaManaged implements LamdbdaManaged {
 
     @Override
     public LambdaLooper looper(String name) {
-        Function<HttpRequest, CompletableFuture<HttpResponse<InputStream>>> requestResponse = request ->
-            client.sendAsync(
-                request,
-                HttpResponse.BodyHandlers.ofInputStream(),
-                null
-            );
-        InvocationSource source = new HttpInvocationSource(
-            requestResponse,
-            lambdaUri,
-            settings.responseTimeout(),
-            settings.time()
-        );
+        Function<HttpRequest, CompletableFuture<HttpResponse<InputStream>>> requestResponse =
+                request -> client.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream(), null);
+        InvocationSource source =
+                new HttpInvocationSource(requestResponse, lambdaUri, settings.responseTimeout(), settings.time());
         InvocationSink sink = new HttpInvocationSink(requestResponse, settings.time());
         return LambdaLoopers.looper(name, handler, source, sink, settings.time());
     }
 
-    @Override
-    public void close() {
-        client.close();
-    }
-
-    private static HttpClient.Builder applyTimeouts(
-        LambdaClientSettings settings,
-        HttpClient.Builder builder
-    ) {
-        return settings.hasConnectTimeout()
-            ? builder.connectTimeout(settings.connectTimeout())
-            : builder;
+    private static HttpClient.Builder applyTimeouts(LambdaClientSettings settings, HttpClient.Builder builder) {
+        return settings.hasConnectTimeout() ? builder.connectTimeout(settings.connectTimeout()) : builder;
     }
 
     @Override

@@ -1,10 +1,11 @@
-package com.github.kjetilv.uplift.json.gen;
-
-import module java.base;
-import com.github.kjetilv.uplift.json.*;
-import com.github.kjetilv.uplift.json.events.*;
+package com.github.kjetilv.uplift.json.rw;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.*;
+import com.github.kjetilv.uplift.json.events.*;
 
 @SuppressWarnings("unused")
 public interface JsonRW<T extends Record> {
@@ -99,10 +100,7 @@ public interface JsonRW<T extends Record> {
         return chunkedChannelWriter(charset, 0);
     }
 
-    default JsonWriter<Void, T, WritableByteChannel> chunkedChannelWriter(
-        Charset charset,
-        int bufferSize
-    ) {
+    default JsonWriter<Void, T, WritableByteChannel> chunkedChannelWriter(Charset charset, int bufferSize) {
         return new ChunkedChannelWriter<>(charset, bufferSize, objectWriter());
     }
 
@@ -110,24 +108,15 @@ public interface JsonRW<T extends Record> {
         return fileWriter(null, 0);
     }
 
-    default JsonWriter<Path, T, Path> fileWriter(
-        int bufferSize
-    ) {
+    default JsonWriter<Path, T, Path> fileWriter(int bufferSize) {
         return fileWriter(null, bufferSize);
     }
 
-    default JsonWriter<Path, T, Path> fileWriter(
-        Path path,
-        OpenOption... openOptions
-    ) {
+    default JsonWriter<Path, T, Path> fileWriter(Path path, OpenOption... openOptions) {
         return fileWriter(path, 0, openOptions);
     }
 
-    default JsonWriter<Path, T, Path> fileWriter(
-        Path path,
-        int bufferSize,
-        OpenOption... openOptions
-    ) {
+    default JsonWriter<Path, T, Path> fileWriter(Path path, int bufferSize, OpenOption... openOptions) {
         return new PathWriter<>(channelWriter(bufferSize), path, openOptions);
     }
 

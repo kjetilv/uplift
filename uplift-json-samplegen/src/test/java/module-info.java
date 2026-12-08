@@ -13,5 +13,6 @@ module uplift.json.samplegen.test {
     requires uplift.synchttp;
     requires uplift.json.samplegen;
 
-    opens com.github.kjetilv.uplift.json.samplegen.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.json.samplegen.test to
+            org.junit.platform.commons;
 }

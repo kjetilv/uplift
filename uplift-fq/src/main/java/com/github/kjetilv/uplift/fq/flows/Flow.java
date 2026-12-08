@@ -1,19 +1,18 @@
 package com.github.kjetilv.uplift.fq.flows;
 
 public record Flow<T>(Name from, Name to, FqFlows.Processor<T> processor) {
-
-    public Name name() {
-        return to();
-    }
-
     public String description() {
         return from != null
-            ? String.format("%s->%s/%s", from.name(), to.name(), procString())
-            : String.format("|->%s/%s", to.name(), procString());
+                ? String.format("%s->%s/%s", from.name(), to.name(), procString())
+                : String.format("|->%s/%s", to.name(), procString());
     }
 
     public Flow<T> from(Name from) {
         return new Flow<>(from, to, processor);
+    }
+
+    public Name name() {
+        return to();
     }
 
     public Entries<T> process(Entries<T> entries) {

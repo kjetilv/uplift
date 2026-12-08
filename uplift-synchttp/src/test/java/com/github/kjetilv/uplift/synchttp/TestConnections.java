@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.synchttp;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
 
 /// Socket helpers for server tests
 final class TestConnections {
@@ -13,7 +13,8 @@ final class TestConnections {
 
     static String withServer(Duration readTimeout, HttpHandler handler, Function<Server.Open, String> action) {
         var address = new InetSocketAddress(InetAddress.getLoopbackAddress(), 0);
-        try (var server = Servers.create(address, ServerSettings.DEFAULT.withReadTimeout(readTimeout)).open(new HttpCallbackProcessor(handler))) {
+        try (var server = Servers.create(address, ServerSettings.DEFAULT.withReadTimeout(readTimeout))
+                .open(new HttpCallbackProcessor(handler))) {
             return action.apply(server);
         }
     }
@@ -106,6 +107,5 @@ final class TestConnections {
         }
     }
 
-    private TestConnections() {
-    }
+    private TestConnections() {}
 }

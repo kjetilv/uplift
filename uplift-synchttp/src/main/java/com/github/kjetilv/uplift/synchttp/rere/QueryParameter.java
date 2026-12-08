@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.Utils;
 
 /// A query parameter. [#name()] and [#value()] are decoded: `%XX` escapes, and `+` as space.
@@ -21,8 +22,8 @@ public record QueryParameter(MemorySegment segment, long offset, long eqOffset, 
     /// @param name Decoded name
     /// @return True if this parameter has the name
     public boolean hasName(String name) {
-        return nameLength() == name.length() && Utils.isEqual(name, segment, offset) ||
-               Utils.encoded(segment, offset, nameLength()) && name().equals(name);
+        return nameLength() == name.length() && Utils.isEqual(name, segment, offset)
+                || Utils.encoded(segment, offset, nameLength()) && name().equals(name);
     }
 
     private long valueOffset() {

@@ -1,45 +1,38 @@
 package com.github.kjetilv.uplift.edam.patterns;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.internal.Utils;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-
-import static java.util.Objects.requireNonNull;
 
 /// @param hashPattern     The pattern that has occurred
 /// @param occurrences THe occurrences
 /// @param timespan    Timespan of all occurrences
 public record PatternMatch<H extends HashKind<H>>(
-    HashPattern<H> hashPattern,
-    List<PatternOccurrence<H>> occurrences,
-    Timespan timespan
-) implements
-    Timelined,
-    Comparable<PatternMatch<H>>,
-    Iterable<PatternOccurrence<H>> {
+        HashPattern<H> hashPattern, List<PatternOccurrence<H>> occurrences, Timespan timespan)
+        implements Timelined, Comparable<PatternMatch<H>>, Iterable<PatternOccurrence<H>> {
 
     public static <H extends HashKind<H>> String toShortString(List<PatternMatch<H>> sequenceOccurrences) {
         return toShortString(sequenceOccurrences, null);
     }
 
     public static <H extends HashKind<H>> String toShortString(
-        Collection<PatternMatch<H>> sequenceOccurrences,
-        String delimiter
-    ) {
+            Collection<PatternMatch<H>> sequenceOccurrences, String delimiter) {
         return sequenceOccurrences.stream()
-            .sorted(Comparator.comparing(PatternMatch::hashPattern))
-            .map(PatternMatch::toShortString)
-            .map(Object::toString)
-            .collect(Collectors.joining(delimiter == null ? "⁄" : delimiter));
+                .sorted(Comparator.comparing(PatternMatch::hashPattern))
+                .map(PatternMatch::toShortString)
+                .map(Object::toString)
+                .collect(Collectors.joining(delimiter == null ? "⁄" : delimiter));
     }
 
     public PatternMatch(HashPattern<H> hashPattern, List<PatternOccurrence<H>> patternOccurrences) {
         this(
-            requireNonNull(hashPattern, "pattern"),
-            Utils.Lists.nonNullSorted(patternOccurrences, "patternOccurrences"),
-            Timespan.of(patternOccurrences)
-        );
+                requireNonNull(hashPattern, "pattern"),
+                Utils.Lists.nonNullSorted(patternOccurrences, "patternOccurrences"),
+                Timespan.of(patternOccurrences));
     }
 
     public PatternMatch {
@@ -92,29 +85,20 @@ public record PatternMatch<H extends HashKind<H>>(
     }
 
     public Optional<List<Occurrence<H>>> singleOccurrence() {
-        return isSimple()
-            ? Optional.ofNullable(occurrences().getFirst().occurrences())
-            : Optional.empty();
+        return isSimple() ? Optional.ofNullable(occurrences().getFirst().occurrences()) : Optional.empty();
     }
 
     @Override
     public String toString() {
         if (hashPattern.length() == 1 && occurrences.size() == 1) {
-            return getClass().getSimpleName() + "[" +
-                   hashPattern.hashes().getFirst() + "@" + occurrences.getFirst() +
-                   "]";
+            return getClass().getSimpleName() + "[" + hashPattern.hashes().getFirst() + "@" + occurrences.getFirst()
+                    + "]";
         }
-        return getClass().getSimpleName() + "[" +
-               "/" + hashPattern.hashes().size() +
-               "<" + hashPattern.hashes()
-                   .stream()
-                   .map(Hash::toString)
-                   .collect(Collectors.joining()) +
-               ">" +
-               " /" + occurrences.size() +
-               "<" + occurrences.stream()
-                   .map(PatternOccurrence::toStringBody)
-                   .collect(Collectors.joining(" ")) +
-               ">]";
+        return getClass().getSimpleName() + "[/"
+                + hashPattern.hashes().size() + "<"
+                + hashPattern.hashes().stream().map(Hash::toString).collect(Collectors.joining()) + ">"
+                + " /"
+                + occurrences.size() + "<"
+                + occurrences.stream().map(PatternOccurrence::toStringBody).collect(Collectors.joining(" ")) + ">]";
     }
 }

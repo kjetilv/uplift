@@ -10,15 +10,11 @@ public interface Structure<T> {
     }
 
     default Map<String, T> fieldsMap(T object) {
-        return namedFields(object).collect(Collectors.toMap(
-            Map.Entry::getKey,
-            Map.Entry::getValue
-        ));
+        return namedFields(object).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     default <R> Stream<R> mapNamedFields(T object, BiFunction<String, T, Stream<R>> map) {
-        return namedFields(object).flatMap(e ->
-            map.apply(e.getKey(), e.getValue()));
+        return namedFields(object).flatMap(e -> map.apply(e.getKey(), e.getValue()));
     }
 
     default <R> Stream<R> mapArrayElements(T array, Function<T, Stream<R>> map) {

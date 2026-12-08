@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.synchttp;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

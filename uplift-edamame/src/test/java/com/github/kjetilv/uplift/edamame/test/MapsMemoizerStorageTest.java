@@ -1,19 +1,18 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static com.github.kjetilv.uplift.hash.HashKind.K256;
+import static org.assertj.core.api.Assertions.*;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
 import com.github.kjetilv.uplift.edamame.LeafHasher;
 import com.github.kjetilv.uplift.edamame.MapsMemoizer;
 import com.github.kjetilv.uplift.edamame.MapsMemoizers;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import org.junit.jupiter.api.Test;
-
-import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static com.github.kjetilv.uplift.hash.HashKind.K256;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// Storage behaviour of [MapsMemoizer], including the overflow path taken on hash collisions.
 @SuppressWarnings("unchecked")
@@ -54,8 +53,8 @@ class MapsMemoizerStorageTest {
 
         assertThat(memoizer.get(1L)).isEqualTo(Map.of("k:a", "1"));
         assertThat(memoizer.get(2L))
-            .describedAs("Expected to find colliding map, not the \"canonical\" value")
-            .isEqualTo(Map.of("k:a", "2"));
+                .describedAs("Expected to find colliding map, not the \"canonical\" value")
+                .isEqualTo(Map.of("k:a", "2"));
     }
 
     @Test
@@ -84,9 +83,9 @@ class MapsMemoizerStorageTest {
         var stored = memoizer.get(2L);
         assertThat(stored).isEqualTo(Map.of("a", List.of("x"), "b", Map.of("c", "y")));
         assertThatThrownBy(() -> ((List<Object>) stored.get("a")).add("z"))
-            .isInstanceOf(UnsupportedOperationException.class);
+                .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> ((Map<String, Object>) stored.get("b")).put("z", "z"))
-            .isInstanceOf(UnsupportedOperationException.class);
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
@@ -96,8 +95,8 @@ class MapsMemoizerStorageTest {
         memoizer.put(1L, Map.of("a", "1"));
 
         assertThat(memoizer.putIfAbsent(1L, Map.of("a", "2")))
-            .describedAs("Adding a map with same hash should not work")
-            .isFalse();
+                .describedAs("Adding a map with same hash should not work")
+                .isFalse();
         assertThat(memoizer.size()).isEqualTo(1);
         assertThat(memoizer.get(1L)).isEqualTo(Map.of("a", "1"));
     }
@@ -110,8 +109,8 @@ class MapsMemoizerStorageTest {
         memoizer.put(2L, Map.of("a", "2"));
 
         assertThatThrownBy(() -> memoizer.put(2L, Map.of("a", "3")))
-            .describedAs("Should not accept a different value for existing key")
-            .isInstanceOf(IllegalArgumentException.class);
+                .describedAs("Should not accept a different value for existing key")
+                .isInstanceOf(IllegalArgumentException.class);
         assertThat(memoizer.size()).isEqualTo(2);
     }
 
@@ -123,8 +122,7 @@ class MapsMemoizerStorageTest {
         memoizer.put(2L, Map.of("a", "2"));
 
         assertThat(memoizer.putIfAbsent(2L, Map.of("a", "1"))).isFalse();
-        assertThatThrownBy(() -> memoizer.put(2L, Map.of("a", "1")))
-            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> memoizer.put(2L, Map.of("a", "1"))).isInstanceOf(IllegalArgumentException.class);
         assertThat(memoizer.size()).isEqualTo(2);
         assertThat(memoizer.get(2L)).isEqualTo(Map.of("a", "2"));
         assertThat(memoizer.maps(true).size()).isEqualTo(2);
@@ -138,10 +136,10 @@ class MapsMemoizerStorageTest {
         map.put("1", "y");
 
         assertThatThrownBy(() -> memoizer.put(1L, map))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("1")
-            .hasMessageContaining("Integer")
-            .hasMessageContaining("String");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("1")
+                .hasMessageContaining("Integer")
+                .hasMessageContaining("String");
         assertThat(memoizer.size()).isZero();
     }
 

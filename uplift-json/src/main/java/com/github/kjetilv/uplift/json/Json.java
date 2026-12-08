@@ -1,8 +1,10 @@
 package com.github.kjetilv.uplift.json;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 @SuppressWarnings("unused")
 public interface Json {
@@ -66,10 +68,8 @@ public interface Json {
     }
 
     default Object read(String string) {
-        try (
-            InputStream in = new ByteArrayInputStream(
-                Objects.requireNonNull(string, "string").getBytes(UTF_8))
-        ) {
+        try (InputStream in = new ByteArrayInputStream(
+                Objects.requireNonNull(string, "string").getBytes(UTF_8))) {
             return read(in);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to read string of " + string.length() + " chars", e);

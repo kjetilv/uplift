@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
@@ -10,26 +11,25 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 
 /// The root of a parse. Canonicalizes each complete value, and passes it on.
-final class ValueClimber<H extends HashKind<H>>
-    extends AbstractClimber<H> {
+final class ValueClimber<H extends HashKind<H>> extends AbstractClimber<H> {
 
     private final Consumer<Object> onDone;
 
     private final BiConsumer<Hash<H>, Object> collisionHandler;
 
     ValueClimber(
-        HashStrategy<H> hashStrategy,
-        Canonicalizer<String, H> canonicalizer,
-        KeyHandler<String> keyHandler,
-        Consumer<Object> onDone,
-        BiConsumer<Hash<H>, Object> collisionHandler
-    ) {
+            HashStrategy<H> hashStrategy,
+            Canonicalizer<String, H> canonicalizer,
+            KeyHandler<String> keyHandler,
+            Consumer<Object> onDone,
+            BiConsumer<Hash<H>, Object> collisionHandler) {
         super(hashStrategy, canonicalizer, keyHandler);
         this.onDone = Objects.requireNonNull(onDone, "onDone");
         this.collisionHandler = collisionHandler;
     }
 
-    /// A null value at the root is always passed on. The [null setting][com.github.kjetilv.uplift.json.mame.CachingSettings#preserveNulls()]
+    /// A null value at the root is always passed on. The [null
+    /// setting][com.github.kjetilv.uplift.json.mame.CachingSettings#preserveNulls()]
     /// only applies to values in maps and lists.
     @Override
     public Callbacks nuul() {

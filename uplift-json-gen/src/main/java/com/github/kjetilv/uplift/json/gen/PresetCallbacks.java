@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
@@ -27,15 +28,14 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
     private Token.Field currentField;
 
     public PresetCallbacks(
-        B builder,
-        Callbacks parent,
-        Map<Token.Field, BiConsumer<B, ? extends Number>> numbers,
-        Map<Token.Field, BiConsumer<B, String>> strings,
-        Map<Token.Field, BiConsumer<B, Boolean>> booleans,
-        Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects,
-        Consumer<T> onDone,
-        TokenResolver tokenResolver
-    ) {
+            B builder,
+            Callbacks parent,
+            Map<Token.Field, BiConsumer<B, ? extends Number>> numbers,
+            Map<Token.Field, BiConsumer<B, String>> strings,
+            Map<Token.Field, BiConsumer<B, Boolean>> booleans,
+            Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects,
+            Consumer<T> onDone,
+            TokenResolver tokenResolver) {
         this.builder = builder;
         this.parent = parent;
         this.numbers = numbers;
@@ -52,9 +52,7 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
             return this;
         }
         var fun = objects.get(currentField);
-        return fun == null
-            ? new NullCallbacks(this)
-            : fun.apply(this, builder);
+        return fun == null ? new NullCallbacks(this) : fun.apply(this, builder);
     }
 
     @Override
@@ -91,11 +89,6 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
     }
 
     @Override
-    public Optional<TokenResolver> tokenResolver() {
-        return Optional.ofNullable(tokenResolver);
-    }
-
-    @Override
     public Callbacks bool(boolean bool) {
         var consumer = booleans.get(currentField);
         if (consumer != null) {
@@ -104,14 +97,17 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
         return this;
     }
 
+    @Override
+    public Optional<TokenResolver> tokenResolver() {
+        return Optional.ofNullable(tokenResolver);
+    }
+
     private <V, S extends V> void build(BiConsumer<B, V> consumer, S value) {
         try {
             consumer.accept(builder, value);
         } catch (Exception e) {
             throw new IllegalStateException(
-                this + ": Failed to set " + value + (value == null ? "" : " of " + value.getClass()),
-                e
-            );
+                    this + ": Failed to set " + value + (value == null ? "" : " of " + value.getClass()), e);
         }
     }
 

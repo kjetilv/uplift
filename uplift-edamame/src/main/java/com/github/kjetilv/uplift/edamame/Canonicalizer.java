@@ -8,6 +8,5 @@ import com.github.kjetilv.uplift.hash.HashKind;
 /// @param <H> Hash kind
 @FunctionalInterface
 public interface Canonicalizer<K, H extends HashKind<H>> {
-
     CanonicalValue<H> canonical(HashedTree<K, H> hashedTree);
 }

@@ -49,16 +49,17 @@ public class ReadException extends RuntimeException {
     /// @param field Name of a field enclosing the error
     /// @return Equal exception, with the field added to the front of the [field path][#fieldPath()]
     public ReadException inField(String field) {
-        var copy = withFieldPath(Stream.concat(Stream.of(field), fieldPath.stream()).toList());
+        var copy = withFieldPath(
+                Stream.concat(Stream.of(field), fieldPath.stream()).toList());
         copy.setStackTrace(getStackTrace());
         return copy;
     }
 
     @Override
     public String getMessage() {
-        return (fieldPath.isEmpty() ? "" : "Failed to set `" + String.join(".", fieldPath) + "`: ") +
-               text +
-               (position < 0 ? "" : " (near byte " + position + ")");
+        return (fieldPath.isEmpty() ? "" : "Failed to set `" + String.join(".", fieldPath) + "`: ")
+                + text
+                + (position < 0 ? "" : " (near byte " + position + ")");
     }
 
     /// @param fieldPath New field path

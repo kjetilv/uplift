@@ -1,22 +1,12 @@
 package com.github.kjetilv.uplift.lambda;
 
-import module java.base;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import static com.github.kjetilv.uplift.lambda.Utils.encodeResponseBody;
 import static com.github.kjetilv.uplift.lambda.Utils.printBody;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-public record LambdaResult(
-    int statusCode,
-    Map<String, String> headers,
-    byte[] body,
-    boolean binary
-) {
+import module java.base;
+
+public record LambdaResult(int statusCode, Map<String, String> headers, byte[] body, boolean binary) {
 
     public static LambdaResult internalError() {
         return new LambdaResult(500, null, null, false);
@@ -39,38 +29,23 @@ public record LambdaResult(
 
     @SafeVarargs
     public static LambdaResult binary(int status, byte[] body, Map.Entry<String, String>... headers) {
-        return new LambdaResult(
-            status,
-            Map.ofEntries(headers),
-            body,
-            true
-        );
+        return new LambdaResult(status, Map.ofEntries(headers), body, true);
     }
 
     @SafeVarargs
     public static LambdaResult status(int status, String body, Map.Entry<String, String>... headers) {
         return new LambdaResult(
-            status,
-            Map.ofEntries(headers),
-            body == null ? null : body.getBytes(UTF_8),
-            body != null
-        );
+                status, Map.ofEntries(headers), body == null ? null : body.getBytes(UTF_8), body != null);
     }
 
     public static LambdaResult status(int statusCode) {
-        return new LambdaResult(
-            statusCode,
-            null,
-            null,
-            false
-        );
+        return new LambdaResult(statusCode, null, null, false);
     }
 
     public LambdaResult(int statusCode, Map<String, String> headers, byte[] body, boolean binary) {
         this.statusCode = statusCode > 0 ? statusCode : 200;
-        this.headers = headers == null
-            ? Collections.emptyMap()
-            : Collections.unmodifiableMap(new LinkedHashMap<>(headers));
+        this.headers =
+                headers == null ? Collections.emptyMap() : Collections.unmodifiableMap(new LinkedHashMap<>(headers));
         this.body = body == null ? NONE : body;
         this.binary = binary;
     }

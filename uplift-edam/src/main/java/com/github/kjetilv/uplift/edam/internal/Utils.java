@@ -1,42 +1,33 @@
 package com.github.kjetilv.uplift.edam.internal;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Throwables;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
 
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Throwables;
+
 public final class Utils {
 
-    private Utils() {
-    }
+    private Utils() {}
 
     public static final class Time {
 
-        private Time() {
-        }
+        public static final InstantSource UTC_NOW = Clock.system(ZoneOffset.UTC)::instant;
 
-        static final ZoneId UTC = ZoneOffset.UTC;
-
-        static final Clock UTC_CLOCK = Clock.system(UTC);
-
-        public static final InstantSource UTC_NOW = UTC_CLOCK::instant;
+        private Time() {}
     }
 
     public static final class Lists {
 
-        public static <T extends Comparable<T>, L extends Collection<T>> List<T> nonNullSorted(
-            L list,
-            String desc
-        ) {
+        public static <T extends Comparable<T>, L extends Collection<T>> List<T> nonNullSorted(L list, String desc) {
             if (list == null || list.isEmpty()) {
                 return Collections.emptyList();
             }
             if (list.stream().anyMatch(Objects::isNull)) {
                 throw new IllegalArgumentException(desc + ": list cannot contain null");
             }
-            return list.stream().sorted()
-                .toList();
+            return list.stream().sorted().toList();
         }
 
         public static void requireNotEmpty(List<?> ts, String desc) {
@@ -54,8 +45,7 @@ public final class Utils {
             };
         }
 
-        private Lists() {
-        }
+        private Lists() {}
     }
 
     public static final class ThrowableUtils {
@@ -65,12 +55,10 @@ public final class Utils {
         }
 
         public static List<String> lines(Throwable throwable, int limit) {
-            return print(throwable, limit).lines()
-                .toList();
+            return print(throwable, limit).lines().toList();
         }
 
-        private ThrowableUtils() {
-        }
+        private ThrowableUtils() {}
 
         private static String print(Throwable throwable, int limit) {
             if (limit > 0) {
@@ -82,9 +70,9 @@ public final class Utils {
                     }
                     sb.append(t.toString());
                     var stackTrace = t.getStackTrace();
-                    Arrays.stream(stackTrace).limit(limit)
-                        .forEach(el ->
-                            sb.append("\n\t\tat ").append(el));
+                    Arrays.stream(stackTrace)
+                            .limit(limit)
+                            .forEach(el -> sb.append("\n\t\tat ").append(el));
                     var hidden = stackTrace.length - limit;
                     if (hidden > 0) {
                         sb.append(" (+").append(hidden).append(")");
@@ -98,7 +86,8 @@ public final class Utils {
         }
 
         private static void printTo(OutputStream outputStream, Throwable throwable) {
-            try (outputStream; var pw = pw(outputStream)) {
+            try (outputStream;
+                    var pw = pw(outputStream)) {
                 throwable.printStackTrace(pw);
             } catch (Exception e) {
                 e.addSuppressed(throwable);
@@ -112,7 +101,6 @@ public final class Utils {
     }
 
     public enum Unit {
-
         MICROS(ChronoUnit.MICROS, "µs") {
             @Override
             long units(Duration duration) {
@@ -149,11 +137,11 @@ public final class Utils {
         };
 
         public static Unit of(Duration duration) {
-            return duration.compareTo(SEC) < 0 ? MICROS
-                : duration.compareTo(MIN) < 0 ? MILLIS
-                    : duration.compareTo(H) < 0 ? SECONDS
-                        : duration.compareTo(D) < 0 ? MINUTES
-                            : HOURS;
+            return duration.compareTo(SEC) < 0
+                    ? MICROS
+                    : duration.compareTo(MIN) < 0
+                            ? MILLIS
+                            : duration.compareTo(H) < 0 ? SECONDS : duration.compareTo(D) < 0 ? MINUTES : HOURS;
         }
 
         private final TemporalUnit unit;
@@ -166,10 +154,11 @@ public final class Utils {
         }
 
         public String print(Duration duration) {
-            return isLeastPrecise() ? printOk(duration)
-                : lessPrecise().truncate(duration).equals(duration)
-                    ? lessPrecise().print(duration)
-                    : printOk(duration);
+            return isLeastPrecise()
+                    ? printOk(duration)
+                    : lessPrecise().truncate(duration).equals(duration)
+                            ? lessPrecise().print(duration)
+                            : printOk(duration);
         }
 
         Duration truncate(Duration duration) {

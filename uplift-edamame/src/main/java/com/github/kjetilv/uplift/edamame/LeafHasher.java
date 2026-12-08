@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edamame;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.impl.DefaultLeafHasher;
 import com.github.kjetilv.uplift.edamame.impl.InternalFactory;
 import com.github.kjetilv.uplift.hash.Hash;
@@ -8,7 +9,8 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Bytes;
 
-/// Strategy for hashing leaf values.  [Overridable][InternalFactory#create(KeyHandler, LeafHasher, HashKind, PojoBytes)]
+/// Strategy for hashing leaf values.  [Overridable][InternalFactory#create(KeyHandler, LeafHasher, HashKind,
+/// PojoBytes)]
 /// for testing purposes.
 @FunctionalInterface
 public interface LeafHasher<H extends HashKind<H>> {
@@ -26,14 +28,10 @@ public interface LeafHasher<H extends HashKind<H>> {
     }
 
     static <H extends HashKind<H>> LeafHasher<H> create(
-        H kind,
-        Supplier<HashBuilder<Bytes, H>> supplier,
-        PojoBytes pojoBytes
-    ) {
+            H kind, Supplier<HashBuilder<Bytes, H>> supplier, PojoBytes pojoBytes) {
         return new DefaultLeafHasher<>(
-            supplier == null ? () -> HashBuilder.forKind(kind) : supplier,
-            pojoBytes == null ? PojoBytes.UNSUPPORTED : pojoBytes
-        );
+                supplier == null ? () -> HashBuilder.forKind(kind) : supplier,
+                pojoBytes == null ? PojoBytes.UNSUPPORTED : pojoBytes);
     }
 
     /// @param leaf Leaf value

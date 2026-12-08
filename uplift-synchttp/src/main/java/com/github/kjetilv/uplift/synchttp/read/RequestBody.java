@@ -6,6 +6,10 @@ import module java.base;
 /// [ChunkedBody], which hands back bytes it read past the end, see [#leftover()].
 sealed interface RequestBody extends ReadableByteChannel permits BodyBytes, ChunkedBody {
 
+    /// Does nothing. The connection belongs to the server.
+    @Override
+    default void close() {}
+
     /// @return True if the whole body has been read from the connection, or skipped in the request buffer
     boolean complete();
 
@@ -23,9 +27,4 @@ sealed interface RequestBody extends ReadableByteChannel permits BodyBytes, Chun
 
     /// @return Bytes read from the connection past the end of the body. They are the start of the next request.
     ByteBuffer leftover();
-
-    /// Does nothing. The connection belongs to the server.
-    @Override
-    default void close() {
-    }
 }

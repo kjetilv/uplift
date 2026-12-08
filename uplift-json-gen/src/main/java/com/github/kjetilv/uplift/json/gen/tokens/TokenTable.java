@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen.tokens;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 
@@ -26,14 +27,11 @@ public final class TokenTable implements TokenResolver {
     }
 
     public TokenTable(Collection<Token.Field> fields) {
-        var distinct = fields.stream().distinct()
-            .toList();
+        var distinct = fields.stream().distinct().toList();
         var capacity = Integer.highestOneBit(Math.max(distinct.size(), 1) * LOAD_FACTOR_INVERSE - 1) << 1;
         var sampledTable = table(distinct, capacity, true);
         var sampledRun = longestRun(sampledTable);
-        var fullTable = sampledRun > MAX_RUN
-            ? table(distinct, capacity, false)
-            : null;
+        var fullTable = sampledRun > MAX_RUN ? table(distinct, capacity, false) : null;
         this.sampled = fullTable == null || sampledRun <= longestRun(fullTable);
         this.table = sampled ? sampledTable : fullTable;
         this.mask = capacity - 1;
@@ -47,9 +45,7 @@ public final class TokenTable implements TokenResolver {
 
     @Override
     public Token.Field get(byte[] bytes, int offset, int length) {
-        var rawIndex = sampled
-            ? sampledHash(bytes, offset, length)
-            : fullHash(bytes, offset, length);
+        var rawIndex = sampled ? sampledHash(bytes, offset, length) : fullHash(bytes, offset, length);
         var searchIndex = rawIndex & mask;
         while (true) {
             var field = table[searchIndex];
@@ -78,20 +74,8 @@ public final class TokenTable implements TokenResolver {
 
     private static final int LOAD_FACTOR_INVERSE = 8;
 
-    private static boolean equals(
-        byte[] bytes,
-        int offset,
-        int length,
-        Token.Field field
-    ) {
-        return field.length() == length && Arrays.equals(
-            field.bytes(),
-            0,
-            length,
-            bytes,
-            offset,
-            offset + length
-        );
+    private static boolean equals(byte[] bytes, int offset, int length, Token.Field field) {
+        return field.length() == length && Arrays.equals(field.bytes(), 0, length, bytes, offset, offset + length);
     }
 
     private static Token.Field[] table(List<Token.Field> fields, int capacity, boolean sampled) {

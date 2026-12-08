@@ -16,12 +16,12 @@ final class Floggers {
         this.emergencyPrinter = System.err::println;
     }
 
+    Flogger create(String name) {
+        return new Flogger(name, printer, emergencyPrinter, settings);
+    }
+
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" + settings.logLevel() + "]";
-    }
-
-    Flogger create(String name) {
-        return new Flogger(name, printer, emergencyPrinter, settings);
     }
 }

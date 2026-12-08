@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
 import module java.base;
+
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
@@ -8,45 +9,44 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void nestedType() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Eagle(Nest nest) {
                     record Nest(String foo) {}
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nest": {"foo": "bar"}
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nest": {}
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nest": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void nestedTypeList() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo) {}
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -56,31 +56,31 @@ class NestedCompilerTest extends CompilerTestCase {
                        "zot": "zip"
                     }
                   ]
-                }"""
-        );
+                }\
+                """);
     }
 
     @Test
     void nestedTypeArray() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Eagle(Nest[] nests) {
-                
+
                     record Nest(String foo) {}
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof Eagle(var onests) && Arrays.equals(nests, onests);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(nests);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -90,20 +90,20 @@ class NestedCompilerTest extends CompilerTestCase {
                        "zot": "zip"
                     }
                   ]
-                }"""
-        );
+                }\
+                """);
     }
 
     @Test
     void compelexNestedTypeList() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo, List<Integer> nums) {}
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -117,8 +117,8 @@ class NestedCompilerTest extends CompilerTestCase {
                   ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -131,48 +131,46 @@ class NestedCompilerTest extends CompilerTestCase {
                   ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, { "foo": "zot" }]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, {}]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, null]
                 }
+                """,
+                // language=json
                 """
-            ,
-            //language=json
-            """
                 {
                   "nests": [null, {}]
                 }
-                """
-        );
+                """);
     }
 
     @Test
     void compelexNestedTypeArray() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo, int[] nums) {
-                
+
                         @Override
                         public boolean equals(Object obj) {
                             return obj instanceof Nest(var ofoo, var onums) &&
                                 Objects.equals(foo, ofoo) &&
                                 Arrays.equals(nums, onums);
                         }
-                
+
                         @Override
                         public int hashCode() {
                            return Objects.hash(foo, Arrays.hashCode(nums));
@@ -180,8 +178,8 @@ class NestedCompilerTest extends CompilerTestCase {
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -195,8 +193,8 @@ class NestedCompilerTest extends CompilerTestCase {
                   ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [
                     {
@@ -209,31 +207,29 @@ class NestedCompilerTest extends CompilerTestCase {
                   ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, { "foo": "zot" }]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, {}]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "nests": [{}, null]
                 }
+                """,
+                // language=json
                 """
-            ,
-            //language=json
-            """
                 {
                   "nests": [null, {}]
                 }
-                """
-        );
+                """);
     }
 }

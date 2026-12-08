@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.kernel.io;
 
-import module java.base;
-import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.hash.HashKind;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashKind;
 
 @SuppressWarnings("unused")
 public final class BytesIO {
@@ -29,10 +30,7 @@ public final class BytesIO {
 
     public static String readUTF8(InputStream inputStream) {
         requireNonNull(inputStream, "inputStream");
-        return new String(
-            readBytesFrom(inputStream, inputStream),
-            StandardCharsets.UTF_8
-        );
+        return new String(readBytesFrom(inputStream, inputStream), StandardCharsets.UTF_8);
     }
 
     public static Hash<K128> readHash128(DataInput input) {
@@ -76,8 +74,8 @@ public final class BytesIO {
 
     public static <K extends HashKind<K>> List<Hash<K>> readHashes(K kind, DataInput input) {
         return IntStream.range(0, readInt(input))
-            .mapToObj(_ -> kind.from(input))
-            .toList();
+                .mapToObj(_ -> kind.from(input))
+                .toList();
     }
 
     public static int writeLong(DataOutput output, Long value) {
@@ -95,8 +93,7 @@ public final class BytesIO {
 
     public static int writeString(DataOutput output, String value) {
         try {
-            var bytes = requireNonNull(value, "value")
-                .getBytes(StandardCharsets.UTF_8);
+            var bytes = requireNonNull(value, "value").getBytes(StandardCharsets.UTF_8);
             output.writeInt(bytes.length);
             output.write(bytes);
             return 4 + bytes.length;
@@ -107,25 +104,21 @@ public final class BytesIO {
 
     public static int writeHash128(DataOutput output, Hash<K128> hash) {
         requireNonNull(hash, "hash");
-        return writeLong(output, hash.ls()[0]) +
-               writeLong(output, hash.ls()[1]);
+        return writeLong(output, hash.ls()[0]) + writeLong(output, hash.ls()[1]);
     }
 
     public static int writeHashes128(DataOutput output, List<? extends Hash<K128>> list) {
         var length = writeInt(output, requireNonNull(list, "list").size());
-        var data = list.stream()
-            .mapToInt(hash ->
-                writeHash128(output, hash))
-            .sum();
+        var data = list.stream().mapToInt(hash -> writeHash128(output, hash)).sum();
         return length + data;
     }
 
     public static int writeHash256(DataOutput output, Hash<K256> hash) {
         requireNonNull(hash, "hash");
-        return writeLong(output, hash.ls()[0]) +
-               writeLong(output, hash.ls()[1]) +
-               writeLong(output, hash.ls()[2]) +
-               writeLong(output, hash.ls()[3]);
+        return writeLong(output, hash.ls()[0])
+                + writeLong(output, hash.ls()[1])
+                + writeLong(output, hash.ls()[2])
+                + writeLong(output, hash.ls()[3]);
     }
 
     public static int writeWritables(DataOutput output, Collection<? extends BinaryWritable> list) {
@@ -133,10 +126,7 @@ public final class BytesIO {
             throw new IllegalArgumentException("Null list");
         }
         var len = writeInt(output, list.size());
-        var data = list.stream()
-            .mapToInt(idOut ->
-                idOut.writeTo(output))
-            .sum();
+        var data = list.stream().mapToInt(idOut -> idOut.writeTo(output)).sum();
         return len + data;
     }
 
@@ -175,9 +165,7 @@ public final class BytesIO {
         return byteArrayOutputStream.toString(US_ASCII);
     }
 
-    private BytesIO() {
-
-    }
+    private BytesIO() {}
 
     private static final byte[] NOBODY = {};
 

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.synchttp;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Throwables;
 import com.github.kjetilv.uplift.util.Virtuals;
 import org.slf4j.Logger;
@@ -31,20 +32,14 @@ final class DefaultServer implements Server.Open, Server.Init {
     private final Thread shutdownHook;
 
     DefaultServer(InetSocketAddress address, ServerSettings settings) {
-        this(
-            Objects.requireNonNull(address, "address"),
-            Objects.requireNonNull(settings, "settings"),
-            null,
-            null
-        );
+        this(Objects.requireNonNull(address, "address"), Objects.requireNonNull(settings, "settings"), null, null);
     }
 
     private DefaultServer(
-        InetSocketAddress address,
-        ServerSettings settings,
-        ServerSocketChannel serverSocketChannel,
-        Processor processor
-    ) {
+            InetSocketAddress address,
+            ServerSettings settings,
+            ServerSocketChannel serverSocketChannel,
+            Processor processor) {
         var name = "server@" + address.getPort();
         this.address = address;
         this.settings = settings;
@@ -59,13 +54,10 @@ final class DefaultServer implements Server.Open, Server.Init {
             this.processor = Objects.requireNonNull(processor, "processor");
             this.serverThread = serverFuture(name);
             Virtuals.thread(name + "-timeouts", this::closeTimedOut).start();
-            this.shutdownHook = Virtuals.thread(
-                name + "-shutdown",
-                () -> {
-                    log.info("Shutting down {}", this);
-                    close();
-                }
-            );
+            this.shutdownHook = Virtuals.thread(name + "-shutdown", () -> {
+                log.info("Shutting down {}", this);
+                close();
+            });
             Runtime.getRuntime().addShutdownHook(shutdownHook);
         }
     }
@@ -75,32 +67,13 @@ final class DefaultServer implements Server.Open, Server.Init {
     public InetSocketAddress address() {
         requireBound();
         return new InetSocketAddress(
-            address.getAddress(),
-            serverSocketChannel.socket().getLocalPort()
-        );
+                address.getAddress(), serverSocketChannel.socket().getLocalPort());
     }
 
     @SuppressWarnings("resource")
     @Override
     public void join() {
         requireBound().await();
-    }
-
-    @SuppressWarnings("resource")
-    @Override
-    public Servers.Result<Server.Open> run(Processor processor) {
-        return requireNotRunning()
-            .openNewChannel()
-            .map(channel ->
-                new DefaultServer(
-                    new InetSocketAddress(
-                        this.address.getAddress(),
-                        channel.socket().getLocalPort()
-                    ),
-                    settings,
-                    channel,
-                    processor
-                ));
     }
 
     @Override
@@ -126,6 +99,19 @@ final class DefaultServer implements Server.Open, Server.Init {
                 throw new IllegalStateException(this + " failed to close " + processor, e);
             }
         }
+    }
+
+    @SuppressWarnings("resource")
+    @Override
+    public Servers.Result<Server.Open> run(Processor processor) {
+        return requireNotRunning()
+                .openNewChannel()
+                .map(channel -> new DefaultServer(
+                        new InetSocketAddress(
+                                this.address.getAddress(), channel.socket().getLocalPort()),
+                        settings,
+                        channel,
+                        processor));
     }
 
     private void await() {
@@ -180,39 +166,33 @@ final class DefaultServer implements Server.Open, Server.Init {
         }
         var connection = new Connection(channel);
         connections.add(connection);
-        threadFactory.newThread(() -> {
-            try {
-                processor.serve(connection, connection);
-            } catch (Exception e) {
-                if (closed.get() || connection.timedOut()) {
-                    log.debug("{} stopped serving {}: {}", this, connection, Throwables.summary(e));
-                } else {
-                    log.error("{} failed to serve {}", this, connection, e);
-                }
-            } finally {
-                connections.remove(connection);
-                connection.finish();
-            }
-        }).start();
+        threadFactory
+                .newThread(() -> {
+                    try {
+                        processor.serve(connection, connection);
+                    } catch (Exception e) {
+                        if (closed.get() || connection.timedOut()) {
+                            log.debug("{} stopped serving {}: {}", this, connection, Throwables.summary(e));
+                        } else {
+                            log.error("{} failed to serve {}", this, connection, e);
+                        }
+                    } finally {
+                        connections.remove(connection);
+                        connection.finish();
+                    }
+                })
+                .start();
     }
 
     /// Closes connections where a read has waited longer than the read timeout
     private void closeTimedOut() {
         var timeout = settings.readTimeout().toNanos();
-        var interval = Duration.ofNanos(Math.min(timeout / 4, Duration.ofSeconds(1).toNanos()));
+        var interval =
+                Duration.ofNanos(Math.min(timeout / 4, Duration.ofSeconds(1).toNanos()));
         while (!closed.get()) {
             pause(interval);
             var now = System.nanoTime();
-            connections.forEach(connection ->
-                connection.closeIfTimedOut(now, timeout));
-        }
-    }
-
-    private static void pause(Duration duration) {
-        try {
-            Thread.sleep(duration);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            connections.forEach(connection -> connection.closeIfTimedOut(now, timeout));
         }
     }
 
@@ -232,12 +212,19 @@ final class DefaultServer implements Server.Open, Server.Init {
 
     private static final Duration ACCEPT_FAILURE_PAUSE = Duration.ofMillis(100);
 
+    private static void pause(Duration duration) {
+        try {
+            Thread.sleep(duration);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     @Override
     public String toString() {
-        return getClass().getSimpleName() +
-               "[" + connectionCount + " connections@" + address +
-               "->" + processor +
-               (closed.get() ? " CLOSED" : "") +
-               "]";
+        return getClass().getSimpleName() + "["
+                + connectionCount + " connections@" + address + "->"
+                + processor + (closed.get() ? " CLOSED" : "")
+                + "]";
     }
 }

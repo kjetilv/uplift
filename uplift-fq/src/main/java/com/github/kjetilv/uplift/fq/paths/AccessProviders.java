@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.fq.paths;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.AccessProvider;
 import com.github.kjetilv.uplift.fq.paths.bytes.StreamAccessProvider;
 import com.github.kjetilv.uplift.fq.paths.ffm.ChannelAccessProvider;
@@ -21,26 +22,21 @@ public final class AccessProviders {
 
     public static AccessProvider<Path, ByteBuffer> channelBuffers(byte separator) {
         return new ChannelAccessProvider<>(
-            Arena::ofAuto,
-            separator,
-            MemorySegment::asByteBuffer,
-            Function.identity(),
-            () -> ByteBuffer.wrap(new byte[] {separator})
-        );
+                Arena::ofAuto,
+                separator,
+                MemorySegment::asByteBuffer,
+                Function.identity(),
+                () -> ByteBuffer.wrap(new byte[] {separator}));
     }
 
     public static ChannelAccessProvider<byte[]> channelBytes(byte separator) {
         return new ChannelAccessProvider<>(
-            Arena::ofAuto,
-            separator,
-            segment ->
-                segment.toArray(ValueLayout.JAVA_BYTE)
-            ,
-            ByteBuffer::wrap,
-            () -> ByteBuffer.wrap(new byte[] {separator})
-        );
+                Arena::ofAuto,
+                separator,
+                segment -> segment.toArray(ValueLayout.JAVA_BYTE),
+                ByteBuffer::wrap,
+                () -> ByteBuffer.wrap(new byte[] {separator}));
     }
 
-    private AccessProviders() {
-    }
+    private AccessProviders() {}
 }

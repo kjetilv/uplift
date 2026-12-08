@@ -1,24 +1,22 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+import static java.util.Locale.ROOT;
+import static javax.tools.StandardLocation.*;
+import static org.slf4j.LoggerFactory.getLogger;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
-import com.github.kjetilv.uplift.json.gen.JsonRW;
 import com.github.kjetilv.uplift.json.gen.JsonRecordProcessor;
-import org.slf4j.Logger;
-
+import com.github.kjetilv.uplift.json.rw.JsonRW;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
 import javax.tools.ToolProvider;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
-import static java.util.Locale.ROOT;
-import static javax.tools.StandardLocation.CLASS_OUTPUT;
-import static javax.tools.StandardLocation.CLASS_PATH;
-import static javax.tools.StandardLocation.SOURCE_OUTPUT;
-import static org.slf4j.LoggerFactory.getLogger;
+import org.slf4j.Logger;
 
 final class SessionsImpl {
 
@@ -27,8 +25,7 @@ final class SessionsImpl {
     static Session session(String source, Path tempDirectory) {
         var compiler = ToolProvider.getSystemJavaCompiler();
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
-        var fileManager =
-            compiler.getStandardFileManager(diagnostics, ROOT, UTF_8);
+        var fileManager = compiler.getStandardFileManager(diagnostics, ROOT, UTF_8);
 
         var tmp = tempDirectory == null ? tmp() : tempDirectory;
         var srcDir = createTemp(tmp, "src");
@@ -50,32 +47,27 @@ final class SessionsImpl {
 
         var url = url(classOut);
         var urlClassLoader = URLClassLoader.newInstance(
-            new URL[] {url},
-            Thread.currentThread().getContextClassLoader()
-        );
+                new URL[] {url}, Thread.currentThread().getContextClassLoader());
 
-        try (
-            var compilerOut = new ByteArrayOutputStream();
-            var out = new PrintWriter(new OutputStreamWriter(compilerOut, UTF_8))
-        ) {
+        try (var compilerOut = new ByteArrayOutputStream();
+                var out = new PrintWriter(new OutputStreamWriter(compilerOut, UTF_8))) {
             var units = fileManager.getJavaFileObjectsFromPaths(List.of(sourceFile));
             var task = compiler.getTask(
-                out,
-                fileManager,
-                diagnostic -> {
-                    if (Objects.requireNonNull(diagnostic.getKind()) == Diagnostic.Kind.ERROR) {
-                        throw new IllegalStateException("Compilation failure: " + diagnostic);
-                    }
-                    var diagnosticString = diagnostic.toString();
-                    if (diagnosticString.contains("warning: Supported source version")) {
-                        return;
-                    }
-                    log.warn(diagnosticString);
-                },
-                null,
-                null,
-                units
-            );
+                    out,
+                    fileManager,
+                    diagnostic -> {
+                        if (Objects.requireNonNull(diagnostic.getKind()) == Diagnostic.Kind.ERROR) {
+                            throw new IllegalStateException("Compilation failure: " + diagnostic);
+                        }
+                        var diagnosticString = diagnostic.toString();
+                        if (diagnosticString.contains("warning: Supported source version")) {
+                            return;
+                        }
+                        log.warn(diagnosticString);
+                    },
+                    null,
+                    null,
+                    units);
             task.setProcessors(List.of(new JsonRecordProcessor()));
             var ok = task.call();
             if (ok == null || !ok) {
@@ -86,28 +78,13 @@ final class SessionsImpl {
                 log.warn("Compilation produced output: {}", compilerOut.toString(UTF_8));
             }
             copySources(srcDir, srcOut);
-            return new SessionImpl(
-                fqName,
-                src,
-                srcOut,
-                classOut,
-                urlClassLoader,
-                null
-            );
+            return new SessionImpl(fqName, src, srcOut, classOut, urlClassLoader, null);
         } catch (Exception e) {
-            return new SessionImpl(
-                fqName,
-                src,
-                srcOut,
-                classOut,
-                urlClassLoader,
-                e
-            );
+            return new SessionImpl(fqName, src, srcOut, classOut, urlClassLoader, e);
         }
     }
 
-    private SessionsImpl() {
-    }
+    private SessionsImpl() {}
 
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\p{Alnum}.]+)\\s*;\\s*");
 
@@ -119,31 +96,29 @@ final class SessionsImpl {
      */
     private static List<Path> compileClasspath() {
         return Stream.concat(resolvedModulePaths(), classPathProperty())
-            .distinct()
-            .toList();
+                .distinct()
+                .toList();
     }
 
     private static Stream<Path> resolvedModulePaths() {
         return Optional.ofNullable(SessionsImpl.class.getModule().getLayer())
-            .orElseGet(ModuleLayer::boot)
-            .configuration()
-            .modules()
-            .stream()
-            .map(ResolvedModule::reference)
-            .map(ModuleReference::location)
-            .flatMap(Optional::stream)
-            .filter(uri -> "file".equals(uri.getScheme()))
-            .map(Path::of);
+                .orElseGet(ModuleLayer::boot)
+                .configuration()
+                .modules()
+                .stream()
+                .map(ResolvedModule::reference)
+                .map(ModuleReference::location)
+                .flatMap(Optional::stream)
+                .filter(uri -> "file".equals(uri.getScheme()))
+                .map(Path::of);
     }
 
     private static Stream<Path> classPathProperty() {
-        return Arrays.stream(
-                Optional.ofNullable(System.getProperty("java.class.path"))
-                    .orElse("")
-                    .split(File.pathSeparator)
-            )
-            .filter(entry -> !entry.isBlank())
-            .map(Path::of);
+        return Arrays.stream(Optional.ofNullable(System.getProperty("java.class.path"))
+                        .orElse("")
+                        .split(File.pathSeparator))
+                .filter(entry -> !entry.isBlank())
+                .map(Path::of);
     }
 
     private static Path tmp() {
@@ -165,50 +140,34 @@ final class SessionsImpl {
 
     private static void copySources(Path srcDir, Path srcOut) {
         try (var sourceWalk = Files.walk(srcDir)) {
-            sourceWalk
-                .filter(Files::isRegularFile)
-                .forEach(sourcePath -> {
-                        var target = srcOut.resolve(srcDir.relativize(sourcePath));
-                        try {
-                            Files.copy(sourcePath, target, REPLACE_EXISTING);
-                        } catch (Exception e) {
-                            throw new IllegalStateException(
-                                "Could not copy " + sourcePath + " to " + target,
-                                e
-                            );
-                        }
-                    }
-                );
+            sourceWalk.filter(Files::isRegularFile).forEach(sourcePath -> {
+                var target = srcOut.resolve(srcDir.relativize(sourcePath));
+                try {
+                    Files.copy(sourcePath, target, REPLACE_EXISTING);
+                } catch (Exception e) {
+                    throw new IllegalStateException("Could not copy " + sourcePath + " to " + target, e);
+                }
+            });
         } catch (Exception e) {
             throw new IllegalStateException("Could not copy sources", e);
         }
     }
 
     private static String derive(String source) {
-        var lines = source.lines()
-            .map(String::trim)
-            .filter(s -> !s.isEmpty())
-            .toList();
-        var packageName =
-            partName(lines, "package ", ';');
-        var className =
-            partName(lines, "public record ", '(')
+        var lines = source.lines().map(String::trim).filter(s -> !s.isEmpty()).toList();
+        var packageName = partName(lines, "package ", ';');
+        var className = partName(lines, "public record ", '(')
                 .or(() -> partName(lines, "record ", '('))
-                .orElseThrow(() ->
-                    new IllegalStateException("No record class could be parsed"));
-        return packageName.map(pn ->
-                "%s.%s".formatted(pn, className))
-            .orElse(className);
+                .orElseThrow(() -> new IllegalStateException("No record class could be parsed"));
+        return packageName.map(pn -> "%s.%s".formatted(pn, className)).orElse(className);
     }
 
     private static Optional<String> partName(List<String> lines, String prefix, char stop) {
         return lines.stream()
-            .filter(line -> line.startsWith(prefix))
-            .map(line ->
-                line.substring(prefix.length()).trim())
-            .map(suffix ->
-                suffix.substring(0, suffix.indexOf(stop)))
-            .findFirst();
+                .filter(line -> line.startsWith(prefix))
+                .map(line -> line.substring(prefix.length()).trim())
+                .map(suffix -> suffix.substring(0, suffix.indexOf(stop)))
+                .findFirst();
     }
 
     private static URL url(Path classOut) {
@@ -219,11 +178,7 @@ final class SessionsImpl {
         }
     }
 
-    private static Path writeSource(
-        Path srcDir,
-        String file,
-        String source
-    ) {
+    private static Path writeSource(Path srcDir, String file, String source) {
         var srcFile = srcDir.resolve(file);
         try {
             Files.createDirectories(srcFile.getParent());
@@ -238,13 +193,13 @@ final class SessionsImpl {
     }
 
     record SessionImpl(
-        String fqName,
-        String source,
-        Path generatedDir,
-        Path classesDir,
-        ClassLoader classLoader,
-        Exception compileError
-    ) implements Session {
+            String fqName,
+            String source,
+            Path generatedDir,
+            Path classesDir,
+            ClassLoader classLoader,
+            Exception compileError)
+            implements Session {
 
         @Override
         public Object read(String json) {
@@ -260,25 +215,21 @@ final class SessionsImpl {
 
         @Override
         public Optional<Path> packageDir() {
-            return Arrays.stream(source.split("\n")).flatMap(line ->
-                    Stream.of(PACKAGE.matcher(line))
-                        .filter(Matcher::matches)
-                        .map(matcher ->
-                            matcher.group(1))
-                        .map(packidge ->
-                            packidge.replace('.', '/'))
-                        .map(Path::of))
-                .findFirst();
+            return Arrays.stream(source.split("\n"))
+                    .flatMap(line -> Stream.of(PACKAGE.matcher(line))
+                            .filter(Matcher::matches)
+                            .map(matcher -> matcher.group(1))
+                            .map(packidge -> packidge.replace('.', '/'))
+                            .map(Path::of))
+                    .findFirst();
         }
 
         @Override
         public List<Path> generatedFiles() {
             try (var list = Files.walk(generatedDir)) {
-                return list
-                    .filter(Files::isRegularFile)
-                    .filter(path ->
-                        path.getFileName().toString().endsWith(".java"))
-                    .toList();
+                return list.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString().endsWith(".java"))
+                        .toList();
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to list generated files in " + generatedDir, e);
             }
@@ -330,6 +281,5 @@ final class SessionsImpl {
                 throw new IllegalStateException("Failed to get method `" + methodName + "`", e);
             }
         }
-
     }
 }

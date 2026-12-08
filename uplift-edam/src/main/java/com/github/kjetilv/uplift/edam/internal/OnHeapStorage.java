@@ -5,7 +5,6 @@ import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 final class OnHeapStorage<H extends HashKind<H>> extends AbstractStorage<H> {
-
     private final Occurrence<H>[] occurrences;
 
     OnHeapStorage(Window window) {

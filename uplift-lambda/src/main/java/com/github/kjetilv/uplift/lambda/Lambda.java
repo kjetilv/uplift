@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.lambda;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.util.Time;
 
@@ -18,12 +19,7 @@ public final class Lambda {
     }
 
     public static void simply(
-        String name,
-        LambdaHandler handler,
-        Duration connectTimeout,
-        Duration responseTimeout,
-        int parallellism
-    ) {
+            String name, LambdaHandler handler, Duration connectTimeout, Duration responseTimeout, int parallellism) {
         try (var managed = managed(name, handler, connectTimeout, responseTimeout)) {
             managed.accept(name);
         } catch (Exception e) {
@@ -32,39 +28,18 @@ public final class Lambda {
     }
 
     public static LamdbdaManaged managed(
-        String name,
-        LambdaHandler handler,
-        Duration connectTimeout,
-        Duration responseTimeout
-    ) {
+            String name, LambdaHandler handler, Duration connectTimeout, Duration responseTimeout) {
         var env = Env.actual();
         return managed(
-            name,
-            env.awsLambdaUri(),
-            new LambdaClientSettings(
-                env,
-                connectTimeout,
-                responseTimeout,
-                Time.utcSupplier()
-            ),
-            handler
-        );
+                name,
+                env.awsLambdaUri(),
+                new LambdaClientSettings(env, connectTimeout, responseTimeout, Time.utcSupplier()),
+                handler);
     }
 
-    public static LamdbdaManaged managed(
-        String name,
-        URI uri,
-        LambdaClientSettings settings,
-        LambdaHandler handler
-    ) {
-        return new DefaultLamdbdaManaged(
-            name,
-            uri,
-            settings,
-            handler
-        );
+    public static LamdbdaManaged managed(String name, URI uri, LambdaClientSettings settings, LambdaHandler handler) {
+        return new DefaultLamdbdaManaged(name, uri, settings, handler);
     }
 
-    private Lambda() {
-    }
+    private Lambda() {}
 }

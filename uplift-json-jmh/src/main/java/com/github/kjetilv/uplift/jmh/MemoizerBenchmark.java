@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.jmh;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.MapsMemoizers;
 import org.openjdk.jmh.annotations.*;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
 
 /// Stores 20 000 parsed lines in a new memoizer per operation
 @State(Scope.Benchmark)

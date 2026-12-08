@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
 import module java.base;
+
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
@@ -8,8 +9,8 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void simpleCase() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record Foo(
                     Boolean foo,
                     String zot,
@@ -20,15 +21,15 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                 ) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "zot": "zip",
                   "six": 7
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "foo": true,
                   "zot": "zip",
@@ -38,45 +39,43 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                   "eight": 2
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "foo": false
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void maps() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record FooMap(Map<String, ?> map) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "map": {
                       "foo": "bar"
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "map": null
                 }
-                """
-        );
+                """);
     }
 
     @Test
     void emptyMapsAreNull() {
-        var java = //language=java
-            """
+        var java = // language=java
+                """
                 public record FooMap(String before, Map<String, ?> map) {
                 }
                 """;
@@ -94,13 +93,13 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void nestedMaps() {
-        verifyWritten(//language=java
-            """
+        verifyWritten( // language=java
+                """
                 public record FooMap(String before, Map<String, ?> map, String after) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "before": "b",
                     "map": {
@@ -117,8 +116,8 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                     "after": "a"
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "before": "b",
                     "map": {
@@ -133,19 +132,18 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                     },
                     "after": "a"
                 }
-                """
-        );
+                """);
     }
 
     @Test
     void mapsWithNullsAndLists() {
-        verifyWritten(//language=java
-            """
+        verifyWritten( // language=java
+                """
                 public record FooMap(String before, Map<String, ?> map, String after) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "before": "b",
                     "map": {
@@ -163,8 +161,8 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                     "after": "a"
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                     "before": "b",
                     "map": {
@@ -178,7 +176,6 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
                     },
                     "after": "a"
                 }
-                """
-        );
+                """);
     }
 }

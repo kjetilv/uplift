@@ -1,29 +1,11 @@
 package com.github.kjetilv.uplift.fq.test.paths;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.github.kjetilv.uplift.fq.paths.Dimensions;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 class DimensionsTest {
-
-    @Test
-    void test10and100() {
-        var dim = new Dimensions(1, 2, 9);
-
-        expectLedge(dim, 0, 9, 0);
-        expectLedge(dim, 9, 9, 0);
-        expectLedge(dim, 42, 7, 40);
-        expectLedge(dim, 99, 7, 90);
-        expectLedge(dim, 100, 6, 100);
-        expectLedge(dim, 111, 6, 100);
-        expectLedge(dim, 199, 6, 100);
-        expectLedge(dim, 200, 6, 200);
-        expectLedge(dim, 201, 6, 200);
-        expectLedge(dim, 999, 6, 900);
-        expectLedge(dim, 1000, 5, 1000);
-        expectLedge(dim, 101001, 3, 101000);
-    }
 
     @Test
     void test100andMyriad() {
@@ -50,12 +32,30 @@ class DimensionsTest {
         expectLedge(dim, 1_000_001, 2, 1_000_000);
     }
 
+    @Test
+    void test10and100() {
+        var dim = new Dimensions(1, 2, 9);
+
+        expectLedge(dim, 0, 9, 0);
+        expectLedge(dim, 9, 9, 0);
+        expectLedge(dim, 42, 7, 40);
+        expectLedge(dim, 99, 7, 90);
+        expectLedge(dim, 100, 6, 100);
+        expectLedge(dim, 111, 6, 100);
+        expectLedge(dim, 199, 6, 100);
+        expectLedge(dim, 200, 6, 200);
+        expectLedge(dim, 201, 6, 200);
+        expectLedge(dim, 999, 6, 900);
+        expectLedge(dim, 1000, 5, 1000);
+        expectLedge(dim, 101001, 3, 101000);
+    }
+
     private static void expectLedge(Dimensions d, int no, int zeroes, int expected) {
         var ledge = d.ledge(no);
         assertThat(ledge.asSegment())
-            .hasSize(9)
-            .startsWith("0000000000".substring(0, zeroes))
-            .doesNotStartWith("0000000000".substring(0, zeroes + 1))
-            .endsWith(String.valueOf(expected));
+                .hasSize(9)
+                .startsWith("0000000000".substring(0, zeroes))
+                .doesNotStartWith("0000000000".substring(0, zeroes + 1))
+                .endsWith(String.valueOf(expected));
     }
 }

@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.synchttp;
 
-import module java.base;
-import org.junit.jupiter.api.Test;
-
 import static com.github.kjetilv.uplift.synchttp.TestConnections.get;
 import static com.github.kjetilv.uplift.synchttp.TestConnections.halfClosedExchange;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
+
+import org.junit.jupiter.api.Test;
 
 class ServerSettingsTest {
 
@@ -32,7 +33,8 @@ class ServerSettingsTest {
     void serverWithBacklog() {
         var address = new InetSocketAddress(InetAddress.getLoopbackAddress(), 0);
         var settings = ServerSettings.DEFAULT.withBacklog(10);
-        HttpHandler handler = (_, callback) -> callback.status(200).contentLength(2).body("ok");
+        HttpHandler handler =
+                (_, callback) -> callback.status(200).contentLength(2).body("ok");
         try (var server = Servers.create(address, settings).open(new HttpCallbackProcessor(handler))) {
             assertThat(halfClosedExchange(server, get("/"))).endsWith("\r\n\r\nok");
         }

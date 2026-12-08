@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.callbacks;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
@@ -36,6 +37,17 @@ public final class MapCallbacks implements Callbacks {
     }
 
     @Override
+    public Callbacks objectEnded() {
+        onDone.accept(map);
+        return parent;
+    }
+
+    @Override
+    public Callbacks arrayStarted() {
+        return new ListCallbacks(this, this::set);
+    }
+
+    @Override
     public Callbacks string(Token.Str str) {
         return set(str.value());
     }
@@ -56,19 +68,8 @@ public final class MapCallbacks implements Callbacks {
     }
 
     @Override
-    public Callbacks arrayStarted() {
-        return new ListCallbacks(this, this::set);
-    }
-
-    @Override
     public Callbacks arrayEnded() {
         throw new IllegalStateException(this + " cannot end an array");
-    }
-
-    @Override
-    public Callbacks objectEnded() {
-        onDone.accept(map);
-        return parent;
     }
 
     private Callbacks set(Object value) {

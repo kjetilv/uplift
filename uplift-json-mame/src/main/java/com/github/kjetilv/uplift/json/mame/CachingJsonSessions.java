@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.JsonSession;
@@ -42,10 +43,7 @@ public final class CachingJsonSessions {
     }
 
     public static <H extends HashKind<H>> JsonSession create(
-        H kind,
-        Consumer<Object> collisionHandler,
-        CachingSettings cachingSettings
-    ) {
+            H kind, Consumer<Object> collisionHandler, CachingSettings cachingSettings) {
         return create(kind, biConsumer(collisionHandler), cachingSettings);
     }
 
@@ -57,20 +55,14 @@ public final class CachingJsonSessions {
         return create(kind, (BiConsumer<Hash<H>, Object>) null, cachingSettings);
     }
 
-    private CachingJsonSessions() {
-    }
+    private CachingJsonSessions() {}
 
     private static <H extends HashKind<H>> BiConsumer<Hash<H>, Object> biConsumer(Consumer<Object> collisionHandler) {
-        return collisionHandler == null
-            ? null
-            : (_, item) -> collisionHandler.accept(item);
+        return collisionHandler == null ? null : (_, item) -> collisionHandler.accept(item);
     }
 
     private static <H extends HashKind<H>> JsonSession create(
-        H kind,
-        BiConsumer<Hash<H>, Object> collisionHandler,
-        CachingSettings cachingSettings
-    ) {
+            H kind, BiConsumer<Hash<H>, Object> collisionHandler, CachingSettings cachingSettings) {
         return new CachingJsonSession<>(kind, cachingSettings, collisionHandler);
     }
 }

@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.util;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.util.Throwables.chain;
+
+import module java.base;
 
 public final class GzipUtils {
 
@@ -15,10 +15,8 @@ public final class GzipUtils {
     }
 
     public static Path to(Path source, Path target) {
-        try (
-            var is = new GZIPInputStream(new BufferedInputStream(Files.newInputStream(source)));
-            var os = new BufferedOutputStream(Files.newOutputStream(target))
-        ) {
+        try (var is = new GZIPInputStream(new BufferedInputStream(Files.newInputStream(source)));
+                var os = new BufferedOutputStream(Files.newOutputStream(target))) {
             is.transferTo(os);
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -34,9 +32,7 @@ public final class GzipUtils {
             }
             var zipped = Path.of(fileName + GZ);
             var parent = path.getParent();
-            return parent == null
-                ? zipped
-                : parent.resolve(zipped);
+            return parent == null ? zipped : parent.resolve(zipped);
         }
         if (fileName.endsWith(GZ)) {
             throw new IllegalStateException("Gzipped file name used for non-compressed data: " + path);
@@ -60,8 +56,7 @@ public final class GzipUtils {
         }
     }
 
-    private GzipUtils() {
-    }
+    private GzipUtils() {}
 
     private static final String GZ = ".gz";
 }

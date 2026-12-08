@@ -1,9 +1,6 @@
 package com.github.kjetilv.uplift.json;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
-
 public interface Tokens {
-
     default Token next() {
         return next(false, false);
     }
@@ -16,6 +13,11 @@ public interface Tokens {
         return next(true, canonical);
     }
 
+    /// @return Approximate byte offset of the next unread byte, or -1 if not known
+    default long position() {
+        return -1;
+    }
+
     default Tokens skipNext(Token expected) {
         var token = next();
         if (token == expected) {
@@ -24,12 +26,7 @@ public interface Tokens {
         throw new ParseException(this, position(), token, expected.tokenType());
     }
 
-    /// @return Approximate byte offset of the next unread byte, or -1 if not known
-    default long position() {
-        return -1;
-    }
+    boolean done();
 
     Token next(boolean fieldName, boolean canonical);
-
-    boolean done();
 }

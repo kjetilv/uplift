@@ -1,13 +1,13 @@
 package com.github.kjetilv.uplift.fq.paths;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqWriter;
 
-import static java.util.Objects.requireNonNull;
-
-public final class PathFqWriter<I, O> extends AbstractPathFq<I, O>
-    implements FqWriter<O> {
+public final class PathFqWriter<I, O> extends AbstractPathFq<I, O> implements FqWriter<O> {
 
     private final Dimensions dimensions;
 
@@ -28,13 +28,12 @@ public final class PathFqWriter<I, O> extends AbstractPathFq<I, O>
     private Path currentPath;
 
     public PathFqWriter(
-        Path directory,
-        Dimensions dimensions,
-        Function<Path, Writer<I>> newWriter,
-        Runnable next,
-        Fio<I, O> fio,
-        Tombstone<Path> tombstone
-    ) {
+            Path directory,
+            Dimensions dimensions,
+            Function<Path, Writer<I>> newWriter,
+            Runnable next,
+            Fio<I, O> fio,
+            Tombstone<Path> tombstone) {
         super(directory, fio, tombstone);
         this.dimensions = requireNonNull(dimensions, "dims");
         this.newWriter = requireNonNull(newWriter, "newWriter");
@@ -50,6 +49,12 @@ public final class PathFqWriter<I, O> extends AbstractPathFq<I, O>
     }
 
     @Override
+    public void close() {
+        closeCurrent();
+        setTombstone(Instant.now().atZone(UTC).toString());
+    }
+
+    @Override
     public void write(List<O> items) {
         for (var item : items) {
             var count = lineCount.longValue();
@@ -60,12 +65,6 @@ public final class PathFqWriter<I, O> extends AbstractPathFq<I, O>
             var value = parse(item, count);
             write(value, count);
         }
-    }
-
-    @Override
-    public void close() {
-        closeCurrent();
-        setTombstone(Instant.now().atZone(UTC).toString());
     }
 
     @Override

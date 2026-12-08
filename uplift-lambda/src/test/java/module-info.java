@@ -11,5 +11,6 @@ module uplift.lambda.test {
     requires uplift.json.gen;
     requires uplift.json;
 
-    opens com.github.kjetilv.uplift.lambda.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.lambda.test to
+            org.junit.platform.commons;
 }

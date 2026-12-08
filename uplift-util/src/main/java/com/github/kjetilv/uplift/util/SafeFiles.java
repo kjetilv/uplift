@@ -1,10 +1,10 @@
 package com.github.kjetilv.uplift.util;
 
-import module java.base;
-
 import static java.nio.file.Files.exists;
 import static java.nio.file.Files.isDirectory;
 import static java.nio.file.StandardOpenOption.CREATE_NEW;
+
+import module java.base;
 
 @SuppressWarnings("unused")
 public final class SafeFiles {
@@ -60,8 +60,7 @@ public final class SafeFiles {
     }
 
     public static boolean emptyDirectory(Path directory) {
-        return isDirectory(directory) && list(directory).findAny().isEmpty() ||
-               couldCreate(directory);
+        return isDirectory(directory) && list(directory).findAny().isEmpty() || couldCreate(directory);
     }
 
     public static boolean nonDirectory(Path directory) {
@@ -85,6 +84,5 @@ public final class SafeFiles {
         }
     }
 
-    private SafeFiles() {
-    }
+    private SafeFiles() {}
 }

@@ -1,6 +1,12 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static java.util.Map.entry;
+import static org.junit.jupiter.api.Assertions.*;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.edamame.LeafHasher;
 import com.github.kjetilv.uplift.edamame.MapsMemoizer;
@@ -11,11 +17,6 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.util.Bytes;
 import org.junit.jupiter.api.Test;
 
-import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static java.util.Map.entry;
-import static org.junit.jupiter.api.Assertions.*;
-
 class MapsMemoizersTest {
 
     static HashBuilder<Bytes, K128> md5HashBuilder() {
@@ -24,10 +25,7 @@ class MapsMemoizersTest {
 
     static Hash<K128> random() {
         var randomUUID = UUID.randomUUID();
-        return K128.of(
-            randomUUID.getMostSignificantBits(),
-            randomUUID.getLeastSignificantBits()
-        );
+        return K128.of(randomUUID.getMostSignificantBits(), randomUUID.getLeastSignificantBits());
     }
 
     @Test
@@ -39,19 +37,17 @@ class MapsMemoizersTest {
         MapsMemoizer<Long, String> mapsMemoizer = create(null, leafHasher, K128, null);
 
         mapsMemoizer.put(
-            42L, Map.of(
-                "zot2", bd,
-                "zot1", bi
-            )
-        );
+                42L,
+                Map.of(
+                        "zot2", bd,
+                        "zot1", bi));
         var bdCopy = new BigDecimal("123.234");
         var biCopy = new BigInteger("424242");
         mapsMemoizer.put(
-            43L, Map.of(
-                "zot2", bdCopy,
-                "zot1", biCopy
-            )
-        );
+                43L,
+                Map.of(
+                        "zot2", bdCopy,
+                        "zot1", biCopy));
         var access = mapsMemoizer.maps();
 
         var map42 = access.get(42L);
@@ -79,27 +75,21 @@ class MapsMemoizersTest {
         Object l1 = new TestLeaf(42L, "123.234");
         Object l2 = new TestLeaf(34L, "424242");
 
-        MapsMemoizer<Long, String> mapsMemoizer = create(
-            null,
-            K128,
-            PojoBytes.TOSTRING
-        );
+        MapsMemoizer<Long, String> mapsMemoizer = create(null, K128, PojoBytes.TOSTRING);
 
         mapsMemoizer.put(
-            42L, Map.of(
-                "zot2", l1,
-                "zot1", l2
-            )
-        );
+                42L,
+                Map.of(
+                        "zot2", l1,
+                        "zot1", l2));
         var l1Copy = new TestLeaf(42L, "123.234");
         var l2Copy = new TestLeaf(34L, "424242");
 
         mapsMemoizer.put(
-            43L, Map.of(
-                "zot2", l1Copy,
-                "zot1", l2Copy
-            )
-        );
+                43L,
+                Map.of(
+                        "zot2", l1Copy,
+                        "zot1", l2Copy));
         var access = mapsMemoizer.maps();
 
         var map42 = access.get(42L);
@@ -120,19 +110,14 @@ class MapsMemoizersTest {
         assertEquals(l2, bi43);
         assertSame(l1, bd43);
         assertEquals(l1, bd43);
-
     }
 
     @Test
     void shouldHandleCollisions() {
         var collider = random();
-        LeafHasher<K128> leafHasher = leaf ->
-            leaf.equals("3") || leaf.equals("7")
+        LeafHasher<K128> leafHasher = leaf -> leaf.equals("3") || leaf.equals("7")
                 ? collider
-                : new DefaultLeafHasher<>(
-                    MapsMemoizersTest::md5HashBuilder,
-                    PojoBytes.HASHCODE
-                ).hash(leaf);
+                : new DefaultLeafHasher<>(MapsMemoizersTest::md5HashBuilder, PojoBytes.HASHCODE).hash(leaf);
         MapsMemoizer<Long, String> cache = create(null, leafHasher, K128, null);
 
         for (var i = 0; i < 10; i++) {
@@ -153,32 +138,20 @@ class MapsMemoizersTest {
         var in42 = mapFoo(mapZot());
         var hh0hh1 = mapHh();
 
-        var in43 = Map.of(
-            "fooTop", "zot",
-            "zot", mapZot(),
-            "a", hh0hh1
-        );
+        var in43 = Map.of("fooTop", "zot", "zot", mapZot(), "a", hh0hh1);
 
         var hh0hh2 = mapHh();
         var in44 = Map.of(
-            "fooTop", "zot",
-            "zot", mapZot(),
-            "a", Map.of(
-                "e1", 2,
-                "2", hh0hh2
-            )
-        );
+                "fooTop", "zot",
+                "zot", mapZot(),
+                "a", Map.of("e1", 2, "2", hh0hh2));
 
         var in48 = mapFoo(mapZot());
 
         cache.put(42L, in42);
         cache.put(48L, in48);
         var out42 = cache.get(42L);
-        assertSame(
-            cache.get(42L),
-            cache.get(48L),
-            "Same identity should return same structure"
-        );
+        assertSame(cache.get(42L), cache.get(48L), "Same identity should return same structure");
         cache.put(43L, in43);
         cache.put(44L, in44);
 
@@ -186,46 +159,19 @@ class MapsMemoizersTest {
         var cake43 = access.get(43L);
         var cake44 = access.get(44L);
 
-        assertSame(
-            getKey(cake43, "zot"),
-            getKey(cake44, "zot")
-        );
-        assertSame(
-            getKey(cake43, "fooTop"),
-            getKey(cake44, "fooTop")
-        );
+        assertSame(getKey(cake43, "zot"), getKey(cake44, "zot"));
+        assertSame(getKey(cake43, "fooTop"), getKey(cake44, "fooTop"));
 
-        assertEquals(
-            mapHh(),
-            in43.get("a")
-        );
-        assertEquals(
-            in44.get("a"),
-            Map.of(
-                "e1", 2,
-                "2", mapHh()
-            )
-        );
+        assertEquals(mapHh(), in43.get("a"));
+        assertEquals(in44.get("a"), Map.of("e1", 2, "2", mapHh()));
 
-        assertEquals(
-            getDeep(in44, "a", "2"),
-            mapHh()
-        );
+        assertEquals(getDeep(in44, "a", "2"), mapHh());
 
-        assertNotSame(
-            in42.get("zotCopy"),
-            in43.get("zot")
-        );
+        assertNotSame(in42.get("zotCopy"), in43.get("zot"));
 
-        assertSame(
-            out42.get(CanKey.get("zot")),
-            cake43.get(CanKey.get("zotCopy"))
-        );
+        assertSame(out42.get(CanKey.get("zot")), cake43.get(CanKey.get("zotCopy")));
 
-        assertSame(
-            cake43.get(CanKey.get("zotCopy")),
-            out42.get(CanKey.get("zot"))
-        );
+        assertSame(cake43.get(CanKey.get("zotCopy")), out42.get(CanKey.get("zot")));
 
         var stringMap42 = access.get(42L);
         var stringMap43 = access.get(43L);
@@ -244,69 +190,31 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
 
         cache.put(
-            42L,
-            Map.of(
-                "foo", "bar",
-                "zot", Collections.emptyList(),
-                "zip", Collections.emptyMap(),
-                "arr", new int[0]
-            )
-        );
+                42L,
+                Map.of("foo", "bar", "zot", Collections.emptyList(), "zip", Collections.emptyMap(), "arr", new int[0]));
 
-        cache.put(
-            45L, Map.of(
-                "foo", "bar",
-                "zot", Collections.emptyList()
-            )
-        );
+        cache.put(45L, Map.of("foo", "bar", "zot", Collections.emptyList()));
         var access = cache.maps();
 
-        assertEquals(
-            Map.of("foo", "bar"),
-            access.get(42L)
-        );
+        assertEquals(Map.of("foo", "bar"), access.get(42L));
 
-        assertSame(
-            access.get(42L),
-            access.get(45L)
-        );
+        assertSame(access.get(42L), access.get(45L));
     }
 
     @Test
     void shouldStringify() {
         MapsMemoizer<Long, String> cache = create(Object::toString, K128, null);
 
-        cache.put(
-            42L,
-            Map.of(1, "bar")
-        );
-        cache.put(
-            45L,
-            Map.of(
-                1, "bar",
-                true, Collections.emptyList()
-            )
-        );
+        cache.put(42L, Map.of(1, "bar"));
+        cache.put(45L, Map.of(1, "bar", true, Collections.emptyList()));
         var access = cache.maps();
         var out42 = access.get(42L);
         var out45 = access.get(45L);
-        assertEquals(
-            Map.of("1", "bar"),
-            access.get(42L)
-        );
+        assertEquals(Map.of("1", "bar"), access.get(42L));
 
-        assertSame(
-            access.get(42L),
-            out45
-        );
-        assertSame(
-            out42,
-            out45
-        );
-        assertSame(
-            out42,
-            access.get(45L)
-        );
+        assertSame(access.get(42L), out45);
+        assertSame(out42, out45);
+        assertSame(out42, access.get(45L));
     }
 
     @Test
@@ -314,8 +222,7 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
 
         var map1 = map(IntStream.range(0, 10));
-        var map2 = map(IntStream.range(0, 10)
-            .map(i -> 9 - i));
+        var map2 = map(IntStream.range(0, 10).map(i -> 9 - i));
 
         cache.put(42L, map1);
         cache.put(43L, map2);
@@ -332,20 +239,16 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
 
         cache.put(
-            42L,
-            Map.of(
-                "foo", IntStream.range(0, 10).mapToObj(String::valueOf)
-                    .toList()
-            )
-        );
+                42L,
+                Map.of("foo", IntStream.range(0, 10).mapToObj(String::valueOf).toList()));
         cache.put(
-            43L,
-            Map.of(
-                "foo", IntStream.range(0, 10)
-                    .map(i -> 9 - i).mapToObj(String::valueOf)
-                    .toList()
-            )
-        );
+                43L,
+                Map.of(
+                        "foo",
+                        IntStream.range(0, 10)
+                                .map(i -> 9 - i)
+                                .mapToObj(String::valueOf)
+                                .toList()));
         var access = cache.maps();
         var canon42 = access.get(42L);
         var canon43 = access.get(43L);
@@ -357,20 +260,16 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
 
         cache.put(
-            42L,
-            Map.of(
-                "foo", IntStream.range(0, 10).mapToObj(String::valueOf)
-                    .toArray()
-            )
-        );
+                42L,
+                Map.of("foo", IntStream.range(0, 10).mapToObj(String::valueOf).toArray()));
         cache.put(
-            43L,
-            Map.of(
-                "foo", IntStream.range(0, 10)
-                    .map(i -> 9 - i).mapToObj(String::valueOf)
-                    .toArray()
-            )
-        );
+                43L,
+                Map.of(
+                        "foo",
+                        IntStream.range(0, 10)
+                                .map(i -> 9 - i)
+                                .mapToObj(String::valueOf)
+                                .toArray()));
         var access = cache.maps();
         var canon42 = access.get(42L);
         var canon43 = access.get(43L);
@@ -383,19 +282,9 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
 
         var canonicalList = Arrays.asList("1", null, "a");
-        cache.put(
-            42L,
-            Map.of(
-                "foo", canonicalList
-            )
-        );
+        cache.put(42L, Map.of("foo", canonicalList));
         var otherList = Arrays.asList(new String("1"), null, new String("a"));
-        cache.put(
-            43L,
-            Map.of(
-                "foo", otherList
-            )
-        );
+        cache.put(43L, Map.of("foo", otherList));
         assertNotSame(otherList.get(0), canonicalList.get(0));
         assertNotSame(otherList.get(2), canonicalList.get(2));
 
@@ -421,20 +310,12 @@ class MapsMemoizersTest {
         var cache = mapsMemoizer();
         var in42 = mapFoo(mapZot());
         var hh0hh1 = mapHh();
-        var in43 = Map.of(
-            "fooTop", "zot",
-            "zot", mapZot(),
-            "a", hh0hh1
-        );
+        var in43 = Map.of("fooTop", "zot", "zot", mapZot(), "a", hh0hh1);
         var hh0hh2 = mapHh();
         var in44 = Map.of(
-            "fooTop", "zot",
-            "zot", mapZot(),
-            "a", Map.of(
-                "e1", 2,
-                "2", hh0hh2
-            )
-        );
+                "fooTop", "zot",
+                "zot", mapZot(),
+                "a", Map.of("e1", 2, "2", hh0hh2));
 
         cache.put(42L, in42);
         cache.put(48L, mapFoo(mapZot()));
@@ -445,43 +326,18 @@ class MapsMemoizersTest {
         var out42as48 = access.get(48L);
         var out42 = access.get(42L);
 
-        assertSame(
-            out42,
-            out42as48,
-            "Same structure should return same identity"
-        );
+        assertSame(out42, out42as48, "Same structure should return same identity");
         var out43 = access.get(43L);
-        assertEquals(
-            mapHh(),
-            in43.get("a")
-        );
-        assertEquals(
-            in44.get("a"),
-            Map.of(
-                "e1", 2,
-                "2", mapHh()
-            )
-        );
+        assertEquals(mapHh(), in43.get("a"));
+        assertEquals(in44.get("a"), Map.of("e1", 2, "2", mapHh()));
 
-        assertEquals(
-            getDeep(in44, "a", "2"),
-            mapHh()
-        );
+        assertEquals(getDeep(in44, "a", "2"), mapHh());
 
-        assertNotSame(
-            in42.get("zotCopy"),
-            in43.get("zot")
-        );
+        assertNotSame(in42.get("zotCopy"), in43.get("zot"));
 
-        assertSame(
-            out42.get("zot"),
-            out43.get("zotCopy")
-        );
+        assertSame(out42.get("zot"), out43.get("zotCopy"));
 
-        assertSame(
-            out43.get("zotCopy"),
-            out42.get("zot")
-        );
+        assertSame(out43.get("zotCopy"), out42.get("zot"));
 
         var stringMap42 = access.get(42L);
         var stringMap43 = access.get(43L);
@@ -490,18 +346,9 @@ class MapsMemoizersTest {
 
         assertSame(stringMap44, stringMap44a);
 
-        assertSame(
-            stringMap42.get("zotCopy"),
-            stringMap43.get("zot")
-        );
-        assertEquals(
-            mapHh(),
-            getDeep(stringMap44, "a", "2")
-        );
-        assertSame(
-            stringMap43.get("a"),
-            getDeep(stringMap44, "a", "2")
-        );
+        assertSame(stringMap42.get("zotCopy"), stringMap43.get("zot"));
+        assertEquals(mapHh(), getDeep(stringMap44, "a", "2"));
+        assertSame(stringMap43.get("a"), getDeep(stringMap44, "a", "2"));
     }
 
     @Test
@@ -512,17 +359,15 @@ class MapsMemoizersTest {
         var bi = new BigInteger("424242");
 
         cache.put(
-            42L, Map.of(
-                "zot2", bd,
-                "zot1", bi
-            )
-        );
+                42L,
+                Map.of(
+                        "zot2", bd,
+                        "zot1", bi));
         cache.put(
-            43L, Map.of(
-                "zot2", new BigDecimal("123.234"),
-                "zot1", new BigInteger("424242")
-            )
-        );
+                43L,
+                Map.of(
+                        "zot2", new BigDecimal("123.234"),
+                        "zot1", new BigInteger("424242")));
         var access = cache.maps();
 
         assertSame(bd, access.get(42L).get("zot2"));
@@ -535,24 +380,23 @@ class MapsMemoizersTest {
     @Test
     void shouldHandlePrimitives() {
         Map<String, ? extends Comparable<? extends Comparable<?>>> map = Map.ofEntries(
-            entry("ldt", LocalDateTime.now()),
-            entry("ld", LocalDate.now()),
-            entry("e", MinguoEra.BEFORE_ROC),
-            entry("y", Year.of(2015)),
-            entry("ym", YearMonth.of(2015, Month.JUNE)),
-            entry("m", Month.APRIL),
-            entry("md", MonthDay.of(6, 28)),
-            entry("dow", DayOfWeek.FRIDAY),
-            entry("s", (short) 4),
-            entry("b", (byte) 2),
-            entry("d", 2.0),
-            entry("f", (float) 1.0),
-            entry("i", Instant.now()),
-            entry("odt", OffsetDateTime.now()),
-            entry("ot", OffsetTime.now()),
-            entry("uuid", UUID.randomUUID()),
-            entry("zdt", Instant.now().atZone(ZoneId.systemDefault()))
-        );
+                entry("ldt", LocalDateTime.now()),
+                entry("ld", LocalDate.now()),
+                entry("e", MinguoEra.BEFORE_ROC),
+                entry("y", Year.of(2015)),
+                entry("ym", YearMonth.of(2015, Month.JUNE)),
+                entry("m", Month.APRIL),
+                entry("md", MonthDay.of(6, 28)),
+                entry("dow", DayOfWeek.FRIDAY),
+                entry("s", (short) 4),
+                entry("b", (byte) 2),
+                entry("d", 2.0),
+                entry("f", (float) 1.0),
+                entry("i", Instant.now()),
+                entry("odt", OffsetDateTime.now()),
+                entry("ot", OffsetTime.now()),
+                entry("uuid", UUID.randomUUID()),
+                entry("zdt", Instant.now().atZone(ZoneId.systemDefault())));
 
         var cache = mapsMemoizer();
 
@@ -584,39 +428,28 @@ class MapsMemoizersTest {
 
     private static Map<String, Object> map(IntStream intStream) {
         return intStream
-            .mapToObj(i -> entry(String.valueOf(i), i))
-            .collect(
-                Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .mapToObj(i -> entry(String.valueOf(i), i))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private static Map<String, Object> mapFoo(Map<String, ? extends Serializable> zot1Zot2) {
-        return Map.of(
-            "fooTop", "bar",
-            "zotCopy", zot1Zot2
-        );
+        return Map.of("fooTop", "bar", "zotCopy", zot1Zot2);
     }
 
     private static Map<String, ? extends Number> mapHh() {
-        return Map.of(
-            "hh0", 1,
-            "hh1", new BigDecimal("5.25")
-        );
+        return Map.of("hh0", 1, "hh1", new BigDecimal("5.25"));
     }
 
     private static Map<String, ? extends Serializable> mapZot() {
-        return Map.of(
-            "zot2", true,
-            "zot1", 5
-        );
+        return Map.of("zot2", true, "zot1", 5);
     }
 
     @SuppressWarnings("SameParameterValue")
     private static CanKey getKey(Map<CanKey, ?> map, String key) {
-        return map.keySet()
-            .stream()
-            .filter(k -> k.key().equals(key))
-            .findFirst()
-            .orElseThrow();
+        return map.keySet().stream()
+                .filter(k -> k.key().equals(key))
+                .findFirst()
+                .orElseThrow();
     }
 
     @SuppressWarnings({"unchecked", "SameParameterValue"})

@@ -1,6 +1,7 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
@@ -21,9 +22,7 @@ final class FromMap implements Consumer<Object> {
             case Boolean b -> callbacks.bool(b);
             case Map<?, ?> map -> doMap(map);
             case Iterable<?> list -> doArray(list);
-            default -> throw new IllegalStateException(
-                "Not a valid value: " + value + " of " + value.getClass()
-            );
+            default -> throw new IllegalStateException("Not a valid value: " + value + " of " + value.getClass());
         }
     }
 
@@ -54,9 +53,6 @@ final class FromMap implements Consumer<Object> {
     }
 
     private Token.Field resolve(Token.Field field) {
-        return callbacks.tokenResolver()
-            .map(resolver ->
-                resolver.get(field))
-            .orElse(field);
+        return callbacks.tokenResolver().map(resolver -> resolver.get(field)).orElse(field);
     }
 }

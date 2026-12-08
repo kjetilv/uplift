@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edamame;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.impl.InternalFactory;
 import com.github.kjetilv.uplift.hash.HashKind;
 
@@ -31,13 +32,9 @@ public final class MapsMemoizers {
     }
 
     public static <I, MK, K extends HashKind<K>> MapsMemoizer<I, MK> create(
-        KeyHandler<MK> keyHandler,
-        PojoBytes pojoBytes,
-        K kind
-    ) {
+            KeyHandler<MK> keyHandler, PojoBytes pojoBytes, K kind) {
         return InternalFactory.create(keyHandler, kind, pojoBytes);
     }
 
-    private MapsMemoizers() {
-    }
+    private MapsMemoizers() {}
 }

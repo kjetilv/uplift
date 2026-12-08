@@ -1,15 +1,11 @@
 package com.github.kjetilv.uplift.synchttp;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 
 @SuppressWarnings({"WeakerAccess", "unused"})
-public record CorsSettings(
-    List<String> origins,
-    List<String> methods,
-    List<String> headers,
-    Integer maxAge
-) {
+public record CorsSettings(List<String> origins, List<String> methods, List<String> headers, Integer maxAge) {
 
     public static final List<String> ALL_HOSTS = List.of("*");
 
@@ -21,27 +17,15 @@ public record CorsSettings(
 
     public static final Map<String, Object> NO_CORS = Map.of();
 
-    public CorsSettings(
-        List<String> origins,
-        List<String> methods
-    ) {
+    public CorsSettings(List<String> origins, List<String> methods) {
         this(origins, methods, null, null);
     }
 
-    public CorsSettings(
-        List<String> origins,
-        List<String> methods,
-        List<String> headers
-    ) {
+    public CorsSettings(List<String> origins, List<String> methods, List<String> headers) {
         this(origins, methods, headers, null);
     }
 
-    public CorsSettings(
-        List<String> origins,
-        List<String> methods,
-        List<String> headers,
-        Integer maxAge
-    ) {
+    public CorsSettings(List<String> origins, List<String> methods, List<String> headers, Integer maxAge) {
         this.origins = origins == null || origins.isEmpty() ? ALL_HOSTS : List.copyOf(origins);
         this.methods = methods == null || methods.isEmpty() ? ONLY_GET : List.copyOf(methods);
         this.headers = headers == null || headers.isEmpty() ? NO_HEADERS : List.copyOf(headers);
@@ -53,9 +37,7 @@ public record CorsSettings(
     }
 
     public Map<String, Object> headerMap(String origin) {
-        return originValue(origin)
-            .map(this::corsFor)
-            .orElse(NO_CORS);
+        return originValue(origin).map(this::corsFor).orElse(NO_CORS);
     }
 
     public boolean accepts(String origin) {
@@ -76,11 +58,10 @@ public record CorsSettings(
 
     Optional<String> originValue(String host) {
         return host == null || host.isBlank()
-            ? Optional.empty()
-            : isStar() ? Optional.of(host)
-                : origins.stream()
-                  .filter(host::equals)
-                  .findFirst();
+                ? Optional.empty()
+                : isStar()
+                        ? Optional.of(host)
+                        : origins.stream().filter(host::equals).findFirst();
     }
 
     boolean credentials() {
@@ -89,12 +70,11 @@ public record CorsSettings(
 
     private Map<String, Object> corsFor(String origin) {
         return Map.of(
-            "access-control-allow-origin", origin,
-            "access-control-allow-methods", methodsValue(),
-            "access-control-allow-headers", headersValue(),
-            "access-control-max-age", maxAge.toString(),
-            "access-control-allow-credentials", credentialsValue()
-        );
+                "access-control-allow-origin", origin,
+                "access-control-allow-methods", methodsValue(),
+                "access-control-allow-headers", headersValue(),
+                "access-control-max-age", maxAge.toString(),
+                "access-control-allow-credentials", credentialsValue());
     }
 
     private boolean isStar() {

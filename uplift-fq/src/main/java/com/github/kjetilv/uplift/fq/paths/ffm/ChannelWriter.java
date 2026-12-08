@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.fq.paths.ffm;
 
-import module java.base;
-import com.github.kjetilv.uplift.fq.paths.Writer;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.fq.paths.Writer;
 
 public class ChannelWriter<T> implements Writer<T> {
 
@@ -16,23 +17,11 @@ public class ChannelWriter<T> implements Writer<T> {
     private final Supplier<ByteBuffer> linebreak;
 
     public ChannelWriter(
-        RandomAccessFile randomAccessFile,
-        Function<T, ByteBuffer> byteBuffer,
-        Supplier<ByteBuffer> linebreak
-    ) {
+            RandomAccessFile randomAccessFile, Function<T, ByteBuffer> byteBuffer, Supplier<ByteBuffer> linebreak) {
         this.byteBuffer = requireNonNull(byteBuffer, "byteBuffer");
         this.linebreak = requireNonNull(linebreak, "linebreak");
         this.randomAccessFile = requireNonNull(randomAccessFile, "randomAccessFile");
         this.byteChannel = this.randomAccessFile.getChannel();
-    }
-
-    @Override
-    public Writer<T> write(T line) {
-        var byteBuffer = this.byteBuffer.apply(line);
-        var linebreak = this.linebreak.get();
-        doWrite(byteBuffer);
-        doWrite(linebreak);
-        return this;
     }
 
     @Override
@@ -42,6 +31,15 @@ public class ChannelWriter<T> implements Writer<T> {
         } catch (Exception e) {
             throw new IllegalStateException("Failed to close " + randomAccessFile, e);
         }
+    }
+
+    @Override
+    public Writer<T> write(T line) {
+        var byteBuffer = this.byteBuffer.apply(line);
+        var linebreak = this.linebreak.get();
+        doWrite(byteBuffer);
+        doWrite(linebreak);
+        return this;
     }
 
     private void doWrite(ByteBuffer byteBuffer) {

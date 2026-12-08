@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.flambda;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
 import com.github.kjetilv.uplift.util.Non;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static java.util.Objects.requireNonNull;
 
 /// Settings for [Flambda].
 ///
@@ -20,16 +21,15 @@ import static java.util.Objects.requireNonNull;
 /// @param cors           CORS settings. CORS headers from the Lambda are ignored.
 /// @param time           Time for event timestamps and the invocation deadline. Default system time.
 public record FlambdaSettings(
-    String name,
-    InetAddress address,
-    Integer lambdaPort,
-    Integer apiPort,
-    int maxRequestSize,
-    int queueLength,
-    Duration timeout,
-    CorsSettings cors,
-    InstantSource time
-) {
+        String name,
+        InetAddress address,
+        Integer lambdaPort,
+        Integer apiPort,
+        int maxRequestSize,
+        int queueLength,
+        Duration timeout,
+        CorsSettings cors,
+        InstantSource time) {
 
     private static final Logger log = LoggerFactory.getLogger(FlambdaSettings.class);
 
@@ -46,74 +46,39 @@ public record FlambdaSettings(
         this(name, 0, 0, cors, time);
     }
 
-    public FlambdaSettings(
-        String name,
-        int maxRequestSize,
-        int queueLength,
-        CorsSettings cors,
-        InstantSource time
-    ) {
-        this(
-            name,
-            null,
-            null,
-            null,
-            maxRequestSize,
-            queueLength,
-            null,
-            cors,
-            time
-        );
+    public FlambdaSettings(String name, int maxRequestSize, int queueLength, CorsSettings cors, InstantSource time) {
+        this(name, null, null, null, maxRequestSize, queueLength, null, cors, time);
     }
 
     public FlambdaSettings(
-        String name,
-        Integer lambdaPort,
-        Integer apiPort,
-        int maxRequestSize,
-        int queueLength,
-        CorsSettings cors,
-        InstantSource time
-    ) {
-        this(
-            name,
-            null,
-            lambdaPort,
-            apiPort,
-            maxRequestSize,
-            queueLength,
-            null,
-            cors,
-            time
-        );
+            String name,
+            Integer lambdaPort,
+            Integer apiPort,
+            int maxRequestSize,
+            int queueLength,
+            CorsSettings cors,
+            InstantSource time) {
+        this(name, null, lambdaPort, apiPort, maxRequestSize, queueLength, null, cors, time);
     }
 
     public FlambdaSettings(
-        String name,
-        InetAddress address,
-        Integer lambdaPort,
-        Integer apiPort,
-        int maxRequestSize,
-        int queueLength,
-        Duration timeout,
-        CorsSettings cors,
-        InstantSource time
-    ) {
+            String name,
+            InetAddress address,
+            Integer lambdaPort,
+            Integer apiPort,
+            int maxRequestSize,
+            int queueLength,
+            Duration timeout,
+            CorsSettings cors,
+            InstantSource time) {
         this.name = requireNonNull(name, "name");
-        this.address = address == null
-            ? InetAddress.getLoopbackAddress()
-            : address;
+        this.address = address == null ? InetAddress.getLoopbackAddress() : address;
         this.lambdaPort = lambdaPort;
         this.apiPort = apiPort;
-        this.maxRequestSize = Non.negative(maxRequestSize, "maxRequestSize") == 0
-            ? DEFAULT_MAX_REQUEST_SIZE
-            : maxRequestSize;
-        this.queueLength = Non.negative(queueLength, "queueLength") == 0
-            ? DEFAULT_QUEUE_LENGTH
-            : queueLength;
-        this.timeout = timeout != null && timeout.isPositive()
-            ? timeout
-            : DEFAULT_TIMEOUT;
+        this.maxRequestSize =
+                Non.negative(maxRequestSize, "maxRequestSize") == 0 ? DEFAULT_MAX_REQUEST_SIZE : maxRequestSize;
+        this.queueLength = Non.negative(queueLength, "queueLength") == 0 ? DEFAULT_QUEUE_LENGTH : queueLength;
+        this.timeout = timeout != null && timeout.isPositive() ? timeout : DEFAULT_TIMEOUT;
         this.cors = requireNonNull(cors, "cors");
         this.time = time == null ? Instant::now : time;
         log.info("{} created", this);
@@ -127,8 +92,8 @@ public record FlambdaSettings(
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" + name + ": " + address + ":" +
-               print(apiPort) + "->" +
-               print(lambdaPort) + "]";
+        return getClass().getSimpleName() + "[" + name + ": " + address + ":" + print(apiPort)
+                + "->" + print(lambdaPort)
+                + "]";
     }
 }

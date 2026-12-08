@@ -1,52 +1,29 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
-import module java.base;
-import com.github.kjetilv.uplift.synchttp.HttpMethod;
-import com.github.kjetilv.uplift.synchttp.Utils;
-
 import static com.github.kjetilv.uplift.synchttp.HttpMethod.*;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 
-public record ReqLine(
-    MemorySegment segment,
-    int urlIndex,
-    int urlLength,
-    int versionIndex,
-    int lineBreak,
-    QueryParameters queryParameters
-) {
+import module java.base;
 
-    public ReqLine(
+import com.github.kjetilv.uplift.synchttp.HttpMethod;
+import com.github.kjetilv.uplift.synchttp.Utils;
+
+public record ReqLine(
         MemorySegment segment,
         int urlIndex,
+        int urlLength,
         int versionIndex,
-        int lineBreak
-    ) {
-        this(
-            segment,
-            urlIndex,
-            versionIndex,
-            lineBreak,
-            null
-        );
+        int lineBreak,
+        QueryParameters queryParameters) {
+
+    public ReqLine(MemorySegment segment, int urlIndex, int versionIndex, int lineBreak) {
+        this(segment, urlIndex, versionIndex, lineBreak, null);
     }
 
     public ReqLine(
-        MemorySegment segment,
-        int urlIndex,
-        int versionIndex,
-        int lineBreak,
-        QueryParameters queryParameters
-    ) {
-        this(
-            segment,
-            urlIndex,
-            versionIndex - urlIndex - 1,
-            versionIndex,
-            lineBreak,
-            queryParameters
-        );
+            MemorySegment segment, int urlIndex, int versionIndex, int lineBreak, QueryParameters queryParameters) {
+        this(segment, urlIndex, versionIndex - urlIndex - 1, versionIndex, lineBreak, queryParameters);
     }
 
     public String method() {
@@ -79,25 +56,19 @@ public record ReqLine(
         }
         var queryParameters = parseQueryParameters();
         var urlLength = queryParameters.startIndex() - urlIndex;
-        return new ReqLine(
-            segment,
-            urlIndex,
-            urlLength,
-            versionIndex,
-            lineBreak,
-            queryParameters
-        );
+        return new ReqLine(segment, urlIndex, urlLength, versionIndex, lineBreak, queryParameters);
     }
 
     public HttpMethod getMethod() {
         return switch (charAt(0)) {
             case 'G' -> check(3, GET);
-            case 'P' -> switch (charAt(1)) {
-                case 'O' -> check(4, POST);
-                case 'U' -> check(3, PUT);
-                case 'A' -> check(5, PATCH);
-                default -> throw new IllegalStateException("Not a valid method: " + this);
-            };
+            case 'P' ->
+                switch (charAt(1)) {
+                    case 'O' -> check(4, POST);
+                    case 'U' -> check(3, PUT);
+                    case 'A' -> check(5, PATCH);
+                    default -> throw new IllegalStateException("Not a valid method: " + this);
+                };
             case 'H' -> check(4, HEAD);
             case 'O' -> check(7, OPTIONS);
             case 'D' -> check(6, DELETE);
@@ -118,8 +89,8 @@ public record ReqLine(
 
     private boolean isVersion(MemorySegment version) {
         var length = version.byteSize();
-        return versionLength() == length &&
-               MemorySegment.mismatch(segment, versionIndex, versionIndex + length, version, 0, length) == -1;
+        return versionLength() == length
+                && MemorySegment.mismatch(segment, versionIndex, versionIndex + length, version, 0, length) == -1;
     }
 
     private int charAt(int offset) {
@@ -137,11 +108,9 @@ public record ReqLine(
 
     private static final int DELTA = 'a' - 'A';
 
-    private static final MemorySegment HTTP_11 =
-        MemorySegment.ofArray("HTTP/1.1".getBytes(US_ASCII));
+    private static final MemorySegment HTTP_11 = MemorySegment.ofArray("HTTP/1.1".getBytes(US_ASCII));
 
-    private static final MemorySegment HTTP_10 =
-        MemorySegment.ofArray("HTTP/1.0".getBytes(US_ASCII));
+    private static final MemorySegment HTTP_10 = MemorySegment.ofArray("HTTP/1.0".getBytes(US_ASCII));
 
     @Override
     public String toString() {

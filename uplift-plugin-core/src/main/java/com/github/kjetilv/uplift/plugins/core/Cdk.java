@@ -23,14 +23,7 @@ public final class Cdk {
 
     private final Docker docker;
 
-    public Cdk(
-        Path upliftDir,
-        Path cdkApp,
-        String awsAuth,
-        String arch,
-        Map<String, String> env,
-        Docker docker
-    ) {
+    public Cdk(Path upliftDir, Path cdkApp, String awsAuth, String arch, Map<String, String> env, Docker docker) {
         this.upliftDir = upliftDir;
         this.cdkApp = cdkApp;
         this.awsAuth = awsAuth;
@@ -50,10 +43,7 @@ public final class Cdk {
     /** Renders the container Dockerfile and builds the image. Run before any CDK command. */
     public void initialize() {
         try {
-            Files.write(
-                upliftDir.resolve("Dockerfile"),
-                Templates.renderResource(TEMPLATE, Map.of("arch", arch))
-            );
+            Files.write(upliftDir.resolve("Dockerfile"), Templates.renderResource(TEMPLATE, Map.of("arch", arch)));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to write CDK Dockerfile in " + upliftDir, e);
         }
@@ -66,16 +56,13 @@ public final class Cdk {
     }
 
     private String volumes() {
-        return "-v " + awsAuth + ":/root/.aws"
-               + " -v " + cdkApp + ":/opt/app"
-               + " -v " + upliftDir + ":/lambdas";
+        return "-v " + awsAuth + ":/root/.aws -v " + cdkApp + ":/opt/app -v " + upliftDir + ":/lambdas";
     }
 
     private String environment() {
-        return env.entrySet()
-            .stream()
-            .map(entry -> "-e " + entry.getKey() + "=" + entry.getValue())
-            .collect(Collectors.joining(" "));
+        return env.entrySet().stream()
+                .map(entry -> "-e " + entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining(" "));
     }
 
     private static final String TEMPLATE = "cdk/Dockerfile";

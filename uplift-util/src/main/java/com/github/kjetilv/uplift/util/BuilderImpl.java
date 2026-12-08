@@ -33,9 +33,7 @@ final class BuilderImpl implements ScriptRun.Builder {
 
     @Override
     public ScriptRun.Builder listen(ScriptRun.LineListener... listeners) {
-        Arrays.stream(listeners)
-            .filter(Objects::nonNull)
-            .forEach(this.listeners::add);
+        Arrays.stream(listeners).filter(Objects::nonNull).forEach(this.listeners::add);
         return this;
     }
 
@@ -57,13 +55,8 @@ final class BuilderImpl implements ScriptRun.Builder {
     }
 
     private List<String> commands() {
-        return Stream.concat(
-                Stream.of(path)
-                    .map(Path::toAbsolutePath)
-                    .map(Path::toString),
-                Arrays.stream(args)
-            )
-            .toList();
+        return Stream.concat(Stream.of(path).map(Path::toAbsolutePath).map(Path::toString), Arrays.stream(args))
+                .toList();
     }
 
     @Override

@@ -1,11 +1,11 @@
 package com.github.kjetilv.uplift.util;
 
-import module java.base;
-
 import static java.lang.String.CASE_INSENSITIVE_ORDER;
 import static java.nio.file.StandardWatchEventKinds.*;
 import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
+import module java.base;
 
 public final class DirectoryObserver implements AutoCloseable {
 
@@ -88,9 +88,7 @@ public final class DirectoryObserver implements AutoCloseable {
                 return new NoChange();
             }
             if (current.containsAll(paths)) {
-                var added =
-                    sort(current.stream()
-                        .filter(fresh -> !paths.contains(fresh)));
+                var added = sort(current.stream().filter(fresh -> !paths.contains(fresh)));
                 return new Added(added);
             }
             return new Changed(sort(current.stream()));
@@ -101,24 +99,18 @@ public final class DirectoryObserver implements AutoCloseable {
 
     private static final String EMPTY_STRING = "[]";
 
-    private static final Comparator<Path> BY_NAME = Comparator.comparing(
-        path -> path.getFileName().toString(),
-        CASE_INSENSITIVE_ORDER
-    );
+    private static final Comparator<Path> BY_NAME =
+            Comparator.comparing(path -> path.getFileName().toString(), CASE_INSENSITIVE_ORDER);
 
     private static List<Path> sort(Stream<Path> stream) {
-        return stream.sorted(BY_NAME)
-            .toList();
+        return stream.sorted(BY_NAME).toList();
     }
 
     private static String print(List<Path> paths) {
         if (paths.isEmpty()) {
             return EMPTY_STRING;
         }
-        return paths.stream()
-            .map(Path::getFileName)
-            .map(Path::toString)
-            .collect(Collectors.joining(", ", "[", "]"));
+        return paths.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", ", "[", "]"));
     }
 
     public record Added(List<Path> added) implements FileState {

@@ -1,18 +1,17 @@
 package com.github.kjetilv.uplift.synchttp.jmh;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import com.github.kjetilv.uplift.synchttp.HttpCallbackProcessor;
 import com.github.kjetilv.uplift.synchttp.Server;
 import com.github.kjetilv.uplift.synchttp.Servers;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
-import org.openjdk.jmh.annotations.*;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
+import org.openjdk.jmh.annotations.*;
 
 /// Measures the server side, with a raw socket client on one keep-alive connection.
 ///
@@ -23,8 +22,34 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @Measurement(iterations = 5, time = 5)
 @State(Scope.Benchmark)
 public class RawSocketBenchmark {
+    private Server.Open server;
 
-    private static final byte[] RESPONSE_BODY = "{\"hello\":\"world\"}".getBytes(UTF_8);
+    @Benchmark
+    @OperationsPerInvocation(PIPELINED)
+    public int pipelined(Connection connection) throws IOException {
+        connection.out.write(connection.pipelinedRequests);
+        connection.out.flush();
+        return connection.readResponses(PIPELINED);
+    }
+
+    @Benchmark
+    public int requestResponse(Connection connection) throws IOException {
+        connection.out.write(REQUEST);
+        connection.out.flush();
+        return connection.readResponses(1);
+    }
+
+    @Setup(Level.Trial)
+    public void setup() {
+        server = Servers.create().open(new HttpCallbackProcessor(RawSocketBenchmark::handle));
+    }
+
+    @TearDown(Level.Trial)
+    public void tearDown() {
+        server.close();
+    }
+
+    private static final int PIPELINED = 16;
 
     private static final byte[] REQUEST = ("""
         GET /api/items?user=1234&token=abcdef0123456789&album=xyz HTTP/1.1\r
@@ -41,34 +66,7 @@ public class RawSocketBenchmark {
         \r
         """).getBytes(UTF_8);
 
-    private static final int PIPELINED = 16;
-
-    private Server.Open server;
-
-    @Setup(Level.Trial)
-    public void setup() {
-        server = Servers.create().open(new HttpCallbackProcessor(RawSocketBenchmark::handle));
-    }
-
-    @TearDown(Level.Trial)
-    public void tearDown() {
-        server.close();
-    }
-
-    @Benchmark
-    public int requestResponse(Connection connection) throws IOException {
-        connection.out.write(REQUEST);
-        connection.out.flush();
-        return connection.readResponses(1);
-    }
-
-    @Benchmark
-    @OperationsPerInvocation(PIPELINED)
-    public int pipelined(Connection connection) throws IOException {
-        connection.out.write(connection.pipelinedRequests);
-        connection.out.flush();
-        return connection.readResponses(PIPELINED);
-    }
+    private static final byte[] RESPONSE_BODY = "{\"hello\":\"world\"}".getBytes(UTF_8);
 
     private static void handle(HttpReq req, HttpResponseCallback callback) {
         var origin = req.origin();
@@ -79,27 +77,31 @@ public class RawSocketBenchmark {
             return;
         }
         callback.status(200)
-            .contentType("application/json")
-            .header("access-control-allow-origin", origin)
-            .header("cache-control", "no-cache")
-            .contentLength(RESPONSE_BODY.length)
-            .body(RESPONSE_BODY);
+                .contentType("application/json")
+                .header("access-control-allow-origin", origin)
+                .header("cache-control", "no-cache")
+                .contentLength(RESPONSE_BODY.length)
+                .body(RESPONSE_BODY);
     }
 
     @State(Scope.Thread)
     public static class Connection {
-
-        private Socket socket;
+        private InputStream in;
 
         private OutputStream out;
 
-        private InputStream in;
+        private byte[] pipelinedRequests;
 
         private byte[] responseBuffer;
 
         private int responseLength;
 
-        private byte[] pipelinedRequests;
+        private Socket socket;
+
+        @TearDown(Level.Trial)
+        public void close() throws IOException {
+            socket.close();
+        }
 
         @Setup(Level.Trial)
         public void connect(RawSocketBenchmark benchmark) throws IOException {
@@ -114,11 +116,6 @@ public class RawSocketBenchmark {
             }
             responseLength = measureResponseLength();
             responseBuffer = new byte[responseLength * PIPELINED];
-        }
-
-        @TearDown(Level.Trial)
-        public void close() throws IOException {
-            socket.close();
         }
 
         int readResponses(int count) throws IOException {
@@ -145,11 +142,13 @@ public class RawSocketBenchmark {
             if (!head.toString().startsWith("HTTP/1.1 200")) {
                 throw new IllegalStateException("Unexpected response: " + head);
             }
-            var bodyLength = head.toString().lines()
-                .filter(line -> line.toLowerCase().startsWith("content-length:"))
-                .map(line -> Integer.parseInt(line.substring("content-length:".length()).strip()))
-                .findFirst()
-                .orElseThrow();
+            var bodyLength = head.toString()
+                    .lines()
+                    .filter(line -> line.toLowerCase().startsWith("content-length:"))
+                    .map(line -> Integer.parseInt(
+                            line.substring("content-length:".length()).strip()))
+                    .findFirst()
+                    .orElseThrow();
             in.readNBytes(bodyLength);
             return head.length() + bodyLength;
         }

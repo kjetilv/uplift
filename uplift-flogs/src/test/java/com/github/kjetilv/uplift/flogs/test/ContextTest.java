@@ -1,20 +1,14 @@
 package com.github.kjetilv.uplift.flogs.test;
 
-import module java.base;
-import com.github.kjetilv.uplift.flogs.FjulFormatter;
-import com.github.kjetilv.uplift.flogs.FlogsContext;
-import com.github.kjetilv.uplift.flogs.LogEntry;
-import com.github.kjetilv.uplift.flogs.LogFormatter;
-import com.github.kjetilv.uplift.flogs.LogLevel;
-import org.junit.jupiter.api.Test;
-import org.slf4j.MDC;
+import static org.assertj.core.api.Assertions.*;
 
+import module java.base;
+
+import com.github.kjetilv.uplift.flogs.*;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 
 /// The log context is bound for a scope, read through [MDC] or [FlogsContext], and written after the message.
 class ContextTest {
@@ -37,8 +31,11 @@ class ContextTest {
     @Test
     void nestedScopesAddReplaceAndRemove() {
         FlogsContext.where("a", "1").where("b", "2").run(() -> {
-            FlogsContext.where("b", "3").where("c", "4").where("a", null).run(() ->
-                assertThat(FlogsContext.get()).containsExactly(Map.entry("b", "3"), Map.entry("c", "4")));
+            FlogsContext.where("b", "3")
+                    .where("c", "4")
+                    .where("a", null)
+                    .run(() ->
+                            assertThat(FlogsContext.get()).containsExactly(Map.entry("b", "3"), Map.entry("c", "4")));
             assertThat(FlogsContext.get()).containsExactly(Map.entry("a", "1"), Map.entry("b", "2"));
         });
     }
@@ -49,16 +46,17 @@ class ContextTest {
         context.put("z", "1");
         context.put("a", "2");
         context.put("m", "3");
-        FlogsContext.where(context).run(() ->
-            assertThat(FlogsContext.get().keySet()).containsExactly("z", "a", "m"));
+        FlogsContext.where(context)
+                .run(() -> assertThat(FlogsContext.get().keySet()).containsExactly("z", "a", "m"));
     }
 
     @Test
     void callReturnsValueAndPassesException() {
         assertThat(FlogsContext.where("a", "1").call(() -> MDC.get("a"))).isEqualTo("1");
         assertThatThrownBy(() -> FlogsContext.where("a", "1").call(() -> {
-            throw new IOException("boom");
-        })).isInstanceOf(IOException.class);
+                    throw new IOException("boom");
+                }))
+                .isInstanceOf(IOException.class);
     }
 
     @Test
@@ -79,7 +77,7 @@ class ContextTest {
         scope.run(() -> {
             assertThat(FlogsContext.get()).containsExactly(Map.entry("a", "1"));
             assertThatThrownBy(() -> FlogsContext.get().put("c", "3"))
-                .isInstanceOf(UnsupportedOperationException.class);
+                    .isInstanceOf(UnsupportedOperationException.class);
         });
     }
 
@@ -87,14 +85,15 @@ class ContextTest {
     void mdcChangesHaveNoEffect() {
         FlogsContext.where("a", "1").run(() -> {
             assertThatCode(() -> {
-                MDC.put("b", "2");
-                MDC.remove("a");
-                MDC.setContextMap(Map.of("c", "3"));
-                try (var _ = MDC.putCloseable("d", "4")) {
-                    MDC.getMDCAdapter().put("e", "5");
-                }
-                MDC.clear();
-            }).doesNotThrowAnyException();
+                        MDC.put("b", "2");
+                        MDC.remove("a");
+                        MDC.setContextMap(Map.of("c", "3"));
+                        try (var _ = MDC.putCloseable("d", "4")) {
+                            MDC.getMDCAdapter().put("e", "5");
+                        }
+                        MDC.clear();
+                    })
+                    .doesNotThrowAnyException();
             assertThat(FlogsContext.get()).containsExactly(Map.entry("a", "1"));
         });
     }
@@ -138,13 +137,24 @@ class ContextTest {
     void julFormatterUsesContextInEffect() {
         var record = new LogRecord(Level.INFO, "jul");
         record.setLoggerName("jul.Logger");
-        FlogsContext.where("req", "r1").run(() ->
-            assertThat(new FjulFormatter.Default().format(record)).contains("jul {req=r1} 🧵"));
+        FlogsContext.where("req", "r1")
+                .run(() ->
+                        assertThat(new FjulFormatter.Default().format(record)).contains("jul {req=r1} 🧵"));
     }
 
     private static String format(Map<String, String> context) {
         return LogFormatter.BRIEF.format(new LogEntry(
-            Instant.now(), "Name", "Name", LogLevel.INFO, "msg", null, new Object[0], false, 1L, "t", false, context
-        ));
+                Instant.now(),
+                "Name",
+                "Name",
+                LogLevel.INFO,
+                "msg",
+                null,
+                new Object[0],
+                false,
+                1L,
+                "t",
+                false,
+                context));
     }
 }

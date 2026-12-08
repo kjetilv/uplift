@@ -8,5 +8,6 @@ module uplift.util.test {
     requires org.assertj.core;
     requires org.junit.jupiter.api;
 
-    opens com.github.kjetilv.uplift.util.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.util.test to
+            org.junit.platform.commons;
 }

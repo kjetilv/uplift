@@ -8,9 +8,6 @@ class RateTest {
 
     @Test
     public void test() {
-        Assertions.assertEquals(
-            Rate.of(7, 72),
-            Rate.of(2, 48).plus(Rate.of(1, 18))
-        );
+        Assertions.assertEquals(Rate.of(7, 72), Rate.of(2, 48).plus(Rate.of(1, 18)));
     }
 }

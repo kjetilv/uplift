@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.Utils;
 
 @SuppressWarnings("unused")
@@ -28,16 +29,15 @@ public record QueryParameters(int startIndex, QueryParameter... parameters) {
             var parameterEnd = ampersand < 0 ? end : ampersand;
             if (parameterEnd > start) {
                 var equals = Utils.indexOf((byte) '=', segment, start, parameterEnd - start);
-                parameters.add(equals < 0
-                    ? new QueryParameter(segment, start, parameterEnd, 0)
-                    : new QueryParameter(segment, start, equals, parameterEnd - equals - 1));
+                parameters.add(
+                        equals < 0
+                                ? new QueryParameter(segment, start, parameterEnd, 0)
+                                : new QueryParameter(segment, start, equals, parameterEnd - equals - 1));
             }
             start = parameterEnd + 1;
         }
         return new QueryParameters(
-            questionMark,
-            parameters.isEmpty() ? NONE : parameters.toArray(QueryParameter[]::new)
-        );
+                questionMark, parameters.isEmpty() ? NONE : parameters.toArray(QueryParameter[]::new));
     }
 
     public boolean isEmpty() {
@@ -46,10 +46,9 @@ public record QueryParameters(int startIndex, QueryParameter... parameters) {
 
     public List<String> pars(String name) {
         return Arrays.stream(parameters)
-            .filter(parameter ->
-                parameter.hasName(name))
-            .map(QueryParameter::value)
-            .toList();
+                .filter(parameter -> parameter.hasName(name))
+                .map(QueryParameter::value)
+                .toList();
     }
 
     public String par(String name) {
@@ -64,12 +63,11 @@ public record QueryParameters(int startIndex, QueryParameter... parameters) {
     /// @return Parameters by name. Values of parameters with the same name are joined with `,`.
     public Map<String, Object> toMap() {
         return Arrays.stream(parameters)
-            .collect(Collectors.toMap(
-                QueryParameter::name,
-                QueryParameter::value,
-                (value1, value2) -> value1 + "," + value2,
-                LinkedHashMap::new
-            ));
+                .collect(Collectors.toMap(
+                        QueryParameter::name,
+                        QueryParameter::value,
+                        (value1, value2) -> value1 + "," + value2,
+                        LinkedHashMap::new));
     }
 
     String value(String name) {
@@ -83,8 +81,6 @@ public record QueryParameters(int startIndex, QueryParameter... parameters) {
 
     @Override
     public String toString() {
-        return "&" + Arrays.stream(parameters)
-            .map(Object::toString)
-            .collect(Collectors.joining("&"));
+        return "&" + Arrays.stream(parameters).map(Object::toString).collect(Collectors.joining("&"));
     }
 }

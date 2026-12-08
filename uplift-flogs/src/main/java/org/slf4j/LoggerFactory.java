@@ -1,6 +1,7 @@
 package org.slf4j;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 
@@ -16,14 +17,10 @@ public final class LoggerFactory {
     }
 
     public static Logger getLogger(String name) {
-        return LOGGERS.computeIfAbsent(
-            Objects.requireNonNull(name, "name"),
-            newLogger()
-        );
+        return LOGGERS.computeIfAbsent(Objects.requireNonNull(name, "name"), newLogger());
     }
 
-    private LoggerFactory() {
-    }
+    private LoggerFactory() {}
 
     @SuppressWarnings("StaticCollection")
     private static final Map<String, Logger> LOGGERS = new ConcurrentHashMap<>();
@@ -33,7 +30,6 @@ public final class LoggerFactory {
     }
 
     private static Function<String, Logger> newLogger() {
-        return name ->
-            new Slf4jLogger(name, Flogs.get(name));
+        return name -> new Slf4jLogger(name, Flogs.get(name));
     }
 }

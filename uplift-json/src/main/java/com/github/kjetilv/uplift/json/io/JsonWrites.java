@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 
 public final class JsonWrites {
@@ -12,10 +13,7 @@ public final class JsonWrites {
             case String s -> writeString(sink, s);
             case Boolean b -> writeBool(sink, b);
             case Number n -> sink.accept(n);
-            case Optional<?> o -> o.ifPresentOrElse(
-                value -> write(sink, value),
-                () -> writeNull(sink)
-            );
+            case Optional<?> o -> o.ifPresentOrElse(value -> write(sink, value), () -> writeNull(sink));
             case URI uri -> writeString(sink, uri.toASCIIString());
             case URL url -> writeString(sink, url.toExternalForm());
             case Hash<?> hash -> writeString(sink, hash.digest());
@@ -47,8 +45,7 @@ public final class JsonWrites {
         };
     }
 
-    private JsonWrites() {
-    }
+    private JsonWrites() {}
 
     private static boolean noValues(Map<?, ?> map) {
         for (var value : map.values()) {
@@ -70,9 +67,7 @@ public final class JsonWrites {
     }
 
     private static void writeBool(Sink sink, Boolean bool) {
-        sink.accept(bool
-            ? Canonical.TRUE
-            : Canonical.FALSE);
+        sink.accept(bool ? Canonical.TRUE : Canonical.FALSE);
     }
 
     /// Writes the entries that do not [count as null][#writesNull(Object)]. With no such entries, the map

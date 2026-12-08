@@ -1,13 +1,14 @@
 package com.github.kjetilv.uplift.lambda;
 
+import static com.github.kjetilv.uplift.lambda.LambdaResult.status;
+import static java.util.Map.entry;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.util.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static com.github.kjetilv.uplift.lambda.LambdaResult.status;
-import static java.util.Map.entry;
 
 @SuppressWarnings("unused")
 public abstract class LambdaHandlerSupport implements LambdaHandler {
@@ -17,9 +18,8 @@ public abstract class LambdaHandlerSupport implements LambdaHandler {
     @Override
     public final LambdaResult handle(LambdaPayload lambdaPayload) {
         var lambdaResult = lambdaResult(lambdaPayload);
-        return lambdaResult.orElseGet(() ->
-            error(lambdaPayload, BAD_REQUEST, "{}: No result: {} {}", this, lambdaPayload)
-        );
+        return lambdaResult.orElseGet(
+                () -> error(lambdaPayload, BAD_REQUEST, "{}: No result: {} {}", this, lambdaPayload));
     }
 
     protected abstract Optional<LambdaResult> lambdaResult(LambdaPayload payload);
@@ -31,16 +31,10 @@ public abstract class LambdaHandlerSupport implements LambdaHandler {
     protected static final int UNAUTHORIZED = 401;
 
     protected static Supplier<LambdaResult> errorSupplier(int statusCode, String error, Object... args) {
-        return () ->
-            error(null, statusCode, error, args);
+        return () -> error(null, statusCode, error, args);
     }
 
-    protected static LambdaResult error(
-        LambdaPayload lambdaPayload,
-        int statusCode,
-        String error,
-        Object... args
-    ) {
+    protected static LambdaResult error(LambdaPayload lambdaPayload, int statusCode, String error, Object... args) {
         var result = status(statusCode);
         log.error(error, args);
         log.debug("Failing lambda request {} with {}", source(lambdaPayload), result);

@@ -10,7 +10,6 @@ public interface Timelined extends Spanning {
         return timespan().start();
     }
 
-
     /// @return Duration of the event
     default Duration duration() {
         return timespan().duration();

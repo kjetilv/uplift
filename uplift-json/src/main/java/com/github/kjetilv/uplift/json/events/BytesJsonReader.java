@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.json.events;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class BytesJsonReader<T extends Record> extends AbstractJsonReader<byte[], T> {
 
-    public  BytesJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer) {
+    public BytesJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer) {
         this(callbacksInitializer, null);
     }
 

@@ -1,16 +1,12 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
-import module java.base;
-import com.github.kjetilv.uplift.synchttp.Utils;
-
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 
-public record ReqHeader(
-    MemorySegment segment,
-    int offset,
-    int separatorOffset,
-    int length
-) {
+import module java.base;
+
+import com.github.kjetilv.uplift.synchttp.Utils;
+
+public record ReqHeader(MemorySegment segment, int offset, int separatorOffset, int length) {
 
     public boolean isContentLength() {
         return is(CONTENT_LENGTH);

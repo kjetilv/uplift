@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.fq.paths;
 
-import module java.base;
-
 import static java.text.MessageFormat.format;
+
+import module java.base;
 
 public final class Dimensions {
 
@@ -34,8 +34,8 @@ public final class Dimensions {
         this.max = max;
         this.powers = IntStream.range(start, end + 1).toArray();
         this.expt10s = IntStream.range(start, end + 1)
-            .map(i -> Math.toIntExact(Math.round(Math.pow(10, i))))
-            .toArray();
+                .map(i -> Math.toIntExact(Math.round(Math.pow(10, i))))
+                .toArray();
         this.maxValue = Math.round(Math.pow(10, max));
         this.format = format("%0{0}d", max);
     }
@@ -44,10 +44,7 @@ public final class Dimensions {
         if (count > maxValue) {
             throw new IllegalArgumentException("#" + count + " exceeds max " + maxValue);
         }
-        return ledges.computeIfAbsent(
-            ledgeNumber(count),
-            Ledge.forFormat(format)
-        );
+        return ledges.computeIfAbsent(ledgeNumber(count), Ledge.forFormat(format));
     }
 
     private long ledgeNumber(long no) {

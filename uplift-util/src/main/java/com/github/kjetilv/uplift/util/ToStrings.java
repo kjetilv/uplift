@@ -1,18 +1,15 @@
 package com.github.kjetilv.uplift.util;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-public final class ToStrings {
+import module java.base;
 
-    private ToStrings() {
-    }
+public final class ToStrings {
 
     public static void print(StringBuilder base, Map<String, List<String>> headers) {
         base.append(" headers:[");
         var count = 0;
-        for (var entry: headers.entrySet()) {
+        for (var entry : headers.entrySet()) {
             if (count > 0) {
                 base.append(" ");
             }
@@ -46,4 +43,6 @@ public final class ToStrings {
             base.append('`').append(new String(body, UTF_8)).append('`');
         }
     }
+
+    private ToStrings() {}
 }

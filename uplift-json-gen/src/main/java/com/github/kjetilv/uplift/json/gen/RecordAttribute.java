@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.json.gen;
 
+import static com.github.kjetilv.uplift.json.gen.Names.upcased;
+
 import module java.base;
 import module java.compiler;
+
 import com.github.kjetilv.uplift.json.anno.Field;
 import com.github.kjetilv.uplift.json.anno.Singular;
-
-import static com.github.kjetilv.uplift.json.gen.Names.upcased;
 
 /// A record component, classified for code generation.
 ///
@@ -15,12 +16,11 @@ import static com.github.kjetilv.uplift.json.gen.Names.upcased;
 /// @param componentType The component type, or the element type of a list or array
 /// @param baseType Base type, set only for [Kind#VALUE]
 record RecordAttribute(
-    RecordComponentElement element,
-    Kind kind,
-    Cardinality cardinality,
-    TypeMirror componentType,
-    BaseType baseType
-) {
+        RecordComponentElement element,
+        Kind kind,
+        Cardinality cardinality,
+        TypeMirror componentType,
+        BaseType baseType) {
 
     RecordAttribute {
         Objects.requireNonNull(element, "element");
@@ -50,9 +50,7 @@ record RecordAttribute(
             return singular.value();
         }
         var plural = javaName();
-        return plural.endsWith("s") && plural.length() > 1
-            ? plural.substring(0, plural.length() - 1)
-            : plural;
+        return plural.endsWith("s") && plural.length() > 1 ? plural.substring(0, plural.length() - 1) : plural;
     }
 
     String setter() {

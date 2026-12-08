@@ -45,31 +45,13 @@ final class DefaultTokenResolver implements TokenResolver {
         return new Token.Field(bytes);
     }
 
-    /// A cached field, with the words used to find and compare it
-    private record Entry(Token.Field field, long first, long last) {
-
-        boolean matches(long first, long last, int length, byte[] bytes, int offset) {
-            return field.length() == length &&
-                   this.first == first &&
-                   this.last == last &&
-                   (length <= 2 * Long.BYTES ||
-                    Arrays.equals(
-                        field.bytes(), Long.BYTES, length - Long.BYTES,
-                        bytes, offset + Long.BYTES, offset + length - Long.BYTES
-                    ));
-        }
-    }
-
     private static final int CACHE_BITS = 12;
 
     private static final int CACHE_SIZE = 1 << CACHE_BITS;
 
     private static final int MAX_CACHED_LENGTH = 64;
 
-    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(
-        long[].class,
-        ByteOrder.LITTLE_ENDIAN
-    );
+    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
     /// @return Up to seven bytes, little-endian, zero above
     private static long partial(byte[] bytes, int offset, int length) {
@@ -89,6 +71,24 @@ final class DefaultTokenResolver implements TokenResolver {
     /// @return The same value as [Arrays#hashCode(byte\[\])]
     private static int hash(byte[] bytes) {
         return Arrays.hashCode(bytes);
+    }
+
+    /// A cached field, with the words used to find and compare it
+    private record Entry(Token.Field field, long first, long last) {
+
+        boolean matches(long first, long last, int length, byte[] bytes, int offset) {
+            return field.length() == length
+                    && this.first == first
+                    && this.last == last
+                    && (length <= 2 * Long.BYTES
+                            || Arrays.equals(
+                                    field.bytes(),
+                                    Long.BYTES,
+                                    length - Long.BYTES,
+                                    bytes,
+                                    offset + Long.BYTES,
+                                    offset + length - Long.BYTES));
+        }
     }
 
     @Override

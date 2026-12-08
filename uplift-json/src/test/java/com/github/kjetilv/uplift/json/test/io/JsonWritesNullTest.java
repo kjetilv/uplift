@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.json.test.io;
 
-import module java.base;
-import com.github.kjetilv.uplift.json.Json;
-import org.junit.jupiter.api.Test;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.Json;
+import org.junit.jupiter.api.Test;
 
 /// Map entries that count as null are left out, and maps with no other entries are written as null. In
 /// lists, such values are written as null, to keep the indexes of the other elements.
@@ -36,10 +37,7 @@ class JsonWritesNullTest {
 
     @Test
     void nullsInListsKeepTheirIndex() {
-        assertWritten(
-            Arrays.asList(null, Map.of(), map("a", null), Optional.empty(), 1),
-            "[null,null,null,null,1]"
-        );
+        assertWritten(Arrays.asList(null, Map.of(), map("a", null), Optional.empty(), 1), "[null,null,null,null,1]");
         assertWritten(map("l", Arrays.asList(map("a", null), map("b", 2))), "{\"l\":[null,{\"b\":2}]}");
     }
 

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flogs.test;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.flogs.Logger;
 
@@ -16,11 +17,6 @@ final class Capture implements Logger {
     }
 
     @Override
-    public String name(boolean shorten) {
-        return "test";
-    }
-
-    @Override
     public boolean isEnabled(LogLevel logLevel) {
         return logLevel.ordinal() <= threshold.ordinal();
     }
@@ -30,6 +26,10 @@ final class Capture implements Logger {
         calls.add(new Call(logLevel, format, Arrays.asList(arguments)));
     }
 
-    record Call(LogLevel level, String message, List<Object> args) {
+    @Override
+    public String name(boolean shorten) {
+        return "test";
     }
+
+    record Call(LogLevel level, String message, List<Object> args) {}
 }

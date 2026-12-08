@@ -25,18 +25,17 @@ public final class UriEncoding {
         return encoded.toString();
     }
 
-    private UriEncoding() {
-    }
+    private UriEncoding() {}
 
     private static final HexFormat HEX = HexFormat.of().withUpperCase();
 
     private static boolean unreserved(byte b) {
-        return 'A' <= b && b <= 'Z' ||
-               'a' <= b && b <= 'z' ||
-               '0' <= b && b <= '9' ||
-               b == '-' ||
-               b == '_' ||
-               b == '.' ||
-               b == '~';
+        return 'A' <= b && b <= 'Z'
+                || 'a' <= b && b <= 'z'
+                || '0' <= b && b <= '9'
+                || b == '-'
+                || b == '_'
+                || b == '.'
+                || b == '~';
     }
 }

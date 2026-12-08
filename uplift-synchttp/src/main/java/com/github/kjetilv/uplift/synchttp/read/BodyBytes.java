@@ -14,8 +14,6 @@ final class BodyBytes implements RequestBody {
         return EMPTY_BODY;
     }
 
-    private static final BodyBytes EMPTY_BODY = new BodyBytes(null, ByteBuffer.allocate(0), 0L, null);
-
     private final ReadableByteChannel channel;
 
     private final ByteBuffer buffered;
@@ -88,8 +86,7 @@ final class BodyBytes implements RequestBody {
         }
         buffered.position(buffered.limit());
         var discard = ByteBuffer.allocate(Math.toIntExact(Math.min(DRAIN_BUFFER_SIZE, unreadFromChannel)));
-        while (unreadFromChannel > 0 && read(discard.clear()) >= 0) {
-        }
+        while (unreadFromChannel > 0 && read(discard.clear()) >= 0) {}
         return complete();
     }
 
@@ -112,6 +109,8 @@ final class BodyBytes implements RequestBody {
     public boolean isOpen() {
         return buffered.hasRemaining() || unreadFromChannel > 0;
     }
+
+    private static final BodyBytes EMPTY_BODY = new BodyBytes(null, ByteBuffer.allocate(0), 0L, null);
 
     private static final int DRAIN_BUFFER_SIZE = 8192;
 

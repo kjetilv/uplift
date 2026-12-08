@@ -31,8 +31,7 @@ public final class MarkerManager {
         MARKERS.clear();
     }
 
-    private MarkerManager() {
-    }
+    private MarkerManager() {}
 
     private static final Map<String, Marker> MARKERS = new ConcurrentHashMap<>();
 
@@ -58,13 +57,13 @@ public final class MarkerManager {
         }
 
         @Override
-        public boolean hasParents() {
-            return false;
+        public Marker setParents(Marker... markers) {
+            return this;
         }
 
         @Override
-        public boolean isInstanceOf(Marker m) {
-            return equals(m);
+        public boolean hasParents() {
+            return false;
         }
 
         @Override
@@ -73,13 +72,13 @@ public final class MarkerManager {
         }
 
         @Override
-        public boolean remove(Marker marker) {
-            return false;
+        public boolean isInstanceOf(Marker m) {
+            return equals(m);
         }
 
         @Override
-        public Marker setParents(Marker... markers) {
-            return this;
+        public boolean remove(Marker marker) {
+            return false;
         }
 
         private static final Marker[] NO_PARENTS = {};

@@ -1,5 +1,8 @@
 package com.github.kjetilv.uplift.flambda.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.github.kjetilv.uplift.flambda.Flambda;
 import com.github.kjetilv.uplift.flambda.FlambdaSettings;
 import com.github.kjetilv.uplift.flogs.Flogs;
@@ -10,10 +13,6 @@ import com.github.kjetilv.uplift.lambda.ResponseIn;
 import com.github.kjetilv.uplift.lambda.ResponseInRW;
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
 import com.github.kjetilv.uplift.util.Virtuals;
-import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -22,54 +21,35 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class FlambdaTest {
-
-    static {
-        Flogs.initialize(LogLevel.DEBUG, LogFormatter.BRIEF);
-    }
-
     private static final Logger log = LoggerFactory.getLogger(FlambdaTest.class);
 
     @Test
     void startAndRun() throws Exception {
-        var settings = new FlambdaSettings(
-            "flambdaTest",
-            new CorsSettings(
-                List.of("*"),
-                List.of("GET")
-            )
-        );
+        var settings = new FlambdaSettings("flambdaTest", new CorsSettings(List.of("*"), List.of("GET")));
 
         CompletableFuture<HttpResponse<String>> fooFuture;
         CompletableFuture<HttpResponse<String>> barFuture;
 
-        try (
-            var flambda = new Flambda(settings);
-            var client = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .executor(Virtuals.executor("flambda-test"))
-                .build()
-        ) {
+        try (var flambda = new Flambda(settings);
+                var client = HttpClient.newBuilder()
+                        .version(HttpClient.Version.HTTP_1_1)
+                        .executor(Virtuals.executor("flambda-test"))
+                        .build()) {
             var lambdaUri = flambda.lambdaUri();
             var apiUri = flambda.apiUri();
 
             fooFuture = client.sendAsync(
-                HttpRequest.newBuilder()
-                    .uri(apiUri.resolve("/foo"))
-                    .GET().build(),
-                HttpResponse.BodyHandlers.ofString()
-            );
+                    HttpRequest.newBuilder().uri(apiUri.resolve("/foo")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
 
             barFuture = client.sendAsync(
-                HttpRequest.newBuilder()
-                    .uri(apiUri.resolve("/bar"))
-                    .GET().build(),
-                HttpResponse.BodyHandlers.ofString()
-            );
+                    HttpRequest.newBuilder().uri(apiUri.resolve("/bar")).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
 
             for (var i = 0; i < 2; i++) {
 
@@ -77,22 +57,15 @@ public class FlambdaTest {
                 assertThat(lambdaGet.statusCode()).isEqualTo(200);
 
                 var requestOut = RequestOutRW.INSTANCE.stringReader().read(lambdaGet.body());
-                var requestId = lambdaGet.headers()
-                    .firstValue("lambda-runtime-aws-request-id")
-                    .orElseThrow(() -> new IllegalStateException(
-                        "Missing lambda-runtime-aws-request-id header"));
+                var requestId = lambdaGet
+                        .headers()
+                        .firstValue("lambda-runtime-aws-request-id")
+                        .orElseThrow(() -> new IllegalStateException("Missing lambda-runtime-aws-request-id header"));
 
                 var responseIn = new ResponseIn(
-                    200,
-                    Map.of("content-type", "text/plain"),
-                    "Hello " + requestOut.rawPath(),
-                    false,
-                    requestId
-                );
+                        200, Map.of("content-type", "text/plain"), "Hello " + requestOut.rawPath(), false, requestId);
 
-                postResponse(
-                    client, lambdaUri, responseIn
-                );
+                postResponse(client, lambdaUri, responseIn);
             }
         }
 
@@ -106,33 +79,32 @@ public class FlambdaTest {
     }
 
     static {
+        Flogs.initialize(LogLevel.DEBUG, LogFormatter.BRIEF);
+    }
+
+    static {
         Flogs.initialize(LogLevel.DEBUG);
     }
 
     private static HttpResponse<String> getRequest(HttpClient client, URI lambdaUri)
-        throws IOException, InterruptedException {
+            throws IOException, InterruptedException {
         var lambdaGet = client.send(
-            HttpRequest.newBuilder()
-                .uri(lambdaUri)
-                .GET().build(),
-            HttpResponse.BodyHandlers.ofString()
-        );
+                HttpRequest.newBuilder().uri(lambdaUri).GET().build(), HttpResponse.BodyHandlers.ofString());
         return lambdaGet;
     }
 
     private static void postResponse(HttpClient client, URI lambdaUri, ResponseIn response)
-        throws IOException, InterruptedException {
+            throws IOException, InterruptedException {
         var postUri = lambdaUri.resolve("/2018-06-01/runtime/invocation/" + response.reqId() + "/response");
         var write = ResponseInRW.INSTANCE.stringWriter().write(response).toString();
         log.info("Posting response to: {} with body: {}", postUri, write);
         var lambdaPost = client.send(
-            HttpRequest.newBuilder()
-                .uri(postUri)
-                .POST(HttpRequest.BodyPublishers.ofString(write))
-                .header("content-type", "application/json")
-                .build(),
-            HttpResponse.BodyHandlers.discarding()
-        );
+                HttpRequest.newBuilder()
+                        .uri(postUri)
+                        .POST(HttpRequest.BodyPublishers.ofString(write))
+                        .header("content-type", "application/json")
+                        .build(),
+                HttpResponse.BodyHandlers.discarding());
         log.info("Lambda POST status: {}", lambdaPost.statusCode());
         assertEquals(202, lambdaPost.statusCode());
     }

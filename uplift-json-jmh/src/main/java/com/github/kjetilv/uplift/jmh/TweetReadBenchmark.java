@@ -1,17 +1,9 @@
 package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonReader;
-import org.openjdk.jmh.annotations.Benchmark;
-import org.openjdk.jmh.annotations.BenchmarkMode;
-import org.openjdk.jmh.annotations.Fork;
-import org.openjdk.jmh.annotations.Measurement;
-import org.openjdk.jmh.annotations.Mode;
-import org.openjdk.jmh.annotations.OutputTimeUnit;
-import org.openjdk.jmh.annotations.Scope;
-import org.openjdk.jmh.annotations.Setup;
-import org.openjdk.jmh.annotations.State;
-import org.openjdk.jmh.annotations.Warmup;
+import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 import tools.jackson.databind.ObjectMapper;
 
@@ -100,14 +92,20 @@ public class TweetReadBenchmark {
     /// Fails the trial if either library cannot read the input
     private void verify() {
         BenchmarkData.nonNull(
-            Stream.of(upliftBytes(), jacksonBytes(), upliftString(), jacksonString(), upliftStream(), jacksonStream())
-                .toList(),
-            "Single tweet reads"
-        );
+                Stream.of(
+                                upliftBytes(),
+                                jacksonBytes(),
+                                upliftString(),
+                                jacksonString(),
+                                upliftStream(),
+                                jacksonStream())
+                        .toList(),
+                "Single tweet reads");
         BenchmarkData.nonNull(lines.stream().map(bytesReader::read).toList(), "uplift line reads");
         BenchmarkData.nonNull(
-            lines.stream().map(line -> objectMapper.readValue(line, Tweet.class)).toList(),
-            "Jackson line reads"
-        );
+                lines.stream()
+                        .map(line -> objectMapper.readValue(line, Tweet.class))
+                        .toList(),
+                "Jackson line reads");
     }
 }

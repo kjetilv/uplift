@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
@@ -27,12 +28,11 @@ public final class MameFootprint {
         }
         var millis = (System.nanoTime() - start) / 1_000_000;
         var retained = used() - before;
-        IO.println(mode + " parse: " + millis + " ms, retained: " + retained / 1024 / 1024 + " MB, values: " +
-                   ((List<?>) result).size());
+        IO.println(mode + " parse: " + millis + " ms, retained: " + retained / 1024 / 1024 + " MB, values: "
+                + ((List<?>) result).size());
     }
 
-    private MameFootprint() {
-    }
+    private MameFootprint() {}
 
     private static Object parse(com.github.kjetilv.uplift.json.JsonSession session, InputStream in) {
         var reference = new AtomicReference<>();

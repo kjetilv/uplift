@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.Window;
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.Hash;
@@ -69,25 +70,13 @@ abstract class AbstractStorage<H extends HashKind<H>> implements Storage<Occurre
     @Override
     public final Cursor<Occurrence<H>, H> rewind(Hash<H> hash) {
         var count = count();
-        return count == 0 ? NullCursor.create() : cursor(
-            hash,
-            count - 1,
-            i -> i < 0,
-            -1,
-            Occurrence::onOrAfter
-        );
+        return count == 0 ? NullCursor.create() : cursor(hash, count - 1, i -> i < 0, -1, Occurrence::onOrAfter);
     }
 
     @Override
     public final Cursor<Occurrence<H>, H> forward(Hash<H> hash) {
         var count = count();
-        return count == 0 ? NullCursor.create() : cursor(
-            hash,
-            0,
-            i -> i == count,
-            1,
-            Occurrence::before
-        );
+        return count == 0 ? NullCursor.create() : cursor(hash, 0, i -> i == count, 1, Occurrence::before);
     }
 
     @Override
@@ -100,21 +89,12 @@ abstract class AbstractStorage<H extends HashKind<H>> implements Storage<Occurre
     protected abstract void storeTo(long index, Occurrence<H> occurrence);
 
     private Cursor<Occurrence<H>, H> cursor(
-        Hash<H> hash,
-        long index,
-        LongPredicate indexCutoff,
-        int step,
-        BiPredicate<Occurrence<H>, Instant> timeCutoff
-    ) {
-        return new CursorImpl<>(
-            hash,
-            lastTime(),
-            index,
-            this::get,
-            indexCutoff,
-            step,
-            timeCutoff
-        );
+            Hash<H> hash,
+            long index,
+            LongPredicate indexCutoff,
+            int step,
+            BiPredicate<Occurrence<H>, Instant> timeCutoff) {
+        return new CursorImpl<>(hash, lastTime(), index, this::get, indexCutoff, step, timeCutoff);
     }
 
     private Instant lastTime() {

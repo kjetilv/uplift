@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.fq.flows;
 
-import module java.base;
-import com.github.kjetilv.uplift.fq.FqWriter;
-import com.github.kjetilv.uplift.fq.Fqs;
-
 import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.*;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newThreadPerTaskExecutor;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.fq.FqWriter;
+import com.github.kjetilv.uplift.fq.Fqs;
 
 final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
 
@@ -28,13 +29,7 @@ final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
 
     private CompletableFuture<List<FlowRun<T>>> flowsFuture;
 
-    DefaultFqFlows(
-        Name name,
-        Fqs<T> fqs,
-        Duration timeout,
-        FlowRunner<T> runner,
-        List<Flow<T>> flows
-    ) {
+    DefaultFqFlows(Name name, Fqs<T> fqs, Duration timeout, FlowRunner<T> runner, List<Flow<T>> flows) {
         this.name = requireNonNull(name, "name");
         if (this.name.isBlank()) {
             throw new IllegalArgumentException("Could not create flows with empty name");
@@ -131,31 +126,25 @@ final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
                 for (var flow : this.flows) {
                     init(flow);
                     futures.add(CompletableFuture.runAsync(
-                        () -> {
-                            var runnable = flow.isFromSource()
-                                ? flow.from(this.name)
-                                : flow;
-                            FlowRun<T> result;
-                            try {
-                                var start = Instant.now();
-                                runner.run(fqs, runnable);
-                                var end = Instant.now();
-                                result = new FlowRun<>(runnable, start, end);
-                            } catch (Exception e) {
-                                throw new IllegalStateException(runner + " failed to execute " + runnable, e);
-                            }
-                            var run = result;
-                            flowRuns.add(run);
-                        },
-                        executorService
-                    ));
+                            () -> {
+                                var runnable = flow.isFromSource() ? flow.from(this.name) : flow;
+                                FlowRun<T> result;
+                                try {
+                                    var start = Instant.now();
+                                    runner.run(fqs, runnable);
+                                    var end = Instant.now();
+                                    result = new FlowRun<>(runnable, start, end);
+                                } catch (Exception e) {
+                                    throw new IllegalStateException(runner + " failed to execute " + runnable, e);
+                                }
+                                var run = result;
+                                flowRuns.add(run);
+                            },
+                            executorService));
                 }
                 futures.forEach(completableFuture -> {
                     try {
-                        completableFuture.get(
-                            timeout.toMillis(),
-                            TimeUnit.MILLISECONDS
-                        );
+                        completableFuture.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         throw new IllegalStateException("Interrupted: " + this, e);
@@ -177,11 +166,9 @@ final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
     @SuppressWarnings("resource")
     private void add(T item) {
         try {
-            sourceWriter.updateAndGet(existing ->
-                    existing == null
-                        ? fqs.writer(this.name)
-                        : existing)
-                .write(requireNonNull(item, "item"));
+            sourceWriter
+                    .updateAndGet(existing -> existing == null ? fqs.writer(this.name) : existing)
+                    .write(requireNonNull(item, "item"));
         } finally {
             counter.increment();
         }
@@ -196,8 +183,8 @@ final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
         return runnable -> {
             try {
                 return Thread.ofVirtual()
-                    .name("%s-%s".formatted(name.name(), threadCount))
-                    .unstarted(runnable);
+                        .name("%s-%s".formatted(name.name(), threadCount))
+                        .unstarted(runnable);
             } finally {
                 threadCount.increment();
             }

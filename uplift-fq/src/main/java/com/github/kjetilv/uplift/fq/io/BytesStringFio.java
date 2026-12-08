@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.fq.io;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.Fio;
 
 public record BytesStringFio(Charset cs) implements Fio<byte[], String> {
@@ -22,5 +23,4 @@ public record BytesStringFio(Charset cs) implements Fio<byte[], String> {
     public byte[] write(String value) {
         return value.getBytes(cs);
     }
-
 }

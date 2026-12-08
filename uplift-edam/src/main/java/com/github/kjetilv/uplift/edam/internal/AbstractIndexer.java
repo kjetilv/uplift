@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.HashFun;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 abstract sealed class AbstractIndexer<H extends HashKind<H>> implements Indexer<Hash<H>>
-    permits AbstractOffHeapIndexer, OnHeapIndexer {
+        permits AbstractOffHeapIndexer, OnHeapIndexer {
 
     private final long limit;
 
@@ -73,10 +74,8 @@ abstract sealed class AbstractIndexer<H extends HashKind<H>> implements Indexer<
         return getClass().getSimpleName() + "[" + count + "/" + limit + "]";
     }
 
-    protected sealed interface Slot<H extends HashKind<H>> permits
-        OffHeapIndexer128.SegmentSlot128,
-        OffHeapIndexer256.SegmentSlot256,
-        OnHeapIndexer.IndexedSlot {
+    protected sealed interface Slot<H extends HashKind<H>>
+            permits OffHeapIndexer128.SegmentSlot128, OffHeapIndexer256.SegmentSlot256, OnHeapIndexer.IndexedSlot {
 
         Hash<H> load();
 

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.hash;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Bytes;
 
 /// Digests bytes with a [MessageDigest]. Not thread-safe: belongs to one hash builder.
@@ -75,11 +76,6 @@ final class MessageByteDigest<H extends HashKind<H>> implements ByteDigest<H> {
         };
     }
 
-    @Override
-    public String toString() {
-        return getClass().getName() + "[" + kind + "]";
-    }
-
     /// Fixed set of slots, each empty or holding an idle digest. Threads start at different slots.
     private static final class Pool {
 
@@ -124,10 +120,15 @@ final class MessageByteDigest<H extends HashKind<H>> implements ByteDigest<H> {
             }
         }
 
+        private static final int SLOTS = 32;
+
         private static int start() {
             return (int) Thread.currentThread().threadId() * 7 & SLOTS - 1;
         }
+    }
 
-        private static final int SLOTS = 32;
+    @Override
+    public String toString() {
+        return getClass().getName() + "[" + kind + "]";
     }
 }

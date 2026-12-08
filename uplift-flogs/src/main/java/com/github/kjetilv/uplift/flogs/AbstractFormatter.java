@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.flogs;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
 
 abstract class AbstractFormatter<E> implements LogFormatter<E> {
 
@@ -49,9 +49,7 @@ abstract class AbstractFormatter<E> implements LogFormatter<E> {
     public String format(E entry) {
         var line = loggableLine(entry);
         var e = throwable(entry);
-        return e != null
-            ? withStacktrace(line, e)
-            : line;
+        return e != null ? withStacktrace(line, e) : line;
     }
 
     abstract String loggableLine(E entry);
@@ -115,10 +113,8 @@ abstract class AbstractFormatter<E> implements LogFormatter<E> {
     }
 
     private static String stackTrace(Throwable e) {
-        try (
-            var baos = new ByteArrayOutputStream(16384);
-            var printStream = new PrintStream(baos, false, UTF_8)
-        ) {
+        try (var baos = new ByteArrayOutputStream(16384);
+                var printStream = new PrintStream(baos, false, UTF_8)) {
             e.printStackTrace(printStream);
             printStream.flush();
             return baos.toString(UTF_8);

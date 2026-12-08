@@ -5,22 +5,12 @@ import module java.base;
 /// Some collection-related nitty-gritty bits.
 public final class Collectioons {
 
-    public static <T, L extends Collection<T>, R> List<R> transformList(
-        L list,
-        Function<T, R> transform
-    ) {
-        return list.stream()
-            .map(transform)
-            .toList();
+    public static <T, L extends Collection<T>, R> List<R> transformList(L list, Function<T, R> transform) {
+        return list.stream().map(transform).toList();
     }
 
-    public static <T, R> List<R> transformList(
-        Iterable<? extends T> list,
-        Function<T, R> transform
-    ) {
-        return stream(list)
-            .map(transform)
-            .toList();
+    public static <T, R> List<R> transformList(Iterable<? extends T> list, Function<T, R> transform) {
+        return stream(list).map(transform).toList();
     }
 
     public static boolean isEmptyArray(Object array) {
@@ -50,12 +40,11 @@ public final class Collectioons {
         };
     }
 
-    private Collectioons() {
-    }
+    private Collectioons() {}
 
     private static <T> Stream<T> stream(Iterable<T> iterable) {
         return iterable instanceof Collection<T> collection
-            ? collection.stream()
-            : StreamSupport.stream(iterable.spliterator(), false);
+                ? collection.stream()
+                : StreamSupport.stream(iterable.spliterator(), false);
     }
 }

@@ -1,5 +1,7 @@
 package com.github.kjetilv.uplift.synchttp.jmh;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -8,16 +10,11 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 /// Opens connections, sends one request on each, reads the response, and keeps the connections open.
 /// Prints `READY <count> <failures> <millis>`, then waits until killed.
 ///
 /// Usage: `IdleClient <port> <connections>`
 public final class IdleClient {
-
-    private static final byte[] REQUEST = "GET / HTTP/1.1\r\nHost: h\r\n\r\n".getBytes(UTF_8);
-
     static void main(String[] args) throws Exception {
         var port = Integer.parseInt(args[0]);
         var count = Integer.parseInt(args[1]);
@@ -44,6 +41,10 @@ public final class IdleClient {
         Thread.sleep(Long.MAX_VALUE);
     }
 
+    private IdleClient() {}
+
+    private static final byte[] REQUEST = "GET / HTTP/1.1\r\nHost: h\r\n\r\n".getBytes(UTF_8);
+
     private static void readResponse(InputStream in) throws IOException {
         var head = new StringBuilder();
         while (!head.toString().endsWith("\r\n\r\n")) {
@@ -53,14 +54,12 @@ public final class IdleClient {
             }
             head.append((char) b);
         }
-        var length = head.toString().lines()
-            .filter(line -> line.toLowerCase().startsWith("content-length:"))
-            .mapToInt(line -> Integer.parseInt(line.substring(15).strip()))
-            .findFirst()
-            .orElse(0);
+        var length = head.toString()
+                .lines()
+                .filter(line -> line.toLowerCase().startsWith("content-length:"))
+                .mapToInt(line -> Integer.parseInt(line.substring(15).strip()))
+                .findFirst()
+                .orElse(0);
         in.readNBytes(length);
-    }
-
-    private IdleClient() {
     }
 }

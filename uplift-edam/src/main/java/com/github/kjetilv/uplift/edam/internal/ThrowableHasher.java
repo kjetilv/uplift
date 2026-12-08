@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edam.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -58,14 +59,13 @@ public final class ThrowableHasher<H extends HashKind<H>> implements Hasher<Thro
 
     private static Stream<String> strings(StackTraceElement el) {
         return Stream.of(
-            el.getClassName(),
-            el.getMethodName(),
-            el.getFileName(),
-            el.getModuleName(),
-            el.getModuleVersion(),
-            el.getClassLoaderName(),
-            String.valueOf(el.getLineNumber())
-        );
+                el.getClassName(),
+                el.getMethodName(),
+                el.getFileName(),
+                el.getModuleName(),
+                el.getModuleVersion(),
+                el.getClassLoaderName(),
+                String.valueOf(el.getLineNumber()));
     }
 
     private static Bytes bytes(String string) {

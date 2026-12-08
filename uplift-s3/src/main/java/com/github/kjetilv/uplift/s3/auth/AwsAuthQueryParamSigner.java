@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.s3.auth;
 
-import module java.base;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import static com.github.kjetilv.uplift.s3.auth.AwsAuths.ALGORITHM;
 import static com.github.kjetilv.uplift.s3.auth.AwsAuths.SCHEME;
+
+import module java.base;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /// AWS4 signer for Amazon S3 requests authorized by query string parameters (presigned URLs).
 public final class AwsAuthQueryParamSigner extends AbstractSigner {
@@ -19,12 +20,7 @@ public final class AwsAuthQueryParamSigner extends AbstractSigner {
     /// @param serviceName The signing name of the service, e.g. 's3'.
     /// @param regionName  The system name of the AWS region associated with the
     ///                    endpoint, e.g. us-east-1.
-    public AwsAuthQueryParamSigner(
-        URI endpointUrl,
-        String httpMethod,
-        String serviceName,
-        String regionName
-    ) {
+    public AwsAuthQueryParamSigner(URI endpointUrl, String httpMethod, String serviceName, String regionName) {
         super(endpointUrl, httpMethod, serviceName, regionName);
     }
 
@@ -42,13 +38,12 @@ public final class AwsAuthQueryParamSigner extends AbstractSigner {
     /// @return The complete, encoded query string for the request, including all
     ///     query parameters and the signature.
     public String computeSignature(
-        Instant time,
-        Map<String, String> headers,
-        Map<String, String> queryParameters,
-        String bodyHash,
-        String awsAccessKey,
-        String awsSecretKey
-    ) {
+            Instant time,
+            Map<String, String> headers,
+            Map<String, String> queryParameters,
+            String bodyHash,
+            String awsAccessKey,
+            String awsSecretKey) {
         // first get the date and time for the subsequent request, and convert
         // to ISO 8601 format
         // for use in signature generation
@@ -56,8 +51,8 @@ public final class AwsAuthQueryParamSigner extends AbstractSigner {
 
         // make sure "Host" header is added
         var hostHeader = getEndpointUrl().getPort() > -1
-            ? "%s:%d".formatted(getEndpointUrl().getHost(), getEndpointUrl().getPort())
-            : getEndpointUrl().getHost();
+                ? "%s:%d".formatted(getEndpointUrl().getHost(), getEndpointUrl().getPort())
+                : getEndpointUrl().getHost();
         headers.put("Host", hostHeader);
 
         // canonicalized headers need to be expressed in the query
@@ -86,13 +81,12 @@ public final class AwsAuthQueryParamSigner extends AbstractSigner {
         var endpoint = getEndpointUrl();
         var httpMethod = getHttpMethod();
         var canonicalRequest = AwsAuths.getCanonicalRequest(
-            endpoint,
-            httpMethod,
-            canonicalizedQueryParameters,
-            canonicalizedHeaderNames,
-            canonicalizedHeaders,
-            bodyHash
-        );
+                endpoint,
+                httpMethod,
+                canonicalizedQueryParameters,
+                canonicalizedHeaderNames,
+                canonicalizedHeaders,
+                bodyHash);
         log.trace("--------- Canonical request --------");
         log.trace(canonicalRequest);
         log.trace("------------------------------------");

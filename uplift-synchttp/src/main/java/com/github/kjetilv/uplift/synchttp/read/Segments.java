@@ -21,21 +21,17 @@ public final class Segments {
         if (this.basePoolSize % this.baseSize != 0) {
             throw new IllegalArgumentException("Base pool size must be multiple of base size");
         }
-        var memorySegment = Objects.requireNonNull(arena, "arena")
-            .allocate(this.basePoolSize);
+        var memorySegment = Objects.requireNonNull(arena, "arena").allocate(this.basePoolSize);
         this.free = IntStream.range(0, Math.toIntExact(this.basePoolSize / this.baseSize))
-            .mapToObj(i ->
-                new Pooled(memorySegment.asSlice(i * this.baseSize, this.baseSize), this.baseSize, i))
-            .collect(Collectors.toCollection(ConcurrentLinkedDeque::new));
+                .mapToObj(i -> new Pooled(memorySegment.asSlice(i * this.baseSize, this.baseSize), this.baseSize, i))
+                .collect(Collectors.toCollection(ConcurrentLinkedDeque::new));
     }
 
     /// @return A segment from the pool. If the pool is empty, a new segment, which is freed by the
     ///     garbage collector after it is released.
     public Pooled acquire() {
         var pooled = free.pollFirst();
-        return pooled == null
-            ? new Pooled(Arena.ofAuto().allocate(baseSize), baseSize, UNPOOLED)
-            : pooled;
+        return pooled == null ? new Pooled(Arena.ofAuto().allocate(baseSize), baseSize, UNPOOLED) : pooled;
     }
 
     public void release(Pooled pooled) {
@@ -52,8 +48,7 @@ public final class Segments {
     /// 16MiB
     private static final int DEFAULT_BASE_POOL_SIZE = 1 << 24;
 
-    public record Pooled(MemorySegment segment, long size, int index) {
-    }
+    public record Pooled(MemorySegment segment, long size, int index) {}
 
     @Override
     public String toString() {

@@ -1,12 +1,11 @@
 package com.github.kjetilv.uplift.json.io;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-abstract sealed class AbstractBufferedSink
-    implements Sink
-    permits BufferedByteChannelSink, ChunkedTransferByteChannelSink {
+import module java.base;
+
+abstract sealed class AbstractBufferedSink implements Sink
+        permits BufferedByteChannelSink, ChunkedTransferByteChannelSink {
 
     public static final int DEFAULT_BUFFER_SIZE = 8192;
 
@@ -37,16 +36,12 @@ abstract sealed class AbstractBufferedSink
         write(string.getBytes(charset));
     }
 
+    int bufferSize() {
+        return bufferSize;
+    }
+
     /// Writes encoded bytes. The bytes may be shared, and must not be changed.
     ///
     /// @param bytes Bytes
     abstract void write(byte[] bytes);
-
-    Charset charset() {
-        return charset;
-    }
-
-    int bufferSize() {
-        return bufferSize;
-    }
 }

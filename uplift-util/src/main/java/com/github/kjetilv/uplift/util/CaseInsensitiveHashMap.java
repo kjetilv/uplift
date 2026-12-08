@@ -1,35 +1,31 @@
 package com.github.kjetilv.uplift.util;
 
-import module java.base;
-
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
 
 public final class CaseInsensitiveHashMap<V> implements Map<String, V> {
 
     public static <T, V> Collector<T, ?, Map<String, List<V>>> caseInsensitive(
-        Function<? super T, String> key, Function<? super T, ? extends List<V>> values
-    ) {
+            Function<? super T, String> key, Function<? super T, ? extends List<V>> values) {
         return caseInsensitive(
-            key,
-            values,
-            (vs1, vs2) -> Stream.concat(vs1.stream(), vs2.stream())
-                .toList()
-        );
+                key,
+                values,
+                (vs1, vs2) -> Stream.concat(vs1.stream(), vs2.stream()).toList());
     }
 
     public static <T, V> Collector<T, ?, Map<String, V>> caseInsensitive(
-        Function<? super T, String> key,
-        Function<? super T, ? extends V> values,
-        BiFunction<? super V, ? super V, ? extends V> merge
-    ) {
+            Function<? super T, String> key,
+            Function<? super T, ? extends V> values,
+            BiFunction<? super V, ? super V, ? extends V> merge) {
         return Collectors.toMap(key, values, merge::apply, CaseInsensitiveHashMap::new);
     }
 
     @SuppressWarnings("unchecked")
     public static <T> Map<String, T> wrap(Map<?, T> map) {
-        return map == null || map.isEmpty() ? Collections.emptyMap()
-            : map instanceof CaseInsensitiveHashMap<?> ? (Map<String, T>) map
-                : lc(map);
+        return map == null || map.isEmpty()
+                ? Collections.emptyMap()
+                : map instanceof CaseInsensitiveHashMap<?> ? (Map<String, T>) map : lc(map);
     }
 
     private final Map<String, V> map;
@@ -40,9 +36,8 @@ public final class CaseInsensitiveHashMap<V> implements Map<String, V> {
 
     @SuppressWarnings({"WeakerAccess", "unchecked"})
     public CaseInsensitiveHashMap(Map<?, V> map) {
-        this.map = map == null
-            ? new LinkedHashMap<>()
-            : (Map<String, V>) new LinkedHashMap<>(requireNonNull(map, "map"));
+        this.map =
+                map == null ? new LinkedHashMap<>() : (Map<String, V>) new LinkedHashMap<>(requireNonNull(map, "map"));
     }
 
     @Override
@@ -110,16 +105,10 @@ public final class CaseInsensitiveHashMap<V> implements Map<String, V> {
     }
 
     private static <T> Map<String, T> lc(Map<?, T> map) {
-        return map.entrySet()
-            .stream()
-            .collect(
-                caseInsensitive(
-                    entry -> lc(entry.getKey()),
-                    Entry::getValue,
-                    (o1, o2) -> {
-                        throw new IllegalStateException(o1 + " / " + o2);
-                    }
-                ));
+        return map.entrySet().stream()
+                .collect(caseInsensitive(entry -> lc(entry.getKey()), Entry::getValue, (o1, o2) -> {
+                    throw new IllegalStateException(o1 + " / " + o2);
+                }));
     }
 
     @Override

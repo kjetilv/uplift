@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.s3.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.s3.auth.AwsAuthHeaderSigner;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthQueryParamSigner;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /// Example requests and signatures from the Amazon S3 API reference,
 /// "Signature Calculations for the Authorization Header" and "Authenticating Requests: Using Query Parameters".
@@ -19,13 +20,12 @@ class SigV4Test {
         headers.put("x-amz-content-sha256", EMPTY_SHA256);
 
         var authorization = headerSigner("GET", "https://examplebucket.s3.amazonaws.com/test.txt")
-            .computeSignature(TIME, headers, null, EMPTY_SHA256, ACCESS_KEY, SECRET_KEY);
+                .computeSignature(TIME, headers, null, EMPTY_SHA256, ACCESS_KEY, SECRET_KEY);
 
-        assertThat(authorization).isEqualTo(
-            "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, " +
-            "SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, " +
-            "Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41"
-        );
+        assertThat(authorization)
+                .isEqualTo("AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, "
+                        + "SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, "
+                        + "Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41");
     }
 
     /// The expected signature was computed with an independent implementation (Python hmac/hashlib) of the
@@ -39,12 +39,11 @@ class SigV4Test {
         headers.put("x-amz-content-sha256", bodyHash);
 
         var authorization = headerSigner("PUT", "https://examplebucket.s3.amazonaws.com/test$file.text")
-            .computeSignature(TIME, headers, null, bodyHash, ACCESS_KEY, SECRET_KEY);
+                .computeSignature(TIME, headers, null, bodyHash, ACCESS_KEY, SECRET_KEY);
 
-        assertThat(authorization).endsWith(
-            "SignedHeaders=date;host;x-amz-content-sha256;x-amz-date;x-amz-storage-class, " +
-            "Signature=52dde053f47f138d617d28ebd1c101b790d29e078bfb42b50627ebe50c5aed7f"
-        );
+        assertThat(authorization)
+                .endsWith("SignedHeaders=date;host;x-amz-content-sha256;x-amz-date;x-amz-storage-class, "
+                        + "Signature=52dde053f47f138d617d28ebd1c101b790d29e078bfb42b50627ebe50c5aed7f");
     }
 
     @Test
@@ -53,18 +52,11 @@ class SigV4Test {
         headers.put("x-amz-content-sha256", EMPTY_SHA256);
 
         var authorization = headerSigner("GET", "https://examplebucket.s3.amazonaws.com/?max-keys=2&prefix=J")
-            .computeSignature(
-                TIME,
-                headers,
-                Map.of("max-keys", "2", "prefix", "J"),
-                EMPTY_SHA256,
-                ACCESS_KEY,
-                SECRET_KEY
-            );
+                .computeSignature(
+                        TIME, headers, Map.of("max-keys", "2", "prefix", "J"), EMPTY_SHA256, ACCESS_KEY, SECRET_KEY);
 
-        assertThat(authorization).endsWith(
-            "Signature=34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7"
-        );
+        assertThat(authorization)
+                .endsWith("Signature=34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7");
     }
 
     @Test
@@ -73,17 +65,16 @@ class SigV4Test {
         queryParameters.put("X-Amz-Expires", "86400");
 
         var query = new AwsAuthQueryParamSigner(
-            URI.create("https://examplebucket.s3.amazonaws.com/test.txt"), "GET", "s3", "us-east-1"
-        ).computeSignature(TIME, new HashMap<>(), queryParameters, "UNSIGNED-PAYLOAD", ACCESS_KEY, SECRET_KEY);
+                        URI.create("https://examplebucket.s3.amazonaws.com/test.txt"), "GET", "s3", "us-east-1")
+                .computeSignature(TIME, new HashMap<>(), queryParameters, "UNSIGNED-PAYLOAD", ACCESS_KEY, SECRET_KEY);
 
-        assertThat(query).isEqualTo(
-            "X-Amz-Algorithm=AWS4-HMAC-SHA256" +
-            "&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request" +
-            "&X-Amz-Date=20130524T000000Z" +
-            "&X-Amz-Expires=86400" +
-            "&X-Amz-SignedHeaders=host" +
-            "&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404"
-        );
+        assertThat(query)
+                .isEqualTo("X-Amz-Algorithm=AWS4-HMAC-SHA256"
+                        + "&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request"
+                        + "&X-Amz-Date=20130524T000000Z"
+                        + "&X-Amz-Expires=86400"
+                        + "&X-Amz-SignedHeaders=host"
+                        + "&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404");
     }
 
     private static final Instant TIME = Instant.parse("2013-05-24T00:00:00Z");

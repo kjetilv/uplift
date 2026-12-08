@@ -1,47 +1,31 @@
 package com.github.kjetilv.uplift.kernel.aws;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Maps;
 
 final class AwsLookup {
 
     static Optional<AwsAuth> get(String profile) {
-        var credentials = Path.of(System.getProperty("user.home"))
-            .resolve(".aws")
-            .resolve("credentials");
-        try (
-            var lines = Files.lines(credentials)
+        var credentials =
+                Path.of(System.getProperty("user.home")).resolve(".aws").resolve("credentials");
+        try (var lines = Files.lines(credentials)
                 .map(String::trim)
                 .dropWhile(notStartOf(profile))
                 .skip(1)
-                .takeWhile(AwsLookup::isProfile)
-        ) {
-            var auths = Maps.indexBy(
-                lines.toList(),
-                line ->
-                    line.substring(0, line.lastIndexOf(' '))
-            );
-            return Maps.get(
-                    auths,
-                    key ->
-                        key.startsWith("aws_access_key_id")
-                )
-                .findFirst().flatMap(key ->
-                    Maps.get(
-                            auths,
-                            accessKey ->
-                                accessKey.startsWith("aws_secret_access_key")
-                        )
-                        .findFirst()
-                        .map(value ->
-                            new AwsAuth(valueOf(key), valueOf(value))));
+                .takeWhile(AwsLookup::isProfile)) {
+            var auths = Maps.indexBy(lines.toList(), line -> line.substring(0, line.lastIndexOf(' ')));
+            return Maps.get(auths, key -> key.startsWith("aws_access_key_id"))
+                    .findFirst()
+                    .flatMap(key -> Maps.get(auths, accessKey -> accessKey.startsWith("aws_secret_access_key"))
+                            .findFirst()
+                            .map(value -> new AwsAuth(valueOf(key), valueOf(value))));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    private AwsLookup() {
-    }
+    private AwsLookup() {}
 
     private static final Pattern SPLIT = Pattern.compile("\\s*=\\s*");
 

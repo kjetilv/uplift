@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.fq.paths;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqReader;
-
-import static java.util.Objects.requireNonNull;
 
 final class FileFqReader<I, O> implements FqReader<O> {
 

@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.MemoizedMaps;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-
-import static java.util.Objects.requireNonNull;
 
 final class MemoizedMapsImpl<I, K, H extends HashKind<H>> implements MemoizedMaps<I, K> {
 
@@ -15,11 +16,7 @@ final class MemoizedMapsImpl<I, K, H extends HashKind<H>> implements MemoizedMap
 
     private final Map<I, Map<K, Object>> overflow;
 
-    MemoizedMapsImpl(
-        Map<I, Hash<H>> hashes,
-        Map<Hash<H>, Map<K, Object>> objects,
-        Map<I, Map<K, Object>> overflow
-    ) {
+    MemoizedMapsImpl(Map<I, Hash<H>> hashes, Map<Hash<H>, Map<K, Object>> objects, Map<I, Map<K, Object>> overflow) {
         this.hashes = requireNonNull(hashes, "hashes");
         this.objects = requireNonNull(objects, "objects");
         this.overflow = requireNonNull(overflow, "overflow");
@@ -34,7 +31,6 @@ final class MemoizedMapsImpl<I, K, H extends HashKind<H>> implements MemoizedMap
     @Override
     public Map<K, ?> get(I id) {
         var hash = hashes.get(id);
-        return hash != null ? objects.get(hash)
-            : overflow.get(id);
+        return hash != null ? objects.get(hash) : overflow.get(id);
     }
 }

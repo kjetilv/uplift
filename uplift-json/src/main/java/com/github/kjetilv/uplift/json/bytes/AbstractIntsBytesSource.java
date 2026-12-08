@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 import com.github.kjetilv.uplift.util.Bytes;
 
 /// Lexer over a window of bytes.
@@ -66,6 +67,30 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
         skipByteOrderMark();
     }
 
+    /// @return Approximate byte offset of the next unread byte
+    @Override
+    public long position() {
+        return base + pos;
+    }
+
+    @Override
+    public Token.Field spoolField(TokenResolver resolver) {
+        spoolQuoted();
+        return resolver.get(lexemeBytes, lexemeOffset, lexemeLength);
+    }
+
+    @Override
+    public <T> T spoolNumber(LexemeParser<T> parser) {
+        scanNumber();
+        return parser.parse(lexemeBytes, lexemeOffset, lexemeLength);
+    }
+
+    @Override
+    public String spoolStringValue() {
+        spoolQuoted();
+        return new String(lexemeBytes, lexemeOffset, lexemeLength, StandardCharsets.UTF_8);
+    }
+
     @Override
     public int chomp() {
         lexemeLength = 0;
@@ -100,33 +125,24 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     }
 
     @Override
+    public Bytes lexeme() {
+        return lexemeLength == 0 ? EMPTY : new Bytes(lexemeBytes, lexemeOffset, lexemeLength);
+    }
+
+    @Override
+    public void skip(char c1, char c2, char c3) {
+        expect(c1, c2, c3);
+    }
+
+    @Override
+    public void skip(char c1, char c2, char c3, char c4) {
+        expect(c1, c2, c3, c4);
+    }
+
+    @Override
     public Bytes spoolField() {
         spoolQuoted();
         return lexeme();
-    }
-
-    @Override
-    public Bytes spoolString() {
-        spoolQuoted();
-        return lexeme();
-    }
-
-    @Override
-    public String spoolStringValue() {
-        spoolQuoted();
-        return new String(lexemeBytes, lexemeOffset, lexemeLength, StandardCharsets.UTF_8);
-    }
-
-    @Override
-    public Token.Field spoolField(TokenResolver resolver) {
-        spoolQuoted();
-        return resolver.get(lexemeBytes, lexemeOffset, lexemeLength);
-    }
-
-    @Override
-    public <T> T spoolNumber(LexemeParser<T> parser) {
-        scanNumber();
-        return parser.parse(lexemeBytes, lexemeOffset, lexemeLength);
     }
 
     /// Collects the characters of a number, starting with the character returned by the last [#chomp()].
@@ -138,24 +154,9 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     }
 
     @Override
-    public void skip(char c1, char c2, char c3, char c4) {
-        expect(c1, c2, c3, c4);
-    }
-
-    @Override
-    public void skip(char c1, char c2, char c3) {
-        expect(c1, c2, c3);
-    }
-
-    @Override
-    public Bytes lexeme() {
-        return lexemeLength == 0 ? EMPTY : new Bytes(lexemeBytes, lexemeOffset, lexemeLength);
-    }
-
-    /// @return Approximate byte offset of the next unread byte
-    @Override
-    public long position() {
-        return base + pos;
+    public Bytes spoolString() {
+        spoolQuoted();
+        return lexeme();
     }
 
     /// Reads more input. Called by streaming sources only, when the window is consumed.
@@ -320,11 +321,7 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
         for (var c : chars) {
             var b = next();
             if (b != c) {
-                throw new ReadException(
-                    "Expected `" + new String(chars) + "`",
-                    "<" + (char) b + ">",
-                    position()
-                );
+                throw new ReadException("Expected `" + new String(chars) + "`", "<" + (char) b + ">", position());
             }
         }
     }
@@ -470,9 +467,7 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     private static long special(long word) {
         var quotes = word ^ QUOTES;
         var backslashes = word ^ BACKSLASHES;
-        return (quotes - ONES & ~quotes |
-                backslashes - ONES & ~backslashes |
-                word - SPACES & ~word) & HIGH_BITS;
+        return (quotes - ONES & ~quotes | backslashes - ONES & ~backslashes | word - SPACES & ~word) & HIGH_BITS;
     }
 
     private static boolean special(byte b) {
@@ -482,20 +477,19 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     /// Number characters: digits, `.`, `e`, `E`, and `+` or `-` right after `e` or `E`. A `-` elsewhere ends the
     /// number, so that `5-5` is read as two numbers.
     private static boolean isNumberPart(byte b, byte prev) {
-        return b >= '0' && b <= '9' ||
-               b == '.' ||
-               b == 'e' ||
-               b == 'E' ||
-               (b == '-' || b == '+') && (prev == 'e' || prev == 'E');
+        return b >= '0' && b <= '9'
+                || b == '.'
+                || b == 'e'
+                || b == 'E'
+                || (b == '-' || b == '+') && (prev == 'e' || prev == 'E');
     }
 
     @Override
     public String toString() {
         var from = Math.max(0, pos - 10);
         var to = Math.min(limit, pos + 2);
-        return getClass().getSimpleName() + "[" +
-               "<" + new String(buf, from, Math.max(0, pos - from), StandardCharsets.ISO_8859_1) + ">" +
-               "<" + new String(buf, pos, Math.max(0, to - pos), StandardCharsets.ISO_8859_1) + ">" +
-               "]";
+        return getClass().getSimpleName() + "[<"
+                + new String(buf, from, Math.max(0, pos - from), StandardCharsets.ISO_8859_1) + "><"
+                + new String(buf, pos, Math.max(0, to - pos), StandardCharsets.ISO_8859_1) + ">]";
     }
 }

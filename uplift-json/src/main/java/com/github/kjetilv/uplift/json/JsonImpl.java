@@ -1,13 +1,15 @@
 package com.github.kjetilv.uplift.json;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.bytes.*;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import com.github.kjetilv.uplift.json.io.Sink;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 record JsonImpl(JsonSession jsonSession) implements Json {
 
@@ -20,13 +22,37 @@ record JsonImpl(JsonSession jsonSession) implements Json {
     }
 
     @Override
-    public Object read(MemorySegment memorySegment) {
-        return process(MemorySegmentIntsBytesSource.of(memorySegment));
+    public Object read(char[] chars) {
+        return process(ByteBufferIntsBytesSource.of(UTF_8.encode(CharBuffer.wrap(chars))));
     }
 
     @Override
-    public Object read(ByteBuffer inputStream) {
-        return process(ByteBufferIntsBytesSource.of(inputStream));
+    public Object read(byte[] bytes) {
+        return process(new ByteArrayIntsBytesSource(bytes));
+    }
+
+    @Override
+    public Object read(String string) {
+        return process(new ByteArrayIntsBytesSource(string.getBytes(UTF_8)));
+    }
+
+    @Override
+    public byte[] writeBytes(Object object) {
+        try (var outputStream = new ByteArrayOutputStream()) {
+            write(object, outputStream);
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to close", e);
+        }
+    }
+
+    @Override
+    public String write(Object object) {
+        var sb = new StringBuilder();
+        try (var string = Sink.string(sb)) {
+            JsonWrites.write(string, object);
+        }
+        return sb.toString();
     }
 
     @Override
@@ -35,8 +61,32 @@ record JsonImpl(JsonSession jsonSession) implements Json {
     }
 
     @Override
+    public Object read(ByteBuffer inputStream) {
+        return process(ByteBufferIntsBytesSource.of(inputStream));
+    }
+
+    @Override
+    public Object read(MemorySegment memorySegment) {
+        return process(MemorySegmentIntsBytesSource.of(memorySegment));
+    }
+
+    @Override
     public Object read(BytesSource bytesSource) {
         return process(bytesSource);
+    }
+
+    @Override
+    public void write(Object object, OutputStream outputStream) {
+        try (var stream = Sink.stream(outputStream)) {
+            JsonWrites.write(stream, object);
+        }
+    }
+
+    @Override
+    public void write(Object object, WritableByteChannel byteChannel) {
+        try (var channel = Sink.channel(byteChannel)) {
+            JsonWrites.write(channel, object);
+        }
     }
 
     @Override
@@ -92,54 +142,6 @@ record JsonImpl(JsonSession jsonSession) implements Json {
                 return walker;
             }
             walker = walker.line();
-        }
-    }
-
-    @Override
-    public Object read(byte[] bytes) {
-        return process(new ByteArrayIntsBytesSource(bytes));
-    }
-
-    @Override
-    public Object read(char[] chars) {
-        return process(ByteBufferIntsBytesSource.of(UTF_8.encode(CharBuffer.wrap(chars))));
-    }
-
-    @Override
-    public Object read(String string) {
-        return process(new ByteArrayIntsBytesSource(string.getBytes(UTF_8)));
-    }
-
-    @Override
-    public String write(Object object) {
-        var sb = new StringBuilder();
-        try (var string = Sink.string(sb)) {
-            JsonWrites.write(string, object);
-        }
-        return sb.toString();
-    }
-
-    @Override
-    public byte[] writeBytes(Object object) {
-        try (var outputStream = new ByteArrayOutputStream()) {
-            write(object, outputStream);
-            return outputStream.toByteArray();
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to close", e);
-        }
-    }
-
-    @Override
-    public void write(Object object, OutputStream outputStream) {
-        try (var stream = Sink.stream(outputStream)) {
-            JsonWrites.write(stream, object);
-        }
-    }
-
-    @Override
-    public void write(Object object, WritableByteChannel byteChannel) {
-        try (var channel = Sink.channel(byteChannel)) {
-            JsonWrites.write(channel, object);
         }
     }
 

@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.flambda;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.json.Json;
@@ -13,22 +16,17 @@ import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 /// The Lambda Runtime API: `/{version}/runtime/invocation/next`, `.../invocation/{id}/response`,
 /// `.../invocation/{id}/error` and `.../init/error`. Other paths give 404.
-record FlambdaHandler(
-    FlambdaSettings settings,
-    FlambdaState flambdaState
-) implements HttpHandler {
+record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) implements HttpHandler {
 
     private static final Logger log = LoggerFactory.getLogger(FlambdaHandler.class);
 
     @Override
     public void handle(HttpReq httpReq, HttpResponseCallback callback) {
         var segments = Arrays.stream(httpReq.withQueryParameters().path().split("/"))
-            .filter(segment -> !segment.isEmpty())
-            .toList();
+                .filter(segment -> !segment.isEmpty())
+                .toList();
         if (segments.size() < 3 || !segments.get(1).equals("runtime")) {
             error(callback, 404, "NotFound", "Not found: " + httpReq.path());
             return;
@@ -51,9 +49,7 @@ record FlambdaHandler(
         } else if (isInvocation(route, "error")) {
             if (requireMethod(method, HttpMethod.POST, callback)) {
                 var outcome = LambdaResponses.error(
-                    body(httpReq),
-                    httpReq.headers().header("lambda-runtime-function-error-type")
-                );
+                        body(httpReq), httpReq.headers().header("lambda-runtime-function-error-type"));
                 complete(httpReq, route.get(1), outcome, callback);
             }
         } else {
@@ -61,41 +57,38 @@ record FlambdaHandler(
         }
     }
 
-    /// @return True for `invocation/{id}/{action}`
-    private static boolean isInvocation(List<String> route, String action) {
-        return route.size() == 3 && route.getFirst().equals("invocation") && route.getLast().equals(action);
-    }
-
     private void next(HttpResponseCallback callback) {
-        flambdaState.next().ifPresentOrElse(
-            delivery -> {
-                var request = delivery.request();
-                var body = toJson(request.out()).getBytes(UTF_8);
-                var deadline = settings.time().instant().plus(settings.timeout()).toEpochMilli();
-                callback.status(200)
-                    .header("Lambda-Runtime-Aws-Request-Id", request.id().digest())
-                    .header("Lambda-Runtime-Deadline-Ms", deadline)
-                    .header("Lambda-Runtime-Invoked-Function-Arn", functionArn())
-                    .header("Lambda-Runtime-Trace-Id", traceId())
-                    .header("Lambda-Runtime-Invocation-Id", delivery.invocationId())
-                    .contentType("application/json")
-                    .contentLength(body.length)
-                    .body(body);
-            },
-            () -> error(callback, 503, "Runtime.Closed", "Flambda is closed")
-        );
+        flambdaState
+                .next()
+                .ifPresentOrElse(
+                        delivery -> {
+                            var request = delivery.request();
+                            var body = toJson(request.out()).getBytes(UTF_8);
+                            var deadline = settings.time()
+                                    .instant()
+                                    .plus(settings.timeout())
+                                    .toEpochMilli();
+                            callback.status(200)
+                                    .header(
+                                            "Lambda-Runtime-Aws-Request-Id",
+                                            request.id().digest())
+                                    .header("Lambda-Runtime-Deadline-Ms", deadline)
+                                    .header("Lambda-Runtime-Invoked-Function-Arn", functionArn())
+                                    .header("Lambda-Runtime-Trace-Id", traceId())
+                                    .header("Lambda-Runtime-Invocation-Id", delivery.invocationId())
+                                    .contentType("application/json")
+                                    .contentLength(body.length)
+                                    .body(body);
+                        },
+                        () -> error(callback, 503, "Runtime.Closed", "Flambda is closed"));
     }
 
     private void respond(HttpReq httpReq, String id, HttpResponseCallback callback) {
         var length = contentLength(httpReq);
         if (length > MAX_RESPONSE_SIZE) {
             var message = "Response exceeds " + MAX_RESPONSE_SIZE + " bytes";
-            hash(id).ifPresent(hash ->
-                flambdaState.complete(
-                    hash,
-                    httpReq.headers().header("lambda-runtime-invocation-id"),
-                    new Outcome.Malformed(message)
-                ));
+            hash(id).ifPresent(hash -> flambdaState.complete(
+                    hash, httpReq.headers().header("lambda-runtime-invocation-id"), new Outcome.Malformed(message)));
             error(callback, 413, "RequestEntityTooLarge", message);
             return;
         }
@@ -120,6 +113,20 @@ record FlambdaHandler(
         return "arn:aws:lambda:local:000000000000:function:" + settings.name();
     }
 
+    /// Lambda's limit for synchronous invocation responses
+    private static final long MAX_RESPONSE_SIZE = 6L * 1024 * 1024;
+
+    private static final List<String> NEXT = List.of("invocation", "next");
+
+    private static final List<String> INIT_ERROR = List.of("init", "error");
+
+    /// @return True for `invocation/{id}/{action}`
+    private static boolean isInvocation(List<String> route, String action) {
+        return route.size() == 3
+                && route.getFirst().equals("invocation")
+                && route.getLast().equals(action);
+    }
+
     private static boolean requireMethod(HttpMethod method, HttpMethod required, HttpResponseCallback callback) {
         if (method == required) {
             return true;
@@ -139,9 +146,9 @@ record FlambdaHandler(
     private static void json(HttpResponseCallback callback, int status, Map<String, Object> map) {
         var bytes = Json.instance().write(map).getBytes(UTF_8);
         callback.status(status)
-            .contentType("application/json")
-            .contentLength(bytes.length)
-            .body(bytes);
+                .contentType("application/json")
+                .contentLength(bytes.length)
+                .body(bytes);
     }
 
     private static Optional<Hash<K128>> hash(String id) {
@@ -168,19 +175,9 @@ record FlambdaHandler(
     /// An X-Ray trace header with a new root id, not sampled
     private static String traceId() {
         var random = ThreadLocalRandom.current();
-        return "Root=1-%08x-%024x;Parent=%016x;Sampled=0".formatted(
-            Instant.now().getEpochSecond(),
-            new BigInteger(96, random),
-            random.nextLong()
-        );
+        return "Root=1-%08x-%024x;Parent=%016x;Sampled=0"
+                .formatted(Instant.now().getEpochSecond(), new BigInteger(96, random), random.nextLong());
     }
-
-    /// Lambda's limit for synchronous invocation responses
-    private static final long MAX_RESPONSE_SIZE = 6L * 1024 * 1024;
-
-    private static final List<String> NEXT = List.of("invocation", "next");
-
-    private static final List<String> INIT_ERROR = List.of("init", "error");
 
     @Override
     public String toString() {

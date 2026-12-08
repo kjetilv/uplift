@@ -1,22 +1,21 @@
 package com.github.kjetilv.uplift.json.test.events;
 
-import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Json;
-import org.junit.jupiter.api.Test;
-
-import java.util.Arrays;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.Json;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 public class JsonEventCallbacksTest {
 
     @Test
     void arr() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "els": [1, 2, "a", "b"],
                   "foo": ["tip", true, [ 3, 4 ], []],
@@ -49,15 +48,59 @@ public class JsonEventCallbacksTest {
               number:4
               arrayEnded
             objectEnded
-            """)
-        );
+            """));
+    }
+
+    @Test
+    void arrCommaFail() {
+        failOn("""
+            [ 2, ]
+            """);
+    }
+
+    @Test
+    void arrCommaFail2() {
+        failOn("""
+            [ , 2 ]
+            """);
+    }
+
+    @Test
+    void arrCommaFail3() {
+        failOn("""
+            [ , ]
+            """);
+    }
+
+    @Test
+    void arrObj() {
+        var myCallbacks = parse(
+                // language=json
+                """
+                [1, {}]
+                """);
+        assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
+            arrayStarted
+              number:1
+              objectStarted
+              objectEnded
+            arrayEnded
+            """));
+    }
+
+    @Test
+    void arrObjFail() {
+        failOn("[1, {,}]");
+        failOn("[1, ,{}]");
+        failOn("[,1, 1]");
+        failOn("[1, ,{}],");
     }
 
     @Test
     void arrSimple() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 [1, 2, "a"]
                 """);
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
@@ -66,15 +109,14 @@ public class JsonEventCallbacksTest {
               number:2
               str:a
             arrayEnded
-            """)
-        );
+            """));
     }
 
     @Test
     void arrSimpleLong() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 [1, 2, 3, 4, 5, 6, 7, 8]
                 """);
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
@@ -88,15 +130,14 @@ public class JsonEventCallbacksTest {
               number:7
               number:8
             arrayEnded
-            """)
-        );
+            """));
     }
 
     @Test
     void arrSimpleNest() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 [1, 2, []]
                 """);
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
@@ -106,15 +147,14 @@ public class JsonEventCallbacksTest {
               arrayStarted
               arrayEnded
             arrayEnded
-            """)
-        );
+            """));
     }
 
     @Test
     void arrSimpleNest2() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 [1, 2, [3]]
                 """);
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
@@ -125,42 +165,38 @@ public class JsonEventCallbacksTest {
                 number:3
               arrayEnded
             arrayEnded
-            """)
-        );
+            """));
     }
 
     @Test
-    void arrObj() {
+    void obj() {
         var myCallbacks = parse(
-            //language=json
-            """
-                [1, {}]
+                // language=json
+                """
+                {
+                  "foo": "bar",
+                  "zot": 5,
+                  "obj2": {
+                    "oops": true
+                  }
+                }
                 """);
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
-            arrayStarted
-              number:1
-              objectStarted
+            objectStarted
+              field:foo str:bar
+              field:zot number:5
+              field:obj2 objectStarted
+                field:oops truth:true
               objectEnded
-            arrayEnded
-            """)
-        );
-    }
-
-    @Test
-    void arrObjFail() {
-        failOn("[1, {,}]");
-        failOn("[1, ,{}]");
-        failOn("[,1, 1]");
-        failOn("[1, ,{}],");
+            objectEnded
+            """));
     }
 
     @Test
     void objCommaFail() {
-        failSetOn(
-            """
-                { "foo": "bar", }
-                """, "Invalid token `}`"
-        );
+        failSetOn("""
+            { "foo": "bar", }
+            """, "Invalid token `}`");
     }
 
     @Test
@@ -174,27 +210,6 @@ public class JsonEventCallbacksTest {
     void objCommaFail3() {
         failOn("""
             { , }
-            """);
-    }
-
-    @Test
-    void arrCommaFail() {
-        failOn("""
-            [ 2, ]
-            """);
-    }
-
-    @Test
-    void arrCommaFail3() {
-        failOn("""
-            [ , ]
-            """);
-    }
-
-    @Test
-    void arrCommaFail2() {
-        failOn("""
-            [ , 2 ]
             """);
     }
 
@@ -218,45 +233,37 @@ public class JsonEventCallbacksTest {
 
     @Test
     void objFail3() {
-        assertThatThrownBy(() ->
-            assertThat(parse("""
-                {
-                "foo": "bar", "zot"
-                }
-                """)).isNull()
-        ).satisfies(e ->
-            assertThat(e.toString()).contains("Failed to set `zot`"));
+        assertThatThrownBy(() -> assertThat(parse("""
+            {
+            "foo": "bar", "zot"
+            }
+            """)).isNull())
+                .satisfies(e -> assertThat(e.toString()).contains("Failed to set `zot`"));
     }
 
     @Test
     void objFail4() {
-        failSetOn(
-            """
-                {
-                "foo": "bar", "zot":
-                }
-                """,
-            "Failed to set `zot`"
-        );
+        failSetOn("""
+            {
+            "foo": "bar", "zot":
+            }
+            """, "Failed to set `zot`");
     }
 
     @Test
     void objFail5() {
-        failSetOn(
-            """
-                {
-                "foo": "bar", "zot": ,
-                }
-                """,
-            "Failed to set `zot`"
-        );
+        failSetOn("""
+            {
+            "foo": "bar", "zot": ,
+            }
+            """, "Failed to set `zot`");
     }
 
     @Test
-    void obj() {
+    void parse() {
         var myCallbacks = parse(
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "foo": "bar",
                   "zot": 5,
@@ -273,79 +280,47 @@ public class JsonEventCallbacksTest {
                 field:oops truth:true
               objectEnded
             objectEnded
-            """)
-        );
-    }
-
-    @Test
-    void parse() {
-        var myCallbacks = parse(
-            //language=json
-            """
-                {
-                  "foo": "bar",
-                  "zot": 5,
-                  "obj2": {
-                    "oops": true
-                  }
-                }
-                """);
-        assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines(
-            """
-                objectStarted
-                  field:foo str:bar
-                  field:zot number:5
-                  field:obj2 objectStarted
-                    field:oops truth:true
-                  objectEnded
-                objectEnded
-                """)
-        );
+            """));
     }
 
     @Test
     void parseMap() {
         var callbacks = (MyCallbacks) callbacks();
-        Json.instance().parse(
-            //language=json
-            """
-                {
-                  "foo": "bar",
-                  "zot": 5,
-                  "obj2": {
-                    "oops": true
-                  }
-                }
-                """, callbacks
-        );
-    }
-
-    private static void failOn(String source) {
-        assertThatThrownBy(() ->
-            assertThat(parse(source)).isNull()
-        ).describedAs("Should not parse %s", source)
-            .satisfies(e ->
-                assertThat(e.toString()).contains("ParseException"));
-    }
-
-    private static void failSetOn(String source, String msg) {
-        assertThatThrownBy(() ->
-            assertThat(parse(source)).isNull()
-        ).describedAs("Should not parse %s", source)
-            .satisfies(e ->
-                assertThat(e.toString()).contains(msg));
-    }
-
-    private static MyCallbacks parse(String source) {
-        return (MyCallbacks) Json.instance().parse(source, callbacks());
-    }
-
-    private static List<String> lines(String text) {
-        return Arrays.stream(text.split("\\s+"))
-            .toList();
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        {
+                          "foo": "bar",
+                          "zot": 5,
+                          "obj2": {
+                            "oops": true
+                          }
+                        }
+                        """, callbacks);
     }
 
     private static Callbacks callbacks() {
         return new MyCallbacks();
+    }
+
+    private static void failOn(String source) {
+        assertThatThrownBy(() -> assertThat(parse(source)).isNull())
+                .describedAs("Should not parse %s", source)
+                .satisfies(e -> assertThat(e.toString()).contains("ParseException"));
+    }
+
+    private static void failSetOn(String source, String msg) {
+        assertThatThrownBy(() -> assertThat(parse(source)).isNull())
+                .describedAs("Should not parse %s", source)
+                .satisfies(e -> assertThat(e.toString()).contains(msg));
+    }
+
+    private static List<String> lines(String text) {
+        return Arrays.stream(text.split("\\s+")).toList();
+    }
+
+    private static MyCallbacks parse(String source) {
+        return (MyCallbacks) Json.instance().parse(source, callbacks());
     }
 }

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,8 +44,7 @@ public abstract class LambdaTestCase {
 
     private static String testName(TestInfo testInfo) {
         return testInfo.getTestMethod()
-            .map(Method::getName)
-            .orElseThrow(() ->
-                new IllegalStateException("No test method found on " + testInfo));
+                .map(Method::getName)
+                .orElseThrow(() -> new IllegalStateException("No test method found on " + testInfo));
     }
 }

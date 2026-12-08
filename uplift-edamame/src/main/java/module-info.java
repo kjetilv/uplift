@@ -4,5 +4,6 @@ module uplift.edamame {
     requires uplift.hash;
 
     exports com.github.kjetilv.uplift.edamame;
-    exports com.github.kjetilv.uplift.edamame.impl to uplift.edamame.test;
+    exports com.github.kjetilv.uplift.edamame.impl to
+            uplift.edamame.test;
 }

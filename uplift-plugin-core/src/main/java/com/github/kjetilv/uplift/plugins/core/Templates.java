@@ -12,32 +12,24 @@ public final class Templates {
      * Renders a classpath resource, dropping blank lines. Null values are left unset,
      * which is how the templates express "absent" rather than "empty".
      */
-    public static List<String> renderResource(
-        String resource,
-        Map<String, String> parameters
-    ) {
+    public static List<String> renderResource(String resource, Map<String, String> parameters) {
         var template = loadResource(resource);
         for (Map.Entry<String, String> entry : parameters.entrySet()) {
             String key = entry.getKey();
             String value = entry.getValue();
             if (value != null) {
-                template = template.replaceAll(
-                    "⎨%s⎬".formatted(key),
-                    value
-                );
+                template = template.replaceAll("⎨%s⎬".formatted(key), value);
             }
         }
         return Arrays.stream(template.split("\n"))
-            .filter(line -> !line.isBlank())
-            .toList();
+                .filter(line -> !line.isBlank())
+                .toList();
     }
 
     public static String loadResource(String resource) {
         return open(resource)
-            .map(stream ->
-                readResoruce(resource, stream))
-            .orElseThrow(() ->
-                new IllegalStateException("Failed to locate template " + resource));
+                .map(stream -> readResoruce(resource, stream))
+                .orElseThrow(() -> new IllegalStateException("Failed to locate template " + resource));
     }
 
     /**
@@ -49,8 +41,7 @@ public final class Templates {
         return new ArrayList<>(Arrays.asList(loadResource(resource).split("\n", -1)));
     }
 
-    private Templates() {
-    }
+    private Templates() {}
 
     private static String readResoruce(String resource, InputStream stream) {
         try {
@@ -62,9 +53,7 @@ public final class Templates {
 
     private static Optional<InputStream> open(String resource) {
         return Optional.ofNullable(
-                Thread.currentThread().getContextClassLoader().getResourceAsStream(resource))
-            .or(() ->
-                Optional.ofNullable(
-                    Templates.class.getClassLoader().getResourceAsStream(resource)));
+                        Thread.currentThread().getContextClassLoader().getResourceAsStream(resource))
+                .or(() -> Optional.ofNullable(Templates.class.getClassLoader().getResourceAsStream(resource)));
     }
 }

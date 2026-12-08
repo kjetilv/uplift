@@ -1,13 +1,13 @@
 package com.github.kjetilv.uplift.fq.paths;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqReader;
 
-import static java.util.Objects.requireNonNull;
-
-final class PathFqReader<I, O> extends AbstractPathFq<I, O>
-    implements FqReader<O> {
+final class PathFqReader<I, O> extends AbstractPathFq<I, O> implements FqReader<O> {
 
     private final Collection<Path> processed = new HashSet<>();
 
@@ -24,13 +24,12 @@ final class PathFqReader<I, O> extends AbstractPathFq<I, O>
     private final LongAdder count = new LongAdder();
 
     PathFqReader(
-        Path path,
-        Fio<I, O> fio,
-        Function<Path, Reader<I>> readerFactory,
-        Runnable awaitNext,
-        Tombstone<Path> tombstone,
-        boolean deleting
-    ) {
+            Path path,
+            Fio<I, O> fio,
+            Function<Path, Reader<I>> readerFactory,
+            Runnable awaitNext,
+            Tombstone<Path> tombstone,
+            boolean deleting) {
         super(path, fio, tombstone);
         this.readerFactory = requireNonNull(readerFactory, "readerFactory");
         this.awaitNext = awaitNext;
@@ -51,9 +50,7 @@ final class PathFqReader<I, O> extends AbstractPathFq<I, O>
             }
 
             try (var pathStream = sortedFiles()) {
-                var available = pathStream
-                    .filter(this::candidate)
-                    .toList();
+                var available = pathStream.filter(this::candidate).toList();
                 if (fileReady(available)) {
                     set(available.getFirst());
                 } else {

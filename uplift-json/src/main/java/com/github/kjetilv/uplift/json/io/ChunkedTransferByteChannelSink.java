@@ -1,9 +1,9 @@
 package com.github.kjetilv.uplift.json.io;
 
-import module java.base;
-
 import static java.lang.System.arraycopy;
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
 
 /// Writes to a channel in HTTP chunked transfer coding. Each chunk is buffered, with space reserved in front
 /// for its size line.
@@ -30,6 +30,18 @@ public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
     }
 
     @Override
+    public void close() {
+        flush();
+        write(ByteBuffer.wrap(TAIL));
+    }
+
+    /// @return Bytes accepted so far, written or buffered, not counting chunk framing
+    @Override
+    public long length() {
+        return length;
+    }
+
+    @Override
     void write(byte[] bytes) {
         length += bytes.length;
         if (bytes.length > available()) {
@@ -43,18 +55,6 @@ public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
             flush();
         }
         buffer.put(bytes, offset, bytes.length - offset);
-    }
-
-    /// @return Bytes accepted so far, written or buffered, not counting chunk framing
-    @Override
-    public long length() {
-        return length;
-    }
-
-    @Override
-    public void close() {
-        flush();
-        write(ByteBuffer.wrap(TAIL));
     }
 
     /// Room for chunk data. The buffer holds [#bufferSize()] plus the length of CRLF, as it always has.
@@ -103,10 +103,7 @@ public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
 
     private void chunk(byte[] header) {
         var index = maxHeader - header.length;
-        buffer.put(CRLF)
-            .put(index, header, 0, header.length)
-            .flip()
-            .position(index);
+        buffer.put(CRLF).put(index, header, 0, header.length).flip().position(index);
     }
 
     private static final String S = "\r\n";

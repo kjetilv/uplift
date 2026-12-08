@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.s3.auth;
 
-import module java.base;
-import com.github.kjetilv.uplift.s3.util.UriEncoding;
-
 import static com.github.kjetilv.uplift.s3.auth.Hashes.sha256;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.s3.util.UriEncoding;
 
 final class AwsAuths {
 
@@ -37,10 +38,7 @@ final class AwsAuths {
         for (var pair : parameters.entrySet()) {
             var key = pair.getKey();
             var value = pair.getValue();
-            sorted.put(
-                UriEncoding.encode(key, false),
-                UriEncoding.encode(value, false)
-            );
+            sorted.put(UriEncoding.encode(key, false), UriEncoding.encode(value, false));
         }
 
         var builder = new StringBuilder();
@@ -65,11 +63,10 @@ final class AwsAuths {
         if (headers == null || headers.isEmpty()) {
             return "";
         }
-        return headers.keySet()
-            .stream()
-            .sorted(String.CASE_INSENSITIVE_ORDER)
-            .map(s -> s.toLowerCase(Locale.ROOT))
-            .collect(Collectors.joining(";"));
+        return headers.keySet().stream()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .map(s -> s.toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(";"));
     }
 
     /// Computes the canonical headers with values for the request. For AWS4, all
@@ -88,10 +85,9 @@ final class AwsAuths {
         // space.
         var buffer = new StringBuilder();
         for (var key : sortedHeaders) {
-            buffer
-                .append(key.toLowerCase(Locale.ROOT).trim())
-                .append(":")
-                .append(WS.matcher(headers.get(key).trim()).replaceAll(" "));
+            buffer.append(key.toLowerCase(Locale.ROOT).trim())
+                    .append(":")
+                    .append(WS.matcher(headers.get(key).trim()).replaceAll(" "));
             buffer.append("\n");
         }
         return buffer.toString();
@@ -102,35 +98,26 @@ final class AwsAuths {
     ///
     /// @return Canonical request
     static String getCanonicalRequest(
-        URI endpoint,
-        String httpMethod,
-        String queryParameters,
-        String canonicalizedHeaderNames,
-        String canonicalizedHeaders,
-        String bodyHash
-    ) {
-        return httpMethod + "\n" +
-               getCanonicalizedResourcePath(endpoint) + "\n" +
-               queryParameters + "\n" +
-               canonicalizedHeaders + "\n" +
-               canonicalizedHeaderNames + "\n" +
-               bodyHash;
+            URI endpoint,
+            String httpMethod,
+            String queryParameters,
+            String canonicalizedHeaderNames,
+            String canonicalizedHeaders,
+            String bodyHash) {
+        return httpMethod + "\n" + getCanonicalizedResourcePath(endpoint)
+                + "\n" + queryParameters
+                + "\n" + canonicalizedHeaders
+                + "\n" + canonicalizedHeaderNames
+                + "\n" + bodyHash;
     }
 
-    static String getStringToSign(
-        String dateTime,
-        String scope,
-        String canonicalRequest
-    ) {
-        return SCHEME + "-" + ALGORITHM + "\n" +
-               dateTime + "\n" +
-               scope + "\n" +
-               HEX.formatHex(sha256(canonicalRequest));
+    static String getStringToSign(String dateTime, String scope, String canonicalRequest) {
+        return SCHEME + "-" + ALGORITHM + "\n" + dateTime
+                + "\n" + scope
+                + "\n" + HEX.formatHex(sha256(canonicalRequest));
     }
 
-    private AwsAuths() {
-
-    }
+    private AwsAuths() {}
 
     static final String SCHEME = "AWS4";
 
@@ -139,10 +126,9 @@ final class AwsAuths {
     static final String TERMINATOR = "aws4_request";
 
     static final DateTimeFormatter DATETIME_FORMATTER =
-        DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.ROOT);
+            DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.ROOT);
 
-    static final DateTimeFormatter DATESTAMP_FORMATTER =
-        DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT);
+    static final DateTimeFormatter DATESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT);
 
     static final ZoneId UTC = ZoneId.of("UTC");
 
@@ -163,8 +149,6 @@ final class AwsAuths {
         }
 
         var encodedPath = UriEncoding.encode(path, true);
-        return encodedPath.startsWith("/")
-            ? encodedPath
-            : "/" + encodedPath;
+        return encodedPath.startsWith("/") ? encodedPath : "/" + encodedPath;
     }
 }

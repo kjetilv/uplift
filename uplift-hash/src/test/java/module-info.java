@@ -8,5 +8,6 @@ module uplift.hash.test {
     requires org.junit.jupiter.api;
     requires uplift.util;
 
-    opens com.github.kjetilv.uplift.hash.test to org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.hash.test to
+            org.junit.platform.commons;
 }

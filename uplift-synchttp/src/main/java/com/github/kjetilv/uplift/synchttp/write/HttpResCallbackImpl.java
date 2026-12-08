@@ -1,15 +1,14 @@
 package com.github.kjetilv.uplift.synchttp.write;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.Utils;
 import com.github.kjetilv.uplift.util.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-final class HttpResCallbackImpl implements
-    HttpResponseCallback,
-    HttpResponseCallback.Headers,
-    HttpResponseCallback.Body {
+final class HttpResCallbackImpl
+        implements HttpResponseCallback, HttpResponseCallback.Headers, HttpResponseCallback.Body {
 
     private static final Logger log = LoggerFactory.getLogger(HttpResCallbackImpl.class);
 
@@ -42,16 +41,6 @@ final class HttpResCallbackImpl implements
     }
 
     @Override
-    public Headers status(int statusCode) {
-        if (started) {
-            throw new IllegalStateException("Status already set");
-        }
-        started = true;
-        buffer(ByteBuffer.wrap(StatusLine.bytes(statusCode)));
-        return this;
-    }
-
-    @Override
     public boolean committed() {
         return committed;
     }
@@ -62,6 +51,16 @@ final class HttpResCallbackImpl implements
             nobody();
         }
         return done && !failed;
+    }
+
+    @Override
+    public Headers status(int statusCode) {
+        if (started) {
+            throw new IllegalStateException("Status already set");
+        }
+        started = true;
+        buffer(ByteBuffer.wrap(StatusLine.bytes(statusCode)));
+        return this;
     }
 
     @Override
@@ -77,21 +76,14 @@ final class HttpResCallbackImpl implements
     }
 
     @Override
-    public Headers headers(String... literalHeaders) {
-        var lines = lines(literalHeaders);
-        if (lines.stream().anyMatch(HttpResCallbackImpl::isConnectionHeader)) {
-            connectionHeader = true;
-        }
-        buffer(ByteBuffer.wrap(lines.stream()
-            .map(line -> line + "\r\n")
-            .collect(Collectors.joining())
-            .getBytes()));
-        return this;
-    }
-
-    @Override
-    public Headers contentType(String contentType) {
-        return header("content-type", contentType);
+    public void channel(Consumer<WritableByteChannel> channelWriter) {
+        complete(() -> {
+            if (contentLength == -1) {
+                header("transfer-encoding", "chunked");
+            }
+            flushHeaders();
+            channelWriter.accept(out);
+        });
     }
 
     @Override
@@ -104,18 +96,29 @@ final class HttpResCallbackImpl implements
     }
 
     @Override
+    public Headers contentType(String contentType) {
+        return header("content-type", contentType);
+    }
+
+    @Override
+    public Headers headers(String... literalHeaders) {
+        var lines = lines(literalHeaders);
+        if (lines.stream().anyMatch(HttpResCallbackImpl::isConnectionHeader)) {
+            connectionHeader = true;
+        }
+        buffer(ByteBuffer.wrap(lines.stream()
+                .map(line -> line + "\r\n")
+                .collect(Collectors.joining())
+                .getBytes()));
+        return this;
+    }
+
+    @Override
     public void nobody() {
         complete(() -> {
             contentLength(0L);
             flushHeaders();
         });
-    }
-
-    @Override
-    public void body(String content) {
-        complete(() ->
-            body(content.getBytes(StandardCharsets.UTF_8))
-        );
     }
 
     @Override
@@ -142,24 +145,17 @@ final class HttpResCallbackImpl implements
     }
 
     @Override
+    public void body(String content) {
+        complete(() -> body(content.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Override
     public void body(ReadableByteChannel channel) {
         complete(() -> {
             checkDeclaredLength();
             flushHeaders();
             var written = transferFrom(channel);
             checkWrittenLength(written);
-        });
-    }
-
-    @Override
-    public void channel(Consumer<WritableByteChannel> channelWriter) {
-        complete(() -> {
-            if (contentLength == -1) {
-                header("transfer-encoding", "chunked");
-            }
-            flushHeaders();
-            channelWriter.accept(out);
-
         });
     }
 
@@ -191,7 +187,8 @@ final class HttpResCallbackImpl implements
 
     private void checkDeclaredLength(int length) {
         if (contentLength != length) {
-            throw new IllegalStateException("Content-length is " + contentLength + ", but body is " + length + " bytes");
+            throw new IllegalStateException(
+                    "Content-length is " + contentLength + ", but body is " + length + " bytes");
         }
     }
 
@@ -318,14 +315,6 @@ final class HttpResCallbackImpl implements
         }
     }
 
-    private static WriteResult failed(Exception e, long written, ByteBuffer buffer) {
-        if (Throwables.clientFailure(e)) {
-            log.warn("Failed to write {}, connection was closed: {}", buffer, Throwables.summary(e));
-            return new WriteResult(written, true);
-        }
-        throw new IllegalArgumentException("Failed to write " + buffer, e);
-    }
-
     private static final String COLON = ": ";
 
     private static final String CRLF = "\r\n";
@@ -337,6 +326,14 @@ final class HttpResCallbackImpl implements
 
     private static final String CONNECTION = "connection";
 
+    private static WriteResult failed(Exception e, long written, ByteBuffer buffer) {
+        if (Throwables.clientFailure(e)) {
+            log.warn("Failed to write {}, connection was closed: {}", buffer, Throwables.summary(e));
+            return new WriteResult(written, true);
+        }
+        throw new IllegalArgumentException("Failed to write " + buffer, e);
+    }
+
     private static boolean isConnectionHeader(String line) {
         return line.regionMatches(true, 0, CONNECTION + ":", 0, CONNECTION.length() + 1);
     }
@@ -344,11 +341,11 @@ final class HttpResCallbackImpl implements
     /// @return Header lines, without line breaks and blank lines. A blank line would end the header section.
     private static List<String> lines(String... literalHeaders) {
         return Arrays.stream(literalHeaders)
-            .map(header -> header.split("\n"))
-            .flatMap(Arrays::stream)
-            .map(String::trim)
-            .filter(line -> !line.isEmpty())
-            .toList();
+                .map(header -> header.split("\n"))
+                .flatMap(Arrays::stream)
+                .map(String::trim)
+                .filter(line -> !line.isEmpty())
+                .toList();
     }
 
     private record WriteResult(long count, boolean terminated) {
@@ -358,9 +355,7 @@ final class HttpResCallbackImpl implements
         }
 
         WriteResult add(WriteResult stream) {
-            return terminated
-                ? this
-                : new WriteResult(count + stream.count(), stream.terminated());
+            return terminated ? this : new WriteResult(count + stream.count(), stream.terminated());
         }
 
         WriteResult minus(long bytes) {
@@ -370,8 +365,6 @@ final class HttpResCallbackImpl implements
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" +
-               out + (contentLength >= 0 ? " bytes:" + contentLength : "") +
-               "]";
+        return getClass().getSimpleName() + "[" + out + (contentLength >= 0 ? " bytes:" + contentLength : "") + "]";
     }
 }

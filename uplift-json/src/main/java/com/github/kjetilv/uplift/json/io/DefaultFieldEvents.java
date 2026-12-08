@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 
@@ -18,6 +19,24 @@ public final class DefaultFieldEvents implements FieldEvents {
     public DefaultFieldEvents(Sink sink) {
         this.sink = Objects.requireNonNull(sink, "sink");
         this.sink.accept('{');
+    }
+
+    @Override
+    public FieldEvents stringArray(String field, char[] values) {
+        if (values == null || values.length == 0) {
+            return this;
+        }
+        openArray(field);
+        for (var i = 0; i < values.length; i++) {
+            comma(i);
+            sink.acceptQuoted(String.valueOf(values[i]));
+        }
+        return closeArray();
+    }
+
+    @Override
+    public <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
+        return writeArray(field, values, (sink, value) -> sink.acceptQuoted(toString.apply(value)));
     }
 
     @Override
@@ -48,97 +67,8 @@ public final class DefaultFieldEvents implements FieldEvents {
     }
 
     @Override
-    public <T> FieldEvents string(String field, T value, Function<T, String> toString) {
-        if (value != null) {
-            field(field);
-            sink.acceptQuoted(toString.apply(value));
-        }
-        return this;
-    }
-
-    @Override
-    public <T> FieldEvents number(String field, T value, Function<T, Number> toNumber) {
-        if (value != null) {
-            field(field);
-            sink.accept(toNumber.apply(value));
-        }
-        return this;
-    }
-
-    @Override
-    public <T> FieldEvents bool(String field, T value, Function<T, Boolean> toBool) {
-        if (value != null) {
-            field(field);
-            sink.accept(toBool.apply(value).booleanValue());
-        }
-        return this;
-    }
-
-    @Override
-    public FieldEvents map(String field, Map<?, ?> value, ObjectWriter<Map<?, ?>> writer) {
-        if (!JsonWrites.writesNull(value)) {
-            field(field);
-            writer.write(value, new DefaultFieldEvents(sink));
-        }
-        return this;
-    }
-
-    @Override
-    public <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer) {
-        if (value != null) {
-            field(field);
-            writer.write(value, new DefaultFieldEvents(sink));
-        }
-        return this;
-    }
-
-    @Override
-    public FieldEvents value(String field, Object value) {
-        if (!JsonWrites.writesNull(value)) {
-            field(field);
-            JsonWrites.write(sink, value);
-        }
-        return this;
-    }
-
-    @Override
-    public FieldEvents stringArray(String field, List<String> values) {
-        return writeArray(field, values, Sink::acceptQuoted);
-    }
-
-    @Override
-    public FieldEvents stringArray(String field, String[] values) {
-        return writeArray(field, values, Sink::acceptQuoted);
-    }
-
-    @Override
-    public <T> FieldEvents stringArray(String field, List<T> values, Function<T, String> toString) {
-        return writeArray(field, values, (sink, value) -> sink.acceptQuoted(toString.apply(value)));
-    }
-
-    @Override
-    public <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
-        return writeArray(field, values, (sink, value) -> sink.acceptQuoted(toString.apply(value)));
-    }
-
-    @Override
     public FieldEvents numberArray(String field, List<? extends Number> values) {
         return writeArray(field, values, Sink::accept);
-    }
-
-    @Override
-    public FieldEvents numberArray(String field, Number[] values) {
-        return writeArray(field, values, Sink::accept);
-    }
-
-    @Override
-    public <T> FieldEvents numberArray(String field, List<? extends T> values, Function<T, Number> toNumber) {
-        return writeArray(field, values, (sink, value) -> sink.accept(toNumber.apply(value)));
-    }
-
-    @Override
-    public <T> FieldEvents numberArray(String field, T[] values, Function<T, Number> toNumber) {
-        return writeArray(field, values, (sink, value) -> sink.accept(toNumber.apply(value)));
     }
 
     @Override
@@ -147,36 +77,44 @@ public final class DefaultFieldEvents implements FieldEvents {
     }
 
     @Override
-    public <T> FieldEvents boolArray(String field, List<? extends T> value, Function<T, Boolean> toBool) {
-        return writeArray(field, value, (sink, item) -> bool(sink, toBool.apply(item)));
-    }
-
-    @Override
-    public <T> FieldEvents boolArray(String field, T[] value, Function<T, Boolean> toBool) {
-        return writeArray(field, value, (sink, item) -> bool(sink, toBool.apply(item)));
-    }
-
-    @Override
-    public <T extends Record> FieldEvents objectArray(String field, List<? extends T> values, ObjectWriter<T> writer) {
-        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
-    }
-
-    @Override
-    public <T extends Record> FieldEvents objectArray(String field, T[] values, ObjectWriter<T> writer) {
-        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
-    }
-
-    @Override
-    public FieldEvents stringArray(String field, char[] values) {
+    public FieldEvents numberArray(String field, double[] values) {
         if (values == null || values.length == 0) {
             return this;
         }
         openArray(field);
         for (var i = 0; i < values.length; i++) {
             comma(i);
-            sink.acceptQuoted(String.valueOf(values[i]));
+            sink.accept(values[i]);
         }
         return closeArray();
+    }
+
+    @Override
+    public FieldEvents numberArray(String field, short[] values) {
+        if (values == null || values.length == 0) {
+            return this;
+        }
+        openArray(field);
+        for (var i = 0; i < values.length; i++) {
+            comma(i);
+            sink.accept(values[i]);
+        }
+        return closeArray();
+    }
+
+    @Override
+    public FieldEvents numberArray(String field, Number[] values) {
+        return writeArray(field, values, Sink::accept);
+    }
+
+    @Override
+    public <T> FieldEvents numberArray(String field, T[] values, Function<T, Number> toNumber) {
+        return writeArray(field, values, (sink, value) -> sink.accept(toNumber.apply(value)));
+    }
+
+    @Override
+    public <T> FieldEvents boolArray(String field, T[] value, Function<T, Boolean> toBool) {
+        return writeArray(field, value, (sink, item) -> bool(sink, toBool.apply(item)));
     }
 
     @Override
@@ -194,45 +132,6 @@ public final class DefaultFieldEvents implements FieldEvents {
 
     @Override
     public FieldEvents numberArray(String field, int[] values) {
-        if (values == null || values.length == 0) {
-            return this;
-        }
-        openArray(field);
-        for (var i = 0; i < values.length; i++) {
-            comma(i);
-            sink.accept((long) values[i]);
-        }
-        return closeArray();
-    }
-
-    @Override
-    public FieldEvents numberArray(String field, short[] values) {
-        if (values == null || values.length == 0) {
-            return this;
-        }
-        openArray(field);
-        for (var i = 0; i < values.length; i++) {
-            comma(i);
-            sink.accept((long) values[i]);
-        }
-        return closeArray();
-    }
-
-    @Override
-    public FieldEvents numberArray(String field, byte[] values) {
-        if (values == null || values.length == 0) {
-            return this;
-        }
-        openArray(field);
-        for (var i = 0; i < values.length; i++) {
-            comma(i);
-            sink.accept((long) values[i]);
-        }
-        return closeArray();
-    }
-
-    @Override
-    public FieldEvents numberArray(String field, double[] values) {
         if (values == null || values.length == 0) {
             return this;
         }
@@ -258,6 +157,19 @@ public final class DefaultFieldEvents implements FieldEvents {
     }
 
     @Override
+    public FieldEvents numberArray(String field, byte[] values) {
+        if (values == null || values.length == 0) {
+            return this;
+        }
+        openArray(field);
+        for (var i = 0; i < values.length; i++) {
+            comma(i);
+            sink.accept(values[i]);
+        }
+        return closeArray();
+    }
+
+    @Override
     public FieldEvents boolArray(String field, boolean[] values) {
         if (values == null || values.length == 0) {
             return this;
@@ -268,6 +180,95 @@ public final class DefaultFieldEvents implements FieldEvents {
             sink.accept(values[i]);
         }
         return closeArray();
+    }
+
+    @Override
+    public FieldEvents stringArray(String field, String[] values) {
+        return writeArray(field, values, Sink::acceptQuoted);
+    }
+
+    @Override
+    public FieldEvents stringArray(String field, List<String> values) {
+        return writeArray(field, values, Sink::acceptQuoted);
+    }
+
+    @Override
+    public <T extends Record> FieldEvents objectArray(String field, T[] values, ObjectWriter<T> writer) {
+        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
+    }
+
+    @Override
+    public FieldEvents map(String field, Map<?, ?> value, ObjectWriter<Map<?, ?>> writer) {
+        if (!JsonWrites.writesNull(value)) {
+            field(field);
+            writer.write(value, new DefaultFieldEvents(sink));
+        }
+        return this;
+    }
+
+    @Override
+    public <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer) {
+        if (value != null) {
+            field(field);
+            writer.write(value, new DefaultFieldEvents(sink));
+        }
+        return this;
+    }
+
+    @Override
+    public <T extends Record> FieldEvents objectArray(String field, List<? extends T> values, ObjectWriter<T> writer) {
+        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
+    }
+
+    @Override
+    public <T> FieldEvents string(String field, T value, Function<T, String> toString) {
+        if (value != null) {
+            field(field);
+            sink.acceptQuoted(toString.apply(value));
+        }
+        return this;
+    }
+
+    @Override
+    public <T> FieldEvents stringArray(String field, List<T> values, Function<T, String> toString) {
+        return writeArray(field, values, (sink, value) -> sink.acceptQuoted(toString.apply(value)));
+    }
+
+    @Override
+    public <T> FieldEvents number(String field, T value, Function<T, Number> toNumber) {
+        if (value != null) {
+            field(field);
+            sink.accept(toNumber.apply(value));
+        }
+        return this;
+    }
+
+    @Override
+    public <T> FieldEvents numberArray(String field, List<? extends T> values, Function<T, Number> toNumber) {
+        return writeArray(field, values, (sink, value) -> sink.accept(toNumber.apply(value)));
+    }
+
+    @Override
+    public <T> FieldEvents bool(String field, T value, Function<T, Boolean> toBool) {
+        if (value != null) {
+            field(field);
+            sink.accept(toBool.apply(value).booleanValue());
+        }
+        return this;
+    }
+
+    @Override
+    public <T> FieldEvents boolArray(String field, List<? extends T> value, Function<T, Boolean> toBool) {
+        return writeArray(field, value, (sink, item) -> bool(sink, toBool.apply(item)));
+    }
+
+    @Override
+    public FieldEvents value(String field, Object value) {
+        if (!JsonWrites.writesNull(value)) {
+            field(field);
+            JsonWrites.write(sink, value);
+        }
+        return this;
     }
 
     @Override

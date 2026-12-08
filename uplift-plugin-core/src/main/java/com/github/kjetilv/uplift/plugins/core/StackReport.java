@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.plugins.core;
 
 import module java.base;
+
 import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.cloudformation.CloudFormationClient;
@@ -33,56 +34,43 @@ public final class StackReport {
     }
 
     public void report(List<Path> sources) {
-        try (
-            CloudFormationClient cloudFormation = cloudFormationClient();
-            LambdaClient lambda = lambdaClient()
-        ) {
-            cloudFormation.describeStacks().stacks()
-                .stream()
-                .filter(candidate -> candidate.stackName().equals(stack))
-                .forEach(found -> report(cloudFormation, lambda, found, sources));
+        try (CloudFormationClient cloudFormation = cloudFormationClient();
+                LambdaClient lambda = lambdaClient()) {
+            cloudFormation.describeStacks().stacks().stream()
+                    .filter(candidate -> candidate.stackName().equals(stack))
+                    .forEach(found -> report(cloudFormation, lambda, found, sources));
         }
     }
 
-    private void report(
-        CloudFormationClient cloudFormation,
-        LambdaClient lambda,
-        Stack found,
-        List<Path> sources
-    ) {
-        List<StackResource> resources = cloudFormation.describeStackResources(request ->
-            request.stackName(found.stackName())).stackResources();
+    private void report(CloudFormationClient cloudFormation, LambdaClient lambda, Stack found, List<Path> sources) {
+        List<StackResource> resources = cloudFormation
+                .describeStackResources(request -> request.stackName(found.stackName()))
+                .stackResources();
 
         if (resources.isEmpty()) {
             log.warn(summary("No resources found for stack", found));
             return;
         }
-        List<StackResource> functions = resources.stream()
-            .filter(StackReport::isFunction)
-            .toList();
+        List<StackResource> functions =
+                resources.stream().filter(StackReport::isFunction).toList();
         if (functions.isEmpty()) {
             log.warn(summary("No functions found for stack", found));
-            resources.forEach(resource ->
-                log.lifecycle("  " + resource.physicalResourceId() + ":" + resource.resourceType()));
+            resources.forEach(
+                    resource -> log.lifecycle("  " + resource.physicalResourceId() + ":" + resource.resourceType()));
             return;
         }
-        log.lifecycle(
-            """
-                ##
-                ## uplifted `%s`
-                ##
-                ##   Stack id  : %s
-                ##   Created   : %s
-                ##   Modified  : %s
-                ##   Resources : %d
-                ##
-                ##  Lambdas:""".formatted(
-                found.stackName(),
-                found.stackId(),
-                found.creationTime(),
-                found.lastUpdatedTime(),
-                resources.size()
-            ));
+        log.lifecycle("""
+            ##
+            ## uplifted `%s`
+            ##
+            ##   Stack id  : %s
+            ##   Created   : %s
+            ##   Modified  : %s
+            ##   Resources : %d
+            ##
+            ##  Lambdas:\
+            """.formatted(
+                found.stackName(), found.stackId(), found.creationTime(), found.lastUpdatedTime(), resources.size()));
 
         for (int index = 0; index < functions.size(); index++) {
             reportFunction(lambda, functions.get(index), index + 1);
@@ -91,27 +79,26 @@ public final class StackReport {
     }
 
     private void reportFunction(LambdaClient lambda, StackResource resource, int number) {
-        configuration(lambda, resource).ifPresent(function ->
-            urls(lambda, function).forEach(url ->
-                log.lifecycle(
-                    """
-                        ##   [%d] %s: %s
-                        ##    modified @ %s
-                        ##    Function URL %s
-                        ##      created @ %s
-                        ##     modified @ %s
-                        ##         cors : %s
-                        ##         auth : %s""".formatted(
-                        number,
-                        function.functionName(),
-                        description(function),
-                        function.lastModified() == null ? "<unknown>" : function.lastModified(),
-                        url.functionUrl(),
-                        url.creationTime(),
-                        url.lastModifiedTime(),
-                        url.cors(),
-                        url.authTypeAsString()
-                    ))));
+        configuration(lambda, resource)
+                .ifPresent(function -> urls(lambda, function)
+                        .forEach(url -> log.lifecycle("""
+                            ##   [%d] %s: %s
+                            ##    modified @ %s
+                            ##    Function URL %s
+                            ##      created @ %s
+                            ##     modified @ %s
+                            ##         cors : %s
+                            ##         auth : %s\
+                            """.formatted(
+                                        number,
+                                        function.functionName(),
+                                        description(function),
+                                        function.lastModified() == null ? "<unknown>" : function.lastModified(),
+                                        url.functionUrl(),
+                                        url.creationTime(),
+                                        url.lastModifiedTime(),
+                                        url.cors(),
+                                        url.authTypeAsString()))));
     }
 
     /**
@@ -128,10 +115,10 @@ public final class StackReport {
         if (sources == null || sources.isEmpty()) {
             return;
         }
-        log.lifecycle(
-            """
-                ##
-                ##  Zips/binaries/jars:""");
+        log.lifecycle("""
+            ##
+            ##  Zips/binaries/jars:\
+            """);
         List<Path> all = new ArrayList<>();
         sources.forEach(zip -> {
             all.add(zip);
@@ -143,41 +130,33 @@ public final class StackReport {
         for (int index = 0; index < all.size(); index++) {
             Path path = all.get(index);
             Instant time = modified(path).truncatedTo(ChronoUnit.SECONDS);
-            log.lifecycle(
-                """
-                    ##   [%d] %s %s → %s
-                    ##     full path : %s
-                    ##     real time : %s
-                    ##     size      : %s""".formatted(
-                    index + 1,
-                    local(time, DateTimeFormatter.ISO_LOCAL_TIME),
-                    local(time, DateTimeFormatter.ISO_LOCAL_DATE),
-                    path.getFileName(),
-                    path.toAbsolutePath().toUri(),
-                    time.atZone(ZoneId.of("UTC")).format(DateTimeFormatter.ISO_ZONED_DATE_TIME),
-                    size(path)
-                ));
+            log.lifecycle("""
+                ##   [%d] %s %s → %s
+                ##     full path : %s
+                ##     real time : %s
+                ##     size      : %s\
+                """.formatted(
+                            index + 1,
+                            local(time, DateTimeFormatter.ISO_LOCAL_TIME),
+                            local(time, DateTimeFormatter.ISO_LOCAL_DATE),
+                            path.getFileName(),
+                            path.toAbsolutePath().toUri(),
+                            time.atZone(ZoneId.of("UTC")).format(DateTimeFormatter.ISO_ZONED_DATE_TIME),
+                            size(path)));
         }
-        sources.stream()
-            .filter(FileIO::isZip)
-            .forEach(this::reportEntries);
+        sources.stream().filter(FileIO::isZip).forEach(this::reportEntries);
     }
 
     /** The binary, as it went up. Not on disk beside the zip, so read out of it. */
     private void reportEntries(Path zip) {
         try (ZipFile file = new ZipFile(zip.toFile())) {
             file.stream()
-                .forEach(entry ->
-                    log.lifecycle(
-                        """
-                            ##     in %s : %s
-                            ##       real time : %s
-                            ##       size      : %s""".formatted(
-                            zip.getFileName(),
-                            entry.getName(),
-                            entryTime(entry),
-                            readable(entry.getSize())
-                        )));
+                    .forEach(entry -> log.lifecycle("""
+                        ##     in %s : %s
+                        ##       real time : %s
+                        ##       size      : %s\
+                        """.formatted(
+                                    zip.getFileName(), entry.getName(), entryTime(entry), readable(entry.getSize()))));
         } catch (Exception e) {
             log.warn("Could not read " + zip + ": " + e);
         }
@@ -185,16 +164,16 @@ public final class StackReport {
 
     private CloudFormationClient cloudFormationClient() {
         return CloudFormationClient.builder()
-            .region(Region.of(region))
-            .credentialsProvider(ProfileCredentialsProvider.create(profile))
-            .build();
+                .region(Region.of(region))
+                .credentialsProvider(ProfileCredentialsProvider.create(profile))
+                .build();
     }
 
     private LambdaClient lambdaClient() {
         return LambdaClient.builder()
-            .region(Region.of(region))
-            .credentialsProvider(ProfileCredentialsProvider.create(profile))
-            .build();
+                .region(Region.of(region))
+                .credentialsProvider(ProfileCredentialsProvider.create(profile))
+                .build();
     }
 
     private static final String FUNCTION = "AWS::Lambda::Function";
@@ -206,11 +185,11 @@ public final class StackReport {
     private static String entryTime(ZipEntry entry) {
         FileTime time = entry.getLastModifiedTime();
         return time == null
-            ? "<none>"
-            : time.toInstant()
-                .truncatedTo(ChronoUnit.SECONDS)
-                .atZone(ZoneId.of("UTC"))
-                .format(DateTimeFormatter.ISO_ZONED_DATE_TIME);
+                ? "<none>"
+                : time.toInstant()
+                        .truncatedTo(ChronoUnit.SECONDS)
+                        .atZone(ZoneId.of("UTC"))
+                        .format(DateTimeFormatter.ISO_ZONED_DATE_TIME);
     }
 
     private static String summary(String headline, Stack found) {
@@ -220,13 +199,9 @@ public final class StackReport {
             ##   Stack id : %s
             ##   Created  : %s
             ##   Modified : %s
-            ##""".formatted(
-            headline,
-            found.stackName(),
-            found.stackId(),
-            found.creationTime(),
-            found.lastUpdatedTime()
-        );
+            ##\
+            """.formatted(
+                        headline, found.stackName(), found.stackId(), found.creationTime(), found.lastUpdatedTime());
     }
 
     private static String description(FunctionConfiguration function) {
@@ -234,25 +209,22 @@ public final class StackReport {
         return description == null || description.isBlank() ? "" : description;
     }
 
-    private static Optional<FunctionConfiguration> configuration(
-        LambdaClient lambda,
-        StackResource resource
-    ) {
-        return lambda.listFunctions().functions()
-            .stream()
-            .filter(function -> function.functionName().equals(resource.physicalResourceId()))
-            .findFirst();
+    private static Optional<FunctionConfiguration> configuration(LambdaClient lambda, StackResource resource) {
+        return lambda.listFunctions().functions().stream()
+                .filter(function -> function.functionName().equals(resource.physicalResourceId()))
+                .findFirst();
     }
 
     private static List<FunctionUrlConfig> urls(LambdaClient lambda, FunctionConfiguration function) {
-        return lambda.listFunctionUrlConfigs(
-            ListFunctionUrlConfigsRequest.builder().functionName(function.functionName()).build()
-        ).functionUrlConfigs();
+        return lambda.listFunctionUrlConfigs(ListFunctionUrlConfigsRequest.builder()
+                        .functionName(function.functionName())
+                        .build())
+                .functionUrlConfigs();
     }
 
     private static boolean isFunction(StackResource resource) {
         return FUNCTION.equals(resource.resourceType())
-               && !resource.physicalResourceId().contains(LOG_RETENTION);
+                && !resource.physicalResourceId().contains(LOG_RETENTION);
     }
 
     private static Optional<Path> binaryFor(Path zip) {
@@ -261,7 +233,7 @@ public final class StackReport {
             return Optional.empty();
         }
         return Optional.of(zip.getParent().resolve(name.substring(0, name.length() - ".zip".length())))
-            .filter(Files::isRegularFile);
+                .filter(Files::isRegularFile);
     }
 
     private static List<Path> jarsBeside(Path zip) {
@@ -269,12 +241,8 @@ public final class StackReport {
         if (parent == null) {
             return List.of();
         }
-        try (
-            Stream<Path> found = Files.find(
-                parent, 1, (file, _) ->
-                    file.getFileName().toString().endsWith(".jar")
-            )
-        ) {
+        try (Stream<Path> found =
+                Files.find(parent, 1, (file, _) -> file.getFileName().toString().endsWith(".jar"))) {
             return found.toList();
         } catch (Exception e) {
             throw new IllegalStateException("Failed to list jars beside " + zip, e);

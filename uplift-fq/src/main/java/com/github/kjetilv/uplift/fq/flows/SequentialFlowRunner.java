@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.fq.flows;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.FqReader;
 import com.github.kjetilv.uplift.fq.Fqs;
-
-import static java.util.Objects.requireNonNull;
 
 final class SequentialFlowRunner<T> implements FlowRunner<T> {
 
@@ -21,26 +22,20 @@ final class SequentialFlowRunner<T> implements FlowRunner<T> {
     public void run(Fqs<T> fqs, Flow<T> flow) {
         try (var writer = fqs.writer(flow.to())) {
             var reader = fqs.reader(flow.from());
-            entryStreamer.entries(flow, reader)
-                .map(entries ->
-                    process(flow, entries))
-                .forEach(entries ->
-                    writer.write(entries.items()));
+            entryStreamer
+                    .entries(flow, reader)
+                    .map(entries -> process(flow, entries))
+                    .forEach(entries -> writer.write(entries.items()));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to close " + fqs, e);
         }
     }
 
-    private Entries<T> process(
-        Flow<T> flow,
-        Entries<T> entries
-    ) {
+    private Entries<T> process(Flow<T> flow, Entries<T> entries) {
         try {
             return flow.process(entries);
         } catch (Exception e) {
-            return entries.map(t ->
-                handler.failed(flow, t, e)
-            );
+            return entries.map(t -> handler.failed(flow, t, e));
         }
     }
 

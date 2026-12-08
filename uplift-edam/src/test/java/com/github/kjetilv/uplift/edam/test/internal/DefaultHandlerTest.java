@@ -1,5 +1,8 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.github.kjetilv.uplift.edam.*;
 import com.github.kjetilv.uplift.edam.internal.Hasher;
 import com.github.kjetilv.uplift.edam.internal.ThrowableHasher;
@@ -8,31 +11,23 @@ import com.github.kjetilv.uplift.edam.patterns.PatternMatch;
 import com.github.kjetilv.uplift.edam.throwables.Throwables;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.lang.foreign.Arena;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class DefaultHandlerTest {
-
-    private final AtomicReference<Instant> now = new AtomicReference<>(Instant.ofEpochMilli(0));
-
-    private final Hasher<Throwable, K128> throwableHasher = new ThrowableHasher<>(
-        false,
-        HashBuilder.forKind(K128)
-    );
+    private Arena arena;
 
     private Handler<Throwable, Info<Throwable, K128>, K128> handler;
 
     private final RuntimeException re0 = new RuntimeException("a");
+
+    private final Hasher<Throwable, K128> throwableHasher = new ThrowableHasher<>(false, HashBuilder.forKind(K128));
 
     private final Hash<K128> hash0 = throwableHasher.hash(re0);
 
@@ -44,72 +39,25 @@ class DefaultHandlerTest {
 
     private final Hash<K128> hash2 = throwableHasher.hash(re2);
 
-    private final RuntimeException re3 = new RuntimeException("d");
+    private final AtomicReference<Instant> now = new AtomicReference<>(Instant.ofEpochMilli(0));
 
-    private Arena arena;
+    private final RuntimeException re3 = new RuntimeException("d");
 
     @BeforeEach
     void setUp() {
         arena = Arena.ofConfined();
         var window = new Window(Duration.ofSeconds(30), 10);
-        handler = Throwables.OffHeap.create(
-            arena,
-            now::get,
-            window,
-            K128,
-            null,
-            null,
-            0,
-            false
-        );
-    }
-
-    @AfterEach
-    void tearDown() {
-        arena.close();
-    }
-
-    @Test
-    void subsumed() {
-        result(re0);
-        result(re1);
-        result(re2);
-        result(re3);
-        result(re0);
-        result(re1);
-        var handling = result(re2);
-
-        if (handling.analysis() instanceof Analysis.Patterns(
-            Occurrence<K128> occurred,
-            List<PatternMatch<K128>> sequenceOccurrences
-        )) {
-            assertEquals(hash2, occurred.hash());
-            assertEquals(3, sequenceOccurrences.size());
-        } else {
-            fail(handling + " is not instance of " + Analysis.Patterns.class.getSimpleName());
-        }
+        handler = Throwables.OffHeap.create(arena, now::get, window, K128, null, null, 0, false);
     }
 
     @Test
     void sdfdsf() {
         var res1 = result(re0);
-        assertInstanceOf(
-            Analysis.Single.class,
-            res1.analysis(),
-            () -> "? " + res1
-        );
+        assertInstanceOf(Analysis.Single.class, res1.analysis(), () -> "? " + res1);
         var handle2 = result(re1); // ab
-        assertInstanceOf(
-            Analysis.Single.class,
-            handle2.analysis(),
-            () -> "? " + handle2
-        );
+        assertInstanceOf(Analysis.Single.class, handle2.analysis(), () -> "? " + handle2);
         var handle3 = result(re2); // abc
-        assertInstanceOf(
-            Analysis.Single.class,
-            handle3.analysis(),
-            () -> "? " + handle3
-        );
+        assertInstanceOf(Analysis.Single.class, handle3.analysis(), () -> "? " + handle3);
 
         var handle4 = result(re1); // abcb
         if (handle4.analysis() instanceof Analysis.Repeats<K128>(var times)) {
@@ -121,11 +69,7 @@ class DefaultHandlerTest {
 
         var handle5 = result(re2); // abcbc
         if (handle5.analysis() instanceof Analysis.Patterns<K128> repeated) {
-            assertEquals(
-                2,
-                repeated.matches().size(),
-                () -> "Missing patterns? " + handle5
-            );
+            assertEquals(2, repeated.matches().size(), () -> "Missing patterns? " + handle5);
             assertEquals(2, repeated.occurrences(hash2).size());
             assertEquals(2, repeated.occurrences(hash1, hash2).size());
         } else {
@@ -151,11 +95,7 @@ class DefaultHandlerTest {
         }
 
         var handle8 = result(re3); // abcbcbcd
-        assertInstanceOf(
-            Analysis.Single.class,
-            handle8.analysis(),
-            () -> "? " + handle8
-        );
+        assertInstanceOf(Analysis.Single.class, handle8.analysis(), () -> "? " + handle8);
 
         var handle9 = result(re0);
         if (handle9.analysis() instanceof Analysis.Repeats<K128>(var times)) {
@@ -175,11 +115,31 @@ class DefaultHandlerTest {
 
         tick(300);
         var handleX = handler.handling(re0); // a
-        assertInstanceOf(
-            Analysis.Single.class,
-            handleX.analysis(),
-            () -> "? " + handleX
-        );
+        assertInstanceOf(Analysis.Single.class, handleX.analysis(), () -> "? " + handleX);
+    }
+
+    @Test
+    void subsumed() {
+        result(re0);
+        result(re1);
+        result(re2);
+        result(re3);
+        result(re0);
+        result(re1);
+        var handling = result(re2);
+
+        if (handling.analysis()
+                instanceof Analysis.Patterns(Occurrence<K128> occurred, List<PatternMatch<K128>> sequenceOccurrences)) {
+            assertEquals(hash2, occurred.hash());
+            assertEquals(3, sequenceOccurrences.size());
+        } else {
+            fail(handling + " is not instance of " + Analysis.Patterns.class.getSimpleName());
+        }
+    }
+
+    @AfterEach
+    void tearDown() {
+        arena.close();
     }
 
     private Handling<Throwable, Info<Throwable, K128>, K128> result(RuntimeException e) {

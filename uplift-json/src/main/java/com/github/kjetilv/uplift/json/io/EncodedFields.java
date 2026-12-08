@@ -12,6 +12,12 @@ import module java.base;
 /// @param <T> Written form, such as a string or UTF-8 bytes. Callers must not change it.
 final class EncodedFields<T> {
 
+    /// @param field Field name
+    /// @return The field name escaped and quoted, followed by a colon
+    static String written(String field) {
+        return "\"" + JsonStrings.escape(field) + "\":";
+    }
+
     private final Function<String, T> encoder;
 
     private final Entry<T>[] entries;
@@ -40,13 +46,7 @@ final class EncodedFields<T> {
 
     /// Field names as UTF-8 bytes, shared by the sinks that write bytes
     static final EncodedFields<byte[]> UTF_8_BYTES =
-        new EncodedFields<>(written -> written.getBytes(StandardCharsets.UTF_8));
-
-    /// @param field Field name
-    /// @return The field name escaped and quoted, followed by a colon
-    static String written(String field) {
-        return "\"" + JsonStrings.escape(field) + "\":";
-    }
+            new EncodedFields<>(written -> written.getBytes(StandardCharsets.UTF_8));
 
     private static final int SIZE = 1024;
 
@@ -55,6 +55,5 @@ final class EncodedFields<T> {
     private static final int MAX_CACHED_LENGTH = 64;
 
     /// A field name, and its written form
-    private record Entry<T>(String field, T encoded) {
-    }
+    private record Entry<T>(String field, T encoded) {}
 }

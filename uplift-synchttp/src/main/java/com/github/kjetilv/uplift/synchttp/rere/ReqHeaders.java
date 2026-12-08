@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.synchttp.rere;
 
 import module java.base;
 
-
 public record ReqHeaders(ReqHeader... headers) implements Iterable<ReqHeader> {
 
     @Override
@@ -49,8 +48,6 @@ public record ReqHeaders(ReqHeader... headers) implements Iterable<ReqHeader> {
 
     @Override
     public String toString() {
-        return stream()
-            .map(ReqHeader::toString)
-            .collect(Collectors.joining("\r\n"));
+        return stream().map(ReqHeader::toString).collect(Collectors.joining("\r\n"));
     }
 }

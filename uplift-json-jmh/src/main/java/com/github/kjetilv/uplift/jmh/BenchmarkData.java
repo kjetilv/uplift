@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -20,12 +21,10 @@ final class BenchmarkData {
     /// @return A new mapper
     static ObjectMapper objectMapper() {
         return JsonMapper.builder()
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .changeDefaultPropertyInclusion(value ->
-                value
-                    .withValueInclusion(JsonInclude.Include.NON_EMPTY)
-                    .withContentInclusion(JsonInclude.Include.NON_EMPTY))
-            .build();
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_EMPTY)
+                        .withContentInclusion(JsonInclude.Include.NON_EMPTY))
+                .build();
     }
 
     /// A Jackson mapper for untyped data, configured to match uplift: map entries that are null, or maps with
@@ -37,11 +36,9 @@ final class BenchmarkData {
     /// @return A new mapper
     static ObjectMapper mapObjectMapper() {
         return JsonMapper.builder()
-            .changeDefaultPropertyInclusion(value ->
-                value
-                    .withValueInclusion(JsonInclude.Include.NON_EMPTY)
-                    .withContentInclusion(JsonInclude.Include.NON_EMPTY))
-            .build();
+                .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_EMPTY)
+                        .withContentInclusion(JsonInclude.Include.NON_EMPTY))
+                .build();
     }
 
     /// @param resource Classpath resource
@@ -58,18 +55,14 @@ final class BenchmarkData {
     /// @param limit Maximum number of lines
     /// @return The non-blank lines, as UTF-8 bytes
     static List<byte[]> lines(String resource, int limit) {
-        try (
-            var in = open(resource);
-            var reader = new BufferedReader(new InputStreamReader(
-                resource.endsWith(".gz") ? new GZIPInputStream(in) : in,
-                UTF_8
-            ))
-        ) {
+        try (var in = open(resource);
+                var reader = new BufferedReader(
+                        new InputStreamReader(resource.endsWith(".gz") ? new GZIPInputStream(in) : in, UTF_8))) {
             return reader.lines()
-                .filter(line -> !line.isBlank())
-                .limit(limit)
-                .map(line -> line.getBytes(UTF_8))
-                .toList();
+                    .filter(line -> !line.isBlank())
+                    .limit(limit)
+                    .map(line -> line.getBytes(UTF_8))
+                    .toList();
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read " + resource, e);
         }
@@ -88,12 +81,7 @@ final class BenchmarkData {
         return values;
     }
 
-    private static InputStream open(String resource) {
-        return Objects.requireNonNull(
-            BenchmarkData.class.getClassLoader().getResourceAsStream(resource),
-            () -> "Resource not found: " + resource
-        );
-    }
+    private BenchmarkData() {}
 
     static final String TWEET = "48.json";
 
@@ -103,6 +91,9 @@ final class BenchmarkData {
 
     private static final Charset UTF_8 = StandardCharsets.UTF_8;
 
-    private BenchmarkData() {
+    private static InputStream open(String resource) {
+        return Objects.requireNonNull(
+                BenchmarkData.class.getClassLoader().getResourceAsStream(resource),
+                () -> "Resource not found: " + resource);
     }
 }

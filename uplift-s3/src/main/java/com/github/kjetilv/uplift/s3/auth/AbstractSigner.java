@@ -2,13 +2,13 @@ package com.github.kjetilv.uplift.s3.auth;
 
 import module java.base;
 
-class AbstractSigner {
+public class AbstractSigner {
 
-    static String formatDateTime(Instant time) {
+    public static String formatDateTime(Instant time) {
         return AwsAuths.DATETIME_FORMATTER.format(time.atZone(AwsAuths.UTC));
     }
 
-    static String formatDatestamp(Instant time) {
+    public static String formatDatestamp(Instant time) {
         return AwsAuths.DATESTAMP_FORMATTER.format(time.atZone(AwsAuths.UTC));
     }
 

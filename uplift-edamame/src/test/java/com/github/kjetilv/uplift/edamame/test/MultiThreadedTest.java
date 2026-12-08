@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.edamame.test;
 
-import module java.base;
-import com.github.kjetilv.uplift.hash.HashKind;
-import org.junit.jupiter.api.Test;
-
 import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.hash.HashKind;
+import org.junit.jupiter.api.Test;
 
 public class MultiThreadedTest {
 
@@ -37,16 +38,14 @@ public class MultiThreadedTest {
                         comparisons++;
                         var cake = map(i, j);
                         assertEquals(cake.keySet(), map.keySet());
-                        cake.keySet()
-                            .forEach(key -> {
-                                var cakeValue = (Map<CanKey, ?>) cake.get(key);
-                                var mapValue = (Map<CanKey, ?>) map.get(key);
-                                assertEquals(
+                        cake.keySet().forEach(key -> {
+                            var cakeValue = (Map<CanKey, ?>) cake.get(key);
+                            var mapValue = (Map<CanKey, ?>) map.get(key);
+                            assertEquals(
                                     new TreeMap<>(cakeValue).toString(),
                                     new TreeMap<>(mapValue).toString(),
-                                    key::toString
-                                );
-                            });
+                                    key::toString);
+                        });
                     }
                 }
             }
@@ -66,16 +65,13 @@ public class MultiThreadedTest {
 
     private static Map<CanKey, Object> map(int i, int j) {
         return Map.of(
-            CanKey.get("foo-" + i + "-" + j),
-            Map.of(
-                "fooi", i,
-                "fooj", j
-            ),
-            CanKey.get("foo-" + (i + j)),
-            Map.of(
-                "bar", i,
-                "zot", j
-            )
-        );
+                CanKey.get("foo-" + i + "-" + j),
+                Map.of(
+                        "fooi", i,
+                        "fooj", j),
+                CanKey.get("foo-" + (i + j)),
+                Map.of(
+                        "bar", i,
+                        "zot", j));
     }
 }

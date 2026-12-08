@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.json.test.events;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -11,16 +10,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 final class MyCallbacks implements Callbacks {
-
-    static final AtomicInteger COUNT = new AtomicInteger();
-
-    private final List<String> stuff;
-
-    private final int count;
+    private final AtomicReference<Throwable> callStack = new AtomicReference<>();
 
     private final AtomicBoolean called = new AtomicBoolean();
 
-    private final AtomicReference<Throwable> callStack = new AtomicReference<>();
+    private final int count;
+
+    private final List<String> stuff;
 
     MyCallbacks() {
         this(null);
@@ -29,10 +25,6 @@ final class MyCallbacks implements Callbacks {
     MyCallbacks(List<String> stuff) {
         this.count = COUNT.getAndIncrement();
         this.stuff = stuff == null ? Collections.emptyList() : List.copyOf(stuff);
-    }
-
-    List<String> getStuff() {
-        return stuff;
     }
 
     @Override
@@ -80,6 +72,10 @@ final class MyCallbacks implements Callbacks {
         return add("arrayEnded");
     }
 
+    List<String> getStuff() {
+        return stuff;
+    }
+
     private MyCallbacks add(String event) {
         if (called.compareAndSet(false, true)) {
             var moreStuff = new ArrayList<>(stuff);
@@ -87,8 +83,11 @@ final class MyCallbacks implements Callbacks {
             callStack.set(new Throwable());
             return new MyCallbacks(moreStuff);
         }
-        throw new IllegalStateException("Called again! Count is " + count + ", stuff: " + stuff + ", event: " + event, callStack.get());
+        throw new IllegalStateException(
+                "Called again! Count is " + count + ", stuff: " + stuff + ", event: " + event, callStack.get());
     }
+
+    static final AtomicInteger COUNT = new AtomicInteger();
 
     @Override
     public String toString() {

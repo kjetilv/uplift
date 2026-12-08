@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.util;
 
+import static com.github.kjetilv.uplift.util.ScriptRun.LineListener.Result.DONE;
+
 import module java.base;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static com.github.kjetilv.uplift.util.ScriptRun.LineListener.Result.DONE;
 
 class ScriptRun {
 
@@ -35,12 +36,7 @@ class ScriptRun {
 
     private final CountDownLatch inputLatch = new CountDownLatch(2);
 
-    ScriptRun(
-        Path path,
-        ProcessBuilder processBuilder,
-        List<LineListener> listeners,
-        String... command
-    ) {
+    ScriptRun(Path path, ProcessBuilder processBuilder, List<LineListener> listeners, String... command) {
         this.path = path;
         this.processBuilder = processBuilder;
         this.listeners = listeners;
@@ -55,17 +51,14 @@ class ScriptRun {
     }
 
     private CompletableFuture<Integer> run(
-        List<LineListener> listeners,
-        String stream,
-        InputStream inputStream,
-        BiFunction<LineListener, String, LineListener.Result> processor
-    ) {
+            List<LineListener> listeners,
+            String stream,
+            InputStream inputStream,
+            BiFunction<LineListener, String, LineListener.Result> processor) {
         var completableFuture = new CompletableFuture<Integer>();
         var thread = Thread.ofVirtual().name(stream).start(() -> {
             int lines;
-            try (
-                var reader = new BufferedReader(new InputStreamReader(inputStream))
-            ) {
+            try (var reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 inputLatch.countDown();
                 lines = run(reader, listeners, processor);
             } catch (Exception e) {
@@ -78,10 +71,9 @@ class ScriptRun {
     }
 
     private int run(
-        BufferedReader reader,
-        List<LineListener> listeners,
-        BiFunction<LineListener, String, LineListener.Result> processor
-    ) {
+            BufferedReader reader,
+            List<LineListener> listeners,
+            BiFunction<LineListener, String, LineListener.Result> processor) {
         String line;
         var lines = 0;
         while (true) {
@@ -137,28 +129,22 @@ class ScriptRun {
         var count = 0;
         for (; count < retries && process.isAlive(); count++) {
             process.destroy();
-            process.descendants()
-                .forEach(ProcessHandle::destroy);
+            process.descendants().forEach(ProcessHandle::destroy);
         }
         if (!process.isAlive()) {
-            log.info(
-                "Process killed{}",
-                count > 0 ? ", " + count + " retries" : ""
-            );
+            log.info("Process killed{}", count > 0 ? ", " + count + " retries" : "");
             return true;
         }
         var forceCounts = 0;
         for (; forceCounts < retries && process.isAlive(); forceCounts++) {
             process.destroyForcibly();
-            process.descendants()
-                .forEach(ProcessHandle::destroyForcibly);
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
         }
         if (!process.isAlive()) {
             log.info(
-                "Process forcibly killed{}, after {} kill attempts",
-                forceCounts > 0 ? ", " + forceCounts + " retries" : "",
-                count
-            );
+                    "Process forcibly killed{}, after {} kill attempts",
+                    forceCounts > 0 ? ", " + forceCounts + " retries" : "",
+                    count);
             return true;
         }
         log.warn("Process still alive: {}", process);
@@ -174,7 +160,6 @@ class ScriptRun {
         ScriptRun.Builder listen(LineListener... listeners);
 
         ScriptRun run();
-
     }
 
     public interface LineListener {

@@ -17,9 +17,7 @@ record PointerNodeImpl<T>(String name, Pointer<T> next, Structure<T> structure) 
     @Override
     public Stream<String> get() {
         return Stream.concat(
-            Stream.of(name()),
-            next() instanceof NameChain nameChain ? nameChain.get() : Stream.empty()
-        );
+                Stream.of(name()), next() instanceof NameChain nameChain ? nameChain.get() : Stream.empty());
     }
 
     @Override

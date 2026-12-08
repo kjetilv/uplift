@@ -1,13 +1,9 @@
 package com.github.kjetilv.uplift.json.gen;
 
 import module java.base;
-import com.github.kjetilv.uplift.json.anno.JsonRecord;
 
-import javax.annotation.processing.AbstractProcessor;
-import javax.annotation.processing.ProcessingEnvironment;
-import javax.annotation.processing.RoundEnvironment;
-import javax.annotation.processing.SupportedAnnotationTypes;
-import javax.annotation.processing.SupportedOptions;
+import com.github.kjetilv.uplift.json.anno.JsonRecord;
+import javax.annotation.processing.*;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -28,17 +24,14 @@ public final class JsonRecordProcessor extends AbstractProcessor {
     private GenUtils genUtils;
 
     @Override
-    public synchronized void init(ProcessingEnvironment processingEnv) {
-        super.init(processingEnv);
-        this.genUtils = new GenUtils(
-            processingEnv.getTypeUtils(),
-            processingEnv.getElementUtils()
-        );
+    public SourceVersion getSupportedSourceVersion() {
+        return SourceVersion.latestSupported();
     }
 
     @Override
-    public SourceVersion getSupportedSourceVersion() {
-        return SourceVersion.latestSupported();
+    public synchronized void init(ProcessingEnvironment processingEnv) {
+        super.init(processingEnv);
+        this.genUtils = new GenUtils(processingEnv.getTypeUtils(), processingEnv.getElementUtils());
     }
 
     @Override
@@ -48,45 +41,39 @@ public final class JsonRecordProcessor extends AbstractProcessor {
             return false;
         }
         var nonRecords = annotated.stream()
-            .filter(element ->
-                element.getKind() != ElementKind.RECORD)
-            .toList();
+                .filter(element -> element.getKind() != ElementKind.RECORD)
+                .toList();
         if (!nonRecords.isEmpty()) {
-            nonRecords.forEach(element ->
-                error(
-                    "@" + JsonRecord.class.getSimpleName() + " requires a record, " +
-                    element.getSimpleName() + " is of kind " + element.getKind(),
-                    element
-                ));
+            nonRecords.forEach(element -> error(
+                    "@" + JsonRecord.class.getSimpleName() + " requires a record, " + element.getSimpleName()
+                            + " is of kind " + element.getKind(),
+                    element));
             return true;
         }
         if (annotated.stream().noneMatch(JsonRecordProcessor::isRoot)) {
-            annotated.forEach(element ->
-                error(
+            annotated.forEach(element -> error(
                     "None of " + annotated.size() + " @" + JsonRecord.class.getSimpleName() + " types are roots",
-                    element
-                ));
+                    element));
             return true;
         }
         var provenance = provenance();
         annotated.stream()
-            .map(TypeElement.class::cast)
-            .flatMap(JsonRecordProcessor::withNestedRecords)
-            .distinct()
-            .forEach(jsonRecord ->
-                generate(jsonRecord, provenance.orElse(null)));
+                .map(TypeElement.class::cast)
+                .flatMap(JsonRecordProcessor::withNestedRecords)
+                .distinct()
+                .forEach(jsonRecord -> generate(jsonRecord, provenance.orElse(null)));
         return true;
     }
 
     private void generate(TypeElement jsonRecord, Generator.Provenance provenance) {
         try {
             new Generator(
-                jsonRecord,
-                genUtils.packageOf(jsonRecord),
-                provenance,
-                name -> sourceFile(name, jsonRecord),
-                genUtils
-            ).write();
+                            jsonRecord,
+                            genUtils.packageOf(jsonRecord),
+                            provenance,
+                            name -> sourceFile(name, jsonRecord),
+                            genUtils)
+                    .write();
         } catch (GenException e) {
             error(e.getMessage(), e.element());
         } catch (Exception e) {
@@ -108,8 +95,8 @@ public final class JsonRecordProcessor extends AbstractProcessor {
 
     private Optional<Generator.Provenance> provenance() {
         return Boolean.parseBoolean(processingEnv.getOptions().get(REPRODUCIBLE))
-            ? Optional.empty()
-            : Optional.of(new Generator.Provenance(time(), System.getProperty("user.name")));
+                ? Optional.empty()
+                : Optional.of(new Generator.Provenance(time(), System.getProperty("user.name")));
     }
 
     private static boolean isRoot(Element element) {
@@ -119,19 +106,17 @@ public final class JsonRecordProcessor extends AbstractProcessor {
 
     private static Stream<TypeElement> withNestedRecords(TypeElement typeElement) {
         return Stream.concat(
-            Stream.of(typeElement),
-            typeElement.getEnclosedElements()
-                .stream()
-                .filter(element ->
-                    element.getKind() == ElementKind.RECORD)
-                .map(TypeElement.class::cast)
-                .flatMap(JsonRecordProcessor::withNestedRecords)
-        );
+                Stream.of(typeElement),
+                typeElement.getEnclosedElements().stream()
+                        .filter(element -> element.getKind() == ElementKind.RECORD)
+                        .map(TypeElement.class::cast)
+                        .flatMap(JsonRecordProcessor::withNestedRecords));
     }
 
     private static String time() {
-        return Instant.now().truncatedTo(ChronoUnit.SECONDS)
-            .atZone(ZoneId.of("Z"))
-            .format(DateTimeFormatter.ISO_DATE_TIME);
+        return Instant.now()
+                .truncatedTo(ChronoUnit.SECONDS)
+                .atZone(ZoneId.of("Z"))
+                .format(DateTimeFormatter.ISO_DATE_TIME);
     }
 }

@@ -9,15 +9,8 @@ public record StringSink(StringBuilder sb) implements Sink {
     }
 
     @Override
-    public Mark mark() {
-        var length = sb.length();
-        return () ->
-            length != sb.length();
-    }
-
-    @Override
-    public void accept(String string) {
-        sb.append(string);
+    public void accept(long value) {
+        sb.append(value);
     }
 
     @Override
@@ -26,8 +19,9 @@ public record StringSink(StringBuilder sb) implements Sink {
     }
 
     @Override
-    public void accept(long value) {
-        sb.append(value);
+    public Mark mark() {
+        var length = sb.length();
+        return () -> length != sb.length();
     }
 
     @Override
@@ -43,6 +37,11 @@ public record StringSink(StringBuilder sb) implements Sink {
     @Override
     public void acceptField(String field) {
         sb.append(FIELDS.get(field));
+    }
+
+    @Override
+    public void accept(String string) {
+        sb.append(string);
     }
 
     @Override

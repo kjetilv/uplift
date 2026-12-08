@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
 import module java.base;
+
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
@@ -8,215 +9,211 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void stringArrayFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleArrayField(String[] ss) {
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof SingleArrayField(var oss) && Arrays.equals(ss, oss);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(ss);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": ["foo"]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": [""]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "s": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "s": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void longPrimitiveArrayFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(long[] ls) {
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof SingleField(var ols) && Arrays.equals(ls, ols);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(ls);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1000]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void longArrayFields() {
         verifyRoundTrip(
-            //language=java
-            """
+                // language=java
+                """
                 public record SingleField(Long[] ls) {
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof SingleField(var ols) && Arrays.equals(ls, ols);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(ls);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [ 42 ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [ 42, 1729 ]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
-                {}
+                // language=json
                 """
-        );
+                {}
+                """);
     }
+
     @Test
     void floatPrimitiveArrayFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(float[] fs) {
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof SingleField(var ofs) && Arrays.equals(fs, ofs);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(fs);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1000.0]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void booleanArrayFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(boolean[] bs) {
-                
+
                     @Override
                     public boolean equals(Object obj) {
                         return obj instanceof SingleField(var obs) && Arrays.equals(bs, obs);
                     }
-                
+
                     @Override
                     public int hashCode() {
                        return Arrays.hashCode(bs);
                     }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "bs": [false, false, true]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "bs": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "bs": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
-
 }

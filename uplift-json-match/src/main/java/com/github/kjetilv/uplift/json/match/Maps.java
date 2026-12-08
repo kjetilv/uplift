@@ -18,23 +18,15 @@ final class Maps {
     }
 
     static <K, V> Map<K, V> toMap(
-        Stream<Map.Entry<K, V>> entryStream,
-        BinaryOperator<V> mergeFunction,
-        boolean failOnMerge
-    ) {
+            Stream<Map.Entry<K, V>> entryStream, BinaryOperator<V> mergeFunction, boolean failOnMerge) {
         return entryStream.collect(Collectors.toMap(
-            Map.Entry::getKey,
-            Map.Entry::getValue,
-            mergeFunction != null ? mergeFunction
-                : failOnMerge ? Maps::noCombine
-                    : Maps::combineSame,
-            LinkedHashMap::new
-        ));
+                Map.Entry::getKey,
+                Map.Entry::getValue,
+                mergeFunction != null ? mergeFunction : failOnMerge ? Maps::noCombine : Maps::combineSame,
+                LinkedHashMap::new));
     }
 
-    private Maps() {
-
-    }
+    private Maps() {}
 
     private static <V> V noCombine(V o1, V o2) {
         throw new IllegalStateException("Cannot combine: " + o1 + " / " + o2);

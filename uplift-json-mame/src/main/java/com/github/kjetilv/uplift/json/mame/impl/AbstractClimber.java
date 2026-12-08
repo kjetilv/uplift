@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
@@ -8,9 +9,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
-abstract sealed class AbstractClimber<H extends HashKind<H>>
-    implements Climber
-    permits StructureClimber, ValueClimber {
+abstract sealed class AbstractClimber<H extends HashKind<H>> implements Climber permits StructureClimber, ValueClimber {
 
     private final KeyHandler<String> keyHandler;
 
@@ -19,10 +18,7 @@ abstract sealed class AbstractClimber<H extends HashKind<H>>
     private final Canonicalizer<String, H> canonicalizer;
 
     AbstractClimber(
-        HashStrategy<H> hashStrategy,
-        Canonicalizer<String, H> canonicalizer,
-        KeyHandler<String> keyHandler
-    ) {
+            HashStrategy<H> hashStrategy, Canonicalizer<String, H> canonicalizer, KeyHandler<String> keyHandler) {
         this.hashStrategy = Objects.requireNonNull(hashStrategy, "hashStrategy");
         this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
         this.keyHandler = Objects.requireNonNull(keyHandler, "keyHandler");

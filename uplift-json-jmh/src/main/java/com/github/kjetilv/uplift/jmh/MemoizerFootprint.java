@@ -1,9 +1,10 @@
 package com.github.kjetilv.uplift.jmh;
 
-import module java.base;
-import com.github.kjetilv.uplift.edamame.MapsMemoizers;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.edamame.MapsMemoizers;
 
 /// Prints the heap retained by the parsed data set, and by the same data memoized, after full GC. With the
 /// argument `copy`, the memoized maps are taken with [com.github.kjetilv.uplift.edamame.MapsMemoizer#maps(boolean)].
@@ -31,14 +32,13 @@ public final class MemoizerFootprint {
         Objects.requireNonNull(memoized.get(0));
     }
 
+    private MemoizerFootprint() {}
+
     private static long used() {
         for (var i = 0; i < 4; i++) {
             System.gc();
         }
         var runtime = Runtime.getRuntime();
         return runtime.totalMemory() - runtime.freeMemory();
-    }
-
-    private MemoizerFootprint() {
     }
 }

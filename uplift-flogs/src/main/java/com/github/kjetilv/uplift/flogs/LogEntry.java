@@ -1,53 +1,44 @@
 package com.github.kjetilv.uplift.flogs;
 
-import module java.base;
-
 import static java.time.temporal.ChronoUnit.MILLIS;
 import static java.util.Objects.requireNonNull;
 
+import module java.base;
+
 public record LogEntry(
-    Instant time,
-    String name,
-    String shortName,
-    LogLevel logLevel,
-    String msg,
-    Throwable throwable,
-    Object[] args,
-    boolean lastArgThrowable,
-    long threadId,
-    String threadName,
-    Boolean virtual,
-    Map<String, String> context
-) {
+        Instant time,
+        String name,
+        String shortName,
+        LogLevel logLevel,
+        String msg,
+        Throwable throwable,
+        Object[] args,
+        boolean lastArgThrowable,
+        long threadId,
+        String threadName,
+        Boolean virtual,
+        Map<String, String> context) {
 
     /// Creates an entry for the current thread, with the [FlogsContext] in effect. A null message is logged as
     /// `null`, and null arguments as no arguments.
     @SuppressWarnings("deprecation")
-    static LogEntry create(
-        Instant time,
-        String name,
-        String shortName,
-        LogLevel level,
-        String msg,
-        Object[] args
-    ) {
+    static LogEntry create(Instant time, String name, String shortName, LogLevel level, String msg, Object[] args) {
         var thread = Thread.currentThread();
         var arguments = args == null ? NO_ARGS : args;
         var argumentThrowable = argumentThrowable(arguments);
         return new LogEntry(
-            time,
-            name,
-            shortName,
-            level,
-            String.valueOf(msg),
-            argumentThrowable,
-            arguments,
-            argumentThrowable != null,
-            thread.getId(),
-            thread.getName(),
-            thread.isVirtual(),
-            FlogsContext.get()
-        );
+                time,
+                name,
+                shortName,
+                level,
+                String.valueOf(msg),
+                argumentThrowable,
+                arguments,
+                argumentThrowable != null,
+                thread.getId(),
+                thread.getName(),
+                thread.isVirtual(),
+                FlogsContext.get());
     }
 
     /// The context map is not copied. A null context is the same as an empty context.
@@ -60,7 +51,7 @@ public record LogEntry(
         requireNonNull(args, "args");
         if (lastArgThrowable && args.length == 0) {
             throw new IllegalArgumentException(
-                "No args, yet last arg should be throwable, msg was: `" + msg + "`", throwable);
+                    "No args, yet last arg should be throwable, msg was: `" + msg + "`", throwable);
         }
         context = context == null ? Map.of() : context;
     }
@@ -73,8 +64,8 @@ public record LogEntry(
             return "";
         }
         return threadName.startsWith(WORKER)
-            ? POOL + threadName.substring(WORKER.length())
-            : (virtual != null && virtual ? GHOST : "") + threadName;
+                ? POOL + threadName.substring(WORKER.length())
+                : (virtual != null && virtual ? GHOST : "") + threadName;
     }
 
     ZonedDateTime zuluTime() {
@@ -96,7 +87,6 @@ public record LogEntry(
     private static final String GHOST = "👻 ";
 
     private static Throwable argumentThrowable(Object[] args) {
-        return args.length > 0 && args[args.length - 1] instanceof Throwable lastArgThrowable ? lastArgThrowable
-            : null;
+        return args.length > 0 && args[args.length - 1] instanceof Throwable lastArgThrowable ? lastArgThrowable : null;
     }
 }

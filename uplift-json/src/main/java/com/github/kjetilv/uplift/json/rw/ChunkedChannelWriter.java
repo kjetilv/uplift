@@ -1,6 +1,7 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;

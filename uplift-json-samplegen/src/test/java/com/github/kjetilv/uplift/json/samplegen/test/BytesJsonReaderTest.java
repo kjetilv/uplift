@@ -1,16 +1,15 @@
 package com.github.kjetilv.uplift.json.samplegen.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.github.kjetilv.uplift.json.events.BytesJsonReader;
 import com.github.kjetilv.uplift.json.samplegen.User;
 import com.github.kjetilv.uplift.json.samplegen.Users;
-import org.junit.jupiter.api.Test;
-
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 public class BytesJsonReaderTest {
 
@@ -18,8 +17,8 @@ public class BytesJsonReaderTest {
     void testJsonReader() {
         var uuid = UUID.randomUUID();
         var json =
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "name": "Kjetil",
                   "birthYear": 1973,
@@ -64,53 +63,43 @@ public class BytesJsonReaderTest {
         assertThat(rwRead.name()).isEqualTo("Kjetil");
 
         Users.INSTANCE.stringWriter().write(user);
-//        User read = reader.read(LineSegments.of(written));
-//        assertThat(read).isEqualTo(user);
+        //        User read = reader.read(LineSegments.of(written));
+        //        assertThat(read).isEqualTo(user);
         var expected = new User(
-            "Kjetil",
-            1973,
-            null,
-            new User.Address(
-                "\"None\" Street",
-                1729,
-                User.Address.Modifier.B,
-                List.of(User.Address.Modifier.C),
-                1450,
-                List.of(
-                    new User.Address.Resident(
-                        "foo",
-                        true,
-                        null,
-                        new LinkedHashMap<>() {{
-                            put("zip", "zot");
-                        }}
-                    ),
-                    new User.Address.Resident(
-                        "bar",
-                        false,
-                        uuid,
-                        new LinkedHashMap<>() {
+                "Kjetil",
+                1973,
+                null,
+                new User.Address(
+                        "\"None\" Street",
+                        1729,
+                        User.Address.Modifier.B,
+                        List.of(User.Address.Modifier.C),
+                        1450,
+                        List.of(
+                                new User.Address.Resident("foo", true, null, new LinkedHashMap<>() {
 
-                            {
-                                put("foo", "bar");
-                                put("zip", true);
-                                put("zot", 42);
-                            }
-                        }
-                    )
-                )
-            ),
-            true,
-            (byte) 127,
-            List.of("MrX", "Foo"),
-            List.of(50, 60, 70),
-            null,
-            "123.23"
-        );
+                                    {
+                                        put("zip", "zot");
+                                    }
+                                }),
+                                new User.Address.Resident("bar", false, uuid, new LinkedHashMap<>() {
+
+                                    {
+                                        put("foo", "bar");
+                                        put("zip", true);
+                                        put("zot", 42);
+                                    }
+                                }))),
+                true,
+                (byte) 127,
+                List.of("MrX", "Foo"),
+                List.of(50, 60, 70),
+                null,
+                "123.23");
         assertThat(rwRead.toString()).isEqualTo(expected.toString());
         assertThat(rwRead.name()).isEqualTo("Kjetil");
-//        assertThat(user).isEqualTo(
-//            expected
-//        );
+        //        assertThat(user).isEqualTo(
+        //            expected
+        //        );
     }
 }

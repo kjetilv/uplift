@@ -1,18 +1,18 @@
 package com.github.kjetilv.uplift.util.test;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.Maps;
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.util.Maps;
+import org.junit.jupiter.api.Test;
 
 class MapsTest {
 
     @Test
     void transformMapTransformsValues() {
-        assertThat(Maps.transformMap(Map.of("a", 1, "b", 2), i -> i * 10))
-            .isEqualTo(Map.of("a", 10, "b", 20));
+        assertThat(Maps.transformMap(Map.of("a", 1, "b", 2), i -> i * 10)).isEqualTo(Map.of("a", 10, "b", 20));
     }
 
     @Test
@@ -32,7 +32,6 @@ class MapsTest {
     void transformMapIsUnmodifiable() {
         var transformed = Maps.transformMap(Map.of("a", 1), i -> i);
 
-        assertThatThrownBy(() -> transformed.put("b", 2))
-            .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> transformed.put("b", 2)).isInstanceOf(UnsupportedOperationException.class);
     }
 }

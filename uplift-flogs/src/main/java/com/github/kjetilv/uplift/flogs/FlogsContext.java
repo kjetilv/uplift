@@ -47,10 +47,16 @@ public final class FlogsContext {
         return CONTEXT.orElse(Map.of());
     }
 
-    private FlogsContext() {
-    }
+    private FlogsContext() {}
 
     private static final ScopedValue<Map<String, String>> CONTEXT = ScopedValue.newInstance();
+
+    private static String validKey(String key, String value) {
+        if (key == null) {
+            throw new IllegalArgumentException("key cannot be null -> " + value);
+        }
+        return key;
+    }
 
     /// Keys and values to bind, with the context in effect, when the scope runs.
     ///
@@ -77,8 +83,7 @@ public final class FlogsContext {
                 return this;
             }
             var combined = new LinkedHashMap<>(changes);
-            context.forEach((key, value) ->
-                combined.put(validKey(key, value), value));
+            context.forEach((key, value) -> combined.put(validKey(key, value), value));
             return new Scope(combined);
         }
 
@@ -89,8 +94,6 @@ public final class FlogsContext {
         public <T, X extends Throwable> T call(ScopedValue.CallableOp<T, X> op) throws X {
             return ScopedValue.where(CONTEXT, merged()).call(op);
         }
-
-        private static final Scope EMPTY = new Scope(Map.of());
 
         private Map<String, String> merged() {
             var merged = new LinkedHashMap<>(get());
@@ -103,12 +106,7 @@ public final class FlogsContext {
             });
             return merged.isEmpty() ? Map.of() : Collections.unmodifiableMap(merged);
         }
-    }
 
-    private static String validKey(String key, String value) {
-        if (key == null) {
-            throw new IllegalArgumentException("key cannot be null -> " + value);
-        }
-        return key;
+        private static final Scope EMPTY = new Scope(Map.of());
     }
 }

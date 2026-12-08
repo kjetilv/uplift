@@ -1,10 +1,9 @@
 package com.github.kjetilv.uplift.json.match;
 
 public record Rate(int num, int den) {
+    public static final Rate FAILURE = new Rate(0, 1);
 
     public static final Rate SUCCESS = new Rate(1, 1);
-
-    public static final Rate FAILURE = new Rate(0, 1);
 
     public static Rate of(int numerator, int denominator) {
         return numerator == denominator ? SUCCESS : new Rate(numerator, denominator);
@@ -29,10 +28,7 @@ public record Rate(int num, int den) {
         if (rate.num() == 0) {
             return this;
         }
-        return new Rate(
-            this.num() * rate.den() + rate.num() * this.den(),
-            this.den() * rate.den()
-        );
+        return new Rate(this.num() * rate.den() + rate.num() * this.den(), this.den() * rate.den());
     }
 
     private static int gcd(int v1, int v2) {

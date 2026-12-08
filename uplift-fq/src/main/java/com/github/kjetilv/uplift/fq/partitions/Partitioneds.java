@@ -6,8 +6,8 @@ public record Partitioneds(List<Partitioned> partitioneds) {
 
     public long total() {
         return partitioneds.stream()
-            .map(Partitioned::partition)
-            .mapToLong(Partition::length)
-            .sum();
+                .map(Partitioned::partition)
+                .mapToLong(Partition::length)
+                .sum();
     }
 }

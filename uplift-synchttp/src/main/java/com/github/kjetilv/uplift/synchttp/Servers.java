@@ -23,11 +23,7 @@ public final class Servers {
         return new DefaultServer(address, settings == null ? ServerSettings.DEFAULT : settings);
     }
 
-    public static Result<Server.Closed> await(
-        String name,
-        int port,
-        HttpHandler handler
-    ) {
+    public static Result<Server.Closed> await(String name, int port, HttpHandler handler) {
         Server.Processor processor = new HttpCallbackProcessor(handler);
         switch (create(port).run(processor)) {
             case Result.OK(Server.Open openServer) -> {
@@ -43,8 +39,7 @@ public final class Servers {
         }
     }
 
-    private Servers() {
-    }
+    private Servers() {}
 
     private static int resolvePort(Integer port) {
         return port == null ? 0 : Math.max(0, port);

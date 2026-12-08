@@ -1,17 +1,15 @@
 package com.github.kjetilv.uplift.hash.test;
 
-import com.github.kjetilv.uplift.hash.HashBuilder;
-import com.github.kjetilv.uplift.util.Bytes;
-import org.junit.jupiter.api.Test;
-
-import java.nio.charset.StandardCharsets;
-import java.util.function.Function;
-import java.util.stream.Stream;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import com.github.kjetilv.uplift.hash.HashBuilder;
+import com.github.kjetilv.uplift.util.Bytes;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 
 class DigestiveHashBuilderTest {
 
@@ -37,25 +35,18 @@ class DigestiveHashBuilderTest {
     @SuppressWarnings("NumericCastThatLosesPrecision")
     @Test
     void testMap() {
-        Function<String, Stream<String>> sss = s ->
-            s.chars()
-                .mapToObj(c ->
-                    (char) c)
-                .map(String::valueOf);
+        Function<String, Stream<String>> sss =
+                s -> s.chars().mapToObj(c -> (char) c).map(String::valueOf);
 
-        Function<String, Bytes> ssb = s ->
-            Bytes.from(s.getBytes(UTF_8));
+        Function<String, Bytes> ssb = s -> Bytes.from(s.getBytes(UTF_8));
 
-        var map = HashBuilder.forKind(K128)
-            .map(ssb);
+        var map = HashBuilder.forKind(K128).map(ssb);
 
-        var flatMap = HashBuilder.forKind(K128)
-            .map(ssb).flatMap(sss);
+        var flatMap = HashBuilder.forKind(K128).map(ssb).flatMap(sss);
 
         var mapHash = map.hash("foo").build();
         var flatMapHash = flatMap.hash("foo").build();
 
         assertEquals(mapHash, flatMapHash);
     }
-
 }

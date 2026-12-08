@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.synchttp;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.read.HttpReqReader;
 import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import org.junit.jupiter.api.Test;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /// Tests for query parameters and header values.
 class RequestParsingTest {
@@ -66,13 +67,13 @@ class RequestParsingTest {
     @Test
     void duplicateQueryParametersAreJoined() {
         assertThat(read("GET /a?a=1&b=x&a=2 HTTP/1.1\r\n\r\n").queryParametersMap())
-            .isEqualTo(Map.of("a", "1,2", "b", "x"));
+                .isEqualTo(Map.of("a", "1,2", "b", "x"));
     }
 
     @Test
     void duplicateHeadersAreJoined() {
         assertThat(read("GET / HTTP/1.1\r\nA: 1\r\nB: x\r\nA: 2\r\n\r\n").headerMap())
-            .isEqualTo(Map.of("A", "1,2", "B", "x"));
+                .isEqualTo(Map.of("A", "1,2", "B", "x"));
     }
 
     @Test
@@ -95,13 +96,13 @@ class RequestParsingTest {
 
     @Test
     void headerValueIsTrimmed() {
-        assertThat(read("GET / HTTP/1.1\r\nHost: \t example \t \r\n\r\n").host()).isEqualTo("example");
+        assertThat(read("GET / HTTP/1.1\r\nHost: \t example \t \r\n\r\n").host())
+                .isEqualTo("example");
     }
 
     @Test
     void emptyHeaderValue() {
-        assertThat(read("GET / HTTP/1.1\r\nHost:\r\nX: \r\n\r\n").headerMap())
-            .isEqualTo(Map.of("Host", "", "X", ""));
+        assertThat(read("GET / HTTP/1.1\r\nHost:\r\nX: \r\n\r\n").headerMap()).isEqualTo(Map.of("Host", "", "X", ""));
     }
 
     @Test
@@ -122,11 +123,12 @@ class RequestParsingTest {
 
     private static String query(String request) {
         var req = read(request).withQueryParameters();
-        return req.path() + " " + Arrays.toString(req.reqLine().queryParameters().parameters());
+        return req.path() + " "
+                + Arrays.toString(req.reqLine().queryParameters().parameters());
     }
 
     private static HttpReq read(String request) {
         return HttpReqReader.defaultReader()
-            .read(Channels.newChannel(new ByteArrayInputStream(request.getBytes(UTF_8))));
+                .read(Channels.newChannel(new ByteArrayInputStream(request.getBytes(UTF_8))));
     }
 }

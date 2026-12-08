@@ -24,21 +24,20 @@ public record OnDemand(InstantSource clock) {
 
     public <T> Builder<T> after(TemporalAmount refreshInterval) {
         return new BuilderImpl<>(
-            clock,
-            refreshInterval,
-            new AtomicReference<>(Instant.EPOCH),
-            new AtomicReference<>(),
-            new AtomicBoolean()
-        );
+                clock,
+                refreshInterval,
+                new AtomicReference<>(Instant.EPOCH),
+                new AtomicReference<>(),
+                new AtomicBoolean());
     }
 
     private record BuilderImpl<T>(
-        InstantSource clock,
-        TemporalAmount refreshInterval,
-        AtomicReference<Instant> lastHolder,
-        AtomicReference<T> holder,
-        AtomicBoolean reset
-    ) implements Builder<T> {
+            InstantSource clock,
+            TemporalAmount refreshInterval,
+            AtomicReference<Instant> lastHolder,
+            AtomicReference<T> holder,
+            AtomicBoolean reset)
+            implements Builder<T> {
 
         @Override
         public Supplier<T> get(Supplier<? extends T> supplier) {

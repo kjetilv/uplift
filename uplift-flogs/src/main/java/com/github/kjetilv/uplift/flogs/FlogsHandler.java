@@ -2,11 +2,7 @@ package com.github.kjetilv.uplift.flogs;
 
 import module java.base;
 
-import java.util.logging.ErrorManager;
-import java.util.logging.Formatter;
-import java.util.logging.Handler;
-import java.util.logging.LogManager;
-import java.util.logging.LogRecord;
+import java.util.logging.*;
 
 /// A [java.util.logging] handler that passes records to flogs, so that code using the JUL API logs through
 /// flogs like code using [System.Logger], SLF4J and Commons Logging.
@@ -26,8 +22,8 @@ public final class FlogsHandler extends Handler {
     public static void install() {
         var root = LogManager.getLogManager().getLogger("");
         Arrays.stream(root.getHandlers())
-            .filter(handler -> !(handler instanceof FlogsHandler))
-            .forEach(root::removeHandler);
+                .filter(handler -> !(handler instanceof FlogsHandler))
+                .forEach(root::removeHandler);
         if (root.getHandlers().length == 0) {
             root.addHandler(new FlogsHandler());
         }
@@ -69,12 +65,10 @@ public final class FlogsHandler extends Handler {
     }
 
     @Override
-    public void flush() {
-    }
+    public void flush() {}
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 
     /// Formats messages only. [Formatter#formatMessage(LogRecord)] keeps no state.
     private static final Formatter MESSAGES = new Formatter() {

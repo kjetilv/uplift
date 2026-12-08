@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /// Structure hashes must separate maps, lists and null, ignore key order, and match the stored content.
 class StructureHashingTest {

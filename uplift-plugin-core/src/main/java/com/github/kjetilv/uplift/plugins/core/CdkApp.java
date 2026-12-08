@@ -31,14 +31,13 @@ public final class CdkApp {
     private final List<Dependency> dependencies;
 
     public CdkApp(
-        Cdk cdk,
-        Path stackbuilderJar,
-        String stackbuilderClass,
-        String account,
-        String region,
-        String stack,
-        List<Dependency> dependencies
-    ) {
+            Cdk cdk,
+            Path stackbuilderJar,
+            String stackbuilderClass,
+            String account,
+            String region,
+            String stack,
+            List<Dependency> dependencies) {
         this.cdk = cdk;
         this.stackbuilderJar = stackbuilderJar;
         this.stackbuilderClass = stackbuilderClass;
@@ -57,10 +56,7 @@ public final class CdkApp {
             Path sourcePackage = app.resolve(APP_PACKAGE);
             Files.createDirectories(sourcePackage);
             Files.write(sourcePackage.resolve(CLOUD_APP), Templates.loadResourceLines(CLOUD_APP));
-            FileIO.clearRecursive(
-                app.resolve("src/main/java/com"),
-                app.resolve("src/test/java/com")
-            );
+            FileIO.clearRecursive(app.resolve("src/main/java/com"), app.resolve("src/test/java/com"));
             Path pom = app.resolve("pom.xml");
             Path copy = Files.copy(pom, app.resolve("pom.xml.orig"));
             Files.write(pom, templated(copy));
@@ -88,8 +84,9 @@ public final class CdkApp {
         List<String> lines = new ArrayList<>();
         lines.add(line.replace(TEMPLATE_MAIN, GENERATED_MAIN));
         lines.add(indent + "<systemProperties>");
-        properties().forEach((key, value) ->
-            lines.add(indent + "    <systemProperty><key>" + key + "</key><value>" + value + "</value></systemProperty>"));
+        properties()
+                .forEach((key, value) -> lines.add(indent + "    <systemProperty><key>" + key + "</key><value>" + value
+                        + "</value></systemProperty>"));
         lines.add(indent + "</systemProperties>");
         return lines;
     }
@@ -142,6 +139,5 @@ public final class CdkApp {
     }
 
     /** A dependency to inject into the generated pom. */
-    public record Dependency(String group, String name, String version) {
-    }
+    public record Dependency(String group, String name, String version) {}
 }

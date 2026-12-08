@@ -1,6 +1,7 @@
 package org.apache.logging.log4j;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 
@@ -21,11 +22,6 @@ final class Log4jLogger implements Logger {
     }
 
     @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
     public Level getLevel() {
         return switch (Flogs.logLevel()) {
             case NONE -> Level.OFF;
@@ -35,6 +31,11 @@ final class Log4jLogger implements Logger {
             case DEBUG -> Level.DEBUG;
             case TRACE -> Level.TRACE;
         };
+    }
+
+    @Override
+    public String getName() {
+        return name;
     }
 
     @Override
@@ -53,19 +54,13 @@ final class Log4jLogger implements Logger {
             if (logger.isEnabled(flogsLevel)) {
                 var thrown = Log4jSupport.lastThrowable(params);
                 logger.log(
-                    flogsLevel,
-                    Log4jSupport.printf(message, params),
-                    thrown == null ? Log4jSupport.NO_PARAMS : new Object[] {thrown}
-                );
+                        flogsLevel,
+                        Log4jSupport.printf(message, params),
+                        thrown == null ? Log4jSupport.NO_PARAMS : new Object[] {thrown});
             }
         } else {
             logger.log(flogsLevel, message, params);
         }
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + name + (formatter ? " formatter" : "") + "]";
     }
 
     /// @return The nearest flogs level, or null for OFF and null
@@ -74,10 +69,17 @@ final class Log4jLogger implements Logger {
             return null;
         }
         var intLevel = level.intLevel();
-        return intLevel <= Level.ERROR.intLevel() ? LogLevel.ERROR
-            : intLevel <= Level.WARN.intLevel() ? LogLevel.WARN
-                : intLevel <= Level.INFO.intLevel() ? LogLevel.INFO
-                    : intLevel <= Level.DEBUG.intLevel() ? LogLevel.DEBUG
-                        : LogLevel.TRACE;
+        return intLevel <= Level.ERROR.intLevel()
+                ? LogLevel.ERROR
+                : intLevel <= Level.WARN.intLevel()
+                        ? LogLevel.WARN
+                        : intLevel <= Level.INFO.intLevel()
+                                ? LogLevel.INFO
+                                : intLevel <= Level.DEBUG.intLevel() ? LogLevel.DEBUG : LogLevel.TRACE;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[" + name + (formatter ? " formatter" : "") + "]";
     }
 }

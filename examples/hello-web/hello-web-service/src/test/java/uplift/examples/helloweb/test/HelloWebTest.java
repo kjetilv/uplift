@@ -12,11 +12,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class HelloWebTest extends LambdaTestCase {
 
-    @Override
-    protected LambdaHandler lambdaHandler() {
-        return new HelloWeb();
-    }
-
     @Test
     void helloYou() {
         assertResponse("you", Greeter.greet("/" + "you"));
@@ -26,6 +21,11 @@ class HelloWebTest extends LambdaTestCase {
     void helloStranger() {
         var random = UUID.randomUUID().toString();
         assertResponse(random, Greeter.greet("/" + random));
+    }
+
+    @Override
+    protected LambdaHandler lambdaHandler() {
+        return new HelloWeb();
     }
 
     private void assertResponse(String someRando, String greeting) {

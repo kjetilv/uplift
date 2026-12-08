@@ -1,28 +1,23 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.github.kjetilv.uplift.edam.internal.InternalFactory;
 import com.github.kjetilv.uplift.edam.internal.OffHeapIndexer128;
 import com.github.kjetilv.uplift.hash.HashKind;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
 import java.lang.foreign.Arena;
 import java.util.HashSet;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 class OffHeapHashIndexerTest {
 
     @Test
     void exchange() {
-        try (
-            var arena = Arena.ofConfined()
-        ) {
-            var indexer = new OffHeapIndexer128(
-                arena, InternalFactory.JAVA, 10
-            );
+        try (var arena = Arena.ofConfined()) {
+            var indexer = new OffHeapIndexer128(arena, InternalFactory.JAVA, 10);
             var h0 = HashKind.K128.random();
             var h1 = HashKind.K128.random();
 
@@ -36,12 +31,8 @@ class OffHeapHashIndexerTest {
 
     @Test
     void fill() {
-        try (
-            var arena = Arena.ofConfined()
-        ) {
-            var indexer = new OffHeapIndexer128(
-                arena, InternalFactory.JAVA, 64_000
-            );
+        try (var arena = Arena.ofConfined()) {
+            var indexer = new OffHeapIndexer128(arena, InternalFactory.JAVA, 64_000);
             Set<Long> ls = new HashSet<>();
             for (var i = 0; i < 64_000; i++) {
                 try {

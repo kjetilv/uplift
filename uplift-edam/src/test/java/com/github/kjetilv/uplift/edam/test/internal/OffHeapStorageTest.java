@@ -1,6 +1,11 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.Window;
 import com.github.kjetilv.uplift.edam.internal.OffHeapIndexer128;
 import com.github.kjetilv.uplift.edam.internal.OffHeapStorage;
@@ -8,32 +13,22 @@ import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.Hash;
 import org.junit.jupiter.api.Test;
 
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 @SuppressWarnings("unchecked")
 class OffHeapStorageTest {
 
     @Test
     void ring() {
-        try (
-            var arena = Arena.ofConfined()
-        ) {
+        try (var arena = Arena.ofConfined()) {
             var storage = OffHeapStorage.create(
-                new Window(Duration.ofDays(1), 3),
-                new OffHeapIndexer128(arena, Object::hashCode, 3),
-                arena
-            );
-            Hash<K128>[] hs = IntStream.range(0, 10)
-                .mapToObj(_ -> K128.random())
-                .toArray(Hash[]::new);
+                    new Window(Duration.ofDays(1), 3), new OffHeapIndexer128(arena, Object::hashCode, 3), arena);
+            Hash<K128>[] hs =
+                    IntStream.range(0, 10).mapToObj(_ -> K128.random()).toArray(Hash[]::new);
             var instant = new AtomicReference<>(Instant.EPOCH);
             InstantSource now = () -> instant.updateAndGet(i -> i.plusSeconds(1));
 
             Occurrence<K128>[] occs = Arrays.stream(hs)
-                .map(hash -> new Occurrence<>(now.instant(), hash))
-                .toArray(Occurrence[]::new);
+                    .map(hash -> new Occurrence<>(now.instant(), hash))
+                    .toArray(Occurrence[]::new);
 
             storage.store(occs[0]);
             assertEquals(hs[0], storage.get(0).hash());
@@ -43,58 +38,42 @@ class OffHeapStorageTest {
             assertEquals(hs[1], storage.get(1).hash());
 
             assertEquals(
-                Arrays.asList(hs).subList(0, 2),
-                storage.forward().spool()
-                    .map(Occurrence::hash)
-                    .toList(),
-                () -> print(hs)
-            );
+                    Arrays.asList(hs).subList(0, 2),
+                    storage.forward().spool().map(Occurrence::hash).toList(),
+                    () -> print(hs));
 
             storage.store(occs[2]);
             assertEquals(hs[2], storage.get(2).hash());
 
             assertEquals(
-                Arrays.asList(hs).subList(0, 3),
-                storage.forward().spool()
-                    .map(Occurrence::hash)
-                    .toList(),
-                print(hs)
-            );
+                    Arrays.asList(hs).subList(0, 3),
+                    storage.forward().spool().map(Occurrence::hash).toList(),
+                    print(hs));
 
             storage.store(occs[3]);
             assertEquals(hs[3], storage.get(2).hash());
 
             assertEquals(
-                Arrays.asList(hs).subList(1, 4),
-                storage.forward().spool()
-                    .map(Occurrence::hash)
-                    .toList()
-            );
+                    Arrays.asList(hs).subList(1, 4),
+                    storage.forward().spool().map(Occurrence::hash).toList());
             assertEquals(
-                reverse(Arrays.asList(hs).subList(1, 4)),
-                storage.rewind().spool()
-                    .map(Occurrence::hash)
-                    .toList()
-            );
+                    reverse(Arrays.asList(hs).subList(1, 4)),
+                    storage.rewind().spool().map(Occurrence::hash).toList());
 
-            var o2Time = storage.forward().spool(occs[2].time())
-                .toList();
+            var o2Time = storage.forward().spool(occs[2].time()).toList();
             assertEquals(1, o2Time.size());
             assertEquals(occs[1], o2Time.getFirst());
 
-            var o3Time = storage.forward().spool(occs[3].time())
-                .toList();
+            var o3Time = storage.forward().spool(occs[3].time()).toList();
             assertEquals(2, o3Time.size());
             assertEquals(occs[1], o3Time.getFirst());
             assertEquals(occs[2], o3Time.getLast());
 
-            var o3TimeDown = storage.rewind().spool(occs[3].time())
-                .toList();
+            var o3TimeDown = storage.rewind().spool(occs[3].time()).toList();
             assertEquals(1, o3TimeDown.size());
             assertEquals(occs[3], o3TimeDown.getFirst());
 
-            var o2TimeDown = storage.rewind().spool(occs[2].time())
-                .toList();
+            var o2TimeDown = storage.rewind().spool(occs[2].time()).toList();
             assertEquals(2, o2TimeDown.size());
             assertEquals(occs[3], o2TimeDown.getFirst());
             assertEquals(occs[2], o2TimeDown.getLast());
@@ -103,14 +82,9 @@ class OffHeapStorageTest {
 
     @Test
     void store() {
-        try (
-            var arena = Arena.ofConfined()
-        ) {
+        try (var arena = Arena.ofConfined()) {
             var storage = OffHeapStorage.create(
-                new Window(Duration.ofDays(1), 10),
-                new OffHeapIndexer128(arena, Object::hashCode, 10),
-                arena
-            );
+                    new Window(Duration.ofDays(1), 10), new OffHeapIndexer128(arena, Object::hashCode, 10), arena);
             var occurrenceA = new Occurrence<>(Instant.now(), K128.random());
             var occurrenceB = new Occurrence<>(Instant.now().minusSeconds(1), K128.random());
             storage.store(occurrenceA);
@@ -134,20 +108,17 @@ class OffHeapStorageTest {
             assertEquals(occurrenceA, aCursor.next().get());
             assertTrue(aCursor.next().isEmpty());
 
-            var list = storage.rewind().spool().limit(1)
-                .toList();
+            var list = storage.rewind().spool().limit(1).toList();
             assertEquals(1, list.size());
             assertEquals(occurrenceB, list.getFirst());
 
             var rew = storage.rewind();
-            var list2 = rew.spool()
-                .toList();
+            var list2 = rew.spool().toList();
             assertEquals(2, list2.size());
             assertEquals(occurrenceB, list2.getFirst());
             assertEquals(occurrenceA, list2.getLast());
 
-            var list3 = storage.forward().spool()
-                .toList();
+            var list3 = storage.forward().spool().toList();
             assertEquals(2, list3.size());
             assertEquals(occurrenceA, list3.getFirst());
             assertEquals(occurrenceB, list3.getLast());
@@ -161,8 +132,6 @@ class OffHeapStorageTest {
     }
 
     private static String print(Hash<?>[] hs) {
-        return IntStream.range(0, hs.length)
-            .mapToObj(i -> i + ":" + hs[i])
-            .collect(Collectors.joining(", "));
+        return IntStream.range(0, hs.length).mapToObj(i -> i + ":" + hs[i]).collect(Collectors.joining(", "));
     }
 }

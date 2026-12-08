@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edam;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.edam.patterns.PatternOccurrence;
 import com.github.kjetilv.uplift.hash.HashKind;

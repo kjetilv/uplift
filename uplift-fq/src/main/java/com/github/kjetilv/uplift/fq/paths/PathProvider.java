@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.fq.paths;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.SourceProvider;
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.util.SafeFiles;
@@ -23,9 +24,7 @@ public record PathProvider(Path root, String suffix) implements SourceProvider<P
     @Override
     public Path source(Name name) {
         var post = "." + suffix;
-        var appended = suffix == null || name.name().endsWith(post)
-            ? ""
-            : post;
+        var appended = suffix == null || name.name().endsWith(post) ? "" : post;
         var path = Path.of(name.name() + appended);
         if (path.isAbsolute()) {
             throw new IllegalStateException("Expected non-absolute path, relative to " + root + ", got: " + name);

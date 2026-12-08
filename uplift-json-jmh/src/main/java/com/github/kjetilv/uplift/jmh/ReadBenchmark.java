@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.jmh;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
@@ -12,20 +15,16 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 @Fork
 @Warmup(iterations = 1, time = 10)
 @Measurement(iterations = 1, time = 10)
 public class ReadBenchmark {
 
     public static final ObjectMapper objectMapper = JsonMapper.builder()
-        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-        .changeDefaultPropertyInclusion(value ->
-            value
-                .withValueInclusion(JsonInclude.Include.NON_DEFAULT)
-                .withContentInclusion(JsonInclude.Include.NON_DEFAULT))
-        .build();
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_DEFAULT)
+                    .withContentInclusion(JsonInclude.Include.NON_DEFAULT))
+            .build();
 
     static void main() {
         IO.println("OK");
@@ -38,8 +37,8 @@ public class ReadBenchmark {
         }
 
         var initTime = Instant.now();
-        IO.println(TweetRW.INSTANCE.callbacks() + " in " + Duration.between(initTime, Instant.now())
-            .toMillis());
+        IO.println(TweetRW.INSTANCE.callbacks() + " in "
+                + Duration.between(initTime, Instant.now()).toMillis());
 
         var longAdder = new LongAdder();
         doUplift(lines, longAdder, 4);
@@ -77,10 +76,10 @@ public class ReadBenchmark {
     }
 
     private static final URL RESOURCE = Objects.requireNonNull(
-        Thread.currentThread().getContextClassLoader().getResource("48.json"), "resource");
+            Thread.currentThread().getContextClassLoader().getResource("48.json"), "resource");
 
     private static final URL RESOURCE_L = Objects.requireNonNull(
-        Thread.currentThread().getContextClassLoader().getResource("48.jsonl"), "resource");
+            Thread.currentThread().getContextClassLoader().getResource("48.jsonl"), "resource");
 
     private static final Path PATH_L = Paths.get(RESOURCE_L.getPath());
 
@@ -95,9 +94,7 @@ public class ReadBenchmark {
     private static JsonWriter<String, Tweet, StringBuilder> writer;
 
     static {
-        try (
-            var out = new ByteArrayOutputStream()
-        ) {
+        try (var out = new ByteArrayOutputStream()) {
             try (var inputStream = RESOURCE.openStream()) {
                 inputStream.transferTo(out);
             }
@@ -105,15 +102,11 @@ public class ReadBenchmark {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        try (
-            var out = new ByteArrayOutputStream()
-        ) {
+        try (var out = new ByteArrayOutputStream()) {
             try (var inputStream = RESOURCE_L.openStream()) {
                 inputStream.transferTo(out);
             }
-            var stream = Arrays.stream(out.toString(UTF_8)
-                    .split("\n"))
-                .toList();
+            var stream = Arrays.stream(out.toString(UTF_8).split("\n")).toList();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -150,6 +143,7 @@ public class ReadBenchmark {
 
     private static String perc(Duration par, Duration total) {
         return BigDecimal.valueOf(par.toMillis() * 100.0 / total.toMillis())
-            .setScale(2, RoundingMode.HALF_UP).toPlainString();
+                .setScale(2, RoundingMode.HALF_UP)
+                .toPlainString();
     }
 }

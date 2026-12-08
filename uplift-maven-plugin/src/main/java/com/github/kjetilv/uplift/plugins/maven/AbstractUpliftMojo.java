@@ -4,17 +4,16 @@ import com.github.kjetilv.uplift.plugins.core.Cdk;
 import com.github.kjetilv.uplift.plugins.core.Docker;
 import com.github.kjetilv.uplift.plugins.core.Log;
 import com.github.kjetilv.uplift.plugins.core.StackReport;
-import org.apache.maven.plugin.AbstractMojo;
-import org.apache.maven.plugin.MojoExecutionException;
-import org.apache.maven.plugins.annotations.Parameter;
-import org.apache.maven.project.MavenProject;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.Parameter;
+import org.apache.maven.project.MavenProject;
 
 /// Shared coordinates and plumbing for the goals that drive the CDK container.
 ///
@@ -108,12 +107,11 @@ public abstract class AbstractUpliftMojo extends AbstractMojo {
     private String composedName() {
         String group = project.getGroupId();
         String name = project.getArtifactId().startsWith(group)
-            ? project.getArtifactId()
-            : group + "-" + project.getArtifactId();
+                ? project.getArtifactId()
+                : group + "-" + project.getArtifactId();
         StringBuilder normalized = new StringBuilder(name.length());
         name.chars()
-            .forEach(character ->
-                normalized.append(Character.isLetterOrDigit(character) ? (char) character : '-'));
+                .forEach(character -> normalized.append(Character.isLetterOrDigit(character) ? (char) character : '-'));
         return normalized.toString();
     }
 
@@ -130,8 +128,8 @@ public abstract class AbstractUpliftMojo extends AbstractMojo {
         }
         if (!missing.isEmpty()) {
             throw new MojoExecutionException(
-                "Missing config! Set these in the pom, in .mvn/maven.config, or on the command "
-                + "line as -Duplift.<name>:\n " + String.join("\n ", missing));
+                    "Missing config! Set these in the pom, in .mvn/maven.config, or on the command "
+                            + "line as -Duplift.<name>:\n " + String.join("\n ", missing));
         }
     }
 
@@ -146,6 +144,9 @@ public abstract class AbstractUpliftMojo extends AbstractMojo {
     }
 
     private static String awsAuth() {
-        return Path.of(System.getProperty("user.home")).resolve(".aws").toAbsolutePath().toString();
+        return Path.of(System.getProperty("user.home"))
+                .resolve(".aws")
+                .toAbsolutePath()
+                .toString();
     }
 }

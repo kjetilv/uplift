@@ -5,11 +5,8 @@ import module java.base;
 final class Print {
 
     static String trace(List<String> tr) {
-        return tr == null
-            ? "/"
-            : tr.stream().flatMap(t -> Stream.of("/", t)).collect(Collectors.joining());
+        return tr == null ? "/" : tr.stream().flatMap(t -> Stream.of("/", t)).collect(Collectors.joining());
     }
 
-    private Print() {
-    }
+    private Print() {}
 }

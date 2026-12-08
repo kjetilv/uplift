@@ -4,9 +4,6 @@ package org.apache.logging.log4j.message;
 /// is given.
 @SuppressWarnings("unused")
 public interface Message {
-
-    String getFormattedMessage();
-
     default String getFormat() {
         return getFormattedMessage();
     }
@@ -18,4 +15,6 @@ public interface Message {
     default Throwable getThrowable() {
         return null;
     }
+
+    String getFormattedMessage();
 }

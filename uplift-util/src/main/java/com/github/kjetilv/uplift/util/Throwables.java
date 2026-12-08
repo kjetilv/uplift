@@ -5,17 +5,13 @@ import module java.base;
 public final class Throwables {
 
     public static String summary(Throwable throwable) {
-        return chain(throwable)
-            .map(Throwable::toString)
-            .collect(
-                Collectors.joining(" -> "));
+        return chain(throwable).map(Throwable::toString).collect(Collectors.joining(" -> "));
     }
 
     public static boolean clientFailure(Exception e) {
-        return chain(e)
-            .filter(IOException.class::isInstance)
-            .map(Throwable::getMessage)
-            .anyMatch(clientFailure());
+        return chain(e).filter(IOException.class::isInstance)
+                .map(Throwable::getMessage)
+                .anyMatch(clientFailure());
     }
 
     public static Stream<Throwable> chain(Throwable t) {
@@ -31,21 +27,14 @@ public final class Throwables {
         if (simple) {
             return chain;
         }
-        return chain.flatMap(element ->
-            Stream.concat(
-                Stream.of(element),
-                suppressed(element).flatMap(Throwables::chain)
-            ));
+        return chain.flatMap(
+                element -> Stream.concat(Stream.of(element), suppressed(element).flatMap(Throwables::chain)));
     }
 
-    private Throwables() {
-    }
+    private Throwables() {}
 
-    private static final Set<String> IO_EXCEPTION_MESSAGES = Set.of(
-        "Broken pipe",
-        "Connection reset by peer",
-        "Connection reset"
-    );
+    private static final Set<String> IO_EXCEPTION_MESSAGES =
+            Set.of("Broken pipe", "Connection reset by peer", "Connection reset");
 
     private static boolean hasNext(Throwable throwable) {
         return throwable != null && throwable.getCause() != throwable;
@@ -54,8 +43,7 @@ public final class Throwables {
     private static Predicate<String> clientFailure() {
         return msg -> {
             var firstChar = msg.charAt(0);
-            return (firstChar == 'B' || firstChar == 'C') &&
-                   IO_EXCEPTION_MESSAGES.contains(msg);
+            return (firstChar == 'B' || firstChar == 'C') && IO_EXCEPTION_MESSAGES.contains(msg);
         };
     }
 

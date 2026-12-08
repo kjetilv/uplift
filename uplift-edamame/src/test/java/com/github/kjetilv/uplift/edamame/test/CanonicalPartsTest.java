@@ -1,20 +1,15 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import module java.base;
-import com.github.kjetilv.uplift.edamame.CanonicalValue;
-import com.github.kjetilv.uplift.edamame.Canonicalizer;
-import com.github.kjetilv.uplift.edamame.Canonicalizers;
-import com.github.kjetilv.uplift.edamame.HashedTree;
-import com.github.kjetilv.uplift.edamame.KeyHandler;
-import com.github.kjetilv.uplift.edamame.LeafHasher;
-import com.github.kjetilv.uplift.edamame.StructureHashes;
+
+import com.github.kjetilv.uplift.edamame.*;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// [Canonical parts][HashedTree.Canonical] of a tree must give the same hashes and values as the parts they
 /// replace.
@@ -30,8 +25,38 @@ class CanonicalPartsTest {
         BOTH.forEach(CanonicalPartsTest::knownTreeWithCanonicalChildrenGivesKnownValue);
     }
 
+    @Test
+    void canonicalIsPassedThrough() {
+        Canonicalizer<String, K128> canonicalizer = Canonicalizers.canonicalizer(false);
+        var canonical = canonicalizer.canonical(childA());
+
+        assertThat(canonicalizer.canonical(new HashedTree.Canonical<>(canonical)))
+                .isSameAs(canonical);
+        assertThat(new HashedTree.Canonical<String, K128>(canonical).unwrap()).isSameAs(canonical.value());
+    }
+
+    @Test
+    void collisionIsNotCanonical() {
+        Canonicalizer<String, K128> canonicalizer = Canonicalizers.canonicalizer(false);
+        canonicalizer.canonical(leaf("a"));
+
+        var collision = canonicalizer.canonical(new HashedTree.Leaf<>(LEAVES.hash("a"), "b"));
+
+        assertThat(collision).isInstanceOf(CanonicalValue.Collision.class);
+        assertThatThrownBy(() -> new HashedTree.Canonical<String, K128>(collision))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /// Both collision settings
+    private static final List<Boolean> BOTH = List.of(false, true);
+
+    private static final LeafHasher<K128> LEAVES = LeafHasher.create(HashKind.K128);
+
+    private static final KeyHandler<String> KEYS = KeyHandler.defaultHandler();
+
     private static void canonicalChildrenGiveSameValueAsFullTree(boolean assumeNoCollisions) {
-        var full = Canonicalizers.<String, K128>canonicalizer(assumeNoCollisions).canonical(tree());
+        var full =
+                Canonicalizers.<String, K128>canonicalizer(assumeNoCollisions).canonical(tree());
 
         Canonicalizer<String, K128> canonicalizer = Canonicalizers.canonicalizer(assumeNoCollisions);
         var a = canonicalizer.canonical(childA());
@@ -50,40 +75,11 @@ class CanonicalPartsTest {
         var known = canonicalizer.canonical(tree());
 
         var early = map(Map.of(
-            "a", new HashedTree.Canonical<>(canonicalizer.canonical(childA())),
-            "c", new HashedTree.Canonical<>(canonicalizer.canonical(childC()))
-        ));
+                "a", new HashedTree.Canonical<>(canonicalizer.canonical(childA())),
+                "c", new HashedTree.Canonical<>(canonicalizer.canonical(childC()))));
 
         assertThat(canonicalizer.canonical(early).value()).isSameAs(known.value());
     }
-
-    @Test
-    void canonicalIsPassedThrough() {
-        Canonicalizer<String, K128> canonicalizer = Canonicalizers.canonicalizer(false);
-        var canonical = canonicalizer.canonical(childA());
-
-        assertThat(canonicalizer.canonical(new HashedTree.Canonical<>(canonical))).isSameAs(canonical);
-        assertThat(new HashedTree.Canonical<String, K128>(canonical).unwrap()).isSameAs(canonical.value());
-    }
-
-    @Test
-    void collisionIsNotCanonical() {
-        Canonicalizer<String, K128> canonicalizer = Canonicalizers.canonicalizer(false);
-        canonicalizer.canonical(leaf("a"));
-
-        var collision = canonicalizer.canonical(new HashedTree.Leaf<>(LEAVES.hash("a"), "b"));
-
-        assertThat(collision).isInstanceOf(CanonicalValue.Collision.class);
-        assertThatThrownBy(() -> new HashedTree.Canonical<String, K128>(collision))
-            .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    /// Both collision settings
-    private static final List<Boolean> BOTH = List.of(false, true);
-
-    private static final LeafHasher<K128> LEAVES = LeafHasher.create(HashKind.K128);
-
-    private static final KeyHandler<String> KEYS = KeyHandler.defaultHandler();
 
     /// `{ "a": { "b": "x" }, "c": [ "x", 1 ] }`
     private static HashedTree<String, K128> tree() {

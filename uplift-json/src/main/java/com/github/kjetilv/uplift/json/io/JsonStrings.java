@@ -17,7 +17,7 @@ public final class JsonStrings {
             return value;
         }
         return escape(value, first, new StringBuilder(value.length() + 16).append(value, 0, first))
-            .toString();
+                .toString();
     }
 
     /// Appends escaped content, as [#escape(String)] would return it.
@@ -28,19 +28,8 @@ public final class JsonStrings {
     public static StringBuilder escape(String value, StringBuilder target) {
         var first = firstEscape(value);
         target.append(value, 0, first);
-        return first == value.length()
-            ? target
-            : escape(value, first, target);
+        return first == value.length() ? target : escape(value, first, target);
     }
-
-    private JsonStrings() {
-    }
-
-    private static final char[] HEX = "0123456789abcdef".toCharArray();
-
-    private static final String[] ASCII = IntStream.range(0, 128)
-        .mapToObj(c -> String.valueOf((char) c))
-        .toArray(String[]::new);
 
     /// @param c A character
     /// @return The character as a string, shared for ASCII
@@ -76,37 +65,6 @@ public final class JsonStrings {
         return i;
     }
 
-    private static boolean needsEscape(byte b) {
-        return b >= 0 && needsEscape((char) b);
-    }
-
-    /// Marks the bytes of a word that are a quote, a backslash or a control character, by setting their high
-    /// bits. Each test is the classic "has zero byte" or "has byte less than" bit trick. A test can also mark a
-    /// byte after a true match, through a borrow, but never before the first true match. The lowest mark is
-    /// therefore always the first byte that needs escape. Bytes of 0x80 and above are never marked.
-    ///
-    /// @param word Eight bytes, the first in the lowest bits
-    /// @return Marks, or 0 if no byte needs escape
-    private static long special(long word) {
-        var quotes = word ^ QUOTES;
-        var backslashes = word ^ BACKSLASHES;
-        return (quotes - ONES & ~quotes |
-                backslashes - ONES & ~backslashes |
-                word - SPACES & ~word) & HIGH_BITS;
-    }
-
-    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
-    private static final long ONES = 0x0101010101010101L;
-
-    private static final long HIGH_BITS = 0x8080808080808080L;
-
-    private static final long QUOTES = '"' * ONES;
-
-    private static final long BACKSLASHES = '\\' * ONES;
-
-    private static final long SPACES = ' ' * ONES;
-
     /// @param c A character that [needs escape][#needsEscape(char)]
     /// @return Its short escape, or null if it needs a unicode escape
     static String shortEscape(char c) {
@@ -124,6 +82,42 @@ public final class JsonStrings {
 
     static char hex(int nibble) {
         return HEX[nibble];
+    }
+
+    private JsonStrings() {}
+
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+
+    private static final String[] ASCII =
+            IntStream.range(0, 128).mapToObj(c -> String.valueOf((char) c)).toArray(String[]::new);
+
+    private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
+
+    private static final long ONES = 0x0101010101010101L;
+
+    private static final long HIGH_BITS = 0x8080808080808080L;
+
+    private static final long QUOTES = '"' * ONES;
+
+    private static final long BACKSLASHES = '\\' * ONES;
+
+    private static final long SPACES = ' ' * ONES;
+
+    private static boolean needsEscape(byte b) {
+        return b >= 0 && needsEscape((char) b);
+    }
+
+    /// Marks the bytes of a word that are a quote, a backslash or a control character, by setting their high
+    /// bits. Each test is the classic "has zero byte" or "has byte less than" bit trick. A test can also mark a
+    /// byte after a true match, through a borrow, but never before the first true match. The lowest mark is
+    /// therefore always the first byte that needs escape. Bytes of 0x80 and above are never marked.
+    ///
+    /// @param word Eight bytes, the first in the lowest bits
+    /// @return Marks, or 0 if no byte needs escape
+    private static long special(long word) {
+        var quotes = word ^ QUOTES;
+        var backslashes = word ^ BACKSLASHES;
+        return (quotes - ONES & ~quotes | backslashes - ONES & ~backslashes | word - SPACES & ~word) & HIGH_BITS;
     }
 
     private static int firstEscape(String value) {

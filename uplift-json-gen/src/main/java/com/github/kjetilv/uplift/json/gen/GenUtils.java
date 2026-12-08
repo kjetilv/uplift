@@ -1,14 +1,14 @@
 package com.github.kjetilv.uplift.json.gen;
 
-import module java.base;
-import module java.compiler;
-import com.github.kjetilv.uplift.json.anno.JsonRecord;
-
-import javax.lang.model.type.TypeKind;
-
 import static com.github.kjetilv.uplift.json.gen.RecordAttribute.Cardinality;
 import static com.github.kjetilv.uplift.json.gen.RecordAttribute.Kind;
 import static com.github.kjetilv.uplift.json.gen.SourceTypes.render;
+
+import module java.base;
+import module java.compiler;
+
+import com.github.kjetilv.uplift.json.anno.JsonRecord;
+import javax.lang.model.type.TypeKind;
 
 /// Type analysis of record components
 final class GenUtils {
@@ -32,9 +32,9 @@ final class GenUtils {
         this.listErasure = erasure(List.class);
         this.mapErasure = erasure(Map.class);
         this.baseTypes = Arrays.stream(BaseType.values())
-            .map(baseType ->
-                new BaseTypeMirror(baseType, typeElement(baseType.type()).asType()))
-            .toList();
+                .map(baseType -> new BaseTypeMirror(
+                        baseType, typeElement(baseType.type()).asType()))
+                .toList();
     }
 
     RecordAttribute attribute(RecordComponentElement element) {
@@ -66,8 +66,8 @@ final class GenUtils {
     /// @return Source for the type, boxed if primitive
     String boxedName(TypeMirror type) {
         return type instanceof PrimitiveType primitiveType
-            ? types.boxedClass(primitiveType).getQualifiedName().toString()
-            : render(type);
+                ? types.boxedClass(primitiveType).getQualifiedName().toString()
+                : render(type);
     }
 
     String boxedName(TypeKind primitiveKind) {
@@ -75,10 +75,7 @@ final class GenUtils {
     }
 
     private RecordAttribute attribute(
-        RecordComponentElement element,
-        Cardinality cardinality,
-        TypeMirror componentType
-    ) {
+            RecordComponentElement element, Cardinality cardinality, TypeMirror componentType) {
         var baseType = baseType(componentType);
         var kind = baseType.isPresent() ? Kind.VALUE : kind(element, componentType);
         if (kind == Kind.MAP && cardinality != Cardinality.SINGLE) {
@@ -90,24 +87,22 @@ final class GenUtils {
     private TypeMirror listElementType(RecordComponentElement element, TypeMirror type) {
         if (!types.isSameType(types.erasure(type), listErasure)) {
             throw new GenException(
-                element,
-                "Unsupported collection type " + render(type) + " for " + element.getSimpleName() +
-                ": only java.util.List is supported"
-            );
+                    element,
+                    "Unsupported collection type " + render(type) + " for " + element.getSimpleName()
+                            + ": only java.util.List is supported");
         }
-        return ((DeclaredType) type).getTypeArguments()
-            .stream()
-            .findFirst()
-            .orElseThrow(() ->
-                new GenException(element, "Raw list type not supported: " + element.getSimpleName()));
+        return ((DeclaredType) type)
+                .getTypeArguments().stream()
+                        .findFirst()
+                        .orElseThrow(() ->
+                                new GenException(element, "Raw list type not supported: " + element.getSimpleName()));
     }
 
     private Optional<BaseType> baseType(TypeMirror type) {
         return baseTypes.stream()
-            .filter(baseTypeMirror ->
-                baseTypeMirror.matches(type))
-            .map(BaseTypeMirror::baseType)
-            .findFirst();
+                .filter(baseTypeMirror -> baseTypeMirror.matches(type))
+                .map(BaseTypeMirror::baseType)
+                .findFirst();
     }
 
     private Kind kind(RecordComponentElement element, TypeMirror type) {
@@ -124,11 +119,10 @@ final class GenUtils {
                     return Kind.RECORD;
                 }
                 throw new GenException(
-                    element,
-                    "Record type " + typeElement.getQualifiedName() + " of " + element.getSimpleName() +
-                    " is not annotated with @" + JsonRecord.class.getSimpleName() +
-                    ", and not nested in a record that is"
-                );
+                        element,
+                        "Record type " + typeElement.getQualifiedName() + " of " + element.getSimpleName()
+                                + " is not annotated with @"
+                                + JsonRecord.class.getSimpleName() + ", and not nested in a record that is");
             }
         }
         throw new GenException(element, "Unsupported type " + type + " for " + element.getSimpleName());
@@ -140,8 +134,7 @@ final class GenUtils {
 
     private TypeElement typeElement(Class<?> type) {
         return Optional.ofNullable(elements.getTypeElement(type.getCanonicalName()))
-            .orElseThrow(() ->
-                new IllegalStateException(type + " not found"));
+                .orElseThrow(() -> new IllegalStateException(type + " not found"));
     }
 
     /// [JsonRecord] has source retention, so a record loaded from a class file shows no annotation.
@@ -150,30 +143,29 @@ final class GenUtils {
     /// @param typeElement A record
     /// @return True if the processor generates, or has generated, code for the record
     private boolean isGenerated(TypeElement typeElement) {
-        return isAnnotated(typeElement) || elements.getTypeElement(
-            Names.qualified(packageOf(typeElement), Names.flatName(typeElement) + "_Callbacks")
-        ) != null;
+        return isAnnotated(typeElement)
+                || elements.getTypeElement(
+                                Names.qualified(packageOf(typeElement), Names.flatName(typeElement) + "_Callbacks"))
+                        != null;
     }
 
     /// @param typeElement A record
     /// @return True if the record, or a record it is nested in, is annotated, see [JsonRecordProcessor]
     private static boolean isAnnotated(TypeElement typeElement) {
         return Stream.iterate(
-                (Element) typeElement,
-                element -> element.getKind() == ElementKind.RECORD,
-                Element::getEnclosingElement
-            )
-            .anyMatch(element ->
-                element.getAnnotation(JsonRecord.class) != null);
+                        (Element) typeElement,
+                        element -> element.getKind() == ElementKind.RECORD,
+                        Element::getEnclosingElement)
+                .anyMatch(element -> element.getAnnotation(JsonRecord.class) != null);
     }
 
     private record BaseTypeMirror(BaseType baseType, TypeMirror type) {
 
         private boolean matches(TypeMirror typeMirror) {
-            return baseType.isPrimitive(typeMirror) ||
-                   typeMirror instanceof DeclaredType declared &&
-                   type instanceof DeclaredType expected &&
-                   declared.asElement().equals(expected.asElement());
+            return baseType.isPrimitive(typeMirror)
+                    || typeMirror instanceof DeclaredType declared
+                            && type instanceof DeclaredType expected
+                            && declared.asElement().equals(expected.asElement());
         }
     }
 }

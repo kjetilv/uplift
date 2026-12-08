@@ -1,21 +1,27 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
+import static java.util.Objects.requireNonNull;
+
 import com.github.kjetilv.uplift.edamame.*;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 
-import static java.util.Objects.requireNonNull;
-
 public final class InternalFactory {
+    public static <K, H extends HashKind<H>> Canonicalizer<K, H> canonicalizer(boolean assumeNoCollisions) {
+        return new CanonicalSubstructuresCataloguer<>(assumeNoCollisions);
+    }
+
+    /// @param pojoBytes Pojo bytes
+    /// @return Map memoizer
+    public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(H kind, PojoBytes pojoBytes) {
+        return create(null, null, kind, pojoBytes);
+    }
 
     /// @param <I>        Id type
     /// @param <K>        Key type
     /// @param keyHandler Key handler, null means default behaviour
     /// @return Map memoizer
-    public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(
-        KeyHandler<K> keyHandler,
-        H kind
-    ) {
+    public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(KeyHandler<K> keyHandler, H kind) {
         return create(keyHandler, kind, null);
     }
 
@@ -23,20 +29,8 @@ public final class InternalFactory {
     /// @param pojoBytes  Pojo bytes
     /// @return Map memoizer
     public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(
-        KeyHandler<K> keyHandler,
-        H kind,
-        PojoBytes pojoBytes
-    ) {
+            KeyHandler<K> keyHandler, H kind, PojoBytes pojoBytes) {
         return create(keyHandler, null, kind, pojoBytes);
-    }
-
-    /// @param pojoBytes Pojo bytes
-    /// @return Map memoizer
-    public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(
-        H kind,
-        PojoBytes pojoBytes
-    ) {
-        return create(null, null, kind, pojoBytes);
     }
 
     /// @param <I>        Id type
@@ -46,11 +40,7 @@ public final class InternalFactory {
     /// @param leafHasher Leaf hasher, for testing purposes
     /// @return Map memoizer
     public static <I, K, H extends HashKind<H>> MapsMemoizer<I, K> create(
-        KeyHandler<K> keyHandler,
-        LeafHasher<H> leafHasher,
-        H kind,
-        PojoBytes pojoBytes
-    ) {
+            KeyHandler<K> keyHandler, LeafHasher<H> leafHasher, H kind, PojoBytes pojoBytes) {
         requireNonNull(kind, "kind");
         var treeHasher = mapHasher(kind, keyHandler, leafHasher, pojoBytes);
         Canonicalizer<K, H> canonicalValues = CanonicalSubstructuresCataloguer.create();
@@ -61,31 +51,19 @@ public final class InternalFactory {
         return LeafHasher.create(kind, pojoBytes);
     }
 
-    public static <K, H extends HashKind<H>> Canonicalizer<K, H> canonicalizer(boolean assumeNoCollisions) {
-        return new CanonicalSubstructuresCataloguer<>(assumeNoCollisions);
-    }
+    private InternalFactory() {}
 
-    private InternalFactory() {
+    private static <K> KeyHandler<K> getCanonicalKeys(KeyHandler<K> handler) {
+        return new CanonicalKeysCataloguer<>(handler == null ? KeyHandler.defaultHandler() : handler);
     }
 
     private static <K, H extends HashKind<H>> TreeHasher<K, H> mapHasher(
-        H kind,
-        KeyHandler<K> keyHandler,
-        LeafHasher<H> leafHasher,
-        PojoBytes pojoBytes
-    ) {
+            H kind, KeyHandler<K> keyHandler, LeafHasher<H> leafHasher, PojoBytes pojoBytes) {
         requireNonNull(kind, "kind");
         return new RecursiveTreeHasher<>(
-            () -> HashBuilder.forKind(kind),
-            getCanonicalKeys(keyHandler),
-            leafHasher == null ? leafHasher(kind, pojoBytes) : leafHasher,
-            kind
-        );
-    }
-
-    private static <K> KeyHandler<K> getCanonicalKeys(KeyHandler<K> handler) {
-        return new CanonicalKeysCataloguer<>(
-            handler == null ? KeyHandler.defaultHandler() : handler
-        );
+                () -> HashBuilder.forKind(kind),
+                getCanonicalKeys(keyHandler),
+                leafHasher == null ? leafHasher(kind, pojoBytes) : leafHasher,
+                kind);
     }
 }

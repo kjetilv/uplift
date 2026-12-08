@@ -27,6 +27,5 @@ public final class Virtuals {
         return thread(threadName).unstarted(runnable);
     }
 
-    private Virtuals() {
-    }
+    private Virtuals() {}
 }

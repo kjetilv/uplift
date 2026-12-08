@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.json.events;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class StringJsonReader<T extends Record> extends AbstractJsonReader<String, T> {
 

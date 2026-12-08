@@ -13,9 +13,11 @@ final class SourceTypes extends SimpleTypeVisitor14<String, Void> {
         return type.accept(INSTANCE, null);
     }
 
-    private static final SourceTypes INSTANCE = new SourceTypes();
+    private SourceTypes() {}
 
-    private SourceTypes() {
+    @Override
+    protected String defaultAction(TypeMirror type, Void unused) {
+        throw new IllegalArgumentException("Cannot render type of kind " + type.getKind() + ": " + type);
     }
 
     @Override
@@ -33,19 +35,8 @@ final class SourceTypes extends SimpleTypeVisitor14<String, Void> {
         var name = ((QualifiedNameable) type.asElement()).getQualifiedName().toString();
         var arguments = type.getTypeArguments();
         return arguments.isEmpty()
-            ? name
-            : name + arguments.stream()
-                .map(SourceTypes::render)
-                .collect(Collectors.joining(", ", "<", ">"));
-    }
-
-    @Override
-    public String visitWildcard(WildcardType type, Void unused) {
-        return Optional.ofNullable(type.getExtendsBound())
-            .map(bound -> "? extends " + render(bound))
-            .or(() -> Optional.ofNullable(type.getSuperBound())
-                .map(bound -> "? super " + render(bound)))
-            .orElse("?");
+                ? name
+                : name + arguments.stream().map(SourceTypes::render).collect(Collectors.joining(", ", "<", ">"));
     }
 
     @Override
@@ -54,7 +45,12 @@ final class SourceTypes extends SimpleTypeVisitor14<String, Void> {
     }
 
     @Override
-    protected String defaultAction(TypeMirror type, Void unused) {
-        throw new IllegalArgumentException("Cannot render type of kind " + type.getKind() + ": " + type);
+    public String visitWildcard(WildcardType type, Void unused) {
+        return Optional.ofNullable(type.getExtendsBound())
+                .map(bound -> "? extends " + render(bound))
+                .or(() -> Optional.ofNullable(type.getSuperBound()).map(bound -> "? super " + render(bound)))
+                .orElse("?");
     }
+
+    private static final SourceTypes INSTANCE = new SourceTypes();
 }

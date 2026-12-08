@@ -1,13 +1,14 @@
 package com.github.kjetilv.uplift.json.gen;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import module java.base;
 import module java.compiler;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 @SuppressWarnings({"SameParameterValue", "unused"})
 public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends Record> {
@@ -35,12 +36,7 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
     }
 
     public Stream<Token.Field> fields() {
-        return fields(new HashSet<>())
-            .stream()
-            .distinct()
-            .sorted(
-                Comparator.comparing(Token.Field::value)
-            );
+        return fields(new HashSet<>()).stream().distinct().sorted(Comparator.comparing(Token.Field::value));
     }
 
     public void onObject(String name, BiFunction<Callbacks, B, Callbacks> nested) {
@@ -52,11 +48,7 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
     }
 
     public void onCharacter(String name, BiConsumer<B, Character> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, string) ->
-                build(builder, set, toChar(string))
-        );
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, string) -> build(builder, set, toChar(string)));
     }
 
     public void onBoolean(String name, BiConsumer<B, Boolean> set) {
@@ -64,153 +56,99 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
     }
 
     public void onFloat(String name, BiConsumer<B, Float> set) {
-        numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, value.floatValue())
-        );
+        numbers.put(new Token.Field(name.getBytes(UTF_8)), (builder, value) -> build(builder, set, value.floatValue()));
     }
 
     public void onDouble(String name, BiConsumer<B, Double> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, value.doubleValue())
-            );
+                new Token.Field(name.getBytes(UTF_8)), (builder, value) -> build(builder, set, value.doubleValue()));
     }
 
     public void onInteger(String name, BiConsumer<B, Integer> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, (int) exact(value, Integer.MIN_VALUE, Integer.MAX_VALUE, "int"))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, value) ->
+                        build(builder, set, (int) exact(value, Integer.MIN_VALUE, Integer.MAX_VALUE, "int")));
     }
 
     public void onLong(String name, BiConsumer<B, Long> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, exact(value, Long.MIN_VALUE, Long.MAX_VALUE, "long"))
-            );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, value) -> build(builder, set, exact(value, Long.MIN_VALUE, Long.MAX_VALUE, "long")));
     }
 
     public void onBigInteger(String name, BiConsumer<B, BigInteger> set) {
-        numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, bigInteger(value))
-        );
+        numbers.put(new Token.Field(name.getBytes(UTF_8)), (builder, value) -> build(builder, set, bigInteger(value)));
     }
 
     public void onUUID(String name, BiConsumer<B, UUID> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, UUID.fromString(str))
-        );
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, UUID.fromString(str)));
     }
 
     public void onURI(String name, BiConsumer<B, URI> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, uri(str))
-        );
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, uri(str)));
     }
 
     public void onURL(String name, BiConsumer<B, URL> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) -> {
-                try {
-                    build(builder, set, uri(str).toURL());
-                } catch (Exception e) {
-                    throw new IllegalArgumentException("Not a URL: " + str, e);
-                }
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> {
+            try {
+                build(builder, set, uri(str).toURL());
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Not a URL: " + str, e);
             }
-        );
+        });
     }
 
     public void onDuration(String name, BiConsumer<B, Duration> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, Duration.parse(str))
-        );
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, Duration.parse(str)));
     }
 
     public void onLocalDateTime(String name, BiConsumer<B, LocalDateTime> set) {
         strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, LocalDateTime.parse(str))
-        );
+                new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, LocalDateTime.parse(str)));
     }
 
     public void onLocalDate(String name, BiConsumer<B, LocalDate> set) {
-        strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, LocalDate.parse(str))
-        );
+        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, LocalDate.parse(str)));
     }
 
     public void onOffsetDateTime(String name, BiConsumer<B, OffsetDateTime> set) {
         strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                build(builder, set, OffsetDateTime.parse(str))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, str) -> build(builder, set, OffsetDateTime.parse(str)));
     }
 
     public void onInstant(String name, BiConsumer<B, Instant> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, num) ->
-                build(builder, set, Instant.ofEpochMilli(exact(num, Long.MIN_VALUE, Long.MAX_VALUE, "long")))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, num) ->
+                        build(builder, set, Instant.ofEpochMilli(exact(num, Long.MIN_VALUE, Long.MAX_VALUE, "long"))));
     }
 
     public void onBigDecimal(String name, BiConsumer<B, BigDecimal> set) {
         strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, string) ->
-                build(builder, set, new BigDecimal(string))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, string) -> build(builder, set, new BigDecimal(string)));
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, number) ->
-                build(builder, set, bigDecimal(number))
-        );
+                new Token.Field(name.getBytes(UTF_8)), (builder, number) -> build(builder, set, bigDecimal(number)));
     }
 
     public void onShort(String name, BiConsumer<B, Short> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, (short) exact(value, Short.MIN_VALUE, Short.MAX_VALUE, "short"))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, value) ->
+                        build(builder, set, (short) exact(value, Short.MIN_VALUE, Short.MAX_VALUE, "short")));
     }
 
     public void onByte(String name, BiConsumer<B, Byte> set) {
         numbers.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, value) ->
-                build(builder, set, (byte) exact(value, Byte.MIN_VALUE, Byte.MAX_VALUE, "byte"))
-        );
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, value) -> build(builder, set, (byte) exact(value, Byte.MIN_VALUE, Byte.MAX_VALUE, "byte")));
     }
 
-    public <E> void onEnum(
-        String name,
-        Function<String, E> enumType,
-        BiConsumer<B, E> setter
-    ) {
+    public <E> void onEnum(String name, Function<String, E> enumType, BiConsumer<B, E> setter) {
         strings.put(
-            new Token.Field(name.getBytes(UTF_8)),
-            (builder, str) ->
-                setter.accept(builder, enumType.apply(str))
-        );
+                new Token.Field(name.getBytes(UTF_8)), (builder, str) -> setter.accept(builder, enumType.apply(str)));
     }
 
     public Map<Token.Field, BiConsumer<B, ? extends Number>> getNumbers() {
@@ -246,11 +184,8 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
         this.strings = replace(this.strings, this.tokenResolver);
         this.objects = replace(this.objects, this.tokenResolver);
         this.booleans = replace(this.booleans, this.tokenResolver);
-        var newHandled = Stream.concat(
-                Stream.ofNullable(handled).flatMap(Set::stream),
-                Stream.of(this)
-            )
-            .collect(Collectors.toSet());
+        var newHandled = Stream.concat(Stream.ofNullable(handled).flatMap(Set::stream), Stream.of(this))
+                .collect(Collectors.toSet());
         for (var sub : subs) {
             sub.buildTokens(this.tokenResolver, newHandled);
         }
@@ -261,44 +196,32 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
             return List.of();
         }
         var primitiveFields = Stream.of(numbers, strings, booleans, objects)
-            .map(Map::keySet)
-            .flatMap(Set::stream)
-            .toList();
-        Collection<Class<?>> expandedKnown = Stream.concat(
-                known.stream(),
-                Stream.of(this.host)
-            )
-            .collect(Collectors.toSet());
+                .map(Map::keySet)
+                .flatMap(Set::stream)
+                .toList();
+        Collection<Class<?>> expandedKnown =
+                Stream.concat(known.stream(), Stream.of(this.host)).collect(Collectors.toSet());
         var subFields = subs.stream()
-            .map(presetCallbacksInitializer ->
-                presetCallbacksInitializer.fields(expandedKnown))
-            .flatMap(Collection::stream)
-            .toList();
-        return Stream.of(primitiveFields, subFields)
-            .flatMap(Collection::stream)
-            .toList();
+                .map(presetCallbacksInitializer -> presetCallbacksInitializer.fields(expandedKnown))
+                .flatMap(Collection::stream)
+                .toList();
+        return Stream.of(primitiveFields, subFields).flatMap(Collection::stream).toList();
     }
 
     private TokenTable newTokenTable() {
         return new TokenTable(fields().toList());
     }
 
-    private <V> Map<Token.Field, V> replace(
-        Map<Token.Field, V> map,
-        TokenResolver tokenResolver
-    ) {
-        return map.keySet()
-            .stream()
-            .map(token ->
-                canonical(tokenResolver, token))
-            .collect(Collectors.toMap(
-                Function.identity(),
-                map::get,
-                (v1, v2) -> {
-                    throw new IllegalStateException("No conbime: " + v1 + " / " + v2);
-                },
-                IdentityHashMap::new
-            ));
+    private <V> Map<Token.Field, V> replace(Map<Token.Field, V> map, TokenResolver tokenResolver) {
+        return map.keySet().stream()
+                .map(token -> canonical(tokenResolver, token))
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        map::get,
+                        (v1, v2) -> {
+                            throw new IllegalStateException("No conbime: " + v1 + " / " + v2);
+                        },
+                        IdentityHashMap::new));
     }
 
     private <V, S extends V> void build(B builder, BiConsumer<B, V> consumer, S s) {
@@ -306,9 +229,7 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
             consumer.accept(builder, s);
         } catch (Exception e) {
             throw new IllegalStateException(
-                this + ": Failed to set " + s + (s == null ? "" : " of " + s.getClass()),
-                e
-            );
+                    this + ": Failed to set " + s + (s == null ? "" : " of " + s.getClass()), e);
         }
     }
 
@@ -317,8 +238,7 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
     private static Token.Field canonical(TokenResolver tokenResolver, Token.Field token) {
         var resolve = tokenResolver.get(token);
         if (resolve == null) {
-            throw new RuntimeException(
-                "Failed to resolve token " + token + " in " + tokenResolver);
+            throw new RuntimeException("Failed to resolve token " + token + " in " + tokenResolver);
         }
         return resolve;
     }
@@ -335,19 +255,8 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
 
     private static URI uri(String str) {
         return str.indexOf('\\') == -1
-            ? URI.create(str)
-            : URI.create(BACKSLASHES.matcher(str).replaceAll(""));
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + host.getSimpleName() +
-               " num:" + numbers.size() +
-               " str:" + strings.size() +
-               " boo:" + booleans.size() +
-               " obj:" + objects.size() +
-               " subs:" + subs.size() +
-               "]";
+                ? URI.create(str)
+                : URI.create(BACKSLASHES.matcher(str).replaceAll(""));
     }
 
     /// Exact conversion. The parser gives [Long], [BigInteger] or [BigDecimal].
@@ -400,5 +309,15 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
         } catch (ArithmeticException e) {
             throw new ArithmeticException("Value " + number + " does not fit in " + type);
         }
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[" + host.getSimpleName() + " num:"
+                + numbers.size() + " str:"
+                + strings.size() + " boo:"
+                + booleans.size() + " obj:"
+                + objects.size() + " subs:"
+                + subs.size() + "]";
     }
 }

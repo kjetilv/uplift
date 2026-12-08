@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.flogs.internal;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.LogLevel;
 
@@ -17,19 +18,19 @@ public final class IgnoredContextChanges {
     public static void report(Class<?> facade, String operation, String key) {
         var caller = caller(facade.getName());
         if (WARNED.add(facade.getName() + " " + operation + " " + caller)) {
-            Flogs.get(facade).log(
-                LogLevel.WARN,
-                "{}.{}({}) from {} has no effect: the log context can only be set with FlogsContext.where(...)",
-                facade.getSimpleName(),
-                operation,
-                key == null ? "" : key,
-                caller
-            );
+            Flogs.get(facade)
+                    .log(
+                            LogLevel.WARN,
+                            "{}.{}({}) from {} has no effect: the log context can only be set with"
+                                    + " FlogsContext.where(...)",
+                            facade.getSimpleName(),
+                            operation,
+                            key == null ? "" : key,
+                            caller);
         }
     }
 
-    private IgnoredContextChanges() {
-    }
+    private IgnoredContextChanges() {}
 
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
@@ -39,14 +40,9 @@ public final class IgnoredContextChanges {
 
     /// @return The first class in the stack that is not this class, the facade or a nested class of the facade
     private static String caller(String facade) {
-        return WALKER.walk(frames -> frames
-            .map(StackWalker.StackFrame::getClassName)
-            .filter(name -> !(
-                name.equals(THIS_CLASS) ||
-                name.equals(facade) ||
-                name.startsWith(facade + "$")
-            ))
-            .findFirst()
-            .orElse("unknown"));
+        return WALKER.walk(frames -> frames.map(StackWalker.StackFrame::getClassName)
+                .filter(name -> !(name.equals(THIS_CLASS) || name.equals(facade) || name.startsWith(facade + "$")))
+                .findFirst()
+                .orElse("unknown"));
     }
 }

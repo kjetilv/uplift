@@ -26,8 +26,7 @@ public abstract sealed class FjulFormatter extends Formatter {
     @Override
     public String format(LogRecord record) {
         var name = record.getLoggerName() == null ? "" : record.getLoggerName();
-        return formatter.format(
-            new LogEntry(
+        return formatter.format(new LogEntry(
                 record.getInstant(),
                 name,
                 name.substring(name.lastIndexOf('.') + 1),
@@ -39,9 +38,7 @@ public abstract sealed class FjulFormatter extends Formatter {
                 record.getLongThreadID(),
                 String.valueOf(record.getLongThreadID()),
                 null,
-                FlogsContext.get()
-            )
-        );
+                FlogsContext.get()));
     }
 
     private static final Object[] NO_ARGS = {};

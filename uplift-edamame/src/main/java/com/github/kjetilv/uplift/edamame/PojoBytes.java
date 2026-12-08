@@ -17,8 +17,7 @@ public interface PojoBytes {
     /// Fails if called.  Use when we don't expect any POJOs.  Default value.
     PojoBytes UNSUPPORTED = value -> {
         throw new IllegalArgumentException(
-            "Unexpected pojo:" + value + (value == null ? "" : " of " + value.getClass())
-        );
+                "Unexpected pojo:" + value + (value == null ? "" : " of " + value.getClass()));
     };
 
     /// @param pojo Plain old Java object

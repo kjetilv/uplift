@@ -7,13 +7,11 @@ interface Headered {
     default Optional<String> header(String name) {
         var value = headers().get(name);
         if (value == null) {
-            return headers().entrySet()
-                .stream()
-                .filter(entry ->
-                    entry.getKey().equalsIgnoreCase(name))
-                .findFirst()
-                .map(Map.Entry::getValue)
-                .map(Object::toString);
+            return headers().entrySet().stream()
+                    .filter(entry -> entry.getKey().equalsIgnoreCase(name))
+                    .findFirst()
+                    .map(Map.Entry::getValue)
+                    .map(Object::toString);
         }
         return Optional.of(value.toString());
     }
@@ -23,5 +21,4 @@ interface Headered {
     }
 
     Map<String, Object> headers();
-
 }

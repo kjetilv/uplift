@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
+import static java.util.Collections.unmodifiableMap;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.*;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-
-import static java.util.Collections.unmodifiableMap;
-import static java.util.Objects.requireNonNull;
 
 /// Works by hashing nodes and leaves and storing them under their hashes. When structures and/or values
 /// re-occur, they are replaced by the already registered, canonical instances.
@@ -20,8 +21,7 @@ import static java.util.Objects.requireNonNull;
 /// @param <K> Key type for the maps. All maps (and their submaps) will be stored with keys of this type
 /// @param <H>  Hash kind
 @SuppressWarnings("unchecked")
-class MapsMemoizerImpl<I, K, H extends HashKind<H>>
-    implements MapsMemoizer<I, K> {
+class MapsMemoizerImpl<I, K, H extends HashKind<H>> implements MapsMemoizer<I, K> {
 
     // Concurrent maps: reads take no lock. Writes are serialized by the lock, and store the value before the
     // identifier, so a reader that finds an identifier also finds its value.
@@ -70,8 +70,8 @@ class MapsMemoizerImpl<I, K, H extends HashKind<H>>
     @Override
     public MemoizedMaps<I, K> maps(boolean copy) {
         return copy
-            ? withWriteLock(this::flatCopy)
-            : new MemoizedMapsImpl<>(unmodifiableMap(hashes), unmodifiableMap(objects), unmodifiableMap(overflow));
+                ? withWriteLock(this::flatCopy)
+                : new MemoizedMapsImpl<>(unmodifiableMap(hashes), unmodifiableMap(objects), unmodifiableMap(overflow));
     }
 
     /// Call with the write lock held.
@@ -91,27 +91,13 @@ class MapsMemoizerImpl<I, K, H extends HashKind<H>>
         var hashedTree = treeHasher.tree(value);
         var canonical = canonicalValues.canonical(hashedTree);
         return switch (canonical) {
-            case CanonicalValue.Node<?, H>(
-                var hash,
-                var node
-            ) -> withWriteLock(() ->
-                putIfNew(
-                    identifier,
-                    requireAbsent,
-                    () ->
-                        putCanonical(identifier, hash, (Map<K, Object>) node)
-                )
-            );
+            case CanonicalValue.Node<?, H>(var hash, var node) ->
+                withWriteLock(() -> putIfNew(
+                        identifier, requireAbsent, () -> putCanonical(identifier, hash, (Map<K, Object>) node)));
             case CanonicalValue.Collision<H> _ -> {
                 var normalized = (Map<K, Object>) hashedTree.unwrap();
-                yield withWriteLock(() ->
-                    putIfNew(
-                        identifier,
-                        requireAbsent,
-                        () ->
-                            overflow.put(identifier, normalized)
-                    )
-                );
+                yield withWriteLock(
+                        () -> putIfNew(identifier, requireAbsent, () -> overflow.put(identifier, normalized)));
             }
             case CanonicalValue<H> other -> fail("Unexpected canonical value: " + other);
         };
@@ -153,16 +139,13 @@ class MapsMemoizerImpl<I, K, H extends HashKind<H>>
         var count = hashes.size();
         var canonicalsSize = objects.size();
         var overflowsCount = overflow.size();
-        return (count + overflowsCount) +
-               " items" +
-               (overflowsCount == 0 ? ", " : " (" + overflowsCount + " collisions), ") +
-               "working maps:" + canonicalsSize;
+        return (count + overflowsCount) + " items"
+                + (overflowsCount == 0 ? ", " : " (" + overflowsCount + " collisions), ")
+                + "working maps:"
+                + canonicalsSize;
     }
 
-    private static <T> T withLock(
-        Lock lock,
-        Supplier<T> action
-    ) {
+    private static <T> T withLock(Lock lock, Supplier<T> action) {
         lock.lock();
         try {
             return action.get();

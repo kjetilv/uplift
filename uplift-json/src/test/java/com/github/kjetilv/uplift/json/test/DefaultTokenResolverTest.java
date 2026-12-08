@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.json.test;
 
-import module java.base;
-import com.github.kjetilv.uplift.json.TokenResolver;
-import org.junit.jupiter.api.Test;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.TokenResolver;
+import org.junit.jupiter.api.Test;
 
 /// The default resolver finds cached names by their first and last eight bytes and their length. Names that
 /// share those, and differ only in between, must not be confused.
@@ -13,14 +14,14 @@ class DefaultTokenResolverTest {
 
     @Test
     void resolvesNamesThatDifferOnlyInTheMiddle() {
-        IntStream.rangeClosed(0, 70).forEach(length ->
-            IntStream.range(0, Math.max(1, length)).forEach(position -> {
-                var name = "n".repeat(length);
-                var other = length == 0 ? "" : name.substring(0, position) + "x" + name.substring(position + 1);
-                assertResolves(name);
-                assertResolves(other);
-                assertResolves(name);
-            }));
+        IntStream.rangeClosed(0, 70)
+                .forEach(length -> IntStream.range(0, Math.max(1, length)).forEach(position -> {
+                    var name = "n".repeat(length);
+                    var other = length == 0 ? "" : name.substring(0, position) + "x" + name.substring(position + 1);
+                    assertResolves(name);
+                    assertResolves(other);
+                    assertResolves(name);
+                }));
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.synchttp;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.synchttp.read.HttpReqException;
 import com.github.kjetilv.uplift.synchttp.read.HttpReqReader;
 import com.github.kjetilv.uplift.synchttp.read.Segments;
@@ -12,8 +15,6 @@ import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 import com.github.kjetilv.uplift.util.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static java.util.Objects.requireNonNull;
 
 /// Serves HTTP/1.1 connections with an [HttpHandler].
 ///
@@ -55,8 +56,7 @@ public final class HttpCallbackProcessor implements Server.Processor {
                 var reader = new HttpReqReader(reqPooled.segment());
                 var resBuffer = resPooled.segment().asByteBuffer();
                 Runnable sendContinue = () -> writeContinue(out);
-                while (exchange(reader, resBuffer.clear(), sendContinue, in, out)) {
-                }
+                while (exchange(reader, resBuffer.clear(), sendContinue, in, out)) {}
             } finally {
                 resSegments.release(resPooled);
             }
@@ -76,12 +76,11 @@ public final class HttpCallbackProcessor implements Server.Processor {
     ///
     /// @return True if the connection can be used for another request
     private boolean exchange(
-        HttpReqReader reader,
-        ByteBuffer resBuffer,
-        Runnable sendContinue,
-        ReadableByteChannel in,
-        WritableByteChannel out
-    ) {
+            HttpReqReader reader,
+            ByteBuffer resBuffer,
+            Runnable sendContinue,
+            ReadableByteChannel in,
+            WritableByteChannel out) {
         HttpReq httpReq;
         try {
             httpReq = reader.read(in, sendContinue);
@@ -112,31 +111,37 @@ public final class HttpCallbackProcessor implements Server.Processor {
         }
     }
 
+    private static final MemorySegment CONNECTION =
+            MemorySegment.ofArray("connection".getBytes(StandardCharsets.UTF_8));
+
+    private static final ResHeader CONNECTION_CLOSE = new ResHeader("connection", "close");
+
+    private static final byte[] CONTINUE = "HTTP/1.1 100 Continue\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
+
+    /// Max number of unread body bytes to read and discard, for the connection to be reused
+    private static final long DRAIN_LIMIT = 64 * 1024;
+
     private static void readFailed(Exception e, WritableByteChannel out) {
-        HttpReqException.find(e).ifPresentOrElse(
-            reqException -> {
-                log.warn("Rejected request: {}", reqException.toString());
-                writeError(out, reqException.status());
-            },
-            () -> {
-                if (closed(e)) {
-                    log.debug("Connection closed: {}", Throwables.summary(e));
-                } else if (Throwables.clientFailure(e)) {
-                    log.warn("Failed to read request {}, client closed connection", Throwables.summary(e));
-                } else {
-                    log.error("Failed to read request", e);
-                    writeError(out, 500);
-                }
-            }
-        );
+        HttpReqException.find(e)
+                .ifPresentOrElse(
+                        reqException -> {
+                            log.warn("Rejected request: {}", reqException.toString());
+                            writeError(out, reqException.status());
+                        },
+                        () -> {
+                            if (closed(e)) {
+                                log.debug("Connection closed: {}", Throwables.summary(e));
+                            } else if (Throwables.clientFailure(e)) {
+                                log.warn("Failed to read request {}, client closed connection", Throwables.summary(e));
+                            } else {
+                                log.error("Failed to read request", e);
+                                writeError(out, 500);
+                            }
+                        });
     }
 
     private static void handlerFailed(
-        HttpReq httpReq,
-        Exception e,
-        HttpResponseCallback callback,
-        WritableByteChannel out
-    ) {
+            HttpReq httpReq, Exception e, HttpResponseCallback callback, WritableByteChannel out) {
         var reqException = HttpReqException.find(e);
         if (reqException.isPresent()) {
             log.warn("Rejected request {}: {}", httpReq, reqException.get().toString());
@@ -156,23 +161,13 @@ public final class HttpCallbackProcessor implements Server.Processor {
     private static boolean keepAlive(HttpReq httpReq) {
         var connection = httpReq.headers().header(CONNECTION);
         return httpReq.reqLine().isHttp11()
-            ? connection == null || !connection.equalsIgnoreCase("close")
-            : connection != null && connection.equalsIgnoreCase("keep-alive");
+                ? connection == null || !connection.equalsIgnoreCase("close")
+                : connection != null && connection.equalsIgnoreCase("keep-alive");
     }
 
     private static boolean closed(Throwable e) {
         return Throwables.chain(e).anyMatch(ClosedChannelException.class::isInstance);
     }
-
-    private static final MemorySegment CONNECTION =
-        MemorySegment.ofArray("connection".getBytes(StandardCharsets.UTF_8));
-
-    private static final ResHeader CONNECTION_CLOSE = new ResHeader("connection", "close");
-
-    private static final byte[] CONTINUE = "HTTP/1.1 100 Continue\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
-
-    /// Max number of unread body bytes to read and discard, for the connection to be reused
-    private static final long DRAIN_LIMIT = 64 * 1024;
 
     private static void writeError(WritableByteChannel out, int status) {
         new HttpResWriter(out).write(new HttpRes(status, CONNECTION_CLOSE));

@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
-
     static HttpResponseCallback create(WritableByteChannel out, ByteBuffer buffer) {
         return create(out, buffer, false);
     }
@@ -28,8 +27,6 @@ public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
         status(status).nobody();
     }
 
-    Headers status(int statusCode);
-
     /// @return True if any part of the response has been written to the connection
     boolean committed();
 
@@ -39,36 +36,36 @@ public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
     /// @return True if the response is complete, and was written without failure
     boolean finish();
 
+    Headers status(int statusCode);
+
+    interface Body {
+        void body(byte[] bytes);
+
+        void body(String content);
+
+        void body(ReadableByteChannel channel);
+
+        void channel(Consumer<WritableByteChannel> channelWriter);
+    }
+
     interface Headers {
+        default Headers header(String name, Object value) {
+            return headers("%s: %s\r\n".formatted(name, value));
+        }
 
         default Headers headers(Map<String, Object> headers) {
             headers.forEach(this::header);
             return this;
         }
 
-        default Headers header(String name, Object value) {
-            return headers("%s: %s\r\n".formatted(name, value));
-        }
-
-        void nobody();
-
-        Headers headers(String... literalHeaders);
-
-        Headers contentType(String contentType);
+        void channel(Consumer<WritableByteChannel> channelWriter);
 
         Body contentLength(long contentLength);
 
-        void channel(Consumer<WritableByteChannel> channelWriter);
-    }
+        Headers contentType(String contentType);
 
-    interface Body {
+        Headers headers(String... literalHeaders);
 
-        void body(String content);
-
-        void body(byte[] bytes);
-
-        void body(ReadableByteChannel channel);
-
-        void channel(Consumer<WritableByteChannel> channelWriter);
+        void nobody();
     }
 }

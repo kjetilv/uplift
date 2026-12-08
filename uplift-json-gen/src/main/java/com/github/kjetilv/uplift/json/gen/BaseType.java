@@ -7,7 +7,6 @@ import javax.lang.model.type.TypeKind;
 
 /// Value types that map to a single JSON value
 enum BaseType {
-
     STRING(String.class, FieldEventType.STRING),
     BOOLEAN(Boolean.class, TypeKind.BOOLEAN, FieldEventType.BOOLEAN),
     BYTE(Byte.class, TypeKind.BYTE, FieldEventType.NUMBER),

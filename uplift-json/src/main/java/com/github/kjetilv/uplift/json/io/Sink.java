@@ -1,12 +1,11 @@
 package com.github.kjetilv.uplift.json.io;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.json.io.Canonical.FALSE;
 import static com.github.kjetilv.uplift.json.io.Canonical.TRUE;
 
-public sealed interface Sink extends AutoCloseable
-    permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
+import module java.base;
+
+public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
 
     Pattern QUOTE = Pattern.compile("\"");
 
@@ -103,8 +102,7 @@ public sealed interface Sink extends AutoCloseable
 
     default Mark mark() {
         var previous = length();
-        return () ->
-            previous != length();
+        return () -> previous != length();
     }
 
     /// Writes the string as JSON string content, escaped, without quotes.
@@ -129,8 +127,7 @@ public sealed interface Sink extends AutoCloseable
     }
 
     @Override
-    default void close() {
-    }
+    default void close() {}
 
     void accept(String string);
 

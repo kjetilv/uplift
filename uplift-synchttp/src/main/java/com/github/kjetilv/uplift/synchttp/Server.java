@@ -1,11 +1,11 @@
 package com.github.kjetilv.uplift.synchttp;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.util.Print;
+import java.lang.management.ManagementFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.lang.management.ManagementFactory;
 
 public interface Server {
 
@@ -14,8 +14,8 @@ public interface Server {
         default Server.Open open(Processor processor) {
             return switch (run(processor)) {
                 case Servers.Result.OK<Open>(var result) -> result;
-                case Servers.Result.Denied<Server.Open>(var address) -> throw new IllegalStateException(
-                    "Failed to open " + processor + " on " + address);
+                case Servers.Result.Denied<Server.Open>(var address) ->
+                    throw new IllegalStateException("Failed to open " + processor + " on " + address);
             };
         }
 
@@ -59,9 +59,6 @@ public interface Server {
         ///
         /// @param in  Input
         /// @param out Output
-        void serve(
-            ReadableByteChannel in,
-            WritableByteChannel out
-        );
+        void serve(ReadableByteChannel in, WritableByteChannel out);
     }
 }

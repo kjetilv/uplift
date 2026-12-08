@@ -12,13 +12,11 @@ final class Combine {
             return one;
         }
         return Maps.toMap(
-            Stream.of(one, two)
-                .map(Map::keySet)
-                .flatMap(Collection::stream)
-                .map(key ->
-                    Map.entry(key, objects(one.get(key), two.get(key)))),
-            Combine::objects
-        );
+                Stream.of(one, two)
+                        .map(Map::keySet)
+                        .flatMap(Collection::stream)
+                        .map(key -> Map.entry(key, objects(one.get(key), two.get(key)))),
+                Combine::objects);
     }
 
     public static List<?> lists(List<?> one, List<?> two) {
@@ -33,10 +31,7 @@ final class Combine {
         var len = Math.max(oneLen, twoLen);
         List<Object> list = new ArrayList<>(len);
         for (var i = 0; i < len; i++) {
-            list.add(objects(
-                oneLen > i ? one.get(i) : null,
-                twoLen > i ? two.get(i) : null
-            ));
+            list.add(objects(oneLen > i ? one.get(i) : null, twoLen > i ? two.get(i) : null));
         }
         return list;
     }
@@ -60,6 +55,5 @@ final class Combine {
         throw new IllegalArgumentException("Cannot combine: " + one + " + " + two);
     }
 
-    private Combine() {
-    }
+    private Combine() {}
 }

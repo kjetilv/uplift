@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.gen;
 import module java.base;
 
 public enum FieldEventType {
-
     STRING(String.class),
     BOOLEAN(Boolean.class, "bool"),
     NUMBER(Number.class),

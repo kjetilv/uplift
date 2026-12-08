@@ -14,7 +14,6 @@ module uplift.flambda.test {
     requires uplift.json.gen;
     requires uplift.lambda;
     requires uplift.flambda;
-
     requires org.assertj.core;
     requires org.junit.platform.commons;
     requires org.junit.jupiter;

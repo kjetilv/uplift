@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.fq.test;
 
+import static java.text.MessageFormat.format;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.flows.FqFlows;
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.io.ByteBufferStringFio;
@@ -15,100 +19,44 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static java.text.MessageFormat.format;
-import static org.assertj.core.api.Assertions.assertThat;
-
 class FqFlowsTest {
 
     @Test
     void testBuffers(@TempDir Path tmp, TestInfo testInfo) {
         var fqs = PathFqs.create(
-            tmp,
-            new ByteBufferStringFio(),
-            AccessProviders.channelBuffers(),
-            new Dimensions(2, 3, 5)
-        );
-        test(
-            tmp,
-            "",
-            testInfo,
-            fqs,
-            110,
-            100,
-            10,
-            25,
-            List.of(10, 25)
-        );
+                tmp, new ByteBufferStringFio(), AccessProviders.channelBuffers(), new Dimensions(2, 3, 5));
+        test(tmp, "", testInfo, fqs, 110, 100, 10, 25, List.of(10, 25));
     }
 
     @Test
     void testBuffersOtherSizes(@TempDir Path tmp, TestInfo testInfo) {
         var fqs = PathFqs.create(
-            tmp,
-            new ByteBufferStringFio(),
-            AccessProviders.channelBuffers(),
-            new Dimensions(2, 3, 5)
-        );
-        test(
-            tmp,
-            "",
-            testInfo,
-            fqs,
-            110,
-            100,
-            10,
-            60,
-            List.of(60, 50)
-        );
+                tmp, new ByteBufferStringFio(), AccessProviders.channelBuffers(), new Dimensions(2, 3, 5));
+        test(tmp, "", testInfo, fqs, 110, 100, 10, 60, List.of(60, 50));
     }
 
     @Test
     void testChannelArrays(@TempDir Path tmp, TestInfo testInfo) {
         var byteBufferChannelAccessProvider = AccessProviders.channelBytes((byte) '\n');
         var fqs = PathFqs.create(
-            tmp,
-            new BytesStringFio(StandardCharsets.UTF_8),
-            byteBufferChannelAccessProvider,
-            new Dimensions(2, 3, 5)
-        );
-        test(
-            tmp,
-            "",
-            testInfo,
-            fqs,
-            110,
-            100,
-            10,
-            25,
-            List.of(10, 25)
-        );
+                tmp,
+                new BytesStringFio(StandardCharsets.UTF_8),
+                byteBufferChannelAccessProvider,
+                new Dimensions(2, 3, 5));
+        test(tmp, "", testInfo, fqs, 110, 100, 10, 25, List.of(10, 25));
     }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void testArrays(boolean compressed, @TempDir Path tmp, TestInfo testInfo) {
         var fqs = PathFqs.create(
-            tmp,
-            new BytesStringFio(StandardCharsets.UTF_8),
-            new StreamAccessProvider(
-                compressed,
-                (path, _) ->
-                    assertThat(tmp).isDirectoryContaining(path::equals)
-            ),
-            new Dimensions(2, 3, 5)
-        );
+                tmp,
+                new BytesStringFio(StandardCharsets.UTF_8),
+                new StreamAccessProvider(
+                        compressed, (path, _) -> assertThat(tmp).isDirectoryContaining(path::equals)),
+                new Dimensions(2, 3, 5));
 
-        test(
-            tmp,
-            compressed ? ".gz" : "",
-            testInfo,
-            fqs,
-            110,
-            100,
-            10,
-            25,
-            List.of(10, 25)
-        );
+        test(tmp, compressed ? ".gz" : "", testInfo, fqs, 110, 100, 10, 25, List.of(10, 25));
     }
 
     @Test
@@ -119,19 +67,9 @@ class FqFlowsTest {
         FqFlows.Processor<String> check = items -> items;
 
         var fqs = PathFqs.create(
-            tmp,
-            new ByteBufferStringFio(),
-            AccessProviders.channelBuffers(),
-            new Dimensions(2, 3, 6)
-        );
+                tmp, new ByteBufferStringFio(), AccessProviders.channelBuffers(), new Dimensions(2, 3, 6));
 
-        var flows = flows(
-            name,
-            fqs,
-            100,
-            stringErrorHandler,
-            check
-        );
+        var flows = flows(name, fqs, 100, stringErrorHandler, check);
 
         var feed = feed(flows, 100_000);
         feed.join();
@@ -147,19 +85,9 @@ class FqFlowsTest {
         FqFlows.Processor<String> check = items -> items;
 
         var fqs = PathFqs.create(
-            tmp,
-            new ByteBufferStringFio(),
-            AccessProviders.channelBuffers(),
-            new Dimensions(2, 3, 6)
-        );
+                tmp, new ByteBufferStringFio(), AccessProviders.channelBuffers(), new Dimensions(2, 3, 6));
 
-        var flows = flows(
-            name,
-            fqs,
-            100,
-            stringErrorHandler,
-            check
-        );
+        var flows = flows(name, fqs, 100, stringErrorHandler, check);
 
         var strings = IntStream.range(0, 100_000).mapToObj(String::valueOf);
         try (var writer = fqs.writer(name)) {
@@ -176,16 +104,15 @@ class FqFlowsTest {
 
     @SuppressWarnings("SameParameterValue")
     private static <T> void test(
-        Path tmp,
-        String gz,
-        TestInfo testInfo,
-        PathFqs<T, String> fqs,
-        int count,
-        int firstSize,
-        int lastSize,
-        int batchSize,
-        List<Integer> batchSizes
-    ) {
+            Path tmp,
+            String gz,
+            TestInfo testInfo,
+            PathFqs<T, String> fqs,
+            int count,
+            int firstSize,
+            int lastSize,
+            int batchSize,
+            List<Integer> batchSizes) {
         var name = Name.of(testInfo.getTestMethod().orElseThrow().getName());
         var exceptions = new ArrayList<Exception>();
 
@@ -199,12 +126,7 @@ class FqFlowsTest {
             return items;
         };
 
-        var flows = flows(
-            name, fqs,
-            batchSize,
-            stringErrorHandler,
-            check
-        );
+        var flows = flows(name, fqs, batchSize, stringErrorHandler, check);
 
         flows.start();
         var feed = feed(flows, count);
@@ -226,38 +148,29 @@ class FqFlowsTest {
     }
 
     private static <T> FqFlows<String> flows(
-        Name name,
-        PathFqs<T, String> fqs,
-        int batchSize,
-        FqFlows.ErrorHandler<String> stringErrorHandler,
-        FqFlows.Processor<String> check
-    ) {
+            Name name,
+            PathFqs<T, String> fqs,
+            int batchSize,
+            FqFlows.ErrorHandler<String> stringErrorHandler,
+            FqFlows.Processor<String> check) {
         return FqFlows.builder(name, fqs)
-            .batchSize(batchSize)
-            .timeout(Duration.ofMinutes(1))
-            .onException(stringErrorHandler)
-
-            .from("in1", "in2").with(
-                check.andThen(items ->
-                    items.map(add("in2"))
-                ))
-            .from("in2").to(Name.of("in4")).with(
-                check.andThen(items ->
-                    items.map(add("in4"))
-                ))
-            .from(Name.of("in1")).to("in3").with(
-                check.andThen(items ->
-                    items.map(add("in3"))
-                ))
-            .fromSource("in1").with(
-                check.andThen(items ->
-                    items.map(add("in1"))
-                ))
-            .fromSource().to("inX").with(
-                check.andThen(items ->
-                    items.map(add("inX"))
-                ))
-            .build();
+                .batchSize(batchSize)
+                .timeout(Duration.ofMinutes(1))
+                .onException(stringErrorHandler)
+                .from("in1", "in2")
+                .with(check.andThen(items -> items.map(add("in2"))))
+                .from("in2")
+                .to(Name.of("in4"))
+                .with(check.andThen(items -> items.map(add("in4"))))
+                .from(Name.of("in1"))
+                .to("in3")
+                .with(check.andThen(items -> items.map(add("in3"))))
+                .fromSource("in1")
+                .with(check.andThen(items -> items.map(add("in1"))))
+                .fromSource()
+                .to("inX")
+                .with(check.andThen(items -> items.map(add("inX"))))
+                .build();
     }
 
     private static Function<String, String> add(String str) {
@@ -271,30 +184,19 @@ class FqFlowsTest {
         var dir = tmp.resolve("in" + index);
 
         assertThat(dir)
-            .isDirectoryContaining(glob(DONE))
-            .isDirectoryContaining(glob(first))
-            .isDirectoryContaining(glob(last))
-            .isDirectoryNotContaining(glob(notFound));
+                .isDirectoryContaining(glob(DONE))
+                .isDirectoryContaining(glob(first))
+                .isDirectoryContaining(glob(last))
+                .isDirectoryNotContaining(glob(notFound));
         if (gz.isEmpty()) {
-            assertThat(dir.resolve(first))
-                .isRegularFile()
-                .content()
-                .hasLineCount(firstSize);
-            assertThat(dir.resolve(last))
-                .isRegularFile()
-                .content()
-                .hasLineCount(lastSize);
-            assertThat(dir.resolve(DONE))
-                .isRegularFile()
-                .content()
-                .isNotBlank();
+            assertThat(dir.resolve(first)).isRegularFile().content().hasLineCount(firstSize);
+            assertThat(dir.resolve(last)).isRegularFile().content().hasLineCount(lastSize);
+            assertThat(dir.resolve(DONE)).isRegularFile().content().isNotBlank();
             List.of(first, last)
-                .forEach(file ->
-                    assertThat(dir.resolve(file))
-                        .content()
-                        .satisfies(content ->
-                            assertThat(content.split("\n")).allSatisfy(line ->
-                                assertThat(line).endsWith(suffix))));
+                    .forEach(file -> assertThat(dir.resolve(file))
+                            .content()
+                            .satisfies(content -> assertThat(content.split("\n"))
+                                    .allSatisfy(line -> assertThat(line).endsWith(suffix))));
         }
     }
 

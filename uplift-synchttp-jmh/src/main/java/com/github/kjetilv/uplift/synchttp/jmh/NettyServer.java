@@ -7,18 +7,16 @@ import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.*;
-
 import java.net.InetSocketAddress;
 
 final class NettyServer implements AutoCloseable {
-
     private final EventLoopGroup bossGroup;
-
-    private final EventLoopGroup workerGroup;
 
     private final Channel channel;
 
     private final int port;
+
+    private final EventLoopGroup workerGroup;
 
     NettyServer(byte[] responseBody) {
         this(responseBody, 128);
@@ -30,19 +28,20 @@ final class NettyServer implements AutoCloseable {
         this.workerGroup = new MultiThreadIoEventLoopGroup(ioHandlerFactory);
         try {
             var bootstrap = new ServerBootstrap()
-                .group(bossGroup, workerGroup)
-                .channel(NioServerSocketChannel.class)
-                .childHandler(new ChannelInitializer<SocketChannel>() {
-                    @Override
-                    protected void initChannel(SocketChannel ch) {
-                        ch.pipeline()
-                            .addLast(new HttpServerCodec())
-                            .addLast(new HttpObjectAggregator(65536))
-                            .addLast(new NettyHandler(responseBody));
-                    }
-                })
-                .option(ChannelOption.SO_BACKLOG, backlog)
-                .childOption(ChannelOption.SO_KEEPALIVE, true);
+                    .group(bossGroup, workerGroup)
+                    .channel(NioServerSocketChannel.class)
+                    .childHandler(new ChannelInitializer<SocketChannel>() {
+
+                        @Override
+                        protected void initChannel(SocketChannel ch) {
+                            ch.pipeline()
+                                    .addLast(new HttpServerCodec())
+                                    .addLast(new HttpObjectAggregator(65536))
+                                    .addLast(new NettyHandler(responseBody));
+                        }
+                    })
+                    .option(ChannelOption.SO_BACKLOG, backlog)
+                    .childOption(ChannelOption.SO_KEEPALIVE, true);
 
             this.channel = bootstrap.bind(0).sync().channel();
             this.port = ((InetSocketAddress) channel.localAddress()).getPort();
@@ -52,10 +51,6 @@ final class NettyServer implements AutoCloseable {
         }
     }
 
-    int port() {
-        return port;
-    }
-
     @Override
     public void close() {
         channel.close();
@@ -63,8 +58,11 @@ final class NettyServer implements AutoCloseable {
         bossGroup.shutdownGracefully();
     }
 
-    private static final class NettyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
+    int port() {
+        return port;
+    }
 
+    private static final class NettyHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
         private final byte[] responseBody;
 
         NettyHandler(byte[] responseBody) {
@@ -74,13 +72,10 @@ final class NettyServer implements AutoCloseable {
         @Override
         protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest msg) {
             var response = new DefaultFullHttpResponse(
-                HttpVersion.HTTP_1_1,
-                HttpResponseStatus.OK,
-                Unpooled.wrappedBuffer(responseBody)
-            );
+                    HttpVersion.HTTP_1_1, HttpResponseStatus.OK, Unpooled.wrappedBuffer(responseBody));
             response.headers()
-                .set(HttpHeaderNames.CONTENT_TYPE, "text/plain; charset=UTF-8")
-                .setInt(HttpHeaderNames.CONTENT_LENGTH, responseBody.length);
+                    .set(HttpHeaderNames.CONTENT_TYPE, "text/plain; charset=UTF-8")
+                    .setInt(HttpHeaderNames.CONTENT_LENGTH, responseBody.length);
             ctx.writeAndFlush(response);
         }
     }

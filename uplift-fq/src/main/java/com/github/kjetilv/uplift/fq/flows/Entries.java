@@ -13,17 +13,11 @@ public record Entries<T>(Name name, List<T> items) {
     }
 
     public Entries<T> map(Function<T, T> transform) {
-        return new Entries<>(
-            name,
-            items.stream()
-                .map(transform)
-                .toList()
-        );
+        return new Entries<>(name, items.stream().map(transform).toList());
     }
 
     public boolean matches(Entries<T> items) {
-        return entriesName().equalsIgnoreCase(items.entriesName()) &&
-               size() == items.size();
+        return entriesName().equalsIgnoreCase(items.entriesName()) && size() == items.size();
     }
 
     public int size() {

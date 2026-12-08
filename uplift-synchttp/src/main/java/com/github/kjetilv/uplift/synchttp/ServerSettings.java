@@ -21,8 +21,8 @@ public record ServerSettings(Duration readTimeout, int backlog) {
 
     public ServerSettings {
         readTimeout = readTimeout == null || readTimeout.isNegative() || readTimeout.isZero()
-            ? DEFAULT_READ_TIMEOUT
-            : readTimeout;
+                ? DEFAULT_READ_TIMEOUT
+                : readTimeout;
         backlog = backlog > 0 ? backlog : DEFAULT_BACKLOG;
     }
 

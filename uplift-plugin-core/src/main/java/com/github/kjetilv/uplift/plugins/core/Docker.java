@@ -19,9 +19,7 @@ public final class Docker {
     private final Log log;
 
     public Docker(String binary, Log log) {
-        this.binary = binary == null || binary.isBlank()
-            ? DEFAULT_BINARY
-            : binary;
+        this.binary = binary == null || binary.isBlank() ? DEFAULT_BINARY : binary;
         this.log = log;
     }
 
@@ -36,9 +34,9 @@ public final class Docker {
         log.info("  " + String.join(" ", line));
         try {
             Process process = new ProcessBuilder(line)
-                .directory(cwd.toFile())
-                .redirectErrorStream(true)
-                .start();
+                    .directory(cwd.toFile())
+                    .redirectErrorStream(true)
+                    .start();
             List<String> output = drain(process);
             int exit = process.waitFor();
             if (exit != 0) {
@@ -59,13 +57,9 @@ public final class Docker {
      * Kept for the failure path, where it is the only diagnostic there is.
      */
     private List<String> drain(Process process) throws IOException {
-        try (
-            BufferedReader reader = new BufferedReader(
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))
-        ) {
-            return reader.lines()
-                .peek(log::info)
-                .toList();
+        try (BufferedReader reader =
+                new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+            return reader.lines().peek(log::info).toList();
         }
     }
 

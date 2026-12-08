@@ -1,21 +1,17 @@
 package com.github.kjetilv.uplift.edamame.test;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
-import com.github.kjetilv.uplift.edamame.Canonicalizer;
-import com.github.kjetilv.uplift.edamame.Canonicalizers;
-import com.github.kjetilv.uplift.edamame.KeyHandler;
-import com.github.kjetilv.uplift.edamame.LeafHasher;
-import com.github.kjetilv.uplift.edamame.MapsMemoizers;
-import com.github.kjetilv.uplift.edamame.PojoBytes;
+
+import com.github.kjetilv.uplift.edamame.*;
 import com.github.kjetilv.uplift.edamame.impl.RecursiveTreeHasher;
 import com.github.kjetilv.uplift.edamame.impl.TreeHasher;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.util.Bytes;
 import org.junit.jupiter.api.Test;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /// Hash invariants: equal values must hash equal, different values must hash different.
 class HashingTest {
@@ -27,7 +23,10 @@ class HashingTest {
 
     @Test
     void emptyMapEmptyListAndNullHashDiffer() {
-        assertThat(Stream.of(hash(Map.of()), hash(List.of()), hash(null)).distinct().count()).isEqualTo(3L);
+        assertThat(Stream.of(hash(Map.of()), hash(List.of()), hash(null))
+                        .distinct()
+                        .count())
+                .isEqualTo(3L);
     }
 
     @Test
@@ -35,7 +34,9 @@ class HashingTest {
         var canonicalizer = noCollisionsCanonicalizer();
         canonicalizer.canonical(TREE_HASHER.tree(Map.of("k", Map.of("", "x"))));
 
-        var second = canonicalizer.canonical(TREE_HASHER.tree(Map.of("k", List.of("x")))).value();
+        var second = canonicalizer
+                .canonical(TREE_HASHER.tree(Map.of("k", List.of("x"))))
+                .value();
 
         assertThat(second).isEqualTo(Map.of("k", List.of("x")));
     }
@@ -43,19 +44,18 @@ class HashingTest {
     @Test
     void equalTemporalsHashEqual() {
         List<Supplier<Object>> temporals = List.of(
-            () -> Instant.parse("2024-01-01T12:00:00.000000001Z"),
-            () -> LocalDate.of(2024, 1, 1),
-            () -> JapaneseDate.of(2024, 1, 1),
-            () -> LocalDateTime.of(2024, 1, 1, 12, 0, 0, 1),
-            () -> ZonedDateTime.parse("2024-01-01T12:00:00.000000001+01:00[Europe/Oslo]"),
-            () -> OffsetTime.of(12, 0, 0, 1, ZoneOffset.ofHours(1)),
-            () -> OffsetDateTime.parse("2024-01-01T12:00:00.000000001+01:00"),
-            () -> Year.of(2024),
-            () -> YearMonth.of(2024, 12),
-            () -> MonthDay.of(12, 31),
-            () -> JapaneseEra.REIWA,
-            () -> LocalTime.of(12, 0, 0, 1)
-        );
+                () -> Instant.parse("2024-01-01T12:00:00.000000001Z"),
+                () -> LocalDate.of(2024, 1, 1),
+                () -> JapaneseDate.of(2024, 1, 1),
+                () -> LocalDateTime.of(2024, 1, 1, 12, 0, 0, 1),
+                () -> ZonedDateTime.parse("2024-01-01T12:00:00.000000001+01:00[Europe/Oslo]"),
+                () -> OffsetTime.of(12, 0, 0, 1, ZoneOffset.ofHours(1)),
+                () -> OffsetDateTime.parse("2024-01-01T12:00:00.000000001+01:00"),
+                () -> Year.of(2024),
+                () -> YearMonth.of(2024, 12),
+                () -> MonthDay.of(12, 31),
+                () -> JapaneseEra.REIWA,
+                () -> LocalTime.of(12, 0, 0, 1));
         temporals.forEach(temporal -> {
             var one = temporal.get();
             var other = temporal.get();
@@ -67,9 +67,8 @@ class HashingTest {
     @Test
     void zoneIdIsHashed() {
         assertDifferentHashes(
-            ZonedDateTime.parse("2024-01-01T12:00+01:00[Europe/Oslo]"),
-            ZonedDateTime.parse("2024-01-01T12:00+01:00")
-        );
+                ZonedDateTime.parse("2024-01-01T12:00+01:00[Europe/Oslo]"),
+                ZonedDateTime.parse("2024-01-01T12:00+01:00"));
     }
 
     @Test
@@ -79,34 +78,23 @@ class HashingTest {
 
     @Test
     void localDateTimeNanosAreHashed() {
-        assertDifferentHashes(
-            LocalDateTime.of(2024, 1, 1, 0, 0),
-            LocalDateTime.of(2024, 1, 1, 0, 0, 0, 1)
-        );
+        assertDifferentHashes(LocalDateTime.of(2024, 1, 1, 0, 0), LocalDateTime.of(2024, 1, 1, 0, 0, 0, 1));
     }
 
     @Test
     void offsetTimeNanosAreHashed() {
-        assertDifferentHashes(
-            OffsetTime.of(12, 0, 0, 0, ZoneOffset.UTC),
-            OffsetTime.of(12, 0, 0, 1, ZoneOffset.UTC)
-        );
+        assertDifferentHashes(OffsetTime.of(12, 0, 0, 0, ZoneOffset.UTC), OffsetTime.of(12, 0, 0, 1, ZoneOffset.UTC));
     }
 
     @Test
     void zonedDateTimeZoneIsHashed() {
-        assertDifferentHashes(
-            ZonedDateTime.parse("2024-01-01T12:00Z"),
-            ZonedDateTime.parse("2024-01-01T13:00+01:00")
-        );
+        assertDifferentHashes(ZonedDateTime.parse("2024-01-01T12:00Z"), ZonedDateTime.parse("2024-01-01T13:00+01:00"));
     }
 
     @Test
     void offsetDateTimeOffsetIsHashed() {
         assertDifferentHashes(
-            OffsetDateTime.parse("2024-01-01T12:00Z"),
-            OffsetDateTime.parse("2024-01-01T13:00+01:00")
-        );
+                OffsetDateTime.parse("2024-01-01T12:00Z"), OffsetDateTime.parse("2024-01-01T13:00+01:00"));
     }
 
     @Test
@@ -125,8 +113,9 @@ class HashingTest {
         var canonicalizer = noCollisionsCanonicalizer();
         canonicalizer.canonical(TREE_HASHER.tree(Map.of("t", LocalDateTime.of(2024, 1, 1, 0, 0, 0, 1))));
 
-        var second = canonicalizer.canonical(TREE_HASHER.tree(Map.of("t", LocalDateTime.of(2024, 1, 1, 0, 0))))
-            .value();
+        var second = canonicalizer
+                .canonical(TREE_HASHER.tree(Map.of("t", LocalDateTime.of(2024, 1, 1, 0, 0))))
+                .value();
 
         assertThat(second).isEqualTo(Map.of("t", LocalDateTime.of(2024, 1, 1, 0, 0)));
     }
@@ -158,34 +147,33 @@ class HashingTest {
             var shuffled = map(keys);
 
             assertThat(hash(shuffled))
-                .as("hash of %s vs %s", ordered.keySet(), shuffled.keySet())
-                .isEqualTo(hash(ordered));
+                    .as("hash of %s vs %s", ordered.keySet(), shuffled.keySet())
+                    .isEqualTo(hash(ordered));
         });
     }
 
     @Test
     void keyOrderDoesNotAffectHashWhenKeyBytesAreEqual() {
         TreeHasher<String, K128> sameBytesHasher = new RecursiveTreeHasher<>(
-            () -> HashBuilder.forKind(K128),
-            new KeyHandler<>() {
+                () -> HashBuilder.forKind(K128),
+                new KeyHandler<>() {
 
-                @Override
-                public String normalize(Object key) {
-                    return key.toString();
-                }
+                    @Override
+                    public Bytes bytes(String key) {
+                        return Bytes.from("same");
+                    }
 
-                @Override
-                public Bytes bytes(String key) {
-                    return Bytes.from("same");
-                }
-            },
-            LEAF_HASHER,
-            K128
-        );
+                    @Override
+                    public String normalize(Object key) {
+                        return key.toString();
+                    }
+                },
+                LEAF_HASHER,
+                K128);
         var keys = List.of("AaAa", "AaBB", "BBAa", "BBBB");
 
         assertThat(sameBytesHasher.tree(map(keys)).hash())
-            .isEqualTo(sameBytesHasher.tree(map(keys.reversed())).hash());
+                .isEqualTo(sameBytesHasher.tree(map(keys.reversed())).hash());
     }
 
     @Test
@@ -234,17 +222,26 @@ class HashingTest {
 
     private static final LeafHasher<K128> LEAF_HASHER = LeafHasher.create(K128, PojoBytes.TOSTRING);
 
-    private static final TreeHasher<String, K128> TREE_HASHER = new RecursiveTreeHasher<>(
-        () -> HashBuilder.forKind(K128),
-        Object::toString,
-        LEAF_HASHER,
-        K128
-    );
+    private static final TreeHasher<String, K128> TREE_HASHER =
+            new RecursiveTreeHasher<>(() -> HashBuilder.forKind(K128), Object::toString, LEAF_HASHER, K128);
 
     private static final List<String> FIELDS = List.of(
-        "id", "name", "email", "created", "updated", "status", "type", "owner",
-        "tags", "version", "parent", "children", "title", "description", "url", "count"
-    );
+            "id",
+            "name",
+            "email",
+            "created",
+            "updated",
+            "status",
+            "type",
+            "owner",
+            "tags",
+            "version",
+            "parent",
+            "children",
+            "title",
+            "description",
+            "url",
+            "count");
 
     private static Object hash(Object value) {
         return TREE_HASHER.tree(value).hash();

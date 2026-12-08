@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
@@ -18,9 +19,7 @@ public abstract class AbstractObjectWriter<T extends Record> implements ObjectWr
     }
 
     protected String value(String value) {
-        var contents = value.indexOf('"') >= 0
-            ? QUOTE.matcher(value).replaceAll("\\\\\"")
-            : value;
+        var contents = value.indexOf('"') >= 0 ? QUOTE.matcher(value).replaceAll("\\\\\"") : value;
         return "\"%s\"".formatted(contents);
     }
 

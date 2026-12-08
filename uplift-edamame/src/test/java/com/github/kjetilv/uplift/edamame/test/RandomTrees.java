@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.edamame.test;
 
-import module java.base;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
 
 /// Random JSON-like trees for property tests, and the expected stored form of them.
 ///
@@ -18,8 +18,7 @@ final class RandomTrees {
         var keys = new ArrayList<>(KEYS);
         Collections.shuffle(keys, random);
         var map = new LinkedHashMap<String, Object>();
-        keys.subList(0, random.nextInt(6))
-            .forEach(key -> map.put(new String(key), value(random, depth - 1)));
+        keys.subList(0, random.nextInt(6)).forEach(key -> map.put(new String(key), value(random, depth - 1)));
         return map;
     }
 
@@ -55,8 +54,7 @@ final class RandomTrees {
                 var entries = new ArrayList<Map.Entry<?, ?>>(map.entrySet());
                 Collections.shuffle(entries, random);
                 var copy = new LinkedHashMap<>();
-                entries.forEach(entry ->
-                    copy.put(copyLeaf(entry.getKey()), shuffledCopy(entry.getValue(), random)));
+                entries.forEach(entry -> copy.put(copyLeaf(entry.getKey()), shuffledCopy(entry.getValue(), random)));
                 yield copy;
             }
             case List<?> list -> {
@@ -80,32 +78,29 @@ final class RandomTrees {
         stored.forEach(value -> assertShared(value, seenKeys, seenValues));
     }
 
-    private RandomTrees() {
-    }
+    private RandomTrees() {}
 
-    private static final List<String> KEYS = List.of(
-        "id", "name", "type", "tags", "owner", "status", "items", "meta", "", "a", "b", "c"
-    );
+    private static final List<String> KEYS =
+            List.of("id", "name", "type", "tags", "owner", "status", "items", "meta", "", "a", "b", "c");
 
     private static final List<Supplier<Object>> LEAVES = List.of(
-        () -> new String("x"),
-        () -> new String("y"),
-        () -> new String(""),
-        () -> 1L,
-        () -> 1000L,
-        () -> 7,
-        () -> 1.5d,
-        () -> -0.0d,
-        () -> true,
-        () -> false,
-        () -> new BigDecimal("1.50"),
-        () -> new BigDecimal("1.5"),
-        () -> new BigInteger("123456789012345678901234567890"),
-        () -> UUID.fromString("6f1c2d3e-4a5b-4c6d-8e7f-001122334455"),
-        () -> Instant.parse("2024-01-01T12:00:00.000000001Z"),
-        () -> LocalDate.of(2024, 2, 29),
-        () -> null
-    );
+            () -> new String("x"),
+            () -> new String("y"),
+            () -> new String(""),
+            () -> 1L,
+            () -> 1000L,
+            () -> 7,
+            () -> 1.5d,
+            () -> -0.0d,
+            () -> true,
+            () -> false,
+            () -> new BigDecimal("1.50"),
+            () -> new BigDecimal("1.5"),
+            () -> new BigInteger("123456789012345678901234567890"),
+            () -> UUID.fromString("6f1c2d3e-4a5b-4c6d-8e7f-001122334455"),
+            () -> Instant.parse("2024-01-01T12:00:00.000000001Z"),
+            () -> LocalDate.of(2024, 2, 29),
+            () -> null);
 
     private static Object value(Random random, int depth) {
         var choice = random.nextInt(depth > 0 ? 10 : 6);
@@ -118,14 +113,12 @@ final class RandomTrees {
 
     private static List<Object> list(Random random, int depth) {
         var list = new ArrayList<>();
-        IntStream.range(0, random.nextInt(4))
-            .forEach(_ -> list.add(value(random, depth - 1)));
+        IntStream.range(0, random.nextInt(4)).forEach(_ -> list.add(value(random, depth - 1)));
         return list;
     }
 
     private static boolean isEmpty(Object value) {
-        return value instanceof Map<?, ?> map && map.isEmpty() ||
-               value instanceof List<?> list && list.isEmpty();
+        return value instanceof Map<?, ?> map && map.isEmpty() || value instanceof List<?> list && list.isEmpty();
     }
 
     private static Object copyLeaf(Object leaf) {
@@ -138,13 +131,13 @@ final class RandomTrees {
         }
         assertSame(value, seenValues, "value");
         switch (value) {
-            case Map<?, ?> map -> map.forEach((key, val) -> {
-                assertSame(key, seenKeys, "key");
-                assertShared(val, seenKeys, seenValues);
-            });
+            case Map<?, ?> map ->
+                map.forEach((key, val) -> {
+                    assertSame(key, seenKeys, "key");
+                    assertShared(val, seenKeys, seenValues);
+                });
             case List<?> list -> list.forEach(element -> assertShared(element, seenKeys, seenValues));
-            default -> {
-            }
+            default -> {}
         }
     }
 

@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStrategy arr)
-    implements StructureMatcher<T>, StructureExtractor<T>, StructureDiffer<T> {
+        implements StructureMatcher<T>, StructureExtractor<T>, StructureDiffer<T> {
 
     DefaultStructureMatcher {
         Objects.requireNonNull(main, "main");
@@ -12,57 +12,43 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
 
     @Override
     public Match<T> match(T part) {
-        return new PathsMatch<>(pathsIn(part)
-            .flatMap(path -> path.probe(main))
-            .toList());
+        return new PathsMatch<>(pathsIn(part).flatMap(path -> path.probe(main)).toList());
     }
 
     @Override
     public Optional<T> extract(T mask) {
         return pathsIn(mask)
-            .flatMap(path -> path.extract(main))
-            .map(Extract::value)
-            .reduce(str::combine);
+                .flatMap(path -> path.extract(main))
+                .map(Extract::value)
+                .reduce(str::combine);
     }
 
     @Override
     public Map<Pointer<T>, Diff<T>> subdiff(T subset) {
         var entries = pointersIn(subset)
-            .sorted(Comparator.naturalOrder())
-            .flatMap(pointer ->
-                subdiff(pointer, subset))
-            .map(entry ->
-                Map.entry(entry.getKey(), entry.getValue()));
+                .sorted(Comparator.naturalOrder())
+                .flatMap(pointer -> subdiff(pointer, subset))
+                .map(entry -> Map.entry(entry.getKey(), entry.getValue()));
         return Maps.toMap(entries);
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public Optional<T> diff(T subset) {
-        return (Optional<T>) subdiff(subset).entrySet()
-            .stream()
-            .map(entry ->
-                entry.getKey()
-                    .map(entry.getValue().found()))
-            .reduce(Combine::objects)
-            .map(Map.class::cast)
-            .map(diff ->
-                str.toObject(diff));
+        return (Optional<T>) subdiff(subset).entrySet().stream()
+                .map(entry -> entry.getKey().map(entry.getValue().found()))
+                .reduce(Combine::objects)
+                .map(Map.class::cast)
+                .map(diff -> str.toObject(diff));
     }
 
     private Stream<Map.Entry<Pointer<T>, Diff<T>>> subdiff(Pointer<T> pointer, T subset) {
         return pointer.get(subset)
-            .filter(value ->
-                !str.isNull(value))
-            .map(value ->
-                pointer.get(main)
-                    .findFirst()
-                    .map(first ->
-                        new Diff<>(value, first)))
-            .flatMap(Optional::stream)
-            .filter(Diff::isDiff)
-            .map(objectDiff ->
-                Map.entry(pointer, objectDiff));
+                .filter(value -> !str.isNull(value))
+                .map(value -> pointer.get(main).findFirst().map(first -> new Diff<>(value, first)))
+                .flatMap(Optional::stream)
+                .filter(Diff::isDiff)
+                .map(objectDiff -> Map.entry(pointer, objectDiff));
     }
 
     private Stream<Pointer<T>> pointersIn(T part) {
@@ -71,10 +57,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
                 return empty();
             }
             return str.mapNamedFields(
-                part, (name, subpart) ->
-                    pointersIn(subpart).map(pointer ->
-                        Pointer.node(name, pointer, str))
-            );
+                    part, (name, subpart) -> pointersIn(subpart).map(pointer -> Pointer.node(name, pointer, str)));
         }
         if (str.isArray(part)) {
             if (str.isEmpty(part)) {
@@ -83,10 +66,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
             var index = new AtomicInteger();
             Supplier<Integer> nextIndex = index::getAndIncrement;
             return str.mapArrayElements(
-                part, element ->
-                    pointersIn(element).map(pointer ->
-                        Pointer.array(nextIndex.get(), pointer, str))
-            );
+                    part, element -> pointersIn(element).map(pointer -> Pointer.array(nextIndex.get(), pointer, str)));
         }
         return empty();
     }
@@ -94,14 +74,12 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     private Stream<Path<T>> pathsIn(T part) {
         if (str.isObject(part)) {
             return Stream.of(new Paths.ExactObject<>(
-                str.mapNamedFields(
-                        part, (name, subpart) ->
-                            pathsIn(subpart).map(path ->
-                                new Paths.ObjectField<>(name, path, str))
-                    )
-                    .toList(),
-                str
-            ));
+                    str.mapNamedFields(
+                                    part,
+                                    (name, subpart) ->
+                                            pathsIn(subpart).map(path -> new Paths.ObjectField<>(name, path, str)))
+                            .toList(),
+                    str));
         }
         if (str.isArray(part)) {
             return switch (arr) {
@@ -139,5 +117,4 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     private static <T> Pointer.Leaf<T> emptyLeaf() {
         return (Pointer.Leaf<T>) EMPTY_LEAF;
     }
-
 }

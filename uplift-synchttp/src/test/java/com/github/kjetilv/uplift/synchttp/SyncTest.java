@@ -1,18 +1,18 @@
 package com.github.kjetilv.uplift.synchttp;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.fail;
+
 import module java.base;
+
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import jdk.incubator.vector.ByteVector;
 import jdk.incubator.vector.VectorSpecies;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.fail;
 
 public class SyncTest {
 
@@ -24,11 +24,12 @@ public class SyncTest {
             foo
             bar
             zot
-            
-            
-            
+
+
+
             sdfsdfsdfsdf
-            2345""";
+            2345\
+            """;
         var byteVector1 = ByteVector.fromArray(SPECIES, parsed.getBytes(), 0);
         var byteVector2 = ByteVector.fromArray(SPECIES, parsed.getBytes(), byteVector1.length());
 
@@ -41,22 +42,18 @@ public class SyncTest {
 
     @Test
     void testHttpCallbacks() {
-        var handler = new HttpCallbackProcessor((_, callbacks) ->
-            callbacks.status(200).contentLength(5).body("world"));
+        var handler = new HttpCallbackProcessor(
+                (_, callbacks) -> callbacks.status(200).contentLength(5).body("world"));
         switch (Servers.create().run(handler)) {
             case Servers.Result.OK<Server.Open>(var server) -> {
-
                 CompletableFuture<HttpResponse<String>> future;
                 try (var httpClient = HttpClient.newHttpClient()) {
-                    future =
-                        httpClient.sendAsync(
-                            HttpRequest.newBuilder(server.uri()).build(),
-                            HttpResponse.BodyHandlers.ofString()
-                        );
+                    future = httpClient.sendAsync(
+                            HttpRequest.newBuilder(server.uri()).build(), HttpResponse.BodyHandlers.ofString());
                 }
                 assertThat(future)
-                    .isCompletedWithValueMatching(response ->
-                        response.body().equals("world"));
+                        .isCompletedWithValueMatching(
+                                response -> response.body().equals("world"));
 
                 server.close();
                 server.join();

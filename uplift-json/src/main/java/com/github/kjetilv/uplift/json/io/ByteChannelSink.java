@@ -14,8 +14,9 @@ public final class ByteChannelSink extends AbstractEncodingSink {
     }
 
     @Override
-    public void accept(String string) {
-        write(string.getBytes(charset()));
+    public Mark mark() {
+        var l = bytesWritten.longValue();
+        return () -> l != bytesWritten.longValue();
     }
 
     /// Writes field names from a [shared cache][EncodedFields] when the charset is UTF-8
@@ -28,6 +29,16 @@ public final class ByteChannelSink extends AbstractEncodingSink {
         }
     }
 
+    @Override
+    public void accept(String string) {
+        write(string.getBytes(charset()));
+    }
+
+    @Override
+    public long length() {
+        return bytesWritten.longValue();
+    }
+
     /// @param bytes Bytes. They may be shared, and are only read.
     private void write(byte[] bytes) {
         try {
@@ -36,17 +47,6 @@ public final class ByteChannelSink extends AbstractEncodingSink {
         } catch (Exception e) {
             throw new RuntimeException(this + " failed to write " + bytes.length + " bytes", e);
         }
-    }
-
-    @Override
-    public Mark mark() {
-        var l = bytesWritten.longValue();
-        return () -> l != bytesWritten.longValue();
-    }
-
-    @Override
-    public long length() {
-        return bytesWritten.longValue();
     }
 
     @Override

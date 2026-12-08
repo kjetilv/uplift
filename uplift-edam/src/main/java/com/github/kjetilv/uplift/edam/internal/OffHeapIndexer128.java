@@ -1,15 +1,16 @@
 package com.github.kjetilv.uplift.edam.internal;
 
-import module java.base;
-import module jdk.incubator.vector;
-import com.github.kjetilv.uplift.edam.HashFun;
-import com.github.kjetilv.uplift.hash.Hash;
-
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static java.lang.foreign.MemoryLayout.PathElement.groupElement;
 import static java.lang.foreign.MemoryLayout.sequenceLayout;
 import static java.lang.foreign.MemoryLayout.structLayout;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
+
+import module java.base;
+import module jdk.incubator.vector;
+
+import com.github.kjetilv.uplift.edam.HashFun;
+import com.github.kjetilv.uplift.hash.Hash;
 
 /// Uses an off-heap memory segment to store hashes.
 public final class OffHeapIndexer128 extends AbstractOffHeapIndexer<K128> {
@@ -18,8 +19,8 @@ public final class OffHeapIndexer128 extends AbstractOffHeapIndexer<K128> {
 
     public OffHeapIndexer128(Arena arena, HashFun<Hash<?>> hashFunction, long count) {
         super(hashFunction, count);
-        this.segment = Objects.requireNonNull(arena, "arena")
-            .allocate(sequenceLayout(hashFunction.slotCount(count), HL));
+        this.segment =
+                Objects.requireNonNull(arena, "arena").allocate(sequenceLayout(hashFunction.slotCount(count), HL));
     }
 
     @Override
@@ -37,10 +38,7 @@ public final class OffHeapIndexer128 extends AbstractOffHeapIndexer<K128> {
 
         @Override
         public Hash<K128> load() {
-            return K128.of(
-                (long) H0.get(slice, 0),
-                (long) H1.get(slice, 0)
-            );
+            return K128.of((long) H0.get(slice, 0), (long) H1.get(slice, 0));
         }
 
         @Override

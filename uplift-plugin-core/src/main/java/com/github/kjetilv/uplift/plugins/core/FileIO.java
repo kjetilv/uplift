@@ -1,9 +1,9 @@
 package com.github.kjetilv.uplift.plugins.core;
 
-import module java.base;
-
 import static java.nio.file.StandardCopyOption.COPY_ATTRIBUTES;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+
+import module java.base;
 
 public final class FileIO {
 
@@ -46,8 +46,7 @@ public final class FileIO {
         paths.forEach(FileIO::clear);
     }
 
-    private FileIO() {
-    }
+    private FileIO() {}
 
     private static void clear(Path path) {
         try {
@@ -64,8 +63,8 @@ public final class FileIO {
 
     private static boolean shouldCopy(Path source, Path target) throws IOException {
         return !Files.exists(target)
-               || Files.size(source) != Files.size(target)
-               || modified(source).isAfter(modified(target));
+                || Files.size(source) != Files.size(target)
+                || modified(source).isAfter(modified(target));
     }
 
     private static Instant modified(Path path) throws IOException {

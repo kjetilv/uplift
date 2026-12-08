@@ -1,18 +1,15 @@
 package com.github.kjetilv.uplift.edam.throwables;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edam.Info;
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 public record ThrowableInfo<H extends HashKind<H>>(
-    Throwable source,
-    Occurrence<H> occurrence,
-    List<String> full,
-    List<String> brief,
-    List<String> messages
-) implements Info<Throwable, H> {
+        Throwable source, Occurrence<H> occurrence, List<String> full, List<String> brief, List<String> messages)
+        implements Info<Throwable, H> {
 
     public ThrowableInfo {
         Objects.requireNonNull(occurrence, "occurrence");
@@ -33,13 +30,10 @@ public record ThrowableInfo<H extends HashKind<H>>(
 
     public String causeChain() {
         if (messages.size() > 1) {
-            return messages()
-                       .stream()
-                       .limit(messages.size() - 1)
-                       .collect(Collectors.joining(SEP, PREFIX, ""))
-                   + END
-                   + messages.getLast()
-                   + SUFFIX;
+            return messages().stream().limit(messages.size() - 1).collect(Collectors.joining(SEP, PREFIX, ""))
+                    + END
+                    + messages.getLast()
+                    + SUFFIX;
         }
         return PREFIX + messages.getFirst() + SUFFIX;
     }
@@ -54,10 +48,9 @@ public record ThrowableInfo<H extends HashKind<H>>(
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" +
-               occurrence + ": " +
-               full.size() + " chars, " +
-               messages.size() + " messages" +
-               "]";
+        return getClass().getSimpleName() + "[" + occurrence
+                + ": " + full.size()
+                + " chars, " + messages.size()
+                + " messages]";
     }
 }

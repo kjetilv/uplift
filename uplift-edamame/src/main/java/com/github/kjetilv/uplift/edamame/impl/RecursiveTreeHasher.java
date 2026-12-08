@@ -1,6 +1,11 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
+import static com.github.kjetilv.uplift.edamame.HashedTree.*;
+import static com.github.kjetilv.uplift.util.Collectioons.*;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.edamame.LeafHasher;
@@ -10,30 +15,19 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Bytes;
 
-import static com.github.kjetilv.uplift.edamame.HashedTree.*;
-import static com.github.kjetilv.uplift.util.Collectioons.*;
-import static java.util.Objects.requireNonNull;
-
 /// Normalizes input trees and builds [hashed trees][HashedTree]. Stateless and thread-safe.
 ///
 /// @param <I> Identifier type
 public record RecursiveTreeHasher<I, H extends HashKind<H>>(
-    Supplier<HashBuilder<Bytes, H>> newBuilder,
-    KeyHandler<I> keyHandler,
-    LeafHasher<H> leafHasher,
-    H kind
-) implements TreeHasher<I, H> {
+        Supplier<HashBuilder<Bytes, H>> newBuilder, KeyHandler<I> keyHandler, LeafHasher<H> leafHasher, H kind)
+        implements TreeHasher<I, H> {
 
     /// @param newBuilder Hash builder, not null
     /// @param keyHandler Key handler, not null
     /// @param leafHasher Hasher, not null
     /// @see MapsMemoizers#createWith(KeyHandler, HashKind)
     public RecursiveTreeHasher(
-        Supplier<HashBuilder<Bytes, H>> newBuilder,
-        KeyHandler<I> keyHandler,
-        LeafHasher<H> leafHasher,
-        H kind
-    ) {
+            Supplier<HashBuilder<Bytes, H>> newBuilder, KeyHandler<I> keyHandler, LeafHasher<H> leafHasher, H kind) {
         this.newBuilder = requireNonNull(newBuilder, "newBuilder");
         this.keyHandler = requireNonNull(keyHandler, "keyHandler");
         this.leafHasher = requireNonNull(leafHasher, "leafHasher");
@@ -81,10 +75,7 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
     ///
     /// @throws IllegalArgumentException If two keys normalize to the same key
     private static <MK, K extends HashKind<K>> Map<MK, HashedTree<MK, K>> transformMap(
-        Map<?, ?> value,
-        KeyHandler<MK> keyHandler,
-        Function<Object, HashedTree<MK, K>> transform
-    ) {
+            Map<?, ?> value, KeyHandler<MK> keyHandler, Function<Object, HashedTree<MK, K>> transform) {
         Map<MK, HashedTree<MK, K>> transformed = HashMap.newHashMap(value.size());
         value.forEach((key, val) -> {
             if (!isEmpty(val)) {
@@ -98,20 +89,15 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
     }
 
     private static IllegalArgumentException duplicateKey(
-        Map<?, ?> value,
-        Object key,
-        Object normalized,
-        KeyHandler<?> keyHandler
-    ) {
-        var otherKey = value.keySet()
-            .stream()
-            .filter(other -> other != key && !isEmpty(value.get(other)))
-            .filter(other -> normalized.equals(keyHandler.normalize(other)))
-            .findFirst()
-            .map(RecursiveTreeHasher::describe)
-            .orElse("?");
+            Map<?, ?> value, Object key, Object normalized, KeyHandler<?> keyHandler) {
+        var otherKey = value.keySet().stream()
+                .filter(other -> other != key && !isEmpty(value.get(other)))
+                .filter(other -> normalized.equals(keyHandler.normalize(other)))
+                .findFirst()
+                .map(RecursiveTreeHasher::describe)
+                .orElse("?");
         return new IllegalArgumentException(
-            "Keys " + otherKey + " and " + describe(key) + " both normalize to " + describe(normalized));
+                "Keys " + otherKey + " and " + describe(key) + " both normalize to " + describe(normalized));
     }
 
     private static String describe(Object key) {
@@ -119,10 +105,11 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
     }
 
     private static boolean isEmpty(Object value) {
-        return value != null && switch (value) {
-            case Map<?, ?> map -> map.isEmpty();
-            case Iterable<?> iterable -> !iterable.iterator().hasNext();
-            case Object object -> isEmptyArray(object);
-        };
+        return value != null
+                && switch (value) {
+                    case Map<?, ?> map -> map.isEmpty();
+                    case Iterable<?> iterable -> !iterable.iterator().hasNext();
+                    case Object object -> isEmptyArray(object);
+                };
     }
 }

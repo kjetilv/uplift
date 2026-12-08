@@ -14,43 +14,32 @@ public final class Xml {
     public static Stream<String> elements(String xml, String tag) {
         var open = "<" + tag + ">";
         var close = "</" + tag + ">";
-        return Stream.iterate(
-                find(xml, open, close, 0),
-                Objects::nonNull,
-                hit -> find(xml, open, close, hit.next())
-            )
-            .map(hit -> xml.substring(hit.start(), hit.end()));
+        return Stream.iterate(find(xml, open, close, 0), Objects::nonNull, hit -> find(xml, open, close, hit.next()))
+                .map(hit -> xml.substring(hit.start(), hit.end()));
     }
 
     /// @param xml XML text
     /// @param tag Element name
     /// @return Unescaped, trimmed text of the first `<tag>...</tag>` element, if any
     public static Optional<String> text(String xml, String tag) {
-        return elements(xml, tag)
-            .findFirst()
-            .map(String::trim)
-            .map(Xml::unescape);
+        return elements(xml, tag).findFirst().map(String::trim).map(Xml::unescape);
     }
 
     /// @param text Text to escape
     /// @return Text that is safe as XML element content
     public static String escape(String text) {
-        return text.chars()
-            .mapToObj(Xml::escape)
-            .collect(Collectors.joining());
+        return text.chars().mapToObj(Xml::escape).collect(Collectors.joining());
     }
 
     /// @param text Element content
     /// @return Content with predefined entities and character references resolved
     public static String unescape(String text) {
         return text.indexOf('&') < 0
-            ? text
-            : ENTITY.matcher(text).replaceAll(match ->
-                Matcher.quoteReplacement(resolve(match.group(1))));
+                ? text
+                : ENTITY.matcher(text).replaceAll(match -> Matcher.quoteReplacement(resolve(match.group(1))));
     }
 
-    private Xml() {
-    }
+    private Xml() {}
 
     private static final Pattern ENTITY = Pattern.compile("&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);");
 
@@ -88,14 +77,13 @@ public final class Xml {
             case "gt" -> ">";
             case "quot" -> "\"";
             case "apos" -> "'";
-            default -> Character.toString(
-                entity.startsWith("#x")
-                    ? Integer.parseInt(entity.substring(2), 16)
-                    : Integer.parseInt(entity.substring(1))
-            );
+            default ->
+                Character.toString(
+                        entity.startsWith("#x")
+                                ? Integer.parseInt(entity.substring(2), 16)
+                                : Integer.parseInt(entity.substring(1)));
         };
     }
 
-    private record Hit(int start, int end, int next) {
-    }
+    private record Hit(int start, int end, int next) {}
 }

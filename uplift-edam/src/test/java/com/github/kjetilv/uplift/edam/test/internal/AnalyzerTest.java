@@ -1,5 +1,8 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
+import static com.github.kjetilv.uplift.hash.HashKind.K128;
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.github.kjetilv.uplift.edam.Analysis;
 import com.github.kjetilv.uplift.edam.Window;
 import com.github.kjetilv.uplift.edam.internal.*;
@@ -7,31 +10,21 @@ import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.edam.patterns.PatternMatch;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.lang.foreign.Arena;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class AnalyzerTest {
-
-    private final AtomicReference<Instant> now = new AtomicReference<>(Instant.ofEpochMilli(0));
-
-    private final Hasher<Throwable, K128> throwableHasher = new ThrowableHasher<>(false, HashBuilder.forKind(
-        K128));
-
-    private Analyzer<Throwable, K128> repeatAnalyzer;
-
     private Arena arena;
 
     private final RuntimeException re0 = new RuntimeException("a");
+
+    private final Hasher<Throwable, K128> throwableHasher = new ThrowableHasher<>(false, HashBuilder.forKind(K128));
 
     private final Hash<K128> hash0 = throwableHasher.hash(re0);
 
@@ -43,26 +36,20 @@ class AnalyzerTest {
 
     private final Hash<K128> hash2 = throwableHasher.hash(re2);
 
+    private final AtomicReference<Instant> now = new AtomicReference<>(Instant.ofEpochMilli(0));
+
     private final RuntimeException re3 = new RuntimeException("d");
+
+    private Analyzer<Throwable, K128> repeatAnalyzer;
 
     @BeforeEach
     void setUp() {
         arena = Arena.ofConfined();
         var window = new Window(Duration.ofSeconds(30), 10);
-        var indexer = new OffHeapIndexer128(
-            arena, InternalFactory.JAVA, window.count()
-        );
+        var indexer = new OffHeapIndexer128(arena, InternalFactory.JAVA, window.count());
         var storage = OffHeapStorage.create(window, indexer, arena);
-        Hasher<Throwable, K128> hasher = new ThrowableHasher<>(
-            false,
-            HashBuilder.forKind(K128)
-        );
+        Hasher<Throwable, K128> hasher = new ThrowableHasher<>(false, HashBuilder.forKind(K128));
         repeatAnalyzer = Analyzers.analyzer(hasher, storage, now::get, 0);
-    }
-
-    @AfterEach
-    void tearDown() {
-        arena.close();
     }
 
     @Test
@@ -75,10 +62,7 @@ class AnalyzerTest {
         analyze(re1);
         var analyis = analyze(re2);
 
-        if (analyis instanceof Analysis.Patterns(
-            Occurrence<K128> occurred,
-            List<PatternMatch<K128>> patternMatches
-        )) {
+        if (analyis instanceof Analysis.Patterns(Occurrence<K128> occurred, List<PatternMatch<K128>> patternMatches)) {
             assertEquals(hash2, occurred.hash());
             assertEquals(3, patternMatches.size());
         } else {
@@ -89,23 +73,11 @@ class AnalyzerTest {
     @Test
     void sdfdsf() {
         var an1 = analyze(re0);
-        assertInstanceOf(
-            Analysis.Single.class,
-            an1,
-            () -> "? " + an1
-        );
+        assertInstanceOf(Analysis.Single.class, an1, () -> "? " + an1);
         var an2 = analyze(re1); // ab
-        assertInstanceOf(
-            Analysis.Single.class,
-            an2,
-            () -> "? " + an2
-        );
+        assertInstanceOf(Analysis.Single.class, an2, () -> "? " + an2);
         var an3 = analyze(re2); // abc
-        assertInstanceOf(
-            Analysis.Single.class,
-            an3,
-            () -> "? " + an3
-        );
+        assertInstanceOf(Analysis.Single.class, an3, () -> "? " + an3);
 
         var an4 = analyze(re1); // abcb
         if (an4 instanceof Analysis.Repeats<K128>(var times)) {
@@ -117,11 +89,7 @@ class AnalyzerTest {
 
         var an5 = analyze(re2); // abcbc
         if (an5 instanceof Analysis.Patterns<K128> repeated) {
-            assertEquals(
-                2,
-                repeated.matches().size(),
-                () -> "Missing patterns? " + an5
-            );
+            assertEquals(2, repeated.matches().size(), () -> "Missing patterns? " + an5);
             assertEquals(2, repeated.occurrences(hash1, hash2).size());
             assertEquals(2, repeated.occurrences(hash2).size());
         } else {
@@ -147,11 +115,7 @@ class AnalyzerTest {
         }
 
         var an8 = analyze(re3); // abcbcbcd
-        assertInstanceOf(
-            Analysis.Single.class,
-            an8,
-            () -> "? " + an8
-        );
+        assertInstanceOf(Analysis.Single.class, an8, () -> "? " + an8);
 
         var an9 = analyze(re0);
         if (an9 instanceof Analysis.Repeats<K128>(var times)) {
@@ -171,11 +135,12 @@ class AnalyzerTest {
 
         tick(300);
         var anX = repeatAnalyzer.analyze(re0); // a
-        assertInstanceOf(
-            Analysis.Single.class,
-            anX,
-            () -> "? " + anX
-        );
+        assertInstanceOf(Analysis.Single.class, anX, () -> "? " + anX);
+    }
+
+    @AfterEach
+    void tearDown() {
+        arena.close();
     }
 
     private Analysis<K128> analyze(RuntimeException e) {

@@ -4,11 +4,20 @@ import module java.base;
 
 public final class MapsStructure implements Structure<Object> {
 
+    @SuppressWarnings("unchecked")
+    @Override
+    public Map<String, Object> fieldsMap(Object object) {
+        if (object instanceof Map<?, ?> map) {
+            return (Map<String, Object>) map;
+        }
+        throw new IllegalArgumentException("Not an object: " + object);
+    }
+
     @Override
     public boolean isNull(Object object) {
-        return object == null ||
-               object.equals(Collections.emptyMap()) ||
-               isArray(object) && arrayElements(object).findAny().isEmpty();
+        return object == null
+                || object.equals(Collections.emptyMap())
+                || isArray(object) && arrayElements(object).findAny().isEmpty();
     }
 
     @Override
@@ -23,9 +32,7 @@ public final class MapsStructure implements Structure<Object> {
 
     @Override
     public Stream<Object> get(Object object, String field) {
-        return object instanceof Map<?, ?> map
-            ? Stream.ofNullable(map.get(field))
-            : Stream.empty();
+        return object instanceof Map<?, ?> map ? Stream.ofNullable(map.get(field)) : Stream.empty();
     }
 
     @Override
@@ -42,9 +49,7 @@ public final class MapsStructure implements Structure<Object> {
 
     @Override
     public Stream<Object> arrayElements(Object array) {
-        return array instanceof Iterable<?> iterable
-            ? stream(iterable)
-            : Stream.empty();
+        return array instanceof Iterable<?> iterable ? stream(iterable) : Stream.empty();
     }
 
     @Override
@@ -54,18 +59,8 @@ public final class MapsStructure implements Structure<Object> {
 
     @SuppressWarnings("unchecked")
     @Override
-    public Map<String, Object> fieldsMap(Object object) {
-        if (object instanceof Map<?, ?> map) {
-            return (Map<String, Object>) map;
-        }
-        throw new IllegalArgumentException("Not an object: " + object);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
     public Stream<Map.Entry<String, Object>> namedFields(Object object) {
-        return object instanceof Map<?, ?> map ? ((Map<String, Object>) map).entrySet()
-            .stream() : Stream.empty();
+        return object instanceof Map<?, ?> map ? ((Map<String, Object>) map).entrySet().stream() : Stream.empty();
     }
 
     @Override

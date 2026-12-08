@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.callbacks;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
@@ -9,6 +10,11 @@ public record ValueCallbacks(Consumer<Object> onDone) implements Callbacks {
     @Override
     public Callbacks objectStarted() {
         return new MapCallbacks(this, onDone::accept);
+    }
+
+    @Override
+    public Callbacks objectEnded() {
+        throw new IllegalStateException(this + " cannot end an object");
     }
 
     @Override
@@ -23,6 +29,12 @@ public record ValueCallbacks(Consumer<Object> onDone) implements Callbacks {
     }
 
     @Override
+    public Callbacks number(Token.Number number) {
+        onDone.accept(number.number());
+        return this;
+    }
+
+    @Override
     public Callbacks bool(boolean bool) {
         onDone.accept(bool);
         return this;
@@ -32,16 +44,5 @@ public record ValueCallbacks(Consumer<Object> onDone) implements Callbacks {
     public Callbacks nuul() {
         onDone.accept(null);
         return this;
-    }
-
-    @Override
-    public Callbacks number(Token.Number number) {
-        onDone.accept(number.number());
-        return this;
-    }
-
-    @Override
-    public Callbacks objectEnded() {
-        throw new IllegalStateException(this + " cannot end an object");
     }
 }

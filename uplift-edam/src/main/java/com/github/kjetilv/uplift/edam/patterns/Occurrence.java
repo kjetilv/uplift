@@ -1,19 +1,14 @@
 package com.github.kjetilv.uplift.edam.patterns;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
-import static java.util.Objects.requireNonNull;
-
-public record Occurrence<H extends HashKind<H>>(
-    Instant time,
-    Hash<H> hash,
-    long sn
-) implements
-    Comparable<Occurrence<H>>,
-    Supplier<Hash<H>>,
-    Spanning {
+public record Occurrence<H extends HashKind<H>>(Instant time, Hash<H> hash, long sn)
+        implements Comparable<Occurrence<H>>, Supplier<Hash<H>>, Spanning {
 
     public Occurrence(Instant time, Hash<H> hash) {
         this(time, hash, Sns.next());
@@ -66,9 +61,7 @@ public record Occurrence<H extends HashKind<H>>(
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Occurrence<?> that &&
-               Objects.equals(hash, that.hash) &&
-               Objects.equals(time, that.time);
+        return o instanceof Occurrence<?> that && Objects.equals(hash, that.hash) && Objects.equals(time, that.time);
     }
 
     @Override

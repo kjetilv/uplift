@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.flambda.test;
 
+import static com.github.kjetilv.uplift.flambda.FlambdaState.Completion.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flambda.FlambdaState;
 import com.github.kjetilv.uplift.flambda.LambdaReq;
 import com.github.kjetilv.uplift.flambda.Outcome;
@@ -8,16 +12,7 @@ import com.github.kjetilv.uplift.lambda.RequestOut;
 import com.github.kjetilv.uplift.lambda.ResponseIn;
 import org.junit.jupiter.api.Test;
 
-import static com.github.kjetilv.uplift.flambda.FlambdaState.Completion.ACCEPTED;
-import static com.github.kjetilv.uplift.flambda.FlambdaState.Completion.INVALID_INVOCATION;
-import static com.github.kjetilv.uplift.flambda.FlambdaState.Completion.UNKNOWN_REQUEST;
-import static org.assertj.core.api.Assertions.assertThat;
-
 class FlambdaStateTest {
-
-    private static final Duration SHORT = Duration.ofMillis(300);
-
-    private static final Duration LONG = Duration.ofSeconds(5);
 
     @Test
     void simpleFlow() {
@@ -25,7 +20,8 @@ class FlambdaStateTest {
         var apiFuture = CompletableFuture.supplyAsync(() -> state.exchange(request(), LONG));
         var delivery = state.next().orElseThrow();
         var response = new Outcome.Response(new ResponseIn(200, Map.of(), "foo", false, null));
-        assertThat(state.complete(delivery.request().id(), delivery.invocationId(), response)).isEqualTo(ACCEPTED);
+        assertThat(state.complete(delivery.request().id(), delivery.invocationId(), response))
+                .isEqualTo(ACCEPTED);
         assertThat(apiFuture.join()).isEqualTo(response);
         assertThat(state.pending()).isZero();
     }
@@ -43,7 +39,8 @@ class FlambdaStateTest {
         var apiFuture = CompletableFuture.supplyAsync(() -> state.exchange(request(), SHORT));
         var delivery = state.next().orElseThrow();
         assertThat(apiFuture.join()).isInstanceOf(Outcome.TimedOut.class);
-        assertThat(state.complete(delivery.request().id(), null, new Outcome.TimedOut())).isEqualTo(UNKNOWN_REQUEST);
+        assertThat(state.complete(delivery.request().id(), null, new Outcome.TimedOut()))
+                .isEqualTo(UNKNOWN_REQUEST);
         assertThat(state.pending()).isZero();
     }
 
@@ -64,8 +61,10 @@ class FlambdaStateTest {
         var delivery = state.next().orElseThrow();
         var id = delivery.request().id();
         assertThat(state.complete(id, "other", new Outcome.Malformed("x"))).isEqualTo(INVALID_INVOCATION);
-        assertThat(state.complete(id, delivery.invocationId(), new Outcome.Malformed("x"))).isEqualTo(ACCEPTED);
-        assertThat(state.complete(id, delivery.invocationId(), new Outcome.Malformed("y"))).isEqualTo(UNKNOWN_REQUEST);
+        assertThat(state.complete(id, delivery.invocationId(), new Outcome.Malformed("x")))
+                .isEqualTo(ACCEPTED);
+        assertThat(state.complete(id, delivery.invocationId(), new Outcome.Malformed("y")))
+                .isEqualTo(UNKNOWN_REQUEST);
         assertThat(apiFuture.join()).isEqualTo(new Outcome.Malformed("x"));
         assertThat(state.pending()).isZero();
     }
@@ -93,6 +92,10 @@ class FlambdaStateTest {
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(1));
         assertThat(state.pending()).isZero();
     }
+
+    private static final Duration SHORT = Duration.ofMillis(300);
+
+    private static final Duration LONG = Duration.ofSeconds(5);
 
     private static LambdaReq request() {
         return new LambdaReq(new RequestOut("GET", "/", Map.of(), Map.of(), null));

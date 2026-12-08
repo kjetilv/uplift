@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.util.test;
 
 import com.github.kjetilv.uplift.util.DirectoryObserver;
 import com.github.kjetilv.uplift.util.DirectoryObserver.FileState;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -13,7 +12,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public final class DirectoryObserverTest {
-
     static void main() throws IOException {
         var tmp = tmp();
         try (var fileStream = Files.list(tmp)) {
@@ -26,11 +24,9 @@ public final class DirectoryObserverTest {
             }
             update.ifPresentOrElse(IO::println, () -> IO.println("N/A"));
         }
-
     }
 
-    private DirectoryObserverTest() {
-    }
+    private DirectoryObserverTest() {}
 
     private static void bg(DirectoryObserver observer) {
         try {

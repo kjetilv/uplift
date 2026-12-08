@@ -17,16 +17,11 @@ public record Dist(Type type, URI uri) {
         return uri().toASCIIString();
     }
 
-    private static void fail(
-        HttpRequest request,
-        HttpResponse<Void> response,
-        Exception cause
-    ) {
+    private static void fail(HttpRequest request, HttpResponse<Void> response, Exception cause) {
         throw new IllegalStateException(
-            "Failed to verify " + request.uri() + ", " + request.method() + " failed: " +
-            request + " -> " + response,
-            cause
-        );
+                "Failed to verify " + request.uri() + ", " + request.method() + " failed: " + request + " -> "
+                        + response,
+                cause);
     }
 
     private static Type typeOf(URI uri) {
@@ -36,14 +31,12 @@ public record Dist(Type type, URI uri) {
         var type = switch (uri.getScheme().toLowerCase(Locale.ROOT)) {
             case "file" -> Type.FILE;
             case "http", "https" -> Type.HTTP;
-            default -> throw new IllegalStateException(
-                "javaDist property must be file/http/https URI: " + uri);
+            default -> throw new IllegalStateException("javaDist property must be file/http/https URI: " + uri);
         };
         return type.verified(uri);
     }
 
     public enum Type {
-
         FILE {
             @Override
             Type verified(URI uri) {
@@ -57,14 +50,12 @@ public record Dist(Type type, URI uri) {
             @Override
             Type verified(URI uri) {
                 HttpRequest request = HttpRequest.newBuilder(uri)
-                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
-                    .build();
+                        .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                        .build();
                 HttpResponse<Void> response = null;
-                try (
-                    HttpClient client = HttpClient.newBuilder()
+                try (HttpClient client = HttpClient.newBuilder()
                         .followRedirects(HttpClient.Redirect.ALWAYS)
-                        .build()
-                ) {
+                        .build()) {
                     response = client.send(request, HttpResponse.BodyHandlers.discarding());
                     if (response.statusCode() >= 400) {
                         fail(request, response, null);

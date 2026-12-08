@@ -1,12 +1,13 @@
 package com.github.kjetilv.uplift.json.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /// Numbers must follow the JSON grammar: `-? (0 | [1-9][0-9]*) (.[0-9]+)? ([eE][+-]?[0-9]+)?`
 class NumberGrammarTest {
@@ -14,22 +15,20 @@ class NumberGrammarTest {
     @Test
     void acceptsValidNumbers() {
         List.of("0", "-0", "7", "123", "-123", "1.5", "-0.25", "1e5", "1E+5", "1.5e-3", "0.0", "10E2")
-            .forEach(number -> {
-                var read = JSON.read(number);
-                var expected = new BigDecimal(number);
-                assertThat(read)
-                    .as(number)
-                    .isEqualTo(expected.scale() == 0 ? (Object) expected.longValue() : expected);
-            });
+                .forEach(number -> {
+                    var read = JSON.read(number);
+                    var expected = new BigDecimal(number);
+                    assertThat(read)
+                            .as(number)
+                            .isEqualTo(expected.scale() == 0 ? (Object) expected.longValue() : expected);
+                });
     }
 
     @Test
     void rejectsInvalidNumbers() {
         List.of(".5", "007", "01", "1.", "-", "--1", "-.5", "1.2.3", "1e", "1e+", "1.e5", "+1", "-01")
-            .forEach(number ->
-                assertThatThrownBy(() -> JSON.read(number))
-                    .as(number)
-                    .isInstanceOf(ReadException.class));
+                .forEach(number ->
+                        assertThatThrownBy(() -> JSON.read(number)).as(number).isInstanceOf(ReadException.class));
     }
 
     @Test

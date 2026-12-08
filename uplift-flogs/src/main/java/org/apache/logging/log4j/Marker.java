@@ -3,24 +3,23 @@ package org.apache.logging.log4j;
 /// Log4j markers. Flogs does not use markers when it logs.
 @SuppressWarnings("unused")
 public interface Marker {
-
     Marker addParents(Marker... markers);
 
     String getName();
 
     Marker[] getParents();
 
-    boolean hasParents();
+    Marker setParents(Marker... markers);
 
-    boolean isInstanceOf(Marker m);
+    boolean hasParents();
 
     boolean isInstanceOf(String name);
 
+    boolean isInstanceOf(Marker m);
+
     boolean remove(Marker marker);
 
-    Marker setParents(Marker... markers);
+    int hashCode();
 
     boolean equals(Object obj);
-
-    int hashCode();
 }

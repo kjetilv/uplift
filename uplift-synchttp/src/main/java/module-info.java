@@ -5,7 +5,6 @@ module uplift.synchttp {
     requires uplift.hash;
     requires uplift.kernel;
     requires uplift.util;
-
     requires java.management;
 
     exports com.github.kjetilv.uplift.synchttp;

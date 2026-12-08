@@ -22,9 +22,7 @@ final class Names {
     /// @param name Name relative to the package
     /// @return Qualified name
     static String qualified(PackageElement packageElement, String name) {
-        return packageElement.isUnnamed()
-            ? name
-            : packageElement.getQualifiedName() + "." + name;
+        return packageElement.isUnnamed() ? name : packageElement.getQualifiedName() + "." + name;
     }
 
     static String upcased(String string) {
@@ -37,18 +35,12 @@ final class Names {
         return "\"" + string.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
-    private Names() {
-    }
+    private Names() {}
 
     private static List<String> nesting(TypeElement typeElement) {
-        return Stream.iterate(
-                (Element) typeElement,
-                TypeElement.class::isInstance,
-                Element::getEnclosingElement
-            )
-            .map(element ->
-                element.getSimpleName().toString())
-            .toList()
-            .reversed();
+        return Stream.iterate((Element) typeElement, TypeElement.class::isInstance, Element::getEnclosingElement)
+                .map(element -> element.getSimpleName().toString())
+                .toList()
+                .reversed();
     }
 }

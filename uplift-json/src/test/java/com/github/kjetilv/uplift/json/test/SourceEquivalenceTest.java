@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.json.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
 import module java.base;
-import com.github.kjetilv.uplift.json.BytesSource;
+
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.bytes.*;
 import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.rw.BytesSource;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
 
 /// All byte sources must read the same documents to the same values, and fail on the same invalid documents.
 /// Streams that return 1 or 7 bytes per read make every token cross a buffer boundary.
@@ -19,10 +20,10 @@ class SourceEquivalenceTest {
         documents().forEach(json -> {
             var bytes = json.getBytes(StandardCharsets.UTF_8);
             var expected = JSON.read(bytes);
-            sources(bytes).forEach((name, source) ->
-                assertThat(read(source.get()))
-                    .as("%s: %s", name, json)
-                    .isEqualTo(expected));
+            sources(bytes)
+                    .forEach((name, source) -> assertThat(read(source.get()))
+                            .as("%s: %s", name, json)
+                            .isEqualTo(expected));
             assertThat(JSON.read(json.toCharArray())).as("chars: %s", json).isEqualTo(expected);
             assertThat(JSON.read(json)).as("string: %s", json).isEqualTo(expected);
         });
@@ -31,13 +32,20 @@ class SourceEquivalenceTest {
     @Test
     void sourcesAgreeOnErrors() {
         List.of(
-                "\"abc", "\"a\\u12\"", "{\"a\": 1.}", "[1,]", "{\"a\" 1}", "troo", "\"a\tb\"", "{} x",
-                "[" + "1,".repeat(5000) + "]", "\"" + "x".repeat(20_000)
-            )
-            .forEach(json -> sources(json.getBytes(StandardCharsets.UTF_8)).forEach((name, source) ->
-                assertThat(catchThrowable(() -> read(source.get())))
-                    .as("%s: %s", name, json.length() > 40 ? json.substring(0, 40) + "..." : json)
-                    .isInstanceOf(ReadException.class)));
+                        "\"abc",
+                        "\"a\\u12\"",
+                        "{\"a\": 1.}",
+                        "[1,]",
+                        "{\"a\" 1}",
+                        "troo",
+                        "\"a\tb\"",
+                        "{} x",
+                        "[" + "1,".repeat(5000) + "]",
+                        "\"" + "x".repeat(20_000))
+                .forEach(json -> sources(json.getBytes(StandardCharsets.UTF_8))
+                        .forEach((name, source) -> assertThat(catchThrowable(() -> read(source.get())))
+                                .as("%s: %s", name, json.length() > 40 ? json.substring(0, 40) + "..." : json)
+                                .isInstanceOf(ReadException.class)));
     }
 
     @Test
@@ -55,7 +63,8 @@ class SourceEquivalenceTest {
 
     @Test
     void segmentSliceIsReadInPlace() {
-        var segment = MemorySegment.ofArray("xx{\"a\": \"b\"}yy".getBytes(StandardCharsets.UTF_8)).asSlice(2, 10);
+        var segment = MemorySegment.ofArray("xx{\"a\": \"b\"}yy".getBytes(StandardCharsets.UTF_8))
+                .asSlice(2, 10);
 
         assertThat(JSON.read(segment)).isEqualTo(Map.of("a", "b"));
     }
@@ -64,17 +73,15 @@ class SourceEquivalenceTest {
 
     private static List<String> documents() {
         var random = new Random(7);
-        var generated = IntStream.range(0, 200)
-            .mapToObj(_ -> JSON.write(randomValue(random, 4)));
+        var generated = IntStream.range(0, 200).mapToObj(_ -> JSON.write(randomValue(random, 4)));
         var handWritten = Stream.of(
-            "\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t \\u0041 \\u00e6 \\u20AC \\uD83D\\uDE00 \\uD83Dx \\x\"",
-            "{\"a\\\"b\": 1, \"c\\nd\": [true, false, null], \"\\u0041\": {}}",
-            "[0, -0, 1.5, -0.25, 1e5, 1E+5, 1.5e-3, 123456789012345678901234567890, 9223372036854775807, 5]",
-            "\uFEFF{\"bom\": true}",
-            "  \n\t {\"" + "k".repeat(9000) + "\": \"" + "v\\n".repeat(9000) + "\"}  \n",
-            "[\"" + "\u00e6\uD83D\uDE00".repeat(5000) + "\"]",
-            "[" + "12345678901234567890.123456789,".repeat(1000) + "0]"
-        );
+                "\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t \\u0041 \\u00e6 \\u20AC \\uD83D\\uDE00 \\uD83Dx \\x\"",
+                "{\"a\\\"b\": 1, \"c\\nd\": [true, false, null], \"\\u0041\": {}}",
+                "[0, -0, 1.5, -0.25, 1e5, 1E+5, 1.5e-3, 123456789012345678901234567890, 9223372036854775807, 5]",
+                "\uFEFF{\"bom\": true}",
+                "  \n\t {\"" + "k".repeat(9000) + "\": \"" + "v\\n".repeat(9000) + "\"}  \n",
+                "[\"" + "\u00e6\uD83D\uDE00".repeat(5000) + "\"]",
+                "[" + "12345678901234567890.123456789,".repeat(1000) + "0]");
         return Stream.concat(handWritten, generated).toList();
     }
 
@@ -87,8 +94,10 @@ class SourceEquivalenceTest {
             return new ByteArrayIntsBytesSource(padded, 2, bytes.length);
         });
         sources.put("heap buffer", () -> ByteBufferIntsBytesSource.of(ByteBuffer.wrap(bytes)));
-        sources.put("direct buffer", () -> ByteBufferIntsBytesSource.of(
-            ByteBuffer.allocateDirect(bytes.length).put(bytes).flip()));
+        sources.put(
+                "direct buffer",
+                () -> ByteBufferIntsBytesSource.of(
+                        ByteBuffer.allocateDirect(bytes.length).put(bytes).flip()));
         sources.put("heap segment", () -> MemorySegmentIntsBytesSource.of(MemorySegment.ofArray(bytes)));
         sources.put("native segment", () -> {
             var segment = Arena.ofAuto().allocate(Math.max(1, bytes.length));
@@ -98,8 +107,7 @@ class SourceEquivalenceTest {
         sources.put("stream", () -> new InputStreamIntsBytesSource(new ByteArrayInputStream(bytes)));
         sources.put("stream 1 byte", () -> new InputStreamIntsBytesSource(trickle(bytes, 1)));
         sources.put("stream 7 bytes", () -> new InputStreamIntsBytesSource(trickle(bytes, 7)));
-        sources.put("channel", () -> new ChannelIntSource(
-            Channels.newChannel(trickle(bytes, 3)), bytes.length));
+        sources.put("channel", () -> new ChannelIntSource(Channels.newChannel(trickle(bytes, 3)), bytes.length));
         return sources;
     }
 
@@ -129,25 +137,26 @@ class SourceEquivalenceTest {
             case 5 -> random.nextInt(1000);
             case 6, 7 -> {
                 var map = new LinkedHashMap<String, Object>();
-                IntStream.range(0, random.nextInt(6)).forEach(_ ->
-                    map.put(randomString(random), randomValue(random, depth - 1)));
+                IntStream.range(0, random.nextInt(6))
+                        .forEach(_ -> map.put(randomString(random), randomValue(random, depth - 1)));
                 yield map;
             }
-            default -> IntStream.range(0, random.nextInt(5))
-                .mapToObj(_ -> randomValue(random, depth - 1))
-                .toList();
+            default ->
+                IntStream.range(0, random.nextInt(5))
+                        .mapToObj(_ -> randomValue(random, depth - 1))
+                        .toList();
         };
     }
 
     private static String randomString(Random random) {
         var alphabet = "ab\"\\/\n\t\r\b\f\u0001\u001f \u00e6\u00f8\u20ac\uD83D\uDE00{}[],:0";
         return random.ints(random.nextInt(30), 0, alphabet.length())
-            .mapToObj(i -> {
-                var c = alphabet.charAt(i);
-                return Character.isHighSurrogate(c) && i + 1 < alphabet.length()
-                    ? alphabet.substring(i, i + 2)
-                    : Character.isLowSurrogate(c) ? "x" : String.valueOf(c);
-            })
-            .collect(Collectors.joining());
+                .mapToObj(i -> {
+                    var c = alphabet.charAt(i);
+                    return Character.isHighSurrogate(c) && i + 1 < alphabet.length()
+                            ? alphabet.substring(i, i + 2)
+                            : Character.isLowSurrogate(c) ? "x" : String.valueOf(c);
+                })
+                .collect(Collectors.joining());
     }
 }

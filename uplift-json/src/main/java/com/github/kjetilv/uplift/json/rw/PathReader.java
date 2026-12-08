@@ -1,6 +1,7 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonReader;
 
 final class PathReader<T extends Record> implements JsonReader<Path, T> {

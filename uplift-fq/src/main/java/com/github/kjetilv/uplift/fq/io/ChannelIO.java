@@ -25,6 +25,5 @@ public final class ChannelIO {
         }
     }
 
-    private ChannelIO() {
-    }
+    private ChannelIO() {}
 }

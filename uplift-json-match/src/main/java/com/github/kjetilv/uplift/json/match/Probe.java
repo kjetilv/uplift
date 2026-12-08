@@ -1,9 +1,9 @@
 package com.github.kjetilv.uplift.json.match;
 
-import module java.base;
-
 import static com.github.kjetilv.uplift.json.match.Rate.FAILURE;
 import static com.github.kjetilv.uplift.json.match.Rate.SUCCESS;
+
+import module java.base;
 
 public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
 
@@ -26,12 +26,8 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
             if (branches.isEmpty()) {
                 return SUCCESS;
             }
-            var count = branches.stream()
-                .filter(Probe::found).count();
-            return Rate.of(
-                Math.toIntExact(count),
-                branches.size()
-            );
+            var count = branches.stream().filter(Probe::found).count();
+            return Rate.of(Math.toIntExact(count), branches.size());
         }
 
         @Override
@@ -42,12 +38,10 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
         @Override
         public Stream<String> lines(String indent, String delta) {
             return Stream.concat(
-                Stream.of(getClass().getSimpleName() + "[[" + branches.size() + "]" + Print.trace(trace)),
-                branches.stream().flatMap(sub ->
-                        sub.lines(indent + delta, delta))
-                    .map(line ->
-                        delta + line)
-            );
+                    Stream.of(getClass().getSimpleName() + "[[" + branches.size() + "]" + Print.trace(trace)),
+                    branches.stream()
+                            .flatMap(sub -> sub.lines(indent + delta, delta))
+                            .map(line -> delta + line));
         }
 
         @Override
@@ -65,10 +59,7 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
 
         @Override
         public Stream<String> lines(String indent, String delta) {
-            return Stream.of(
-                getClass().getSimpleName() + "[" + Print.trace(trace) + "]:",
-                delta + main
-            );
+            return Stream.of(getClass().getSimpleName() + "[" + Print.trace(trace) + "]:", delta + main);
         }
 
         @Override
@@ -91,21 +82,16 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
         @Override
         public Stream<String> lines(String indent, String delta) {
             return Stream.of(
-                getClass().getSimpleName() + "[" + Print.trace(trace) + "]",
-                delta + new Diff<>(main, expected)
-            );
+                    getClass().getSimpleName() + "[" + Print.trace(trace) + "]", delta + new Diff<>(main, expected));
         }
 
         @Override
         public String toString() {
-            return getClass().getSimpleName() + "[" +
-                   Print.trace(trace) + " " + new Diff<>(main, expected) +
-                   "]";
+            return getClass().getSimpleName() + "[" + Print.trace(trace) + " " + new Diff<>(main, expected) + "]";
         }
     }
 
-    sealed interface Leaf<T> extends Probe<T>
-        permits FoundLeaf, DeadLeaf {
+    sealed interface Leaf<T> extends Probe<T> permits FoundLeaf, DeadLeaf {
 
         @Override
         default Stream<Probe<T>> leaves() {
@@ -116,8 +102,7 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
     }
 
     @SuppressWarnings("unused")
-    sealed interface Node<T> extends Probe<T>
-        permits FoundNode {
+    sealed interface Node<T> extends Probe<T> permits FoundNode {
 
         List<Probe<T>> branches();
     }

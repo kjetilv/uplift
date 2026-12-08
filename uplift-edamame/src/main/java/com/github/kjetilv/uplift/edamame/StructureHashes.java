@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edamame;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.impl.StructureHasher;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
@@ -20,10 +21,7 @@ public final class StructureHashes {
     /// @param keyHandler Provides key bytes
     /// @return Hash of the map
     public static <K, H extends HashKind<H>> Hash<H> map(
-        HashBuilder<Bytes, H> builder,
-        Map<K, ? extends HashedTree<K, H>> map,
-        KeyHandler<K> keyHandler
-    ) {
+            HashBuilder<Bytes, H> builder, Map<K, ? extends HashedTree<K, H>> map, KeyHandler<K> keyHandler) {
         return StructureHasher.hashMap(builder, map, keyHandler);
     }
 
@@ -31,12 +29,9 @@ public final class StructureHashes {
     /// @param list    List of hashed trees, as it will be stored
     /// @return Hash of the list
     public static <H extends HashKind<H>> Hash<H> list(
-        HashBuilder<Bytes, H> builder,
-        List<? extends HashedTree<?, H>> list
-    ) {
+            HashBuilder<Bytes, H> builder, List<? extends HashedTree<?, H>> list) {
         return StructureHasher.hashList(builder, list);
     }
 
-    private StructureHashes() {
-    }
+    private StructureHashes() {}
 }

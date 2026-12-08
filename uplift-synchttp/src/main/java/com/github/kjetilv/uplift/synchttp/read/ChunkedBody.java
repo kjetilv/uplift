@@ -55,10 +55,8 @@ final class ChunkedBody implements RequestBody {
                 }
                 case DATA -> {
                     var source = source();
-                    var count = Math.toIntExact(Math.min(
-                        chunkRemaining,
-                        Math.min(dst.remaining(), source.remaining())
-                    ));
+                    var count =
+                            Math.toIntExact(Math.min(chunkRemaining, Math.min(dst.remaining(), source.remaining())));
                     dst.put(source.slice(source.position(), count));
                     source.position(source.position() + count);
                     chunkRemaining -= count;
@@ -224,16 +222,16 @@ final class ChunkedBody implements RequestBody {
 
     private static final int DRAIN_BUFFER_SIZE = 8192;
 
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[" + state + (state == State.DATA ? " " + chunkRemaining : "") + "]";
+    }
+
     private enum State {
         SIZE,
         DATA,
         DATA_END,
         TRAILERS,
         DONE
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + state + (state == State.DATA ? " " + chunkRemaining : "") + "]";
     }
 }

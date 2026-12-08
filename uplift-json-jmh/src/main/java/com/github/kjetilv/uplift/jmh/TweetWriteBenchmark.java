@@ -1,17 +1,9 @@
 package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.json.JsonWriter;
-import org.openjdk.jmh.annotations.Benchmark;
-import org.openjdk.jmh.annotations.BenchmarkMode;
-import org.openjdk.jmh.annotations.Fork;
-import org.openjdk.jmh.annotations.Measurement;
-import org.openjdk.jmh.annotations.Mode;
-import org.openjdk.jmh.annotations.OutputTimeUnit;
-import org.openjdk.jmh.annotations.Scope;
-import org.openjdk.jmh.annotations.Setup;
-import org.openjdk.jmh.annotations.State;
-import org.openjdk.jmh.annotations.Warmup;
+import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 import tools.jackson.databind.ObjectMapper;
 
@@ -47,11 +39,10 @@ public class TweetWriteBenchmark {
         var reader = TweetRW.INSTANCE.bytesReader();
         this.tweet = reader.read(BenchmarkData.bytes(BenchmarkData.TWEET));
         this.tweets = BenchmarkData.nonNull(
-            BenchmarkData.lines(BenchmarkData.TWEET_LINES, Integer.MAX_VALUE).stream()
-                .map(reader::read)
-                .toList(),
-            "uplift line reads"
-        );
+                BenchmarkData.lines(BenchmarkData.TWEET_LINES, Integer.MAX_VALUE).stream()
+                        .map(reader::read)
+                        .toList(),
+                "uplift line reads");
         BenchmarkData.nonNull(Stream.of(tweet).toList(), "uplift read");
     }
 

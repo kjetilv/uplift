@@ -1,7 +1,12 @@
 package com.github.kjetilv.uplift.s3;
 
+import static com.github.kjetilv.uplift.s3.auth.Hashes.md5;
+import static com.github.kjetilv.uplift.s3.auth.Hashes.sha256;
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
 import module java.net.http;
+
 import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.kernel.io.Range;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthHeaderSigner;
@@ -12,10 +17,6 @@ import com.github.kjetilv.uplift.util.Maps;
 import com.github.kjetilv.uplift.util.Print;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import static com.github.kjetilv.uplift.s3.auth.Hashes.md5;
-import static com.github.kjetilv.uplift.s3.auth.Hashes.sha256;
-import static java.util.Objects.requireNonNull;
 
 public final class DefaultS3Accessor implements S3Accessor {
 
@@ -57,7 +58,7 @@ public final class DefaultS3Accessor implements S3Accessor {
         var expiresIn = timeToLive.toSeconds();
         if (expiresIn < 1 || expiresIn > MAX_PRESIGN_SECONDS) {
             throw new IllegalArgumentException(
-                "Presigned URL lifetime must be between 1 second and 7 days: " + timeToLive);
+                    "Presigned URL lifetime must be between 1 second and 7 days: " + timeToLive);
         }
         var endpointUri = URI.create(endpoint(name));
 
@@ -67,14 +68,7 @@ public final class DefaultS3Accessor implements S3Accessor {
             queryParams.put("X-Amz-Security-Token", sessionToken);
         }
         var query = new AwsAuthQueryParamSigner(endpointUri, "GET", "s3", region)
-            .computeSignature(
-                time.instant(),
-                new HashMap<>(),
-                queryParams,
-                UNSIGNED_PAYLOAD,
-                accessKey,
-                secretKey
-            );
+                .computeSignature(time.instant(), new HashMap<>(), queryParams, UNSIGNED_PAYLOAD, accessKey, secretKey);
         return Optional.of(URI.create(endpointUri + "?" + query));
     }
 
@@ -91,18 +85,15 @@ public final class DefaultS3Accessor implements S3Accessor {
     @Override
     public Map<String, RemoteInfo> remoteInfos(String prefix) {
         return Maps.indexBy(
-            Stream.iterate(
-                    listPage(prefix, null),
-                    Objects::nonNull,
-                    page -> page.continuationToken()
-                        .map(token -> listPage(prefix, token))
-                        .orElse(null)
-                )
-                .flatMap(page -> page.remoteInfos()
-                    .stream())
-                .toList(),
-            RemoteInfo::key
-        );
+                Stream.iterate(
+                                listPage(prefix, null),
+                                Objects::nonNull,
+                                page -> page.continuationToken()
+                                        .map(token -> listPage(prefix, token))
+                                        .orElse(null))
+                        .flatMap(page -> page.remoteInfos().stream())
+                        .toList(),
+                RemoteInfo::key);
     }
 
     @Override
@@ -110,13 +101,12 @@ public final class DefaultS3Accessor implements S3Accessor {
         var keys = List.copyOf(objects);
         var batches = (keys.size() + MAX_DELETE_KEYS - 1) / MAX_DELETE_KEYS;
         var errors = IntStream.range(0, batches)
-            .mapToObj(batch ->
-                keys.subList(batch * MAX_DELETE_KEYS, Math.min(keys.size(), (batch + 1) * MAX_DELETE_KEYS)))
-            .map(this::deleteObjectRequest)
-            .map(request ->
-                sendRequired(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)))
-            .flatMap(DefaultS3Accessor::deleteErrors)
-            .toList();
+                .mapToObj(batch ->
+                        keys.subList(batch * MAX_DELETE_KEYS, Math.min(keys.size(), (batch + 1) * MAX_DELETE_KEYS)))
+                .map(this::deleteObjectRequest)
+                .map(request -> sendRequired(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)))
+                .flatMap(DefaultS3Accessor::deleteErrors)
+                .toList();
         if (!errors.isEmpty()) {
             throw new IllegalStateException("Failed to delete " + errors.size() + " objects: " + errors);
         }
@@ -124,39 +114,32 @@ public final class DefaultS3Accessor implements S3Accessor {
 
     private ListPage listPage(String prefix, String continuationToken) {
         return send(
-            listObjectsRequest(prefix, continuationToken),
-            HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)
-        )
-            .map(DefaultS3Accessor::parseListPage)
-            .orElseGet(() -> new ListPage(List.of(), Optional.empty()));
+                        listObjectsRequest(prefix, continuationToken),
+                        HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                .map(DefaultS3Accessor::parseListPage)
+                .orElseGet(() -> new ListPage(List.of(), Optional.empty()));
     }
 
     private <T> T sendRequired(HttpRequest request, HttpResponse.BodyHandler<T> bodyHandler) {
-        return send(request, bodyHandler)
-            .orElseThrow(() -> new IllegalStateException("Not found: " + request));
+        return send(request, bodyHandler).orElseThrow(() -> new IllegalStateException("Not found: " + request));
     }
 
     private <T> Optional<T> send(HttpRequest request, HttpResponse.BodyHandler<T> bodyHandler) {
         return switch (sendWithRetries(request, outcomeHandler(bodyHandler), 0, null)) {
             case Outcome.Ok<T>(var body) -> Optional.of(body);
             case Outcome.NotFound<T> _ -> Optional.empty();
-            case Outcome.Failed<T>(var status, var body) -> throw new IllegalStateException(
-                "Failed to get " + request + " => " + status + ": " + body);
+            case Outcome.Failed<T>(var status, var body) ->
+                throw new IllegalStateException("Failed to get " + request + " => " + status + ": " + body);
         };
     }
 
     private <T> Outcome<T> sendWithRetries(
-        HttpRequest request,
-        HttpResponse.BodyHandler<Outcome<T>> bodyHandler,
-        int attempt,
-        Exception previous
-    ) {
+            HttpRequest request, HttpResponse.BodyHandler<Outcome<T>> bodyHandler, int attempt, Exception previous) {
         try {
             var outcome = httpClient.send(request, bodyHandler).body();
-            if (outcome instanceof Outcome.Failed<T>(var status, var body) &&
-                RETRYABLE_STATUSES.contains(status) &&
-                attempt < MAX_RETRIES
-            ) {
+            if (outcome instanceof Outcome.Failed<T>(var status, var body)
+                    && RETRYABLE_STATUSES.contains(status)
+                    && attempt < MAX_RETRIES) {
                 log.debug("Retrying {} after {}: {}", request, status, body);
                 backoff(request, attempt);
                 return sendWithRetries(request, bodyHandler, attempt + 1, previous);
@@ -180,20 +163,17 @@ public final class DefaultS3Accessor implements S3Accessor {
 
     private HttpRequest listObjectsRequest(String prefix, String continuationToken) {
         return buildRequest(
-            "GET",
-            "",
-            Stream.of(
-                    Optional.of(Map.entry("list-type", "2")),
-                    Optional.ofNullable(prefix)
-                        .map(value -> Map.entry("prefix", value)),
-                    Optional.ofNullable(continuationToken)
-                        .map(value -> Map.entry("continuation-token", value))
-                )
-                .flatMap(Optional::stream)
-                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue)),
-            null,
-            null
-        );
+                "GET",
+                "",
+                Stream.of(
+                                Optional.of(Map.entry("list-type", "2")),
+                                Optional.ofNullable(prefix).map(value -> Map.entry("prefix", value)),
+                                Optional.ofNullable(continuationToken)
+                                        .map(value -> Map.entry("continuation-token", value)))
+                        .flatMap(Optional::stream)
+                        .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue)),
+                null,
+                null);
     }
 
     private HttpRequest putObjectRequest(String name, byte[] bytes) {
@@ -202,12 +182,7 @@ public final class DefaultS3Accessor implements S3Accessor {
 
     private HttpRequest deleteObjectRequest(Collection<String> objects) {
         return buildRequest(
-            "POST",
-            "",
-            Map.of("delete", ""),
-            null,
-            deletes(objects).getBytes(StandardCharsets.UTF_8)
-        );
+                "POST", "", Map.of("delete", ""), null, deletes(objects).getBytes(StandardCharsets.UTF_8));
     }
 
     private HttpRequest getObjectRequest(String name, Range range) {
@@ -215,12 +190,7 @@ public final class DefaultS3Accessor implements S3Accessor {
     }
 
     private HttpRequest buildRequest(
-        String method,
-        String name,
-        Map<String, String> queryPars,
-        Range range,
-        byte[] body
-    ) {
+            String method, String name, Map<String, String> queryPars, Range range, byte[] body) {
         try {
             var endpointUri = URI.create(endpoint(name) + qp(queryPars));
             var signer = new AwsAuthHeaderSigner(endpointUri, method, "s3", region);
@@ -242,17 +212,16 @@ public final class DefaultS3Accessor implements S3Accessor {
                 headers.put("Content-MD5", md5(body));
             }
             var authorization =
-                signer.computeSignature(time.instant(), headers, queryPars, bodyHash, accessKey, secretKey);
+                    signer.computeSignature(time.instant(), headers, queryPars, bodyHash, accessKey, secretKey);
             headers.remove("content-length");
             var requestBuilder = HttpRequest.newBuilder(endpointUri)
-                .method(
-                    method,
-                    body == null
-                        ? HttpRequest.BodyPublishers.noBody()
-                        : HttpRequest.BodyPublishers.ofByteArray(body)
-                )
-                .header("Authorization", authorization)
-                .version(HttpClient.Version.HTTP_1_1);
+                    .method(
+                            method,
+                            body == null
+                                    ? HttpRequest.BodyPublishers.noBody()
+                                    : HttpRequest.BodyPublishers.ofByteArray(body))
+                    .header("Authorization", authorization)
+                    .version(HttpClient.Version.HTTP_1_1);
             headers.forEach(requestBuilder::header);
             return requestBuilder.build();
         } catch (Exception e) {
@@ -291,52 +260,42 @@ public final class DefaultS3Accessor implements S3Accessor {
         return info -> {
             var status = info.statusCode();
             if (status < 300) {
-                return HttpResponse.BodySubscribers.mapping(
-                    bodyHandler.apply(info),
-                    Outcome.Ok::new
-                );
+                return HttpResponse.BodySubscribers.mapping(bodyHandler.apply(info), Outcome.Ok::new);
             }
             if (status == 404) {
                 return HttpResponse.BodySubscribers.replacing(new Outcome.NotFound<>());
             }
             return HttpResponse.BodySubscribers.mapping(
-                HttpResponse.BodySubscribers.ofString(StandardCharsets.UTF_8),
-                body -> new Outcome.Failed<>(status, body)
-            );
+                    HttpResponse.BodySubscribers.ofString(StandardCharsets.UTF_8),
+                    body -> new Outcome.Failed<>(status, body));
         };
     }
 
     private static ListPage parseListPage(String xml) {
         return new ListPage(
-            Xml.elements(xml, "Contents")
-                .map(DefaultS3Accessor::parse)
-                .toList(),
-            Xml.text(xml, "IsTruncated")
-                .filter(Boolean::parseBoolean)
-                .flatMap(_ -> Xml.text(xml, "NextContinuationToken"))
-        );
+                Xml.elements(xml, "Contents").map(DefaultS3Accessor::parse).toList(),
+                Xml.text(xml, "IsTruncated")
+                        .filter(Boolean::parseBoolean)
+                        .flatMap(_ -> Xml.text(xml, "NextContinuationToken")));
     }
 
     private static RemoteInfo parse(String contents) {
         return new RemoteInfo(
-            field(contents, "Key"),
-            ZonedDateTime.parse(field(contents, "LastModified"), DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-                .toInstant(),
-            Long.parseLong(field(contents, "Size"))
-        );
+                field(contents, "Key"),
+                ZonedDateTime.parse(field(contents, "LastModified"), DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                        .toInstant(),
+                Long.parseLong(field(contents, "Size")));
     }
 
     private static Stream<String> deleteErrors(String xml) {
         return Xml.elements(xml, "Error")
-            .map(error ->
-                Xml.text(error, "Key").orElse("?") + ": " +
-                Xml.text(error, "Code").orElse("?") + " " +
-                Xml.text(error, "Message").orElse(""));
+                .map(error -> Xml.text(error, "Key").orElse("?") + ": "
+                        + Xml.text(error, "Code").orElse("?")
+                        + " " + Xml.text(error, "Message").orElse(""));
     }
 
     private static String field(String xml, String tag) {
-        return Xml.text(xml, tag)
-            .orElseThrow(() -> new IllegalStateException("No <" + tag + "> in " + xml));
+        return Xml.text(xml, tag).orElseThrow(() -> new IllegalStateException("No <" + tag + "> in " + xml));
     }
 
     @SuppressWarnings("HttpUrlsUsage")
@@ -346,11 +305,9 @@ public final class DefaultS3Accessor implements S3Accessor {
             <Delete xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
             %s  <Quiet>true</Quiet>
             </Delete>
-            """.formatted(
-            objects.stream()
+            """.formatted(objects.stream()
                 .map(object -> "  <Object><Key>" + Xml.escape(object) + "</Key></Object>\n")
-                .collect(Collectors.joining())
-        );
+                .collect(Collectors.joining()));
     }
 
     private static String hash(byte[] body) {
@@ -361,33 +318,26 @@ public final class DefaultS3Accessor implements S3Accessor {
         if (qps == null || qps.isEmpty()) {
             return "";
         }
-        return "?" + qps.entrySet()
-            .stream()
-            .map(e ->
-                UriEncoding.encode(e.getKey(), false) +
-                (e.getValue().isEmpty() ? "" : "=" + UriEncoding.encode(e.getValue(), false)))
-            .collect(Collectors.joining("&"));
+        return "?"
+                + qps.entrySet().stream()
+                        .map(e -> UriEncoding.encode(e.getKey(), false)
+                                + (e.getValue().isEmpty() ? "" : "=" + UriEncoding.encode(e.getValue(), false)))
+                        .collect(Collectors.joining("&"));
     }
 
-    private record ListPage(List<RemoteInfo> remoteInfos, Optional<String> continuationToken) {
-    }
+    private record ListPage(List<RemoteInfo> remoteInfos, Optional<String> continuationToken) {}
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[" +
-               Print.semiSecret(accessKey) + " -> " + bucket + "@" + region +
-               "]";
+        return getClass().getSimpleName() + "[" + Print.semiSecret(accessKey) + " -> " + bucket + "@" + region + "]";
     }
 
     private sealed interface Outcome<T> {
 
-        record Ok<T>(T body) implements Outcome<T> {
-        }
+        record Ok<T>(T body) implements Outcome<T> {}
 
-        record NotFound<T>() implements Outcome<T> {
-        }
+        record NotFound<T>() implements Outcome<T> {}
 
-        record Failed<T>(int status, String body) implements Outcome<T> {
-        }
+        record Failed<T>(int status, String body) implements Outcome<T> {}
     }
 }

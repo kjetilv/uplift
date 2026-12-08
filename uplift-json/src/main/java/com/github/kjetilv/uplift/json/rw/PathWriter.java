@@ -1,10 +1,11 @@
-package com.github.kjetilv.uplift.json.gen;
-
-import module java.base;
-import com.github.kjetilv.uplift.json.JsonWriter;
+package com.github.kjetilv.uplift.json.rw;
 
 import static java.nio.file.StandardOpenOption.CREATE_NEW;
 import static java.nio.file.StandardOpenOption.WRITE;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.JsonWriter;
 
 final class PathWriter<T extends Record> implements JsonWriter<Path, T, Path> {
 
@@ -14,11 +15,7 @@ final class PathWriter<T extends Record> implements JsonWriter<Path, T, Path> {
 
     private final OpenOption[] openOptions;
 
-    PathWriter(
-        JsonWriter<?, T, WritableByteChannel> writer,
-        Path path,
-        OpenOption... openOptions
-    ) {
+    PathWriter(JsonWriter<?, T, WritableByteChannel> writer, Path path, OpenOption... openOptions) {
         this.path = path == null ? tmp() : path;
         this.writer = writer;
         this.openOptions = openOptions;
@@ -35,12 +32,7 @@ final class PathWriter<T extends Record> implements JsonWriter<Path, T, Path> {
     }
 
     private Path doWrite(T t, Path out, OpenOption... defaults) {
-        try (
-            var channel = Files.newByteChannel(
-                out,
-                resolveOptions(defaults)
-            )
-        ) {
+        try (var channel = Files.newByteChannel(out, resolveOptions(defaults))) {
             writer.write(t, channel);
         } catch (Exception e) {
             throw new RuntimeException(e);

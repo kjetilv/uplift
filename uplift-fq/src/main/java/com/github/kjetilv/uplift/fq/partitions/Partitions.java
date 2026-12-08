@@ -17,8 +17,6 @@ public record Partitions(List<Partition> partitions) {
     }
 
     public long total() {
-        return partitions.stream()
-            .mapToLong(Partition::length)
-            .sum();
+        return partitions.stream().mapToLong(Partition::length).sum();
     }
 }

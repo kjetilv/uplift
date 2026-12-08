@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.flambda;
 
+import static java.util.Objects.requireNonNull;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.util.Non;
-
-import static java.util.Objects.requireNonNull;
 
 /// Requests waiting for a Lambda, and Lambda invocations waiting for a response.
 ///
@@ -46,9 +47,7 @@ public final class FlambdaState implements AutoCloseable {
             }
             return request.result.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
-            return request.result.complete(new Outcome.TimedOut())
-                ? new Outcome.TimedOut()
-                : request.result.join();
+            return request.result.complete(new Outcome.TimedOut()) ? new Outcome.TimedOut() : request.result.join();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             request.result.complete(new Outcome.Closed());
@@ -98,9 +97,7 @@ public final class FlambdaState implements AutoCloseable {
         if (invocationId != null && !invocationId.equals(request.invocationId)) {
             return Completion.INVALID_INVOCATION;
         }
-        return request.result.complete(outcome)
-            ? Completion.ACCEPTED
-            : Completion.UNKNOWN_REQUEST;
+        return request.result.complete(outcome) ? Completion.ACCEPTED : Completion.UNKNOWN_REQUEST;
     }
 
     /// @return Number of requests not yet ended
@@ -112,9 +109,7 @@ public final class FlambdaState implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
-        pending.values()
-            .forEach(request ->
-                request.result.complete(new Outcome.Closed()));
+        pending.values().forEach(request -> request.result.complete(new Outcome.Closed()));
         queue.clear();
     }
 
@@ -125,8 +120,7 @@ public final class FlambdaState implements AutoCloseable {
     ///
     /// @param request      Request
     /// @param invocationId Id of this attempt, see `Lambda-Runtime-Invocation-Id`
-    public record Delivery(LambdaReq request, String invocationId) {
-    }
+    public record Delivery(LambdaReq request, String invocationId) {}
 
     private static final class Pending {
 
@@ -143,8 +137,8 @@ public final class FlambdaState implements AutoCloseable {
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[queued:" + queue.size() + " pending:" + pending.size() +
-               (closed ? " CLOSED" : "") + "]";
+        return getClass().getSimpleName() + "[queued:" + queue.size() + " pending:" + pending.size()
+                + (closed ? " CLOSED" : "") + "]";
     }
 
     public enum Completion {

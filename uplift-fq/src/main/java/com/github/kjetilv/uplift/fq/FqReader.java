@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.fq;
 
-import module java.base;
-
 import static java.util.stream.Gatherers.windowFixed;
+
+import module java.base;
 
 public interface FqReader<T> {
 

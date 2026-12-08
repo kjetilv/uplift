@@ -36,6 +36,5 @@ final class JulLevels {
         };
     }
 
-    private JulLevels() {
-    }
+    private JulLevels() {}
 }

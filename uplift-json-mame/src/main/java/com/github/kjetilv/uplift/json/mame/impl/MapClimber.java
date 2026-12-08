@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
@@ -18,12 +19,11 @@ final class MapClimber<H extends HashKind<H>> extends StructureClimber<H> {
     private String currentField;
 
     MapClimber(
-        HashStrategy<H> hashStrategy,
-        Canonicalizer<String, H> canonicalizer,
-        KeyHandler<String> keyHandler,
-        Callbacks parent,
-        Consumer<HashedTree<String, H>> onDone
-    ) {
+            HashStrategy<H> hashStrategy,
+            Canonicalizer<String, H> canonicalizer,
+            KeyHandler<String> keyHandler,
+            Callbacks parent,
+            Consumer<HashedTree<String, H>> onDone) {
         super(hashStrategy, canonicalizer, keyHandler, onDone, parent);
     }
 

@@ -1,25 +1,23 @@
 package com.github.kjetilv.uplift.json.match.test;
 
-import com.github.kjetilv.uplift.json.match.StructureMatcher;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.*;
 import static com.github.kjetilv.uplift.json.match.Structures.MAPS;
 import static com.github.kjetilv.uplift.json.match.Structures.matcher;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.kjetilv.uplift.json.match.StructureMatcher;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 @SuppressWarnings("SameParameterValue")
 class JsonMatcherTest {
+    private StructureMatcher<Object> exactMatcher1;
 
     private StructureMatcher<Object> subsetMatcher1;
 
     private StructureMatcher<Object> subsetMatcher2;
-
-    private StructureMatcher<Object> exactMatcher1;
 
     @BeforeEach
     void setUp() {
@@ -28,185 +26,416 @@ class JsonMatcherTest {
         exactMatcher1 = matcher(JsonDings.json(JSON), MAPS, EXACT);
     }
 
-    @AfterEach
-    void tearDown() {
-        subsetMatcher1 = null;
-        exactMatcher1 = null;
+    @Test
+    void arrayTest() {
+        assertNotPart(subsetMatcher1, JsonDings.json("[3]"));
     }
 
     @Test
-    void simpleSubsetIsPart() {
+    void deviatingPathsThroughListsAreReturned() {
         assertPart(
-            subsetMatcher1, JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo":
-                      {
-                        "bar": 4
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void simpleDeviatingSubsetIsNotPart() {
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "departments": [
+                            {
+                              "tech": {
+                                "employees": [
+                                   { "name": "Harry" }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                        """));
         assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 5
-                      }
-                    }
-                    """)
-        );
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "departments": [
+                            {
+                              "sales": {
+                                "employees": [
+                                   { "name": "Harry" }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                        """));
     }
 
     @Test
     void explicitNullIsNotPart() {
         assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": null
-                      }
-                    }
-                    """)
-        );
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": null
+                          }
+                        }
+                        """));
     }
 
     @Test
-    void notPartIfArrayIsDifferent() {
-        assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [7, 8] }
-                          ]
+    void isNotPartIfArrayIsNotExactMatch() {
+        assertArrays(matcher(
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 3 ]
                         }
-                      }
-                    }
-                    """)
-        );
+                        """),
+                MAPS,
+                EXACT));
+        assertArraysMap(matcher(
+                JsonDings.map(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 3 ]
+                        }
+                        """),
+                MAPS,
+                EXACT));
+    }
+
+    @Test
+    void isNotPartIfArrayIsNotSubsequence() {
+        var matcher = matcher(
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 3, 4, 5 ]
+                        }
+                        """),
+                MAPS,
+                SUBSEQ);
         assertNotPart(
-            subsetMatcher1,
-            JsonDings.json("""
-                {
-                  "foo": {
-                    "bar": 4,
-                    "zot": {
-                    }
-                  },
-                  "arr2": [ true, "ouch" ]
-                }
-                """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 0, 1, 2, 3 ]
+                        }
+                        """));
         assertNotPart(
-            subsetMatcher2,
-            JsonDings.map("""
-                {
-                  "foo": {
-                    "bar": 4,
-                    "zot": {
-                      "zips": [
-                        { "argh": [7, 8] }
-                      ]
-                    }
-                  }
-                }
-                """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 3, 2 ]
+                        }
+                        """));
         assertNotPart(
-            subsetMatcher2,
-            JsonDings.map("""
-                {
-                  "foo": {
-                    "bar": 4,
-                    "zot": {
-                    }
-                  },
-                  "arr2": [ true, "ouch" ]
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 4 ]
+                        }
+                        """));
+        assertNotPart(
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 3, 5 ]
+                        }
+                        """));
+        assertNotPart(
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 0, 1, 2, 3, 4 ]
+                        }
+                        """));
+        List.of(
+                        "1",
+                        "1, 2",
+                        "1, 2, 3",
+                        "1, 2, 3, 4, 5",
+                        "2, 3, 4, 5",
+                        "2, 3, 4",
+                        "2, 3",
+                        "2",
+                        "3, 4, 5",
+                        "3, 4",
+                        "3",
+                        "4",
+                        "4, 5",
+                        "5")
+                .forEach(part -> assertPart(matcher, JsonDings.json("{ \"foo\":\n [" + part + "]}\n")));
+        assertPart(
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": [ 1, 2, 3 ]
+                        }
+                        """));
+    }
+
+    @Test
+    void isPartIfArrayIsExactMatch() {
+        assertPart(
+                exactMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [ 4, 5, 6 ]},
+                                { "rarg": [ 3, 2, 1 ]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+    }
+
+    @Test
+    void isPartIfArrayIsSubset() {
+        assertPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "rarg": [3]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+    }
+
+    @Test
+    void isPartIfArrayIsSubsetRegardlessOfArity() {
+        assertPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [6, 5, 5, 5, 5]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+    }
+
+    @Test
+    void isPartIfArrayIsSubsetRegardlessOfOrder() {
+        assertPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [6, 5]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+    }
+
+    @Test
+    void notPartIfArrayHasAdditionalElements() {
+        assertNotPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [3, 4, 5, 6]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+    }
+
+    @Test
+    void notPartIfArrayHasExplicityNulls() {
+        assertPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [4]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+        assertNotPart(subsetMatcher1, JsonDings.json("""
+            {
+              "foo": {
+                "bar": 4,
+                "zot": {
+                  "zips": [
+                    { "argh": [null]}
+                  ]
                 }
-                """)
-        );
+              }
+            }
+            """));
     }
 
     @Test
     void notPartIfArrayIsActuallyObject() {
         assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": { "foo": 5, "bar": 6 }}
-                          ]
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": { "foo": 5, "bar": 6 }}
+                              ]
+                            }
+                          }
                         }
-                      }
-                    }
-                    """)
-        );
+                        """));
         assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "arr2": { "itsATrick": true, "reaction": "dip" }
-                    }
-                    """)
-        );
-        assertNotPart(
-            subsetMatcher2,
-            JsonDings.map(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": { "foo": 5, "bar": 6 }}
-                          ]
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "arr2": { "itsATrick": true, "reaction": "dip" }
                         }
-                      }
-                    }
-                    """)
-        );
+                        """));
         assertNotPart(
-            subsetMatcher2,
-            JsonDings.map(
-                //language=json
-                """
-                    {
-                      "arr2": { "itsATrick": true, "reaction": "dip" }
-                    }
-                    """)
-        );
+                subsetMatcher2,
+                JsonDings.map(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": { "foo": 5, "bar": 6 }}
+                              ]
+                            }
+                          }
+                        }
+                        """));
+        assertNotPart(
+                subsetMatcher2,
+                JsonDings.map(
+                        // language=json
+                        """
+                        {
+                          "arr2": { "itsATrick": true, "reaction": "dip" }
+                        }
+                        """));
+    }
+
+    @Test
+    void notPartIfArrayIsDifferent() {
+        assertNotPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [7, 8] }
+                              ]
+                            }
+                          }
+                        }
+                        """));
+        assertNotPart(subsetMatcher1, JsonDings.json("""
+            {
+              "foo": {
+                "bar": 4,
+                "zot": {
+                }
+              },
+              "arr2": [ true, "ouch" ]
+            }
+            """));
+        assertNotPart(subsetMatcher2, JsonDings.map("""
+            {
+              "foo": {
+                "bar": 4,
+                "zot": {
+                  "zips": [
+                    { "argh": [7, 8] }
+                  ]
+                }
+              }
+            }
+            """));
+        assertNotPart(subsetMatcher2, JsonDings.map("""
+            {
+              "foo": {
+                "bar": 4,
+                "zot": {
+                }
+              },
+              "arr2": [ true, "ouch" ]
+            }
+            """));
     }
 
     @Test
     void notPartIfFieldsDontMatchObject() {
         assertNotPart(
-            //language=json
-            """
+                // language=json
+                """
                   {
                   "arr": [
                     {
@@ -218,9 +447,10 @@ class JsonMatcherTest {
                     "bar": 4
                     }
                   ]
-                }""",
-            //language=json
-            """
+                }\
+                """,
+                // language=json
+                """
                 {
                   "arr": [
                   {
@@ -229,15 +459,14 @@ class JsonMatcherTest {
                   }
                   ]
                 }
-                """
-        );
+                """);
     }
 
     @Test
     void notPartUnlessStructureIsSame() {
         assertNotPart(
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "foo": {
                     "bar": 5,
@@ -249,327 +478,57 @@ class JsonMatcherTest {
                   }
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "foo": {
                     "bar": 6,
                     "zot": false
                   }
                 }
-                """
-        );
+                """);
     }
 
     @Test
-    void isPartIfArrayIsSubset() {
-        assertPart(
-            subsetMatcher1, JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "rarg": [3]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void isPartIfArrayIsExactMatch() {
-        assertPart(
-            exactMatcher1, JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [ 4, 5, 6 ]},
-                            { "rarg": [ 3, 2, 1 ]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void isNotPartIfArrayIsNotExactMatch() {
-        assertArrays(matcher(
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 3 ]
-                    }
-                    """),
-            MAPS,
-            EXACT
-        ));
-        assertArraysMap(matcher(
-            JsonDings.map(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 3 ]
-                    }
-                    """),
-            MAPS,
-            EXACT
-        ));
-    }
-
-    @Test
-    void isNotPartIfArrayIsNotSubsequence() {
-        var matcher = matcher(
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 3, 4, 5 ]
-                    }
-                    """),
-            MAPS,
-            SUBSEQ
-        );
+    void simpleDeviatingSubsetIsNotPart() {
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 0, 1, 2, 3 ]
-                    }
-                    """)
-        );
-        assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 3, 2 ]
-                    }
-                    """)
-        );
-        assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 4 ]
-                    }
-                    """)
-        );
-        assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 3, 5 ]
-                    }
-                    """)
-        );
-        assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 0, 1, 2, 3, 4 ]
-                    }
-                    """)
-        );
-        List.of(
-                "1",
-                "1, 2",
-                "1, 2, 3",
-                "1, 2, 3, 4, 5",
-                "2, 3, 4, 5",
-                "2, 3, 4",
-                "2, 3",
-                "2",
-                "3, 4, 5",
-                "3, 4",
-                "3",
-                "4",
-                "4, 5",
-                "5"
-            )
-            .forEach(part ->
-                assertPart(
-                    matcher, JsonDings.json(
-                        "{ \"foo\":\n [" + part + "]}\n")
-                ));
-        assertPart(
-            matcher, JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": [ 1, 2, 3 ]
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void isPartIfArrayIsSubsetRegardlessOfOrder() {
-        assertPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [6, 5]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void isPartIfArrayIsSubsetRegardlessOfArity() {
-        assertPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [6, 5, 5, 5, 5]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void notPartIfArrayHasAdditionalElements() {
-        assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [3, 4, 5, 6]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-    }
-
-    @Test
-    void notPartIfArrayHasExplicityNulls() {
-        assertPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "foo": {
-                        "bar": 4,
-                        "zot": {
-                          "zips": [
-                            { "argh": [4]}
-                          ]
-                        }
-                      }
-                    }
-                    """)
-        );
-        assertNotPart(
-            subsetMatcher1,
-            JsonDings.json("""
-                {
-                  "foo": {
-                    "bar": 4,
-                    "zot": {
-                      "zips": [
-                        { "argh": [null]}
-                      ]
-                    }
-                  }
-                }
-                """)
-        );
-    }
-
-    @Test
-    void deviatingPathsThroughListsAreReturned() {
-        assertPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "departments": [
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
                         {
-                          "tech": {
-                            "employees": [
-                               { "name": "Harry" }
-                            ]
+                          "foo": {
+                            "bar": 5
                           }
                         }
-                      ]
-                    }
-                    """)
-        );
-        assertNotPart(
-            subsetMatcher1,
-            JsonDings.json(
-                //language=json
-                """
-                    {
-                      "departments": [
-                        {
-                          "sales": {
-                            "employees": [
-                               { "name": "Harry" }
-                            ]
-                          }
-                        }
-                      ]
-                    }
-                    """)
-        );
+                        """));
     }
 
     @Test
-    void arrayTest() {
-        assertNotPart(subsetMatcher1, JsonDings.json("[3]"));
+    void simpleSubsetIsPart() {
+        assertPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo":
+                          {
+                            "bar": 4
+                          }
+                        }
+                        """));
+    }
+
+    @AfterEach
+    void tearDown() {
+        subsetMatcher1 = null;
+        exactMatcher1 = null;
     }
 
     private static final String JSON =
-        //language=json
-        """
+            // language=json
+            """
             {
               "foo": {
                 "bar": 4,
@@ -605,142 +564,122 @@ class JsonMatcherTest {
 
     private static void assertArrays(StructureMatcher<Object> matcher) {
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 0, 1, 2, 3 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 0, 1, 2, 3 ] }
+                        """));
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 1, 3, 2 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 1, 3, 2 ] }
+                        """));
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 4 ] }
+                        """));
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 3, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 3, 4 ] }
+                        """));
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 0, 1, 2, 3, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 0, 1, 2, 3, 4 ] }
+                        """));
         assertPart(
-            matcher, JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 3 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 3 ] }
+                        """));
         assertNotPart(
-            matcher,
-            JsonDings.json(
-                //language=json
-                """
-                    { "foo": [ 1, 2 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.json(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2 ] }
+                        """));
     }
 
     private static void assertArraysMap(StructureMatcher<Object> matcher) {
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 0, 1, 2, 3 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 0, 1, 2, 3 ] }
+                        """));
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 1, 3, 2 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 1, 3, 2 ] }
+                        """));
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 4 ] }
+                        """));
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 3, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 3, 4 ] }
+                        """));
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 0, 1, 2, 3, 4 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 0, 1, 2, 3, 4 ] }
+                        """));
         assertPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 1, 2, 3 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2, 3 ] }
+                        """));
         assertNotPart(
-            matcher, JsonDings.map(
-                //language=json
-                """
-                    { "foo": [ 1, 2 ] }
-                    """)
-        );
+                matcher,
+                JsonDings.map(
+                        // language=json
+                        """
+                        { "foo": [ 1, 2 ] }
+                        """));
     }
 
     private static <T> void assertNotPart(StructureMatcher<T> matcher, T json) {
         assertThat(matcher.contains(json))
-            .describedAs("Should not be part of: " + matcher + "\n subset : " + JsonDings.write(json))
-            .isFalse();
+                .describedAs("Should not be part of: " + matcher + "\n subset : " + JsonDings.write(json))
+                .isFalse();
+    }
+
+    private static void assertNotPart(String json, String subset) {
+        assertNotPart(matcher(JsonDings.json(json), MAPS, SUBSET), JsonDings.json(subset));
+        assertNotPart(matcher(JsonDings.map(json), MAPS, SUBSET), JsonDings.map(subset));
     }
 
     private static <T> void assertPart(StructureMatcher<T> matcher, T json) {
         assertThat(matcher.contains(json))
-            .describedAs("Should be a part: " + JsonDings.write(json))
-            .isTrue();
-    }
-
-    private static void assertNotPart(String json, String subset) {
-        assertNotPart(
-            matcher(
-                JsonDings.json(json),
-                MAPS,
-                SUBSET
-            ),
-            JsonDings.json(subset)
-        );
-        assertNotPart(
-            matcher(
-                JsonDings.map(json),
-                MAPS,
-                SUBSET
-            ),
-            JsonDings.map(subset)
-        );
+                .describedAs("Should be a part: " + JsonDings.write(json))
+                .isTrue();
     }
 }

@@ -1,6 +1,7 @@
 package org.apache.commons.logging;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.flogs.Logger;
 

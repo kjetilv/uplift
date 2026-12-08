@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.flambda.test;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.flambda.Flambda;
 import com.github.kjetilv.uplift.flambda.FlambdaSettings;
 import com.github.kjetilv.uplift.json.Json;
@@ -9,21 +13,89 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /// Tests Flambda over raw HTTP, with the test acting as the Lambda runtime.
 class RuntimeApiTest {
 
-    static final int TIMEOUT_STATUS = 504;
+    static FlambdaSettings settings(int queueLength) {
+        return new FlambdaSettings(
+                "runtimeApiTest",
+                InetAddress.getLoopbackAddress(),
+                null,
+                null,
+                1024,
+                queueLength,
+                Duration.ofSeconds(1),
+                new CorsSettings(List.of("*"), List.of("GET")),
+                () -> NOW);
+    }
 
-    static final int FUNCTION_ERROR_STATUS = 502;
+    static String raw(InetSocketAddress address, String request) {
+        return raw(address, request.getBytes(UTF_8));
+    }
 
-    static final int MALFORMED_STATUS = 502;
+    /// Sends one request with `Connection: close` added, and reads until the server closes or 5 s pass
+    static String raw(InetSocketAddress address, byte[] request) {
+        var text = new String(request, StandardCharsets.ISO_8859_1);
+        var headEnd = text.indexOf("\r\n\r\n");
+        var withClose = new ByteArrayOutputStream();
+        withClose.writeBytes(text.substring(0, headEnd).getBytes(StandardCharsets.ISO_8859_1));
+        withClose.writeBytes("\r\nConnection: close".getBytes(UTF_8));
+        withClose.writeBytes(Arrays.copyOfRange(request, headEnd, request.length));
+        try (var socket = new Socket()) {
+            socket.connect(address);
+            socket.setSoTimeout(5000);
+            socket.getOutputStream().write(withClose.toByteArray());
+            try {
+                return new String(socket.getInputStream().readAllBytes(), UTF_8);
+            } catch (SocketTimeoutException e) {
+                return "<TIMEOUT>";
+            }
+        } catch (IOException e) {
+            return "<" + e + ">";
+        }
+    }
 
-    static final String NEXT = "/2018-06-01/runtime/invocation/next";
+    static int status(String response) {
+        try {
+            return Integer.parseInt(response.substring(9, 12));
+        } catch (Exception e) {
+            return -1;
+        }
+    }
 
-    static final Instant NOW = Instant.parse("2026-03-12T19:03:58.390Z");
+    static String body(String response) {
+        var index = response.indexOf("\r\n\r\n");
+        return index < 0 ? response : response.substring(index + 4);
+    }
+
+    static List<String> headerLines(String response, String name) {
+        var index = response.indexOf("\r\n\r\n");
+        return (index < 0 ? response : response.substring(0, index))
+                .lines()
+                .skip(1)
+                .filter(line -> line.regionMatches(true, 0, name + ":", 0, name.length() + 1))
+                .map(line -> line.substring(name.length() + 1).strip())
+                .toList();
+    }
+
+    static String id(String nextResponse) {
+        return headerLines(nextResponse, "lambda-runtime-aws-request-id").stream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> json(String json) {
+        return (Map<String, Object>) Json.instance().read(json);
+    }
+
+    static void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 
     private Flambda flambda;
 
@@ -73,16 +145,16 @@ class RuntimeApiTest {
         var apiCall = api("GET /x HTTP/1.1\r\nHost: a\r\n\r\n");
         var id = id(next());
         var posted = post(
-            "/2018-06-01/runtime/invocation/" + id + "/error",
-            "{\"errorMessage\":\"boom\",\"errorType\":\"Runtime.Error\"}"
-        );
+                "/2018-06-01/runtime/invocation/" + id + "/error",
+                "{\"errorMessage\":\"boom\",\"errorType\":\"Runtime.Error\"}");
         assertThat(status(posted)).isEqualTo(202);
         assertThat(status(apiCall.join())).isEqualTo(FUNCTION_ERROR_STATUS);
     }
 
     @Test
     void initErrorIsAccepted() {
-        assertThat(status(post("/2018-06-01/runtime/init/error", "{\"errorMessage\":\"x\"}"))).isEqualTo(202);
+        assertThat(status(post("/2018-06-01/runtime/init/error", "{\"errorMessage\":\"x\"}")))
+                .isEqualTo(202);
     }
 
     @Test
@@ -109,9 +181,9 @@ class RuntimeApiTest {
         var apiCall = api("GET /x HTTP/1.1\r\nHost: a\r\n\r\n");
         var id = id(next());
         var posted = raw(
-            flambda.lambda(),
-            "POST /2018-06-01/runtime/invocation/" + id + "/response HTTP/1.1\r\nHost: l\r\nContent-Length: 7000000\r\n\r\n"
-        );
+                flambda.lambda(),
+                "POST /2018-06-01/runtime/invocation/" + id
+                        + "/response HTTP/1.1\r\nHost: l\r\nContent-Length: 7000000\r\n\r\n");
         assertThat(status(posted)).isEqualTo(413);
         assertThat(status(apiCall.join())).isEqualTo(MALFORMED_STATUS);
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(1));
@@ -120,14 +192,16 @@ class RuntimeApiTest {
     @Test
     void unknownRuntimePathIsNotFound() {
         var start = System.nanoTime();
-        assertThat(status(raw(flambda.lambda(), "GET /health HTTP/1.1\r\nHost: l\r\n\r\n"))).isEqualTo(404);
+        assertThat(status(raw(flambda.lambda(), "GET /health HTTP/1.1\r\nHost: l\r\n\r\n")))
+                .isEqualTo(404);
         assertThat(status(post("/2018-06-01/runtime/other", "{}"))).isEqualTo(404);
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(2));
     }
 
     @Test
     void responseForUnknownIdIsRejected() {
-        assertThat(status(postResponse("AAAAAAAAAAAAAAAAAAAAAA", "{\"statusCode\":200}"))).isEqualTo(400);
+        assertThat(status(postResponse("AAAAAAAAAAAAAAAAAAAAAA", "{\"statusCode\":200}")))
+                .isEqualTo(400);
     }
 
     @Test
@@ -135,15 +209,18 @@ class RuntimeApiTest {
         var apiCall = api("GET /x HTTP/1.1\r\nHost: a\r\n\r\n");
         var id = id(next());
         assertThat(status(apiCall.join())).isEqualTo(TIMEOUT_STATUS);
-        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"late\"}"))).isEqualTo(400);
+        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"late\"}")))
+                .isEqualTo(400);
     }
 
     @Test
     void secondResponseIsRejected() {
         var apiCall = api("GET /x HTTP/1.1\r\nHost: a\r\n\r\n");
         var id = id(next());
-        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"one\"}"))).isEqualTo(202);
-        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"two\"}"))).isEqualTo(400);
+        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"one\"}")))
+                .isEqualTo(202);
+        assertThat(status(postResponse(id, "{\"statusCode\":200,\"body\":\"two\"}")))
+                .isEqualTo(400);
         assertThat(body(apiCall.join())).isEqualTo("one");
     }
 
@@ -161,7 +238,8 @@ class RuntimeApiTest {
         var apiCall = api("GET /x HTTP/1.1\r\nHost: a\r\nOrigin: https://x\r\n\r\n");
         var id = id(next());
         postResponse(id, """
-            {"statusCode":200,"headers":{"Content-Length":"2","Access-Control-Allow-Origin":"https://y","X-Own":"1"},"body":"ok"}""");
+            {"statusCode":200,"headers":{"Content-Length":"2","Access-Control-Allow-Origin":"https://y","X-Own":"1"},"body":"ok"}\
+            """);
         var response = apiCall.join();
         assertThat(headerLines(response, "content-length")).hasSize(1);
         assertThat(headerLines(response, "access-control-allow-origin")).hasSize(1);
@@ -175,9 +253,7 @@ class RuntimeApiTest {
         var id = id(next());
         assertThat(id).isNotNull();
         var poll = CompletableFuture.supplyAsync(
-            () -> raw(flambda.lambda(), "GET " + NEXT + " HTTP/1.1\r\nHost: l\r\n\r\n"),
-            executor
-        );
+                () -> raw(flambda.lambda(), "GET " + NEXT + " HTTP/1.1\r\nHost: l\r\n\r\n"), executor);
         pause(300);
         var start = System.nanoTime();
         flambda.close();
@@ -198,7 +274,8 @@ class RuntimeApiTest {
             Content-Type: text/plain\r
             Content-Length: 5\r
             \r
-            hello""");
+            hello\
+            """);
         var nextResponse = next();
         var event = json(body(nextResponse));
         postResponse(id(nextResponse), "{\"statusCode\":200}");
@@ -211,20 +288,24 @@ class RuntimeApiTest {
         assertThat(event).containsEntry("cookies", List.of("c1=v1", "c2=v2"));
         assertThat(event).containsEntry("body", "hello");
         assertThat(event).containsEntry("isBase64Encoded", false);
-        @SuppressWarnings("unchecked") var headers = (Map<String, Object>) event.get("headers");
+        @SuppressWarnings("unchecked")
+        var headers = (Map<String, Object>) event.get("headers");
         assertThat(headers).containsEntry("x-multi", "1,2");
         assertThat(headers).containsEntry("user-agent", "probe/1");
         assertThat(headers).doesNotContainKey("cookie");
-        @SuppressWarnings("unchecked") var query = (Map<String, Object>) event.get("queryStringParameters");
+        @SuppressWarnings("unchecked")
+        var query = (Map<String, Object>) event.get("queryStringParameters");
         assertThat(query).containsEntry("x", "1,2");
         assertThat(query).containsEntry("y", "å");
-        @SuppressWarnings("unchecked") var context = (Map<String, Object>) event.get("requestContext");
+        @SuppressWarnings("unchecked")
+        var context = (Map<String, Object>) event.get("requestContext");
         assertThat(context).containsEntry("routeKey", "$default");
         assertThat(context).containsEntry("stage", "$default");
         assertThat(context).containsEntry("time", "12/Mar/2026:19:03:58 +0000");
         assertThat(((Number) context.get("timeEpoch")).longValue()).isEqualTo(NOW.toEpochMilli());
         assertThat(context.get("requestId")).isNotNull();
-        @SuppressWarnings("unchecked") var http = (Map<String, Object>) context.get("http");
+        @SuppressWarnings("unchecked")
+        var http = (Map<String, Object>) context.get("http");
         assertThat(http).containsEntry("method", "POST");
         assertThat(http).containsEntry("path", "/p/a%20b");
         assertThat(http).containsEntry("protocol", "HTTP/1.1");
@@ -235,13 +316,18 @@ class RuntimeApiTest {
     @Test
     void binaryBodyIsBase64() throws Exception {
         byte[] bytes = {(byte) 0xff, 0x00, (byte) 0xfe, 0x01};
-        var apiCall = CompletableFuture.supplyAsync(() -> {
-            var head = "POST /bin HTTP/1.1\r\nHost: a\r\nContent-Type: application/octet-stream\r\nContent-Length: 4\r\n\r\n";
-            var request = new ByteArrayOutputStream();
-            request.writeBytes(head.getBytes(UTF_8));
-            request.writeBytes(bytes);
-            return raw(flambda.api(), request.toByteArray());
-        }, executor);
+        var apiCall = CompletableFuture.supplyAsync(
+                () -> {
+                    var head = "POST /bin HTTP/1.1\r\n"
+                            + "Host: a\r\n"
+                            + "Content-Type: application/octet-stream\r\n"
+                            + "Content-Length: 4\r\n\r\n";
+                    var request = new ByteArrayOutputStream();
+                    request.writeBytes(head.getBytes(UTF_8));
+                    request.writeBytes(bytes);
+                    return raw(flambda.api(), request.toByteArray());
+                },
+                executor);
         var nextResponse = next();
         var event = json(body(nextResponse));
         postResponse(id(nextResponse), "{\"statusCode\":200}");
@@ -257,15 +343,15 @@ class RuntimeApiTest {
         postResponse(id(nextResponse), "{\"statusCode\":200}");
         apiCall.join();
         assertThat(headerLines(nextResponse, "lambda-runtime-deadline-ms"))
-            .singleElement()
-            .satisfies(deadline ->
-                assertThat(Long.parseLong(deadline)).isEqualTo(NOW.plusSeconds(1).toEpochMilli()));
+                .singleElement()
+                .satisfies(deadline -> assertThat(Long.parseLong(deadline))
+                        .isEqualTo(NOW.plusSeconds(1).toEpochMilli()));
         assertThat(headerLines(nextResponse, "lambda-runtime-invoked-function-arn"))
-            .singleElement()
-            .satisfies(arn -> assertThat(arn).startsWith("arn:aws:lambda:").endsWith(":function:runtimeApiTest"));
+                .singleElement()
+                .satisfies(arn -> assertThat(arn).startsWith("arn:aws:lambda:").endsWith(":function:runtimeApiTest"));
         assertThat(headerLines(nextResponse, "lambda-runtime-trace-id"))
-            .singleElement()
-            .satisfies(trace -> assertThat(trace).startsWith("Root=1-"));
+                .singleElement()
+                .satisfies(trace -> assertThat(trace).startsWith("Root=1-"));
     }
 
     @Test
@@ -301,8 +387,10 @@ class RuntimeApiTest {
         var event = json(body(nextResponse));
         postResponse(id(nextResponse), "{\"statusCode\":200,\"body\":\"not sent\"}");
         var response = apiCall.join();
-        @SuppressWarnings("unchecked") var context = (Map<String, Object>) event.get("requestContext");
-        @SuppressWarnings("unchecked") var http = (Map<String, Object>) context.get("http");
+        @SuppressWarnings("unchecked")
+        var context = (Map<String, Object>) event.get("requestContext");
+        @SuppressWarnings("unchecked")
+        var http = (Map<String, Object>) context.get("http");
         assertThat(http).containsEntry("method", "HEAD");
         assertThat(status(response)).isEqualTo(200);
         assertThat(body(response)).isEmpty();
@@ -311,7 +399,8 @@ class RuntimeApiTest {
     @Test
     void tooLargeRequestIsRejected() {
         var body = "x".repeat(2000);
-        var response = api("POST /big HTTP/1.1\r\nHost: a\r\nContent-Length: 2000\r\n\r\n" + body).join();
+        var response = api("POST /big HTTP/1.1\r\nHost: a\r\nContent-Length: 2000\r\n\r\n" + body)
+                .join();
         assertThat(status(response)).isEqualTo(413);
     }
 
@@ -319,20 +408,6 @@ class RuntimeApiTest {
     void serverBindsToConfiguredAddress() {
         assertThat(flambda.api().getAddress()).isEqualTo(InetAddress.getLoopbackAddress());
         assertThat(flambda.lambdaUri().getPath()).isEqualTo(NEXT);
-    }
-
-    static FlambdaSettings settings(int queueLength) {
-        return new FlambdaSettings(
-            "runtimeApiTest",
-            InetAddress.getLoopbackAddress(),
-            null,
-            null,
-            1024,
-            queueLength,
-            Duration.ofSeconds(1),
-            new CorsSettings(List.of("*"), List.of("GET")),
-            () -> NOW
-        );
     }
 
     private CompletableFuture<String> api(String request) {
@@ -349,73 +424,18 @@ class RuntimeApiTest {
 
     private String post(String path, String json) {
         return raw(
-            flambda.lambda(),
-            "POST " + path + " HTTP/1.1\r\nHost: l\r\nContent-Length: " + json.getBytes(UTF_8).length + "\r\n\r\n" + json
-        );
+                flambda.lambda(),
+                "POST " + path + " HTTP/1.1\r\nHost: l\r\nContent-Length: " + json.getBytes(UTF_8).length + "\r\n\r\n"
+                        + json);
     }
 
-    static String raw(InetSocketAddress address, String request) {
-        return raw(address, request.getBytes(UTF_8));
-    }
+    static final int TIMEOUT_STATUS = 504;
 
-    /// Sends one request with `Connection: close` added, and reads until the server closes or 5 s pass
-    static String raw(InetSocketAddress address, byte[] request) {
-        var text = new String(request, StandardCharsets.ISO_8859_1);
-        var headEnd = text.indexOf("\r\n\r\n");
-        var withClose = new ByteArrayOutputStream();
-        withClose.writeBytes(text.substring(0, headEnd).getBytes(StandardCharsets.ISO_8859_1));
-        withClose.writeBytes("\r\nConnection: close".getBytes(UTF_8));
-        withClose.writeBytes(Arrays.copyOfRange(request, headEnd, request.length));
-        try (var socket = new Socket()) {
-            socket.connect(address);
-            socket.setSoTimeout(5000);
-            socket.getOutputStream().write(withClose.toByteArray());
-            try {
-                return new String(socket.getInputStream().readAllBytes(), UTF_8);
-            } catch (SocketTimeoutException e) {
-                return "<TIMEOUT>";
-            }
-        } catch (IOException e) {
-            return "<" + e + ">";
-        }
-    }
+    static final int FUNCTION_ERROR_STATUS = 502;
 
-    static int status(String response) {
-        try {
-            return Integer.parseInt(response.substring(9, 12));
-        } catch (Exception e) {
-            return -1;
-        }
-    }
+    static final int MALFORMED_STATUS = 502;
 
-    static String body(String response) {
-        var index = response.indexOf("\r\n\r\n");
-        return index < 0 ? response : response.substring(index + 4);
-    }
+    static final String NEXT = "/2018-06-01/runtime/invocation/next";
 
-    static List<String> headerLines(String response, String name) {
-        var index = response.indexOf("\r\n\r\n");
-        return (index < 0 ? response : response.substring(0, index)).lines()
-            .skip(1)
-            .filter(line -> line.regionMatches(true, 0, name + ":", 0, name.length() + 1))
-            .map(line -> line.substring(name.length() + 1).strip())
-            .toList();
-    }
-
-    static String id(String nextResponse) {
-        return headerLines(nextResponse, "lambda-runtime-aws-request-id").stream().findFirst().orElse(null);
-    }
-
-    @SuppressWarnings("unchecked")
-    static Map<String, Object> json(String json) {
-        return (Map<String, Object>) Json.instance().read(json);
-    }
-
-    static void pause(long millis) {
-        try {
-            Thread.sleep(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
+    static final Instant NOW = Instant.parse("2026-03-12T19:03:58.390Z");
 }

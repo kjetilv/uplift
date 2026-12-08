@@ -6,8 +6,7 @@ import module java.base;
 public interface InvocationSource extends AutoCloseable {
 
     @Override
-    default void close() {
-    }
+    default void close() {}
 
     Optional<CompletableFuture<Invocation>> next();
 }

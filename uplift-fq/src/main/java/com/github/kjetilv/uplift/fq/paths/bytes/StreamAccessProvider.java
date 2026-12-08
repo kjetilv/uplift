@@ -1,13 +1,14 @@
 package com.github.kjetilv.uplift.fq.paths.bytes;
 
+import static com.github.kjetilv.uplift.util.GzipUtils.*;
+import static com.github.kjetilv.uplift.util.SafeFiles.*;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.fq.AccessProvider;
 import com.github.kjetilv.uplift.fq.paths.Reader;
 import com.github.kjetilv.uplift.fq.paths.Writer;
 import com.github.kjetilv.uplift.util.Sleeper;
-
-import static com.github.kjetilv.uplift.util.GzipUtils.*;
-import static com.github.kjetilv.uplift.util.SafeFiles.*;
 
 public final class StreamAccessProvider implements AccessProvider<Path, byte[]> {
 
@@ -37,20 +38,14 @@ public final class StreamAccessProvider implements AccessProvider<Path, byte[]> 
     }
 
     private InputStream inputStream(Path path) {
-        return gzipped
-            ? gzipInputStream(path)
-            : fileInputStream(path);
+        return gzipped ? gzipInputStream(path) : fileInputStream(path);
     }
 
     private GZIPInputStream gzipInputStream(Path path) {
         var in = fileInputStream(gzipFile(path, true));
         var sleeper = Sleeper.deferredThen(
-            () -> "Unzip " + path.getFileName(),
-            onMax == null
-                ? null
-                : (Sleeper.State state) ->
-                    onMax.accept(path, state.duration())
-        );
+                () -> "Unzip " + path.getFileName(),
+                onMax == null ? null : (Sleeper.State state) -> onMax.accept(path, state.duration()));
         while (sizeOf(path) <= GZIP_HEADER_SIZE) {
             sleeper.get().sleep();
         }

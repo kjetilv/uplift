@@ -1,5 +1,7 @@
 package org.apache.logging.log4j;
 
+import static org.apache.logging.log4j.Levels.LEVELS;
+
 import module java.base;
 
 /// Log4j levels. A smaller [#intLevel()] is more specific. Flogs maps a level to the nearest flogs level:
@@ -7,8 +9,6 @@ import module java.base;
 /// [#intLevel()]. OFF is never logged.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class Level implements Comparable<Level> {
-
-    private static final Map<String, Level> LEVELS = new ConcurrentHashMap<>();
 
     public static final Level OFF = new Level("OFF", 0);
 
@@ -83,7 +83,7 @@ public final class Level implements Comparable<Level> {
         this.name = name;
         this.intLevel = intLevel;
         if (register) {
-            LEVELS.put(key(name), this);
+            LEVELS.put(key(this.name), this);
         }
     }
 
@@ -115,9 +115,8 @@ public final class Level implements Comparable<Level> {
         return Integer.compare(intLevel, other.intLevel);
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        return obj == this || obj instanceof Level level && name.equals(level.name) && intLevel == level.intLevel;
+    private static String key(String name) {
+        return name.trim().toUpperCase(Locale.ROOT);
     }
 
     @Override
@@ -126,11 +125,12 @@ public final class Level implements Comparable<Level> {
     }
 
     @Override
-    public String toString() {
-        return name;
+    public boolean equals(Object obj) {
+        return obj == this || obj instanceof Level level && name.equals(level.name) && intLevel == level.intLevel;
     }
 
-    private static String key(String name) {
-        return name.trim().toUpperCase(Locale.ROOT);
+    @Override
+    public String toString() {
+        return name;
     }
 }

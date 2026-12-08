@@ -103,9 +103,7 @@ public final class BytesSplitter {
             if (loaded == -1) {
                 exhausted = true;
             } else {
-                end = loaded < buffer.length - index
-                    ? end + loaded
-                    : 0;
+                end = loaded < buffer.length - index ? end + loaded : 0;
             }
         }
     }

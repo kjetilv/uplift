@@ -1,21 +1,18 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
-import module java.base;
-import com.github.kjetilv.uplift.synchttp.HttpMethod;
-
 import static com.github.kjetilv.uplift.synchttp.HttpMethod.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.synchttp.HttpMethod;
 
 /// A request. Its line, headers and body point into the connection's request buffer, which is reused
 /// for the next request on the connection. A request, and anything read from it without copying, is
 /// only valid until the [handler][com.github.kjetilv.uplift.synchttp.HttpHandler] returns.
 @SuppressWarnings("unused")
-public record HttpReq(
-    ReqLine reqLine,
-    ReqHeaders headers,
-    ReadableByteChannel body,
-    Runnable closer
-) implements AutoCloseable {
+public record HttpReq(ReqLine reqLine, ReqHeaders headers, ReadableByteChannel body, Runnable closer)
+        implements AutoCloseable {
 
     public static final MemorySegment CONTENT_LENGTH = ms("content-length");
 
@@ -37,8 +34,8 @@ public record HttpReq(
         var header = headers.header(CONTENT_LENGTH);
         try {
             return header == null
-                ? bodyStream().readAllBytes()
-                : bodyStream().readNBytes(Integer.parseInt(header.strip()));
+                    ? bodyStream().readAllBytes()
+                    : bodyStream().readNBytes(Integer.parseInt(header.strip()));
         } catch (Exception e) {
             throw new IllegalStateException("Could not read body", e);
         }
@@ -102,12 +99,11 @@ public record HttpReq(
     /// @return Headers by name. Values of headers with the same name are joined with `,`.
     public Map<String, Object> headerMap() {
         return headers.stream()
-            .collect(Collectors.toMap(
-                ReqHeader::name,
-                ReqHeader::value,
-                (value1, value2) -> value1 + "," + value2,
-                LinkedHashMap::new
-            ));
+                .collect(Collectors.toMap(
+                        ReqHeader::name,
+                        ReqHeader::value,
+                        (value1, value2) -> value1 + "," + value2,
+                        LinkedHashMap::new));
     }
 
     @SuppressWarnings("resource")
@@ -136,7 +132,6 @@ public record HttpReq(
 
     @Override
     public String toString() {
-        return reqLine + "\r\n" +
-               headers + "\r\n";
+        return reqLine + "\r\n" + headers + "\r\n";
     }
 }

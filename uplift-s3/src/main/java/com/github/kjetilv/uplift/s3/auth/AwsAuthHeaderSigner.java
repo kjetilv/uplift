@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.s3.auth;
 
 import module java.base;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,12 +17,7 @@ public final class AwsAuthHeaderSigner extends AbstractSigner {
     /// @param serviceName The signing name of the service, e.g. 's3'.
     /// @param regionName  The system name of the AWS region associated with the
     ///                                       endpoint, e.g. us-east-1.
-    public AwsAuthHeaderSigner(
-        URI endpointUrl,
-        String httpMethod,
-        String serviceName,
-        String regionName
-    ) {
+    public AwsAuthHeaderSigner(URI endpointUrl, String httpMethod, String serviceName, String regionName) {
         super(endpointUrl, httpMethod, serviceName, regionName);
     }
 
@@ -41,13 +37,12 @@ public final class AwsAuthHeaderSigner extends AbstractSigner {
     /// needs to be set as the header `Authorization` on the subsequent
     /// HTTP request.
     public String computeSignature(
-        Instant time,
-        Map<String, String> headers,
-        Map<String, String> queryParameters,
-        String bodyHash,
-        String awsAccessKey,
-        String awsSecretKey
-    ) {
+            Instant time,
+            Map<String, String> headers,
+            Map<String, String> queryParameters,
+            String bodyHash,
+            String awsAccessKey,
+            String awsSecretKey) {
         // first get the date and time for the subsequent request, and convert
         // to ISO 8601 format for use in signature generation
         var dateTimeStamp = formatDateTime(time);
@@ -57,8 +52,8 @@ public final class AwsAuthHeaderSigner extends AbstractSigner {
 
         var port = getEndpointUrl().getPort();
         var hostHeader = port > -1
-            ? getEndpointUrl().getHost() + ":" + port
-            : getEndpointUrl().getHost();
+                ? getEndpointUrl().getHost() + ":" + port
+                : getEndpointUrl().getHost();
         headers.put("Host", hostHeader);
 
         // canonicalize the headers; we need the set of header names as well as the
@@ -70,13 +65,12 @@ public final class AwsAuthHeaderSigner extends AbstractSigner {
 
         // canonicalize the various components of the request
         var canonicalRequest = AwsAuths.getCanonicalRequest(
-            getEndpointUrl(),
-            getHttpMethod(),
-            canonicalizedQueryParameters,
-            canonicalizedHeaderNames,
-            canonicalizedHeaders,
-            bodyHash
-        );
+                getEndpointUrl(),
+                getHttpMethod(),
+                canonicalizedQueryParameters,
+                canonicalizedHeaderNames,
+                canonicalizedHeaders,
+                bodyHash);
         log.trace("--------- Canonical request --------");
         log.trace(canonicalRequest);
         log.trace("------------------------------------");
@@ -103,9 +97,9 @@ public final class AwsAuthHeaderSigner extends AbstractSigner {
         var signatureAuthorizationHeader = "Signature=" + AwsAuths.HEX.formatHex(signature);
 
         var authorizationHeader = AwsAuths.SCHEME + "-" + AwsAuths.ALGORITHM + " "
-                                  + credentialsAuthorizationHeader + ", "
-                                  + signedHeadersAuthorizationHeader + ", "
-                                  + signatureAuthorizationHeader;
+                + credentialsAuthorizationHeader + ", "
+                + signedHeadersAuthorizationHeader + ", "
+                + signatureAuthorizationHeader;
         headers.remove("Host");
         return authorizationHeader;
     }

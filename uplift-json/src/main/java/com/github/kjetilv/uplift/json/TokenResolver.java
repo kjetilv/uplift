@@ -1,13 +1,15 @@
 package com.github.kjetilv.uplift.json;
 
-import module java.base;
-
 import static java.nio.charset.StandardCharsets.UTF_8;
+
+import module java.base;
 
 /// Resolves field names, given as UTF-8 bytes, to [Token.Field] instances. Implementations may return
 /// canonical instances, and `null` for names they do not know.
 @FunctionalInterface
 public interface TokenResolver {
+
+    TokenResolver DEFAULT = new DefaultTokenResolver();
 
     static TokenResolver orDefault(Callbacks callbacks) {
         return callbacks.tokenResolver().orElse(DEFAULT);
@@ -35,6 +37,4 @@ public interface TokenResolver {
     /// @param length Number of bytes
     /// @return The field, or `null` if the resolver does not know it
     Token.Field get(IntUnaryOperator get, int offset, int length);
-
-    TokenResolver DEFAULT = new DefaultTokenResolver();
 }

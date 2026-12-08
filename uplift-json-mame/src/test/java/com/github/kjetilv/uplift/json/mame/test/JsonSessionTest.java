@@ -1,14 +1,15 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class JsonSessionTest {
 
@@ -17,41 +18,40 @@ class JsonSessionTest {
     void testLists() {
         var reference = new AtomicReference<>();
         var jsonSession = CachingJsonSessions.create(HashKind.K256);
-        Json.instance().parse(
-            //language=json
-            """
-                [
-                  { "foo": "bar" },
-                  { "foo": "bar" }
-                ]
-                """,
-            jsonSession.callbacks(reference::set)
-        );
-        assertThat(reference).hasValueSatisfying(value ->
-            assertThat(value).asInstanceOf(InstanceOfAssertFactories.LIST)
-                .satisfies(JsonSessionTest::sameValues));
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        [
+                          { "foo": "bar" },
+                          { "foo": "bar" }
+                        ]
+                        """, jsonSession.callbacks(reference::set));
+        assertThat(reference)
+                .hasValueSatisfying(value -> assertThat(value)
+                        .asInstanceOf(InstanceOfAssertFactories.LIST)
+                        .satisfies(JsonSessionTest::sameValues));
 
         var objects = (List<Object>) reference.get();
         var foobar = (Map<String, Object>) objects.getFirst();
 
         var reference2 = new AtomicReference<>();
-        Json.instance().parse(
-            //language=json
-            """
-                {
-                  "zip" : [
-                      { "foo": "bar" },
-                      { "foo": "bar" }
-                  ]
-                }
-                """,
-            jsonSession.callbacks(reference2::set)
-        );
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        {
+                          "zip" : [
+                              { "foo": "bar" },
+                              { "foo": "bar" }
+                          ]
+                        }
+                        """, jsonSession.callbacks(reference2::set));
         var zip = (Map<String, Object>) reference2.get();
         var list = (List<Map<String, Object>>) zip.get("zip");
         assertThat(list)
-            .satisfies(JsonSessionTest::sameValues)
-            .allSatisfy(m -> assertThat(m).isSameAs(foobar));
+                .satisfies(JsonSessionTest::sameValues)
+                .allSatisfy(m -> assertThat(m).isSameAs(foobar));
     }
 
     @SuppressWarnings("unchecked")
@@ -59,13 +59,12 @@ class JsonSessionTest {
     void preservesNullValues() {
         var reference = new AtomicReference<>();
         var jsonSession = CachingJsonSessions.create(HashKind.K256, new CachingSettings(true, false));
-        Json.instance().parse(
-            //language=json
-            """
-                { "a": null, "b": 1, "c": { "d": null } }
-                """,
-            jsonSession.callbacks(reference::set)
-        );
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        { "a": null, "b": 1, "c": { "d": null } }
+                        """, jsonSession.callbacks(reference::set));
 
         var map = (Map<String, Object>) reference.get();
         assertThat(map).containsOnlyKeys("a", "b", "c");
@@ -79,13 +78,10 @@ class JsonSessionTest {
             var called = new AtomicBoolean();
             var reference = new AtomicReference<>("not set");
             var jsonSession = CachingJsonSessions.create(HashKind.K256, new CachingSettings(preserveNulls, false));
-            Json.instance().parse(
-                "null",
-                jsonSession.callbacks(value -> {
-                    called.set(true);
-                    reference.set((String) value);
-                })
-            );
+            Json.instance().parse("null", jsonSession.callbacks(value -> {
+                called.set(true);
+                reference.set((String) value);
+            }));
             assertThat(called).describedAs("preserveNulls: %s", preserveNulls).isTrue();
             assertThat(reference).hasNullValue();
         }
@@ -110,8 +106,8 @@ class JsonSessionTest {
         var json = Json.instance(jsonSession);
 
         var string =
-            //language=json
-            """
+                // language=json
+                """
                 [
                   { "foo": "bar" },
                   { "foo": "bar" }
@@ -120,10 +116,10 @@ class JsonSessionTest {
         Json.instance().parse(string, jsonSession.callbacks(reference::set));
 
         var sharedSessionList = json.array(string);
-        assertThat(reference).hasValueSatisfying(value ->
-            assertThat(value).asInstanceOf(InstanceOfAssertFactories.LIST)
-                .satisfies(list ->
-                    assertThat(list).isSameAs(sharedSessionList)));
+        assertThat(reference)
+                .hasValueSatisfying(value -> assertThat(value)
+                        .asInstanceOf(InstanceOfAssertFactories.LIST)
+                        .satisfies(list -> assertThat(list).isSameAs(sharedSessionList)));
     }
 
     @SuppressWarnings("unchecked")
@@ -131,53 +127,51 @@ class JsonSessionTest {
     void testMaps() {
         var reference = new AtomicReference<>();
         var jsonSession = CachingJsonSessions.create(HashKind.K256);
-        Json.instance().parse(
-            //language=json
-            """
-                {
-                  "zip": { "foo": "bar" },
-                  "zot": { "foo": "bar" }
-                }
-                """,
-            jsonSession.callbacks(reference::set)
-        );
-        assertThat(reference).hasValueSatisfying(value ->
-            assertThat(value).asInstanceOf(InstanceOfAssertFactories.MAP)
-                .satisfies(JsonSessionTest::sameValues));
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        {
+                          "zip": { "foo": "bar" },
+                          "zot": { "foo": "bar" }
+                        }
+                        """, jsonSession.callbacks(reference::set));
+        assertThat(reference)
+                .hasValueSatisfying(value -> assertThat(value)
+                        .asInstanceOf(InstanceOfAssertFactories.MAP)
+                        .satisfies(JsonSessionTest::sameValues));
 
         var foobar = ((Map<String, Object>) reference.get()).get("zip");
 
         var reference2 = new AtomicReference<>();
-        Json.instance().parse(
-            //language=json
-            """
-                {
-                  "a": { "foo": "bar" },
-                  "b": { "foo": "bar" }
-                }
-                """,
-            jsonSession.callbacks(reference2::set)
-        );
-        assertThat(reference2).hasValueSatisfying(value ->
-            assertThat(value).asInstanceOf(InstanceOfAssertFactories.MAP)
-                .satisfies(map -> {
-                    allSame(map.values(), map.values());
-                    allSame(map.values(), List.of(foobar));
-                }));
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        {
+                          "a": { "foo": "bar" },
+                          "b": { "foo": "bar" }
+                        }
+                        """, jsonSession.callbacks(reference2::set));
+        assertThat(reference2)
+                .hasValueSatisfying(value -> assertThat(value)
+                        .asInstanceOf(InstanceOfAssertFactories.MAP)
+                        .satisfies(map -> {
+                            allSame(map.values(), map.values());
+                            allSame(map.values(), List.of(foobar));
+                        }));
 
         var reference3 = new AtomicReference<>();
-        Json.instance().parse(
-            //language=json
-            """
-                {
-                  "a": { "foo": "bar" },
-                  "b": { "foo": "bar" }
-                }
-                """,
-            jsonSession.callbacks(reference3::set)
-        );
-        assertThat(reference3).hasValueSatisfying(r3 ->
-            assertThat(r3).isSameAs(reference2.get()));
+        Json.instance()
+                .parse(
+                        // language=json
+                        """
+                        {
+                          "a": { "foo": "bar" },
+                          "b": { "foo": "bar" }
+                        }
+                        """, jsonSession.callbacks(reference3::set));
+        assertThat(reference3).hasValueSatisfying(r3 -> assertThat(r3).isSameAs(reference2.get()));
     }
 
     @Test
@@ -185,21 +179,19 @@ class JsonSessionTest {
         var reference = new AtomicReference<>();
         var jsonSession = CachingJsonSessions.create(HashKind.K256);
         var json =
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "zip": { "foo": "bar" },
                   "zot": { "foo": "bar" }
                 }
                 """;
         Json.instance().parse(json, jsonSession.callbacks(reference::set));
-        var sharedSessionMap = Json.instance(jsonSession)
-            .map(json);
-        assertThat(reference).hasValueSatisfying(value ->
-            assertThat(value).asInstanceOf(InstanceOfAssertFactories.MAP)
-                .satisfies(map ->
-                    assertThat(map).isSameAs(sharedSessionMap)));
-
+        var sharedSessionMap = Json.instance(jsonSession).map(json);
+        assertThat(reference)
+                .hasValueSatisfying(value -> assertThat(value)
+                        .asInstanceOf(InstanceOfAssertFactories.MAP)
+                        .satisfies(map -> assertThat(map).isSameAs(sharedSessionMap)));
     }
 
     private static void sameValues(Map<Object, Object> m) {
@@ -211,8 +203,8 @@ class JsonSessionTest {
     }
 
     private static void allSame(Collection<?> c1, Collection<?> c2) {
-        assertThat(c1).allSatisfy(value ->
-            assertThat(c2).allSatisfy(otherValue ->
-                assertThat(otherValue).isSameAs(value)));
+        assertThat(c1)
+                .allSatisfy(value -> assertThat(c2)
+                        .allSatisfy(otherValue -> assertThat(otherValue).isSameAs(value)));
     }
 }

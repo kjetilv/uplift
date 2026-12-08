@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.gen.test;
 
 import module java.base;
+
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
@@ -8,385 +9,378 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void stringListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<String> ss) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": ["foo", "bar"]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": [""]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ss": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void longListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Long> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1001, 1002, 1003]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void intListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Integer> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1001, 1002, 1003]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void shortListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Short> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1, 2, 3]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void byteListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Byte> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [125, 126, 127]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void floatListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Float> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1.1, 1.2, 1.3]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 
     @Test
     void doubleListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Double> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [100.1, 100.2, 100.3]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void bigDecimalListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<BigDecimal> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [100.1, 100.2, 100.3]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void bigIntegerListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<BigInteger> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [1001, 1002, 1003]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void uuidListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<UUID> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": ["%s", "%s"]
                 }
                 """.formatted(UUID.randomUUID(), UUID.randomUUID()),
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void enumListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record ListField(List<HttpClient.Version> version) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "version": ["HTTP_1_1", "HTTP_2"]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "version": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "version": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void durationListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Duration> ds) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ds": ["PT42S", "PT54S"]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ds": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ds": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
+
     @Test
     void booleanListFields() {
-        verifyRoundTrip(//language=java
-            """
+        verifyRoundTrip( // language=java
+                """
                 public record SingleField(List<Boolean> ls) {
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": [false, false, true]
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": []
                 }
                 """,
-            //language=json
-            """
+                // language=json
+                """
                 {
                   "ls": null
                 }
                 """,
-            //language=json
-            "{}"
-        );
+                // language=json
+                "{}");
     }
 }

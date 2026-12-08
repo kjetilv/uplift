@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.synchttp.jmh;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import com.github.kjetilv.uplift.synchttp.HttpCallbackProcessor;
 import com.github.kjetilv.uplift.synchttp.HttpHandler;
 import com.github.kjetilv.uplift.synchttp.ServerSettings;
 import com.github.kjetilv.uplift.synchttp.Servers;
-
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -12,8 +13,6 @@ import java.net.StandardSocketOptions;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.util.concurrent.atomic.LongAdder;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 /// Server for scaling experiments. Prints `PORT <port>`, then serves until killed.
 ///
@@ -25,21 +24,19 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 /// - `virtual-raw`: like `platform`, but with virtual threads. Differs from `platform` only in thread type
 /// - `netty`: the Netty comparison server, no delay supported
 public final class ScalingServer {
-
-    private static final byte[] BODY = "Hello, World!".getBytes(UTF_8);
-
-    private static final LongAdder THREAD_FAILURES = new LongAdder();
-
     static void main(String[] args) throws Exception {
         var mode = args[0];
         var delay = Long.parseLong(args[1]);
         var port = switch (mode) {
-            case "virtual" -> Servers.create(loopback(), settings(args))
-                .open(new HttpCallbackProcessor(handler(delay)))
-                .address()
-                .getPort();
-            case "platform" -> perConnection(new HttpCallbackProcessor(handler(delay)), Thread.ofPlatform(), settings(args));
-            case "virtual-raw" -> perConnection(new HttpCallbackProcessor(handler(delay)), Thread.ofVirtual(), settings(args));
+            case "virtual" ->
+                Servers.create(loopback(), settings(args))
+                        .open(new HttpCallbackProcessor(handler(delay)))
+                        .address()
+                        .getPort();
+            case "platform" ->
+                perConnection(new HttpCallbackProcessor(handler(delay)), Thread.ofPlatform(), settings(args));
+            case "virtual-raw" ->
+                perConnection(new HttpCallbackProcessor(handler(delay)), Thread.ofVirtual(), settings(args));
             case "netty" -> {
                 if (delay > 0) {
                     throw new IllegalArgumentException("Netty mode has no delay");
@@ -60,11 +57,17 @@ public final class ScalingServer {
         }
     }
 
-    /// Optional third argument: listen backlog
-    private static ServerSettings settings(String[] args) {
-        return args.length > 2
-            ? ServerSettings.DEFAULT.withBacklog(Integer.parseInt(args[2]))
-            : ServerSettings.DEFAULT;
+    private ScalingServer() {}
+
+    private static final byte[] BODY = "Hello, World!".getBytes(UTF_8);
+
+    private static final LongAdder THREAD_FAILURES = new LongAdder();
+
+    private static void close(SocketChannel channel) {
+        try {
+            channel.close();
+        } catch (IOException _) {
+        }
     }
 
     private static HttpHandler handler(long delay) {
@@ -78,19 +81,20 @@ public final class ScalingServer {
                 }
             }
             callback.status(200)
-                .contentType("text/plain")
-                .contentLength(BODY.length)
-                .body(BODY);
+                    .contentType("text/plain")
+                    .contentLength(BODY.length)
+                    .body(BODY);
         };
+    }
+
+    private static InetSocketAddress loopback() {
+        return new InetSocketAddress(InetAddress.getLoopbackAddress(), 0);
     }
 
     /// One thread per connection, from the builder. Same backlog and socket options as DefaultServer.
     @SuppressWarnings("resource")
-    private static int perConnection(
-        HttpCallbackProcessor processor,
-        Thread.Builder builder,
-        ServerSettings settings
-    ) throws IOException {
+    private static int perConnection(HttpCallbackProcessor processor, Thread.Builder builder, ServerSettings settings)
+            throws IOException {
         var serverChannel = ServerSocketChannel.open().bind(loopback(), settings.backlog());
         Thread.ofPlatform().name("accept").start(() -> {
             while (true) {
@@ -121,17 +125,8 @@ public final class ScalingServer {
         return ((InetSocketAddress) serverChannel.getLocalAddress()).getPort();
     }
 
-    private static void close(SocketChannel channel) {
-        try {
-            channel.close();
-        } catch (IOException _) {
-        }
-    }
-
-    private static InetSocketAddress loopback() {
-        return new InetSocketAddress(InetAddress.getLoopbackAddress(), 0);
-    }
-
-    private ScalingServer() {
+    /// Optional third argument: listen backlog
+    private static ServerSettings settings(String[] args) {
+        return args.length > 2 ? ServerSettings.DEFAULT.withBacklog(Integer.parseInt(args[2])) : ServerSettings.DEFAULT;
     }
 }

@@ -1,11 +1,12 @@
 package com.github.kjetilv.uplift.fq.paths;
 
-import module java.base;
-import com.github.kjetilv.uplift.fq.Fio;
-import com.github.kjetilv.uplift.util.SafeFiles;
-
 import static java.nio.file.Files.delete;
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.fq.Fio;
+import com.github.kjetilv.uplift.util.SafeFiles;
 
 @SuppressWarnings("unused")
 abstract class AbstractPathFq<I, T> {
@@ -79,12 +80,14 @@ abstract class AbstractPathFq<I, T> {
     protected abstract void subToString(StringBuilder builder);
 
     private static final Comparator<Path> BY_FILE_NAME =
-        Comparator.comparing(path -> path.getFileName().toString());
+            Comparator.comparing(path -> path.getFileName().toString());
 
     @Override
     public final String toString() {
         var sb = new StringBuilder(getClass().getSimpleName())
-            .append("[").append(directory).append(": ");
+                .append("[")
+                .append(directory)
+                .append(": ");
         subToString(sb);
         return sb.append("]").toString();
     }

@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.edamame.MemoizedMaps;
 
 /// Immutable lookup with one map from identifier to stored map

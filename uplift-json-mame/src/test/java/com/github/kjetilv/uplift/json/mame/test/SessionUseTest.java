@@ -1,15 +1,16 @@
 package com.github.kjetilv.uplift.json.mame.test;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
+
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.CachingSettings;
 import org.junit.jupiter.api.Test;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /// Sessions must share values with both hash kinds, for several values in one input, and between parses
 /// on different threads.
@@ -26,10 +27,10 @@ class SessionUseTest {
             { "c": { "b": [ 1, "x" ] }, "a": { "b": [ 1, "x" ] } }
             """);
 
-        assertThat(first).isEqualTo(Map.of(
-            "a", Map.of("b", List.of(1L, "x")),
-            "c", Map.of("b", List.of(1L, "x"))
-        ));
+        assertThat(first)
+                .isEqualTo(Map.of(
+                        "a", Map.of("b", List.of(1L, "x")),
+                        "c", Map.of("b", List.of(1L, "x"))));
         assertThat(first.get("a")).isSameAs(first.get("c"));
         assertThat(second).isSameAs(first);
     }
@@ -45,7 +46,9 @@ class SessionUseTest {
 
             var a = (Map<?, ?>) value.get("a");
             var d = (List<?>) value.get("d");
-            assertThat(d.get(0)).describedAs("collisionsNeverHappen: %s", collisionsNeverHappen).isSameAs(a);
+            assertThat(d.get(0))
+                    .describedAs("collisionsNeverHappen: %s", collisionsNeverHappen)
+                    .isSameAs(a);
             assertThat(d.get(1)).isSameAs(((List<?>) a.get("b")).get(1));
         }
     }
@@ -77,13 +80,13 @@ class SessionUseTest {
         List<Future<List<Map<String, Object>>>> futures;
         try (var executor = Executors.newFixedThreadPool(THREADS)) {
             futures = IntStream.range(0, THREADS)
-                .mapToObj(thread -> executor.submit(() -> {
-                    start.await();
-                    return IntStream.range(0, PARSES)
-                        .mapToObj(i -> parse(session, DOCUMENTS.get((thread + i) % DOCUMENTS.size())))
-                        .toList();
-                }))
-                .toList();
+                    .mapToObj(thread -> executor.submit(() -> {
+                        start.await();
+                        return IntStream.range(0, PARSES)
+                                .mapToObj(i -> parse(session, DOCUMENTS.get((thread + i) % DOCUMENTS.size())))
+                                .toList();
+                    }))
+                    .toList();
             start.countDown();
         }
         var results = new ArrayList<Map<String, Object>>();
@@ -92,14 +95,14 @@ class SessionUseTest {
         }
 
         var first = results.getFirst();
-        assertThat(first).isEqualTo(Map.of(
-            "id", 1L,
-            "tags", List.of("a", "b"),
-            "owner", Map.of("name", "n", "roles", List.of("r"))
-        ));
+        assertThat(first)
+                .isEqualTo(Map.of(
+                        "id", 1L,
+                        "tags", List.of("a", "b"),
+                        "owner", Map.of("name", "n", "roles", List.of("r"))));
         assertThat(results)
-            .hasSize(THREADS * PARSES)
-            .allSatisfy(result -> assertThat(result).isSameAs(first));
+                .hasSize(THREADS * PARSES)
+                .allSatisfy(result -> assertThat(result).isSameAs(first));
     }
 
     private static final int THREADS = 8;
@@ -107,17 +110,13 @@ class SessionUseTest {
     private static final int PARSES = 200;
 
     /// Equal documents, with keys in different orders
-    private static final List<String> DOCUMENTS = List.of(
-        """
-            { "id": 1, "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] } }
-            """,
-        """
-            { "owner": { "roles": [ "r" ], "name": "n" }, "id": 1, "tags": [ "a", "b" ] }
-            """,
-        """
-            { "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] }, "id": 1 }
-            """
-    );
+    private static final List<String> DOCUMENTS = List.of("""
+        { "id": 1, "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] } }
+        """, """
+        { "owner": { "roles": [ "r" ], "name": "n" }, "id": 1, "tags": [ "a", "b" ] }
+        """, """
+        { "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] }, "id": 1 }
+        """);
 
     private static final String MULTI = """
         { "a": { "b": 1 } }
@@ -128,13 +127,9 @@ class SessionUseTest {
         """;
 
     private static void assertMultiValues(List<Object> values) {
-        assertThat(values).containsExactly(
-            Map.of("a", Map.of("b", 1L)),
-            Map.of("a", Map.of("b", 1L)),
-            null,
-            List.of(1L, "x"),
-            42L
-        );
+        assertThat(values)
+                .containsExactly(
+                        Map.of("a", Map.of("b", 1L)), Map.of("a", Map.of("b", 1L)), null, List.of(1L, "x"), 42L);
         assertThat(values.get(1)).isSameAs(values.get(0));
     }
 

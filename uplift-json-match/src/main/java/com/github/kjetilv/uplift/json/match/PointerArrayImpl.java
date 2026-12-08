@@ -23,16 +23,12 @@ record PointerArrayImpl<T>(int index, Pointer<T> elem, Structure<T> structure) i
 
     @Override
     public Stream<String> get() {
-        return elem instanceof NameChain nameChain
-            ? Stream.concat(elementStream(), nameChain.get())
-            : elementStream();
+        return elem instanceof NameChain nameChain ? Stream.concat(elementStream(), nameChain.get()) : elementStream();
     }
 
     @Override
     public int compareTo(Pointer<T> pointer) {
-        return pointer instanceof Pointer.Array<T> array
-            ? Integer.compare(index(), array.index())
-            : -1;
+        return pointer instanceof Pointer.Array<T> array ? Integer.compare(index(), array.index()) : -1;
     }
 
     private Stream<String> elementStream() {

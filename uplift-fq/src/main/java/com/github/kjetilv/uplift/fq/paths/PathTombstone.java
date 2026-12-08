@@ -1,10 +1,11 @@
 package com.github.kjetilv.uplift.fq.paths;
 
-import module java.base;
-import com.github.kjetilv.uplift.util.SafeFiles;
-
 import static java.nio.file.Files.exists;
 import static java.util.Objects.requireNonNull;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.util.SafeFiles;
 
 public record PathTombstone(Path value) implements Tombstone<Path> {
 
@@ -13,21 +14,19 @@ public record PathTombstone(Path value) implements Tombstone<Path> {
     }
 
     @Override
-    public boolean isTombstone(Path value) {
-        return value.equals(this.value);
-    }
-
-    @Override
     public boolean isSet() {
         return exists(value);
     }
 
     @Override
+    public boolean isTombstone(Path value) {
+        return value.equals(this.value);
+    }
+
+    @Override
     public void set(String inscription) {
-        try (
-            var tombstoneWriter = tombstoneOutputStream();
-            var bufferedWriter = new BufferedWriter(new OutputStreamWriter(tombstoneWriter))
-        ) {
+        try (var tombstoneWriter = tombstoneOutputStream();
+                var bufferedWriter = new BufferedWriter(new OutputStreamWriter(tombstoneWriter))) {
             bufferedWriter.write(inscription);
         } catch (Exception e) {
             throw new IllegalStateException("Could not set tombstone: " + value, e);
