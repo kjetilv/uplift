@@ -4,9 +4,10 @@ import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 
 import module java.base;
 
-public class Hasher {
+public final class Hasher {
 
-    void main(String[] args) {
+    @SuppressWarnings("JavaPrintToLogpoint")
+    static void main(String[] args) {
         var builder = forInputStream(HashKind.K256);
         if (args.length == 0) {
             hashTo(builder, System.in);
@@ -18,6 +19,8 @@ public class Hasher {
         }
         IO.println(builder.build().digest());
     }
+
+    private Hasher() {}
 
     private static InputStream toInputStream(String arg) {
         if ("-".equals(arg)) {

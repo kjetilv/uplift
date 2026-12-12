@@ -5,6 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 /// Describes a section of a byte array
+@SuppressWarnings("unused")
 public record Bytes(byte[] bytes, int offset, int length) {
 
     public static Bytes from(byte[] bytes) {

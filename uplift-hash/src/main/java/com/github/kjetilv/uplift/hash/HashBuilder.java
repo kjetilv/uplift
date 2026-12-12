@@ -95,6 +95,7 @@ public interface HashBuilder<T, H extends HashKind<H>> {
     /// @return New hasher that accepts `R`
     <R> HashBuilder<R, H> flatMap(Function<R, Stream<T>> transform);
 
+    /// Splits an [InputStream] into a number of [Bytes]
     final class BytesIterator implements Iterator<Bytes> {
 
         private final byte[] buffer = new byte[8192];

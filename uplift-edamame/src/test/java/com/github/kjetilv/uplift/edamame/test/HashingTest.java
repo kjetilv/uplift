@@ -214,6 +214,65 @@ class HashingTest {
     }
 
     @Test
+    void minValuesAndZeroHashDifferent() {
+        assertDifferentHashes(0L, Long.MIN_VALUE);
+        assertDifferentHashes(0, Integer.MIN_VALUE);
+    }
+
+    @Test
+    void longsAroundCacheBoundsHashDifferent() {
+        var longs = LongStream.concat(
+                        LongStream.rangeClosed(-20_000, 20_000),
+                        LongStream.of(Long.MIN_VALUE, Long.MIN_VALUE + 1, Long.MAX_VALUE))
+                .boxed()
+                .toList();
+        assertThat(longs.stream().map(LEAF_HASHER::hash).distinct().count()).isEqualTo(longs.size());
+    }
+
+    @Test
+    void intsAroundCacheBoundsHashDifferent() {
+        var ints = IntStream.concat(
+                        IntStream.rangeClosed(-20_000, 20_000),
+                        IntStream.of(Integer.MIN_VALUE, Integer.MIN_VALUE + 1, Integer.MAX_VALUE))
+                .boxed()
+                .toList();
+        assertThat(ints.stream().map(LEAF_HASHER::hash).distinct().count()).isEqualTo(ints.size());
+    }
+
+    @Test
+    void allShortsHashDifferent() {
+        var shorts = IntStream.rangeClosed(Short.MIN_VALUE, Short.MAX_VALUE)
+                .mapToObj(i -> (short) i)
+                .toList();
+        assertThat(shorts.stream().map(LEAF_HASHER::hash).distinct().count()).isEqualTo(shorts.size());
+    }
+
+    @Test
+    void allBytesHashDifferent() {
+        var bytes = IntStream.rangeClosed(Byte.MIN_VALUE, Byte.MAX_VALUE)
+                .mapToObj(i -> (byte) i)
+                .toList();
+        assertThat(bytes.stream().map(LEAF_HASHER::hash).distinct().count()).isEqualTo(bytes.size());
+    }
+
+    @Test
+    void negativeTemporalFieldsHashEqual() {
+        List<Supplier<Object>> temporals = List.of(
+                () -> LocalDate.of(1960, 1, 1),
+                () -> LocalDateTime.of(1960, 1, 1, 12, 0),
+                () -> OffsetTime.of(12, 0, 0, 0, ZoneOffset.ofHours(-5)),
+                () -> OffsetDateTime.parse("1960-01-01T12:00-05:00"),
+                () -> ZonedDateTime.parse("1960-01-01T12:00-05:00[America/New_York]"),
+                () -> Year.of(-100),
+                () -> ZoneOffset.ofHours(-5));
+        temporals.forEach(temporal -> {
+            var one = temporal.get();
+            var other = temporal.get();
+            assertThat(LEAF_HASHER.hash(one)).as("%s", one).isEqualTo(LEAF_HASHER.hash(other));
+        });
+    }
+
+    @Test
     void equalNaNsHashEqual() {
         var nan = Double.longBitsToDouble(0x7ff8000000000001L);
         assertThat(Double.valueOf(nan)).isEqualTo(Double.valueOf(Double.NaN));

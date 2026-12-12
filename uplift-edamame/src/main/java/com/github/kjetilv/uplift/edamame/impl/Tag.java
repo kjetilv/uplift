@@ -38,6 +38,10 @@ enum Tag {
 
     private final Bytes bytes = new Bytes(new byte[] {(byte) ordinal()});
 
+    Bytes bytes() {
+        return bytes;
+    }
+
     <K extends HashKind<K>> HashBuilder<Bytes, K> tag(HashBuilder<Bytes, K> hb) {
         return hb.hash(bytes);
     }
