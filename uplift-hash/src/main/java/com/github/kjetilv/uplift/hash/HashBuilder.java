@@ -22,14 +22,32 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// @param <H> Hash kind
 public interface HashBuilder<T, H extends HashKind<H>> {
 
-    Function<Bytes, Stream<Bytes>> IDENTITY = Stream::of;
-
+    /// @param kind Hash kind
+    /// @return Builder for input streams, using the [configured][HashBackend#configured()] backend
     static <H extends HashKind<H>> HashBuilder<InputStream, H> forInputStream(H kind) {
-        return new DigestiveHashBuilder<>(MessageByteDigest.get(kind), inputStream2Bytes());
+        return forInputStream(kind, HashBackend.configured());
     }
 
+    /// @param kind    Hash kind
+    /// @param backend Backend
+    /// @return Builder for input streams
+    /// @throws IllegalStateException If the backend is [HashBackend#OPENSSL] and the library cannot be loaded
+    static <H extends HashKind<H>> HashBuilder<InputStream, H> forInputStream(H kind, HashBackend backend) {
+        return new DigestiveHashBuilder<>(backend.byteDigest(kind), inputStream2Bytes());
+    }
+
+    /// @param kind Hash kind
+    /// @return Builder for bytes, using the [configured][HashBackend#configured()] backend
     static <H extends HashKind<H>> HashBuilder<Bytes, H> forKind(H kind) {
-        return DigestiveHashBuilder.forBytes(MessageByteDigest.get(kind));
+        return forKind(kind, HashBackend.configured());
+    }
+
+    /// @param kind    Hash kind
+    /// @param backend Backend
+    /// @return Builder for bytes
+    /// @throws IllegalStateException If the backend is [HashBackend#OPENSSL] and the library cannot be loaded
+    static <H extends HashKind<H>> HashBuilder<Bytes, H> forKind(H kind, HashBackend backend) {
+        return new DirectHashBuilder<>(backend.byteDigest(kind));
     }
 
     static Function<InputStream, Stream<Bytes>> inputStream2Bytes() {

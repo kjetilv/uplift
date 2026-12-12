@@ -3,6 +3,7 @@
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
 /// @jenesis.release 25
+/// @jenesis.native uplift.hash
 module uplift.hash.test {
     requires uplift.hash;
     requires org.junit.jupiter.api;

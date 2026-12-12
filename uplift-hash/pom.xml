@@ -16,4 +16,31 @@
             <artifactId>uplift-util</artifactId>
         </dependency>
     </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- The OpenSSL backend calls libcrypto through the foreign function API -->
+                    <argLine>-ea --add-modules ${jvm.addModules} --enable-native-access=uplift.hash</argLine>
+                </configuration>
+                <executions>
+                    <!-- The library is loaded one time per JVM, so the fallback needs a JVM of its own -->
+                    <execution>
+                        <id>openssl-fallback</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <test>HashBackendFallbackTest</test>
+                            <systemPropertyVariables>
+                                <uplift.hash.openssl.library>/nonexistent/libcrypto.dylib</uplift.hash.openssl.library>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

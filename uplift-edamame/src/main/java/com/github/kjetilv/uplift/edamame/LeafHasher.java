@@ -9,8 +9,8 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Bytes;
 
-/// Strategy for hashing leaf values.  [Overridable][InternalFactory#create(KeyHandler, LeafHasher, HashKind,
-/// PojoBytes)]
+/// Strategy for hashing leaf values.
+/// [Overridable][InternalFactory#create(KeyHandler, LeafHasher, HashKind, PojoBytes)]
 /// for testing purposes.
 @FunctionalInterface
 public interface LeafHasher<H extends HashKind<H>> {

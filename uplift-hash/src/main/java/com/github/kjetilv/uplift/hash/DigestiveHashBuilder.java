@@ -8,20 +8,8 @@ import com.github.kjetilv.uplift.util.Bytes;
 ///
 /// @param byteDigest Digest
 /// @param toBytes    Converts an item to bytes, possibly several chunks
-/// @param single     Converts an item to one chunk of bytes, or null if the conversion may give several. When
-///                   present, items are hashed without creating a stream per item.
-record DigestiveHashBuilder<T, H extends HashKind<H>>(
-        ByteDigest<H> byteDigest, Function<T, Stream<Bytes>> toBytes, Function<T, Bytes> single)
+record DigestiveHashBuilder<T, H extends HashKind<H>>(ByteDigest<H> byteDigest, Function<T, Stream<Bytes>> toBytes)
         implements HashBuilder<T, H> {
-
-    /// @return Builder for bytes, hashing each item directly
-    static <H extends HashKind<H>> DigestiveHashBuilder<Bytes, H> forBytes(ByteDigest<H> byteDigest) {
-        return new DigestiveHashBuilder<>(byteDigest, IDENTITY, Function.identity());
-    }
-
-    DigestiveHashBuilder(ByteDigest<H> byteDigest, Function<T, Stream<Bytes>> toBytes) {
-        this(byteDigest, toBytes, null);
-    }
 
     DigestiveHashBuilder {
         Objects.requireNonNull(byteDigest, "byteDigest");
@@ -54,10 +42,6 @@ record DigestiveHashBuilder<T, H extends HashKind<H>>(
         if (item == null) {
             return this;
         }
-        if (single != null) {
-            byteDigest.digest(single.apply(item));
-            return this;
-        }
         toBytes.apply(item).forEach(byteDigest::digest);
         return this;
     }
@@ -69,8 +53,7 @@ record DigestiveHashBuilder<T, H extends HashKind<H>>(
 
     @Override
     public <R> HashBuilder<R, H> map(Function<R, T> transform) {
-        return new DigestiveHashBuilder<>(
-                byteDigest, transform.andThen(toBytes), single == null ? null : transform.andThen(single));
+        return new DigestiveHashBuilder<>(byteDigest, transform.andThen(toBytes));
     }
 
     @Override
