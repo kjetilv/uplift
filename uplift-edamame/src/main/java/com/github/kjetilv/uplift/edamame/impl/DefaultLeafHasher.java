@@ -161,12 +161,12 @@ public record DefaultLeafHasher<H extends HashKind<H>>(Supplier<HashBuilder<Byte
 
     private static <K extends HashKind<K>> HashBuilder<Bytes, K> hashInstant(
             HashBuilder<Bytes, K> hb, Instant instant) {
-        hb.map(Bytes::longBytes).hash(instant.getEpochSecond()).hash((long) instant.getNano());
+        hb.map(Bytes::longBytes).hash(Long.valueOf(instant.getEpochSecond())).hash(Long.valueOf(instant.getNano()));
         return hb;
     }
 
     private static <K extends HashKind<K>> HashBuilder<Bytes, K> hashUuid(HashBuilder<Bytes, K> hb, UUID uuid) {
-        hb.map(Bytes::longBytes).hash(uuid.getMostSignificantBits()).hash(uuid.getLeastSignificantBits());
+        hb.map(Bytes::longBytes).hash(Long.valueOf(uuid.getMostSignificantBits())).hash(Long.valueOf(uuid.getLeastSignificantBits()));
         return hb;
     }
 

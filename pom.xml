@@ -114,6 +114,7 @@
         <module>uplift-fq</module>
         <module>uplift-json-samplegen</module>
         <module>uplift-hash-jmh</module>
+        <module>uplift-edamame-jmh</module>
         <module>uplift-json-jmh</module>
         <module>uplift-synchttp-jmh</module>
 
@@ -137,6 +138,11 @@
             <dependency>
                 <groupId>com.github.kjetilv.uplift</groupId>
                 <artifactId>uplift-edamame</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.kjetilv.uplift</groupId>
+                <artifactId>uplift-edamame-jmh</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
