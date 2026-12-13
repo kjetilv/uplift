@@ -7,6 +7,7 @@ import static com.github.kjetilv.uplift.json.gen.SourceTypes.render;
 import module java.base;
 import module java.compiler;
 
+import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import javax.lang.model.type.TypeKind;
 
@@ -121,8 +122,8 @@ final class GenUtils {
                 throw new GenException(
                         element,
                         "Record type " + typeElement.getQualifiedName() + " of " + element.getSimpleName()
-                                + " is not annotated with @"
-                                + JsonRecord.class.getSimpleName() + ", and not nested in a record that is");
+                                + " is not annotated with @" + JsonRecord.class.getSimpleName() + " or @"
+                                + CsvRecord.class.getSimpleName() + ", and not nested in a record that is");
             }
         }
         throw new GenException(element, "Unsupported type " + type + " for " + element.getSimpleName());
@@ -137,7 +138,7 @@ final class GenUtils {
                 .orElseThrow(() -> new IllegalStateException(type + " not found"));
     }
 
-    /// [JsonRecord] has source retention, so a record loaded from a class file shows no annotation.
+    /// [JsonRecord] and [CsvRecord] have source retention, so a record loaded from a class file shows no annotation.
     /// For such records, look for the generated callbacks class instead.
     ///
     /// @param typeElement A record
@@ -156,7 +157,8 @@ final class GenUtils {
                         (Element) typeElement,
                         element -> element.getKind() == ElementKind.RECORD,
                         Element::getEnclosingElement)
-                .anyMatch(element -> element.getAnnotation(JsonRecord.class) != null);
+                .anyMatch(element -> element.getAnnotation(JsonRecord.class) != null
+                        || element.getAnnotation(CsvRecord.class) != null);
     }
 
     private record BaseTypeMirror(BaseType baseType, TypeMirror type) {

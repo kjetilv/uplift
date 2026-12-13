@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.rw.CsvRW;
+import com.github.kjetilv.uplift.json.rw.JsonRW;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -140,6 +142,21 @@ class CsvReaderTest {
                 .collect(Collectors.joining("\r\n", "id,code,active\r\n", "\r\n"));
 
         assertThat(read(csv)).isEqualTo(expected);
+    }
+
+    @Test
+    void csvRecordIsNotJsonRecord() {
+        assertThat((Object) CsvRowRW.INSTANCE).isInstanceOf(CsvRW.class).isNotInstanceOf(JsonRW.class);
+    }
+
+    @Test
+    void csvAndJsonRecordReadsCsvAndWritesJson() {
+        var rows = new ArrayList<CsvJsonRow>();
+        CsvJsonRowRW.INSTANCE.csvReader().read("id,code,active\n1,\"a,b\",true\n", rows::add);
+
+        assertThat(rows).containsExactly(new CsvJsonRow(1, "a,b", true));
+        var json = CsvJsonRowRW.INSTANCE.stringWriter().write(rows.getFirst()).toString();
+        assertThat(CsvJsonRowRW.INSTANCE.stringReader().read(json)).isEqualTo(rows.getFirst());
     }
 
     /// Reads with each CSV reader. All readers must give the same rows, or fail with the same message.

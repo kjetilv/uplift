@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
@@ -149,6 +150,61 @@ public class CompilerTestCase {
         session = null;
     }
 
+    /// Verify that annotation processing rejects the record type, annotated with [CsvRecord] only.
+    ///
+    /// @param java Java code
+    /// @param expectedMessage Fragment expected in the compilation error
+    protected void verifyCsvCompilationFails(String java, String expectedMessage) {
+        verifyCompilationFailsWith(java, expectedMessage, CsvRecord.class);
+    }
+
+    /// Verify that annotation processing rejects the record type.
+    ///
+    /// @param java Java code
+    /// @param expectedMessage Fragment expected in the compilation error
+    /// @param annotations Annotations on the record. None if the Java code has them
+    @SafeVarargs
+    protected final void verifyCompilationFailsWith(
+            String java, String expectedMessage, Class<? extends java.lang.annotation.Annotation>... annotations) {
+        session = compilerSession(withImports(java, annotations));
+        assertThat(session.compilationFailed())
+                .describedAs("Compilation should fail")
+                .isTrue();
+        assertThat(Stream.iterate(session.compileError(), Objects::nonNull, Throwable::getCause)
+                        .map(Throwable::getMessage)
+                        .filter(Objects::nonNull)
+                        .anyMatch(message -> message.contains(expectedMessage)))
+                .describedAs("Compilation error should mention `%s`: %s", expectedMessage, session.compileError())
+                .isTrue();
+        session = null;
+    }
+
+    /// Compile the record type with the given annotations, and return the generated reader and writer class.
+    ///
+    /// @param java Java code, with a record named by `className`
+    /// @param rwClass Simple name of the generated reader and writer class
+    /// @param annotations Annotations on the record
+    /// @return Source of the generated class
+    @SafeVarargs
+    protected final String generatedRW(
+            String java, String rwClass, Class<? extends java.lang.annotation.Annotation>... annotations) {
+        session = compilerSession(withImports(java, annotations));
+        assertThat(session.compilationFailed())
+                .describedAs("Compilation failed:\n%s", session.compileError())
+                .isFalse();
+        return session.generatedFiles().stream()
+                .filter(path -> path.getFileName().toString().equals(rwClass + ".java"))
+                .findFirst()
+                .map(path -> {
+                    try {
+                        return Files.readString(path);
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                })
+                .orElseThrow(() -> new AssertionError("No " + rwClass + " in " + session.generatedFiles()));
+    }
+
     private Session compilerSession(String java) {
         var source = java.replace("TESTNAME", testName());
         return Sessions.session(source, tempDirectory);
@@ -285,16 +341,22 @@ public class CompilerTestCase {
 
     private static final boolean PRINT_GENERATED = Boolean.getBoolean("print-generated");
 
-    @SuppressWarnings({"EmptyClass"})
     private static String withImports(String java) {
+        return withImports(java, JsonRecord.class);
+    }
+
+    @SafeVarargs
+    @SuppressWarnings({"EmptyClass"})
+    private static String withImports(String java, Class<? extends java.lang.annotation.Annotation>... annotations) {
+        var annotationLines = Arrays.stream(annotations)
+                .map(annotation -> "@" + annotation.getName() + "\n")
+                .collect(Collectors.joining());
         // language=java
         return """
             import module java.base;
             import module java.net.http;
 
-            """ + "@" + JsonRecord.class.getName() + """
-
-            """ + java;
+            """ + annotationLines + java;
     }
 
     @SuppressWarnings("EmptyClass")

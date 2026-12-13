@@ -10,8 +10,10 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.MapWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import com.github.kjetilv.uplift.json.callbacks.MapCallbacks;
+import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
 import javax.lang.model.type.TypeKind;
 
@@ -50,6 +52,11 @@ final class Generator {
     }
 
     void write() {
+        if (isCsv()) {
+            csvViolation().ifPresent(violation -> {
+                throw violation;
+            });
+        }
         if (isRoot()) {
             write(factoryClass(), rwSource());
         }
@@ -58,41 +65,76 @@ final class Generator {
         write(callbacksClass(), callbacksSource());
     }
 
+    /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
+    /// `callbacks()`. Only [JsonRW] needs `callbacks(Consumer)` and `objectWriter()`.
     private String rwSource() {
+        var interfaces = Stream.of(
+                        Optional.of(name(JsonRW.class)).filter(_ -> isJsonRoot()),
+                        Optional.of(name(CsvRW.class)).filter(_ -> isCsv()))
+                .flatMap(Optional::stream)
+                .map(type -> type + "<" + recordName + ">")
+                .toList();
+        var instanceType = interfaces.size() == 1 ? interfaces.getFirst() : factoryClass();
+        var jsonMethods = isJsonRoot()
+                ? """
+
+                    @Override
+                    public %1$s callbacks(%2$s<%3$s> onDone) {
+                        return %4$s.create(onDone);
+                    }
+
+                    @Override
+                    public %5$s<%3$s> objectWriter() {
+                        return new %6$s();
+                    }
+                """.formatted(
+                                name(Callbacks.class),
+                                name(Consumer.class),
+                                recordName,
+                                callbacksClass(),
+                                name(ObjectWriter.class),
+                                writerClass())
+                : "";
         return header("Reading and writing")
                 + """
-                public final class %1$s implements %2$s<%3$s> {
+                public final class %1$s implements %2$s {
 
-                    public static final %2$s<%3$s> INSTANCE = new %1$s();
-
-                    @Override
-                    public %4$s<%5$s<%3$s>, %6$s> callbacks() {
-                        return %7$s::create;
-                    }
+                    public static final %3$s INSTANCE = new %1$s();
 
                     @Override
-                    public %6$s callbacks(%5$s<%3$s> onDone) {
-                        return %7$s.create(onDone);
+                    public %4$s<%5$s<%6$s>, %7$s> callbacks() {
+                        return %8$s::create;
                     }
-
-                    @Override
-                    public %8$s<%3$s> objectWriter() {
-                        return new %9$s();
-                    }
-
+                %9$s
                     private %1$s() {
                     }
                 }
                 """.formatted(
                                 factoryClass(),
-                                name(JsonRW.class),
-                                recordName,
+                                String.join(", ", interfaces),
+                                instanceType,
                                 name(Function.class),
                                 name(Consumer.class),
+                                recordName,
                                 name(Callbacks.class),
                                 callbacksClass(),
-                                name(ObjectWriter.class),
-                                writerClass());
+                                jsonMethods);
+    }
+
+    /// A CSV row has one value per column. A component that is a record, a map, a list or an array has no CSV
+    /// form.
+    ///
+    /// @return An error for the first such component, if any
+    private Optional<GenException> csvViolation() {
+        return attributes.stream()
+                .filter(attribute -> attribute.cardinality() != RecordAttribute.Cardinality.SINGLE
+                        || attribute.kind() == RecordAttribute.Kind.RECORD
+                        || attribute.kind() == RecordAttribute.Kind.MAP)
+                .findFirst()
+                .map(attribute -> new GenException(
+                        attribute.element(),
+                        "@" + CsvRecord.class.getSimpleName() + " requires single values, `" + attribute.javaName()
+                                + "` is " + description(attribute)));
     }
 
     private String writerSource() {
@@ -312,9 +354,18 @@ final class Generator {
                         utils.boxedName(primitiveKind));
     }
 
+    /// @return true iff the record gets a reader and writer class, and its own token table
     private boolean isRoot() {
+        return isJsonRoot() || isCsv();
+    }
+
+    private boolean isJsonRoot() {
         var annotation = jsonRecord.getAnnotation(JsonRecord.class);
         return annotation != null && annotation.root();
+    }
+
+    private boolean isCsv() {
+        return jsonRecord.getAnnotation(CsvRecord.class) != null;
     }
 
     private void write(String className, String source) {
@@ -326,11 +377,26 @@ final class Generator {
         }
     }
 
+    /// @return Name of the reader and writer class, from [JsonRecord#factoryClass()] or
+    ///     [CsvRecord#factoryClass()], or the default
+    /// @throws GenException If the two annotations give different names
     private String factoryClass() {
-        var annotation = jsonRecord.getAnnotation(JsonRecord.class);
-        return annotation == null || annotation.factoryClass().isBlank()
-                ? jsonRecord.getSimpleName() + DEFAULT_FACTORY_SUFFIX
-                : annotation.factoryClass();
+        var names = Stream.of(
+                        Optional.ofNullable(jsonRecord.getAnnotation(JsonRecord.class))
+                                .map(JsonRecord::factoryClass),
+                        Optional.ofNullable(jsonRecord.getAnnotation(CsvRecord.class))
+                                .map(CsvRecord::factoryClass))
+                .flatMap(Optional::stream)
+                .filter(name -> !name.isBlank())
+                .distinct()
+                .toList();
+        if (names.size() > 1) {
+            throw new GenException(
+                    jsonRecord,
+                    "@" + JsonRecord.class.getSimpleName() + " and @" + CsvRecord.class.getSimpleName()
+                            + " give different factory classes: " + String.join(", ", names));
+        }
+        return names.isEmpty() ? jsonRecord.getSimpleName() + DEFAULT_FACTORY_SUFFIX : names.getFirst();
     }
 
     private String writerClass() {
@@ -354,6 +420,15 @@ final class Generator {
     }
 
     private static final String DEFAULT_FACTORY_SUFFIX = "RW";
+
+    /// @return What a component is, if it is not a single value
+    private static String description(RecordAttribute attribute) {
+        return switch (attribute.cardinality()) {
+            case LIST -> "a list";
+            case ARRAY -> "an array";
+            case SINGLE -> attribute.kind() == RecordAttribute.Kind.MAP ? "a map" : "a record";
+        };
+    }
 
     private static String name(Class<?> type) {
         return type.getCanonicalName();

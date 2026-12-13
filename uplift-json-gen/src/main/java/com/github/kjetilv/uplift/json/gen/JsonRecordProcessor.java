@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.gen;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import javax.annotation.processing.*;
 import javax.lang.model.SourceVersion;
@@ -13,7 +14,8 @@ import javax.tools.JavaFileObject;
 
 // Class imports, because maven-compiler-plugin 3.14.0 fails on module imports
 
-/// Generates readers and writers for records annotated with [JsonRecord], and for records nested in them.
+/// Generates readers and writers for records annotated with [JsonRecord] or [CsvRecord], and for records nested
+/// in them.
 @SupportedAnnotationTypes("com.github.kjetilv.uplift.json.anno.*")
 @SupportedOptions(JsonRecordProcessor.REPRODUCIBLE)
 public final class JsonRecordProcessor extends AbstractProcessor {
@@ -36,7 +38,11 @@ public final class JsonRecordProcessor extends AbstractProcessor {
 
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
-        var annotated = roundEnv.getElementsAnnotatedWith(JsonRecord.class);
+        var annotated = Stream.of(JsonRecord.class, CsvRecord.class)
+                .map(roundEnv::getElementsAnnotatedWith)
+                .flatMap(Set::stream)
+                .distinct()
+                .toList();
         if (annotated.isEmpty()) {
             return false;
         }
@@ -45,15 +51,13 @@ public final class JsonRecordProcessor extends AbstractProcessor {
                 .toList();
         if (!nonRecords.isEmpty()) {
             nonRecords.forEach(element -> error(
-                    "@" + JsonRecord.class.getSimpleName() + " requires a record, " + element.getSimpleName()
-                            + " is of kind " + element.getKind(),
+                    annotationNames(element) + " requires a record, " + element.getSimpleName() + " is of kind "
+                            + element.getKind(),
                     element));
             return true;
         }
         if (annotated.stream().noneMatch(JsonRecordProcessor::isRoot)) {
-            annotated.forEach(element -> error(
-                    "None of " + annotated.size() + " @" + JsonRecord.class.getSimpleName() + " types are roots",
-                    element));
+            annotated.forEach(element -> error("None of " + annotated.size() + " annotated types are roots", element));
             return true;
         }
         var provenance = provenance();
@@ -99,9 +103,17 @@ public final class JsonRecordProcessor extends AbstractProcessor {
                 : Optional.of(new Generator.Provenance(time(), System.getProperty("user.name")));
     }
 
+    /// @return true iff the element is a root [JsonRecord], or a [CsvRecord]
     private static boolean isRoot(Element element) {
         var annotation = element.getAnnotation(JsonRecord.class);
-        return annotation != null && annotation.root();
+        return annotation != null && annotation.root() || element.getAnnotation(CsvRecord.class) != null;
+    }
+
+    private static String annotationNames(Element element) {
+        return Stream.of(JsonRecord.class, CsvRecord.class)
+                .filter(type -> element.getAnnotation(type) != null)
+                .map(type -> "@" + type.getSimpleName())
+                .collect(Collectors.joining(" and "));
     }
 
     private static Stream<TypeElement> withNestedRecords(TypeElement typeElement) {
