@@ -15,12 +15,9 @@ public final class HelloWeb implements LambdaHandler {
 
     @Override
     public LambdaResult handle(LambdaPayload lambdaPayload) {
-        var name = path(lambdaPayload);
-        var greeting = Greeter.greet(name);
-        return LambdaResult.json(greeting);
-    }
-
-    private static String path(LambdaPayload lambdaPayload) {
-        return Optional.ofNullable(lambdaPayload.path()).orElse("url with no path");
+        var name = lambdaPayload.path() == null ? "/" : lambdaPayload.path();
+        return LambdaResult.json("""
+            Hello, %s!
+            """.formatted(name));
     }
 }

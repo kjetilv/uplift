@@ -8,20 +8,23 @@ import module java.net.http;
 import com.github.kjetilv.uplift.flambda.LambdaTestCase;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import org.junit.jupiter.api.Test;
-import uplift.examples.helloweb.Greeter;
 import uplift.examples.helloweb.HelloWeb;
 
 class HelloWebTest extends LambdaTestCase {
 
     @Test
     void helloYou() {
-        assertResponse("you", Greeter.greet("/you"));
+        assertResponse("you", """
+                Hello, %s!
+                """.formatted("/you"));
     }
 
     @Test
     void helloStranger() {
         var random = UUID.randomUUID().toString();
-        assertResponse(random, Greeter.greet("/" + random));
+        assertResponse(random, """
+                Hello, %s!
+                """.formatted("/" + random));
     }
 
     @Override
