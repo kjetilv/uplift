@@ -123,7 +123,7 @@ record JsonImpl(JsonSession jsonSession) implements Json {
     /// [#parseMulti(BytesSource, Callbacks)] for several values.
     @Override
     public Callbacks parse(BytesSource bytesSource, Callbacks callbacks) {
-        var tokens = new BytesSourceTokens(bytesSource, TokenResolver.orDefault(callbacks));
+        var tokens = new JsonTokens(bytesSource, TokenResolver.orDefault(callbacks));
         var result = JSON_PULL_PARSER.pull(tokens, callbacks);
         if (!tokens.done()) {
             throw new ReadException("Unexpected content after value", null, tokens.position());
@@ -134,7 +134,7 @@ record JsonImpl(JsonSession jsonSession) implements Json {
     @Override
     public Callbacks parseMulti(BytesSource bytesSource, Callbacks callbacks) {
         var knownTokens = TokenResolver.orDefault(callbacks);
-        Tokens tokens = new BytesSourceTokens(bytesSource, knownTokens);
+        Tokens tokens = new JsonTokens(bytesSource, knownTokens);
         var walker = callbacks;
         while (true) {
             walker = JSON_PULL_PARSER.pull(tokens, walker);
@@ -143,6 +143,11 @@ record JsonImpl(JsonSession jsonSession) implements Json {
             }
             walker = walker.line();
         }
+    }
+
+    @Override
+    public Callbacks parse(Tokens tokens, Callbacks callbacks) {
+        return JSON_PULL_PARSER.pull(tokens, callbacks);
     }
 
     private Object process(BytesSource bytesSource) {

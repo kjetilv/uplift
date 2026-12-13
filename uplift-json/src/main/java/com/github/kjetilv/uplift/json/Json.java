@@ -6,7 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
-@SuppressWarnings("unused")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 public interface Json {
 
     Json INSTANCE = new JsonImpl();
@@ -116,6 +116,9 @@ public interface Json {
     Callbacks parse(BytesSource bytesSource, Callbacks callbacks);
 
     Callbacks parseMulti(BytesSource bytesSource, Callbacks callbacks);
+
+    /// Parses one value from the tokens. Tokens after the value are not read.
+    Callbacks parse(Tokens tokens, Callbacks callbacks);
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asMap(Object source, Object json) {

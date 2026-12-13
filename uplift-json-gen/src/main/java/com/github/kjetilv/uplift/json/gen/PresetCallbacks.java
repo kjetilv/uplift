@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
 
 public final class PresetCallbacks<B extends Supplier<T>, T extends Record> implements Callbacks {
@@ -100,6 +101,25 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
     @Override
     public Optional<TokenResolver> tokenResolver() {
         return Optional.ofNullable(tokenResolver);
+    }
+
+    /// Strings are checked first. A field that takes both strings and numbers, such as a [BigDecimal], then
+    /// gets the text as it is.
+    @Override
+    public TokenType valueType(Token.Field field) {
+        if (strings.containsKey(field)) {
+            return TokenType.STRING;
+        }
+        if (numbers.containsKey(field)) {
+            return TokenType.NUMBER;
+        }
+        if (booleans.containsKey(field)) {
+            return TokenType.BOOL;
+        }
+        if (objects.containsKey(field)) {
+            return TokenType.BEGIN_OBJECT;
+        }
+        return null;
     }
 
     private <V, S extends V> void build(BiConsumer<B, V> consumer, S value) {

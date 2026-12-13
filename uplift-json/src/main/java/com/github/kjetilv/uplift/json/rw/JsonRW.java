@@ -66,6 +66,11 @@ public interface JsonRW<T extends Record> {
         return new PathReader<>(this::channelReader);
     }
 
+    /// Reads CSV with a header row. The consumer gets one record per data row.
+    default JsonReader<String, T> csvReader() {
+        return new CsvReader<>(callbacks());
+    }
+
     // WRITERS
 
     default JsonWriter<String, T, StringBuilder> stringWriter() {

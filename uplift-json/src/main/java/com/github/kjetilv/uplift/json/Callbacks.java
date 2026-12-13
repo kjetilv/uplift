@@ -52,4 +52,14 @@ public interface Callbacks {
     default Optional<TokenResolver> tokenResolver() {
         return Optional.empty();
     }
+
+    /// Type of value expected for a field. Used for formats where values have no type of their own, such as
+    /// CSV.
+    ///
+    /// @param field Field, as resolved by [#tokenResolver()]
+    /// @return [TokenType#STRING], [TokenType#NUMBER] or [TokenType#BOOL] for single values,
+    ///     [TokenType#BEGIN_OBJECT] for nested values, or null if the field is not known
+    default TokenType valueType(Token.Field field) {
+        return null;
+    }
 }

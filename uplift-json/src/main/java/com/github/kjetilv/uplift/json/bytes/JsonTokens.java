@@ -8,7 +8,7 @@ import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
-public final class BytesSourceTokens implements Tokens {
+public final class JsonTokens implements Tokens {
 
     private final BytesSource bytesSource;
 
@@ -18,7 +18,7 @@ public final class BytesSourceTokens implements Tokens {
 
     private char[] buffer = new char[0];
 
-    public BytesSourceTokens(BytesSource bytesSource, TokenResolver knownTokens) {
+    public JsonTokens(BytesSource bytesSource, TokenResolver knownTokens) {
         this.bytesSource = bytesSource;
         this.knownTokens = knownTokens;
     }
