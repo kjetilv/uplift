@@ -5,15 +5,10 @@ import module java.base;
 public final class BytesSplitter {
 
     private final byte[] buffer;
-
     private final int limiter;
-
     private final InputStream inputStream;
-
     private int index;
-
     private int end;
-
     private boolean exhausted;
 
     public BytesSplitter(InputStream inputStream, int limiter, int size) {

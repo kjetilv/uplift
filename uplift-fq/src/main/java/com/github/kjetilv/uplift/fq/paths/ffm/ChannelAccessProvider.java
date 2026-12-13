@@ -14,13 +14,9 @@ import jdk.incubator.vector.VectorSpecies;
 public final class ChannelAccessProvider<T> implements AccessProvider<Path, T> {
 
     private final Supplier<Arena> arena;
-
     private final byte separator;
-
     private final Function<MemorySegment, T> fromMemorySegment;
-
     private final Function<T, ByteBuffer> toByteBuffer;
-
     private final Supplier<ByteBuffer> linebreak;
 
     public ChannelAccessProvider(

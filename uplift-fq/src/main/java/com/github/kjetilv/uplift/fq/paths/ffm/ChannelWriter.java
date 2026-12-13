@@ -9,11 +9,8 @@ import com.github.kjetilv.uplift.fq.paths.Writer;
 public class ChannelWriter<T> implements Writer<T> {
 
     private final RandomAccessFile randomAccessFile;
-
     private final WritableByteChannel byteChannel;
-
     private final Function<T, ByteBuffer> byteBuffer;
-
     private final Supplier<ByteBuffer> linebreak;
 
     public ChannelWriter(

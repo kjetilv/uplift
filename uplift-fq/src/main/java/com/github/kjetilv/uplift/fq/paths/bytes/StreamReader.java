@@ -9,9 +9,7 @@ import com.github.kjetilv.uplift.fq.paths.Reader;
 public final class StreamReader implements Reader<byte[]> {
 
     private final Path path;
-
     private final InputStream inputStream;
-
     private final BytesSplitter bytesSplitter;
 
     public StreamReader(Path path, InputStream inputStream, int bufferSize) {

@@ -13,7 +13,6 @@ import com.github.kjetilv.uplift.util.Sleeper;
 public final class StreamAccessProvider implements AccessProvider<Path, byte[]> {
 
     private final boolean gzipped;
-
     private final BiConsumer<Path, Duration> onMax;
 
     public StreamAccessProvider(boolean gzipped, BiConsumer<Path, Duration> onMax) {
