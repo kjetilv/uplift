@@ -5,15 +5,12 @@ import static com.github.kjetilv.uplift.json.match.Rate.SUCCESS;
 
 import module java.base;
 
-public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
-
+public sealed interface Probe<T> {
     default boolean found() {
         return successRate().equals(SUCCESS);
     }
 
     Rate successRate();
-
-    List<String> trace();
 
     Stream<Probe<T>> leaves();
 
@@ -51,7 +48,6 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
     }
 
     record FoundLeaf<T>(T main, List<String> trace) implements Leaf<T> {
-
         @Override
         public Rate successRate() {
             return SUCCESS;
@@ -69,7 +65,6 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
     }
 
     record DeadLeaf<T>(T main, T expected, List<String> trace) implements Leaf<T> {
-
         public static <T> DeadLeaf<T> deadEnd(T main, List<String> trace) {
             return new DeadLeaf<>(main, null, trace);
         }
@@ -92,7 +87,6 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
     }
 
     sealed interface Leaf<T> extends Probe<T> permits FoundLeaf, DeadLeaf {
-
         @Override
         default Stream<Probe<T>> leaves() {
             return Stream.of(this);
@@ -103,7 +97,6 @@ public sealed interface Probe<T> permits Probe.Leaf, Probe.Node {
 
     @SuppressWarnings("unused")
     sealed interface Node<T> extends Probe<T> permits FoundNode {
-
         List<Probe<T>> branches();
     }
 }

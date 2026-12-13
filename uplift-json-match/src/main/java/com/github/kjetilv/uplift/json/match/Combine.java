@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 final class Combine {
-
     public static Map<?, ?> maps(Map<?, ?> one, Map<?, ?> two) {
         if (one == null || one.isEmpty()) {
             return two == null ? Collections.emptyMap() : two;

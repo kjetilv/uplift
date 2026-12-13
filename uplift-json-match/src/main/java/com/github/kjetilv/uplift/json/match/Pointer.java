@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 public sealed interface Pointer<T> extends Comparable<Pointer<T>> {
-
     static <T> Node<T> node(String name, Pointer<T> next, Structure<T> structure) {
         return new PointerNodeImpl<>(name, next, structure);
     }

@@ -19,7 +19,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
 
     @Override
     public Match<T> match(T part) {
-        return new PathsMatch<>(pathsIn(part).flatMap(path -> path.probe(main)).toList());
+        return new Match.Paths<>(pathsIn(part).flatMap(path -> path.probe(main)).toList());
     }
 
     @Override
@@ -83,8 +83,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
             return Stream.of(new ExactObject<>(
                     str.mapNamedFields(
                                     part,
-                                    (name, subpart) ->
-                                            pathsIn(subpart).map(path -> new ObjectField<>(name, path, str)))
+                                    (name, subpart) -> pathsIn(subpart).map(path -> new ObjectField<>(name, path, str)))
                             .toList(),
                     str));
         }

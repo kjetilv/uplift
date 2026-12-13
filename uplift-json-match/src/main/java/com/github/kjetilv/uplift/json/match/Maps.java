@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("SameParameterValue")
 final class Maps {
-
     static <K, V> Map<K, V> toMap(Stream<Map.Entry<K, V>> entryStream) {
         return toMap(entryStream, false);
     }

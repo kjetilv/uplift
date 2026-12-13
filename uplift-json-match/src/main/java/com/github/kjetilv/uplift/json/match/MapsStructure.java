@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 public final class MapsStructure implements Structure<Object> {
-
     @SuppressWarnings("unchecked")
     @Override
     public Map<String, Object> fieldsMap(Object object) {

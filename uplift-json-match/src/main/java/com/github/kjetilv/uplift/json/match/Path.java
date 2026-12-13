@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 sealed interface Path<T> {
-
     static <T> Stream<Probe<T>> exactArrayPaths(List<String> trace, List<T> mainElements, List<Path<T>> paths) {
         var pathsSize = paths.size();
         var mainSize = mainElements.size();
