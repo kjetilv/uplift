@@ -1,0 +1,193 @@
+package com.github.kjetilv.uplift.json.test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.bytes.ByteInput;
+import com.github.kjetilv.uplift.json.bytes.CsvTokens;
+import org.junit.jupiter.api.Test;
+
+/// All inputs must give the same CSV tokens for the same document, and fail in the same way on invalid
+/// documents. Streams that return 1, 2 or 7 bytes per read make every cell, `""` escape and `\r\n` cross a
+/// window boundary.
+class CsvSourceEquivalenceTest {
+
+    @Test
+    void inputsAgreeOnDocuments() {
+        documents().forEach(csv -> {
+            var bytes = csv.getBytes(StandardCharsets.UTF_8);
+            var expected = tokens(() -> new CsvTokens(bytes, UNTYPED));
+            inputs(bytes)
+                    .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                            .as("%s: %s", name, csv)
+                            .isEqualTo(expected));
+        });
+    }
+
+    @Test
+    void quotedCellsAndEmptyCells() {
+        var csv = "a,b\n\"x,\"\"y\"\"\",\n\"\",z\n";
+        assertThat(tokens(() -> new CsvTokens(csv.getBytes(StandardCharsets.UTF_8), UNTYPED)))
+                .containsExactly(
+                        "{",
+                        "Field[a]",
+                        ":",
+                        "Str[x,\"y\"]",
+                        ",",
+                        "Field[b]",
+                        ":",
+                        "null",
+                        "}",
+                        "{",
+                        "Field[a]",
+                        ":",
+                        "Str[]",
+                        ",",
+                        "Field[b]",
+                        ":",
+                        "Str[z]",
+                        "}");
+    }
+
+    @Test
+    void longCellsCrossTheWindow() {
+        var cell = "x".repeat(20_000);
+        var csv = "a,b\n" + cell + ",\"" + cell + "\"\"" + cell + "\"\n";
+        var bytes = csv.getBytes(StandardCharsets.UTF_8);
+        var expected = List.of(
+                "{",
+                "Field[a]",
+                ":",
+                "Str[" + cell + "]",
+                ",",
+                "Field[b]",
+                ":",
+                "Str[" + cell + "\"" + cell + "]",
+                "}");
+        assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+        inputs(bytes)
+                .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                        .as(name)
+                        .isEqualTo(expected));
+    }
+
+    /// Puts delimiters at every position in an 8-byte word, next to multibyte UTF-8. Scans part of an array, with
+    /// delimiters right before and after the part, so that a read outside the part changes the tokens.
+    @Test
+    void delimitersAtEveryPositionInAWord() {
+        var rows = IntStream.range(0, 18)
+                .mapToObj(i -> List.of(cell(i), cell(17 - i)))
+                .toList();
+        var csv = rows.stream()
+                .map(row -> String.join(",", row) + (row.getFirst().length() % 2 == 0 ? "\n" : "\r\n"))
+                .collect(Collectors.joining("", "a,b\n", ""));
+        var expected = rows.stream()
+                .flatMap(row -> Stream.of(
+                        "{", "Field[a]", ":", value(row.getFirst()), ",", "Field[b]", ":", value(row.getLast()), "}"))
+                .toList();
+        var bytes = csv.getBytes(StandardCharsets.UTF_8);
+        IntStream.range(0, Long.BYTES + 1).forEach(offset -> {
+            var padded = new byte[offset + bytes.length + Long.BYTES];
+            Arrays.fill(padded, (byte) ',');
+            System.arraycopy(bytes, 0, padded, offset, bytes.length);
+            assertThat(tokens(() -> new CsvTokens(padded, offset, bytes.length, UNTYPED)))
+                    .as("offset %d", offset)
+                    .isEqualTo(expected);
+        });
+        assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+        inputs(bytes)
+                .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                        .as(name)
+                        .isEqualTo(expected));
+    }
+
+    /// @return Cell of this many characters, every third one `é`, which is two bytes in UTF-8
+    private static String cell(int length) {
+        return IntStream.range(0, length).mapToObj(i -> i % 3 == 0 ? "é" : "x").collect(Collectors.joining());
+    }
+
+    private static String value(String cell) {
+        return cell.isEmpty() ? "null" : "Str[" + cell + "]";
+    }
+
+    /// Callbacks without a resolver: all columns are strings
+    private static final Callbacks UNTYPED = new Callbacks() {};
+
+    private static List<String> documents() {
+        return List.of(
+                "",
+                "\n\n",
+                "a,b,c",
+                "a,b,c\n",
+                "a,b,c\n1,2,3",
+                "a,b,c\n1,2,3\n4,5,6\n",
+                "a,b,c\r\n1,2,3\r\n4,5,6\r\n",
+                "a,b,c\r1,2,3\r",
+                "\n\na,b,c\n\n1,2,3\n\r\n\n4,5,6\n\n",
+                "﻿a,b\n1,2\n",
+                "a,b\n,\n,x\nx,\n",
+                "a,b\n\"\",\"\"\n",
+                "a,b\n\"x\",\"y\"\n",
+                "a,b\n\"x,y\",\"line\nbreak\"\n",
+                "a,b\n\"x\"\"\",\"\"\"y\"\n",
+                "a,b\n\"\"\"\"\"\",\"a\"\"b\"\"c\"\n",
+                "a,b\n\"x\r\ny\",z\r\n",
+                "\"a\",\"b \"\"c\"\"\"\n1,2\n",
+                "æ,ø\nå,\"é\"\n",
+                "a\n1\n2\n",
+                "a,b\n1\n",
+                "a,b\n1,2,3\n",
+                "a,b\n\"x\"y,2\n",
+                "a,b\n\"x,2\n",
+                "a,b\n1,\"x");
+    }
+
+    private static Map<String, Supplier<ByteInput>> inputs(byte[] bytes) {
+        var inputs = new LinkedHashMap<String, Supplier<ByteInput>>();
+        inputs.put("stream", () -> ByteInput.of(new ByteArrayInputStream(bytes)));
+        inputs.put("stream 1 byte", () -> ByteInput.of(trickle(bytes, 1)));
+        inputs.put("stream 2 bytes", () -> ByteInput.of(trickle(bytes, 2)));
+        inputs.put("stream 7 bytes", () -> ByteInput.of(trickle(bytes, 7)));
+        inputs.put("channel", () -> ByteInput.of(Channels.newChannel(trickle(bytes, 3)), bytes.length));
+        inputs.put(
+                "direct buffer",
+                () -> ByteInput.of(
+                        ByteBuffer.allocateDirect(bytes.length).put(bytes).flip()));
+        inputs.put(
+                "segment",
+                () -> ByteInput.of(Arena.ofAuto().allocate(bytes.length).copyFrom(MemorySegment.ofArray(bytes))));
+        return inputs;
+    }
+
+    /// @return All tokens, as strings, or the type and message of the failure
+    private static List<String> tokens(Supplier<CsvTokens> supplier) {
+        var list = new ArrayList<String>();
+        try {
+            var tokens = supplier.get();
+            while (!tokens.done()) {
+                Token token;
+                do {
+                    token = tokens.next();
+                    list.add(token.toString());
+                } while (token != Token.END_OBJECT);
+            }
+            return list;
+        } catch (RuntimeException e) {
+            list.add(e.getClass().getSimpleName() + ": " + e.getMessage());
+            return list;
+        }
+    }
+
+    private static InputStream trickle(byte[] bytes, int chunk) {
+        return new ByteArrayInputStream(bytes) {
+
+            @Override
+            public synchronized int read(byte[] b, int off, int len) {
+                return super.read(b, off, Math.min(len, chunk));
+            }
+        };
+    }
+}

@@ -66,9 +66,33 @@ public interface JsonRW<T extends Record> {
         return new PathReader<>(this::channelReader);
     }
 
-    /// Reads CSV with a header row. The consumer gets one record per data row.
+    // CSV READERS
+    //
+    // CSV with a header row, see CsvTokens. With read(source, consumer), the consumer gets one record per data
+    // row. read(source) is for input with at most one data row.
+
     default JsonReader<String, T> csvReader() {
-        return new CsvReader<>(callbacks());
+        return CsvReader.ofString(callbacks());
+    }
+
+    default JsonReader<byte[], T> csvBytesReader() {
+        return CsvReader.ofBytes(callbacks());
+    }
+
+    /// @return Reader for a stream. The reader does not close the stream
+    default JsonReader<InputStream, T> csvStreamReader() {
+        return CsvReader.ofStream(callbacks());
+    }
+
+    /// @param length Number of bytes to read. The reader never reads past this
+    /// @return Reader for a channel. The reader does not close the channel
+    default JsonReader<ReadableByteChannel, T> csvChannelReader(long length) {
+        return CsvReader.ofChannel(callbacks(), length);
+    }
+
+    /// @return Reader for a file. The reader opens and closes the file
+    default JsonReader<Path, T> csvFileReader() {
+        return CsvReader.ofFile(callbacks());
     }
 
     // WRITERS

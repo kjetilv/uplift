@@ -24,24 +24,7 @@ public final class MemorySegmentIntsBytesSource extends AbstractIntsBytesSource 
                 .orElseGet(() -> new MemorySegmentIntsBytesSource(segment));
     }
 
-    private final MemorySegment segment;
-
-    private long next;
-
     public MemorySegmentIntsBytesSource(MemorySegment segment) {
-        this.segment = Objects.requireNonNull(segment, "segment");
-        super();
-    }
-
-    @Override
-    protected int read(byte[] dst, int offset, int length) {
-        var remaining = segment.byteSize() - next;
-        if (remaining <= 0) {
-            return -1;
-        }
-        var count = (int) Math.min(length, remaining);
-        MemorySegment.copy(segment, ValueLayout.JAVA_BYTE, next, dst, offset, count);
-        next += count;
-        return count;
+        super(ByteInput.of(segment));
     }
 }

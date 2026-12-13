@@ -21,6 +21,7 @@ module uplift.json.jmh {
     requires uplift.json.gen;
     requires tools.jackson.core;
     requires tools.jackson.databind;
+    requires tools.jackson.dataformat.csv;
     requires uplift.json.anno;
     requires uplift.json.mame;
     requires uplift.edamame;

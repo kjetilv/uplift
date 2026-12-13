@@ -20,24 +20,7 @@ public final class ByteBufferIntsBytesSource extends AbstractIntsBytesSource {
         return new ByteBufferIntsBytesSource(bytes);
     }
 
-    private final ByteBuffer bytes;
-
-    private int next;
-
     public ByteBufferIntsBytesSource(ByteBuffer bytes) {
-        this.bytes = bytes.slice();
-        super();
-    }
-
-    @Override
-    protected int read(byte[] dst, int offset, int length) {
-        var remaining = bytes.limit() - next;
-        if (remaining <= 0) {
-            return -1;
-        }
-        var count = Math.min(length, remaining);
-        bytes.get(next, dst, offset, count);
-        next += count;
-        return count;
+        super(ByteInput.of(bytes));
     }
 }

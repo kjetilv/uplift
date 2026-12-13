@@ -8,11 +8,10 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 import com.github.kjetilv.uplift.util.Bytes;
 
-/// Lexer over a window of bytes.
+/// JSON lexer over a window of bytes, see [AbstractByteWindow].
 ///
 /// Sources that hold all input in a byte array pass it to [#AbstractIntsBytesSource(byte\[\], int, int)], and
-/// are scanned in place. Streaming sources use [#AbstractIntsBytesSource()] and implement [#read(byte\[\], int, int)];
-/// the window is then a buffer, refilled as it is consumed.
+/// are scanned in place. Streaming sources pass a [ByteInput] to [#AbstractIntsBytesSource(ByteInput)].
 ///
 /// Lexemes are returned as views into the window where possible: a string without escapes, or a number,
 /// that lies within the window. Otherwise they are collected in a separate buffer. A lexeme is valid until the
@@ -20,36 +19,13 @@ import com.github.kjetilv.uplift.util.Bytes;
 ///
 /// The current lexeme is held as an array range, not as a [Bytes] instance, so that the methods that
 /// return a string, a field or a number do not allocate one. [#lexeme()] creates it on demand.
-public abstract class AbstractIntsBytesSource implements BytesSource {
+public abstract class AbstractIntsBytesSource extends AbstractByteWindow implements BytesSource {
 
-    private final byte[] buf;
-
-    private final boolean streaming;
-
-    private boolean exhausted;
-
-    private int pos;
-
-    private int limit;
-
-    /// Offset in the input of `buf[0]`
-    private long base;
-
-    private byte[] collected = NO_BYTES;
-
-    private int index;
-
-    private byte[] lexemeBytes = NO_BYTES;
-
-    private int lexemeOffset;
-
-    private int lexemeLength;
-
-    /// Streaming source: input is supplied by [#read(byte\[\], int, int)]
-    protected AbstractIntsBytesSource() {
-        this.buf = new byte[BUFFER_SIZE];
-        this.streaming = true;
-        skipByteOrderMark();
+    /// Streaming source
+    ///
+    /// @param input Input
+    protected AbstractIntsBytesSource(ByteInput input) {
+        super(input);
     }
 
     /// Source with all input in an array, scanned in place
@@ -58,19 +34,7 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     /// @param offset Start of input
     /// @param length Length of input
     protected AbstractIntsBytesSource(byte[] bytes, int offset, int length) {
-        Objects.checkFromIndexSize(offset, length, bytes.length);
-        this.buf = bytes;
-        this.streaming = false;
-        this.pos = offset;
-        this.limit = offset + length;
-        this.base = -offset;
-        skipByteOrderMark();
-    }
-
-    /// @return Approximate byte offset of the next unread byte
-    @Override
-    public long position() {
-        return base + pos;
+        super(bytes, offset, length);
     }
 
     @Override
@@ -157,16 +121,6 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
     public Bytes spoolString() {
         spoolQuoted();
         return lexeme();
-    }
-
-    /// Reads more input. Called by streaming sources only, when the window is consumed.
-    ///
-    /// @param dst    Buffer
-    /// @param offset Start in buffer
-    /// @param length Maximum number of bytes
-    /// @return Number of bytes read, or -1 at the end of input
-    protected int read(byte[] dst, int offset, int length) {
-        return -1;
     }
 
     /// Scans the characters of a number into the lexeme, starting with the character returned by the last
@@ -326,76 +280,6 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
         }
     }
 
-    private void skipByteOrderMark() {
-        if (peek() == BOM_1) {
-            pos++;
-            if (next() != BOM_2 || next() != BOM_3) {
-                fail("Invalid byte order mark");
-            }
-        }
-    }
-
-    /// @return Next byte without consuming it, or 0 at the end of input
-    private byte peek() {
-        return pos < limit || fill() ? buf[pos] : 0;
-    }
-
-    /// @return Next byte, or 0 at the end of input
-    private byte next() {
-        return pos < limit || fill() ? buf[pos++] : 0;
-    }
-
-    /// Replaces a consumed window with new input.
-    ///
-    /// @return true iff there is input
-    private boolean fill() {
-        if (!streaming || exhausted) {
-            return false;
-        }
-        base += limit;
-        pos = 0;
-        limit = 0;
-        while (true) {
-            var read = read(buf, 0, buf.length);
-            if (read < 0) {
-                exhausted = true;
-                return false;
-            }
-            if (read > 0) {
-                limit = read;
-                return true;
-            }
-        }
-    }
-
-    /// Appends a range of the window to the collected bytes.
-    private void append(int from, int to) {
-        var length = to - from;
-        ensureCapacity(length);
-        System.arraycopy(buf, from, collected, index, length);
-        index += length;
-    }
-
-    /// Appends a range of the window to the collected bytes, and makes the collected bytes the lexeme
-    private void collect(int from, int to) {
-        append(from, to);
-        lexeme(collected, 0, index);
-    }
-
-    /// Sets the lexeme. The array reference is written only when it changes, since this runs for every token.
-    private void lexeme(byte[] bytes, int offset, int length) {
-        if (lexemeBytes != bytes) {
-            lexemeBytes = bytes;
-        }
-        lexemeOffset = offset;
-        lexemeLength = length;
-    }
-
-    private void add(byte b) {
-        ensureCapacity(1);
-        collected[index++] = b;
-    }
-
     @SuppressWarnings("NumericCastThatLosesPrecision")
     private void addUtf8(int codePoint) {
         if (codePoint < 0x80) {
@@ -415,35 +299,9 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
         }
     }
 
-    private void ensureCapacity(int extra) {
-        var needed = index + extra;
-        if (needed > collected.length) {
-            collected = Arrays.copyOf(collected, Math.max(needed, Math.max(MIN_COLLECTED, collected.length * 2)));
-        }
-    }
-
-    private void fail(String msg) {
-        throw new ReadException(msg, "<" + new String(collected, 0, index, StandardCharsets.UTF_8) + ">", position());
-    }
-
-    private static final int BUFFER_SIZE = 8192;
-
-    private static final int MIN_COLLECTED = 64;
-
-    private static final byte[] NO_BYTES = new byte[0];
-
     private static final Bytes EMPTY = new Bytes(NO_BYTES, 0, 0);
 
     private static final int REPLACEMENT = 0xFFFD;
-
-    @SuppressWarnings("NumericCastThatLosesPrecision")
-    private static final byte BOM_1 = (byte) 0xEF;
-
-    @SuppressWarnings("NumericCastThatLosesPrecision")
-    private static final byte BOM_2 = (byte) 0xBB;
-
-    @SuppressWarnings("NumericCastThatLosesPrecision")
-    private static final byte BOM_3 = (byte) 0xBF;
 
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
@@ -482,14 +340,5 @@ public abstract class AbstractIntsBytesSource implements BytesSource {
                 || b == 'e'
                 || b == 'E'
                 || (b == '-' || b == '+') && (prev == 'e' || prev == 'E');
-    }
-
-    @Override
-    public String toString() {
-        var from = Math.max(0, pos - 10);
-        var to = Math.min(limit, pos + 2);
-        return getClass().getSimpleName() + "[<"
-                + new String(buf, from, Math.max(0, pos - from), StandardCharsets.ISO_8859_1) + "><"
-                + new String(buf, pos, Math.max(0, to - pos), StandardCharsets.ISO_8859_1) + ">]";
     }
 }

@@ -3,9 +3,22 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.io.ReadException;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.channels.Channels;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class CsvReaderTest {
@@ -117,9 +130,80 @@ class CsvReaderTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void manyRowsCrossTheWindow() {
+        var expected = IntStream.range(0, 2_000)
+                .mapToObj(i -> new CsvRow(i, "code \"" + i + "\", long enough to fill windows", i % 2 == 0))
+                .toList();
+        var csv = expected.stream()
+                .map(row -> row.id() + ",\"" + row.code().replace("\"", "\"\"") + "\"," + row.active())
+                .collect(Collectors.joining("\r\n", "id,code,active\r\n", "\r\n"));
+
+        assertThat(read(csv)).isEqualTo(expected);
+    }
+
+    /// Reads with each CSV reader. All readers must give the same rows, or fail with the same message.
+    ///
+    /// @return Rows from the string reader
     private static List<CsvRow> read(String csv) {
+        var bytes = csv.getBytes(StandardCharsets.UTF_8);
+        var results = readers(bytes).entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, entry -> result(entry.getValue()), (a, _) -> a, LinkedHashMap::new));
+        var expected = results.get("string");
+        results.forEach((name, result) -> assertThat(result).as(name).isEqualTo(expected));
         var rows = new ArrayList<CsvRow>();
         CsvRowRW.INSTANCE.csvReader().read(csv, rows::add);
         return rows;
+    }
+
+    private static Map<String, Function<List<CsvRow>, Object>> readers(byte[] bytes) {
+        var rw = CsvRowRW.INSTANCE;
+        var readers = new LinkedHashMap<String, Function<List<CsvRow>, Object>>();
+        readers.put("string", rows -> read(rw.csvReader(), new String(bytes, StandardCharsets.UTF_8), rows));
+        readers.put("bytes", rows -> read(rw.csvBytesReader(), bytes, rows));
+        readers.put("stream", rows -> read(rw.csvStreamReader(), new ByteArrayInputStream(bytes), rows));
+        readers.put("stream 1 byte", rows -> read(rw.csvStreamReader(), trickle(bytes, 1), rows));
+        readers.put("stream 5 bytes", rows -> read(rw.csvStreamReader(), trickle(bytes, 5), rows));
+        readers.put(
+                "channel",
+                rows -> read(rw.csvChannelReader(bytes.length), Channels.newChannel(trickle(bytes, 3)), rows));
+        readers.put("file", rows -> {
+            try {
+                var file = Files.createTempFile("csv-reader-test", ".csv");
+                try {
+                    return read(rw.csvFileReader(), Files.write(file, bytes), rows);
+                } finally {
+                    Files.delete(file);
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        return readers;
+    }
+
+    private static <S> Object read(JsonReader<S, CsvRow> reader, S source, List<CsvRow> rows) {
+        reader.read(source, rows::add);
+        return rows;
+    }
+
+    /// @return Rows, or the type and message of the failure
+    private static Object result(Function<List<CsvRow>, Object> reader) {
+        try {
+            return reader.apply(new ArrayList<>());
+        } catch (RuntimeException e) {
+            return e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
+    }
+
+    private static InputStream trickle(byte[] bytes, int chunk) {
+        return new ByteArrayInputStream(bytes) {
+
+            @Override
+            public synchronized int read(byte[] b, int off, int len) {
+                return super.read(b, off, Math.min(len, chunk));
+            }
+        };
     }
 }
