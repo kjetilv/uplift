@@ -2,6 +2,13 @@ package com.github.kjetilv.uplift.json.match;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.match.Path.Destination;
+import com.github.kjetilv.uplift.json.match.Path.ExactMatches;
+import com.github.kjetilv.uplift.json.match.Path.ExactObject;
+import com.github.kjetilv.uplift.json.match.Path.ObjectField;
+import com.github.kjetilv.uplift.json.match.Path.Subsequence;
+import com.github.kjetilv.uplift.json.match.Path.Subset;
+
 record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStrategy arr)
         implements StructureMatcher<T>, StructureExtractor<T>, StructureDiffer<T> {
 
@@ -73,11 +80,11 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
 
     private Stream<Path<T>> pathsIn(T part) {
         if (str.isObject(part)) {
-            return Stream.of(new Paths.ExactObject<>(
+            return Stream.of(new ExactObject<>(
                     str.mapNamedFields(
                                     part,
                                     (name, subpart) ->
-                                            pathsIn(subpart).map(path -> new Paths.ObjectField<>(name, path, str)))
+                                            pathsIn(subpart).map(path -> new ObjectField<>(name, path, str)))
                             .toList(),
                     str));
         }
@@ -88,7 +95,7 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
                 case null, default -> subseq(arrayPaths(part));
             };
         }
-        return Stream.of(new Paths.Destination<>(part));
+        return Stream.of(new Destination<>(part));
     }
 
     private Stream<Path<T>> arrayPaths(T part) {
@@ -96,15 +103,15 @@ record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStra
     }
 
     private Stream<Path<T>> exact(Stream<Path<T>> paths) {
-        return Stream.of(new Paths.ExactMatches<>(paths.toList(), str));
+        return Stream.of(new ExactMatches<>(paths.toList(), str));
     }
 
     private Stream<Path<T>> subseq(Stream<Path<T>> paths) {
-        return Stream.of(new Paths.Subsequence<>(paths.toList(), str));
+        return Stream.of(new Subsequence<>(paths.toList(), str));
     }
 
     private Stream<Path<T>> subset(Stream<Path<T>> paths) {
-        return paths.map(path -> new Paths.Subset<>(path, str));
+        return paths.map(path -> new Subset<>(path, str));
     }
 
     private static final Pointer.Leaf<?> EMPTY_LEAF = Pointer.leaf();
