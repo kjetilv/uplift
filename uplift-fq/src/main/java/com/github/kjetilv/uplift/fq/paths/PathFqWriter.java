@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.fq.FqWriter;
 
 public final class PathFqWriter<I, O> extends AbstractPathFq<I, O> implements FqWriter<O> {
 
-    private static final ZoneId UTC = ZoneId.of("UTC");
     private final Dimensions dimensions;
     private final Function<Path, Writer<I>> newWriter;
     private final Runnable next;
@@ -104,4 +103,6 @@ public final class PathFqWriter<I, O> extends AbstractPathFq<I, O> implements Fq
         var formatted = "%s-%s.%s".formatted(this.prefix, segment, this.suffix);
         return directory().resolve(Path.of(formatted));
     }
+
+    private static final ZoneId UTC = ZoneId.of("UTC");
 }
