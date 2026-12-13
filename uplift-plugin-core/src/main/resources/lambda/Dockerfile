@@ -10,7 +10,6 @@ FROM ⎨buildsite⎬ AS ⎨target⎬
 CMD /graalvm/*/bin/native-image ⎨main⎬ \
  --verbose \
  --no-fallback \
- -g \
  -H:+UnlockExperimentalVMOptions \
  -H:+ReportExceptionStackTraces \
  --enable-url-protocols=https \

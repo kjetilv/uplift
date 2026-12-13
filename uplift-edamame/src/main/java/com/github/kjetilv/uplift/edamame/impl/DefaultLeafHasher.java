@@ -166,7 +166,9 @@ public record DefaultLeafHasher<H extends HashKind<H>>(Supplier<HashBuilder<Byte
     }
 
     private static <K extends HashKind<K>> HashBuilder<Bytes, K> hashUuid(HashBuilder<Bytes, K> hb, UUID uuid) {
-        hb.map(Bytes::longBytes).hash(Long.valueOf(uuid.getMostSignificantBits())).hash(Long.valueOf(uuid.getLeastSignificantBits()));
+        hb.map(Bytes::longBytes)
+                .hash(Long.valueOf(uuid.getMostSignificantBits()))
+                .hash(Long.valueOf(uuid.getLeastSignificantBits()));
         return hb;
     }
 

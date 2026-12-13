@@ -1,0 +1,36 @@
+{
+  "foreign": {
+    "downcalls": [
+      {
+        "returnType": "void*",
+        "parameterTypes": ["void*", "void*", "void*"]
+      },
+      {
+        "returnType": "jint",
+        "parameterTypes": ["void*"]
+      },
+      {
+        "returnType": "void*",
+        "parameterTypes": []
+      },
+      {
+        "returnType": "void",
+        "parameterTypes": ["void*"]
+      },
+      {
+        "returnType": "jint",
+        "parameterTypes": ["void*", "void*", "void*"]
+      },
+      {
+        "returnType": "jint",
+        "parameterTypes": ["void*", "void*", "jlong"],
+        "options": {"critical": {"allowHeapAccess": true}}
+      },
+      {
+        "returnType": "jint",
+        "parameterTypes": ["void*", "void*", "void*"],
+        "options": {"critical": {"allowHeapAccess": true}}
+      }
+    ]
+  }
+}
