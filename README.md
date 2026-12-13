@@ -87,9 +87,9 @@ iterations. Treat differences under about 5% as noise.
 |---------------------------------------------------------------|----------------|----------------|--------|
 | `ReadBenchmark.readTweetUplift`: typed record, 2.7 KB tweet   | 120,600 ops/s  | 187,400 ops/s  | +55%   |
 | allocation per op                                             | 12.4 KB        | 9.2 KB         | −26%   |
-| `CacheBenchmark.readJsonUncached`: 76 MB JSON Lines into maps | 2.28 ops/s     | 4.11 ops/s     | +80%   |
+| `MemoizeBenchmark.readJsonUncached`: 76 MB JSON Lines into maps | 2.28 ops/s     | 4.11 ops/s     | +80%   |
 | allocation per op                                             | 1.50 GB        | 1.09 GB        | −27%   |
-| `CacheBenchmark.readJsonCached`: same file, `uplift-json-mame` | 0.78 ops/s     | 1.24 ops/s     | +59%   |
+| `MemoizeBenchmark.readJsonCached`: same file, `uplift-json-mame` | 0.78 ops/s     | 1.24 ops/s     | +59%   |
 | allocation per op                                             | 4.86 GB        | 2.02 GB        | −58%   |
 | `MemoizerBenchmark.memoize`: 20,000 maps into `MapsMemoizer`  | 5.35 ops/s     | 8.37 ops/s     | +56%   |
 | allocation per op                                             | 859 MB         | 274 MB         | −68%   |
@@ -147,13 +147,13 @@ mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
 CP=target/classes:$(cat cp.txt)
 
 # Throughput and allocation
-java -cp "$CP" org.openjdk.jmh.Main 'ReadBenchmark|CacheBenchmark|MemoizerBenchmark' -f 1 -prof gc
+java -cp "$CP" org.openjdk.jmh.Main 'ReadBenchmark|MemoizeBenchmark|MemoizerBenchmark' -f 1 -prof gc
 
 # Retained memory; add the argument copy for maps(true)
 java -Xmx4g -cp "$CP" com.github.kjetilv.uplift.jmh.MemoizerFootprint
 ```
 
-`CacheBenchmark` must run from `target/classes`, as above: it reads its data file through a file path, which does not
+`MemoizeBenchmark` must run from `target/classes`, as above: it reads its data file through a file path, which does not
 work from the shaded JMH jar.
 
 ## What's all that then (Roadmap)

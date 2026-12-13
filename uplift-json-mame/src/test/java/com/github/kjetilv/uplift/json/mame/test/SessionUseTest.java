@@ -8,8 +8,8 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
-import com.github.kjetilv.uplift.json.mame.CachingSettings;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.junit.jupiter.api.Test;
 
 /// Sessions must share values with both hash kinds, for several values in one input, and between parses
@@ -18,7 +18,7 @@ class SessionUseTest {
 
     @Test
     void k128SharesEqualValues() {
-        var session = CachingJsonSessions.create128();
+        var session = MemoizingJsonSessions.create128();
 
         var first = parse(session, """
             { "a": { "b": [ 1, "x" ] }, "c": { "b": [ 1, "x" ] } }
@@ -38,7 +38,8 @@ class SessionUseTest {
     @Test
     void sharesDuplicatesInsideOneDocument() {
         for (var collisionsNeverHappen : List.of(false, true)) {
-            var session = CachingJsonSessions.create(HashKind.K256, new CachingSettings(false, collisionsNeverHappen));
+            var session =
+                    MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(false, collisionsNeverHappen));
 
             var value = parse(session, """
                 { "a": { "b": [ 1, { "c": "x" } ] }, "d": [ { "b": [ 1, { "c": "x" } ] }, { "c": "x" } ] }
@@ -55,7 +56,7 @@ class SessionUseTest {
 
     @Test
     void parseMultiPassesOnEachValue() {
-        var session = CachingJsonSessions.create256();
+        var session = MemoizingJsonSessions.create256();
         var values = new ArrayList<>();
 
         Json.instance().parseMulti(MULTI, session.callbacks(values::add));
@@ -65,7 +66,7 @@ class SessionUseTest {
 
     @Test
     void parseMultiFromStreamPassesOnEachValue() {
-        var session = CachingJsonSessions.create256();
+        var session = MemoizingJsonSessions.create256();
         var values = new ArrayList<>();
 
         Json.instance().parseMulti(new ByteArrayInputStream(MULTI.getBytes(UTF_8)), session.callbacks(values::add));
@@ -75,7 +76,7 @@ class SessionUseTest {
 
     @Test
     void concurrentParsesShareValues() throws Exception {
-        var session = CachingJsonSessions.create256();
+        var session = MemoizingJsonSessions.create256();
         var start = new CountDownLatch(1);
         List<Future<List<Map<String, Object>>>> futures;
         try (var executor = Executors.newFixedThreadPool(THREADS)) {

@@ -5,44 +5,17 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 @SuppressWarnings("ALL")
-public sealed interface Token
-        permits Token.BeginObject,
-                Token.BeginArray,
-                Token.Colon,
-                Token.Comma,
-                Token.EndArray,
-                Token.EndObject,
-                Token.False,
-                Token.Field,
-                Token.SkipField,
-                Token.Null,
-                Token.Number,
-                Token.Str,
-                Token.True {
-
+public sealed interface Token {
     Token.BeginObject BEGIN_OBJECT = new BeginObject(TokenType.BEGIN_OBJECT);
-
     Token.EndObject END_OBJECT = new EndObject(TokenType.END_OBJECT);
-
     Token.BeginArray BEGIN_ARRAY = new BeginArray(TokenType.BEGIN_ARRAY);
-
     Token.EndArray END_ARRAY = new EndArray(TokenType.END_ARRAY);
-
     Token.Colon COLON = new Colon(TokenType.COLON);
-
     Token.Comma COMMA = new Comma(TokenType.COLON);
-
     Token.True TRUE = new True(TokenType.BOOL);
-
     Token.False FALSE = new False(TokenType.BOOL);
-
     Token.Null NULL = new Null(TokenType.NULL);
-
     Token.SkipField SKIP_FIELD = new SkipField();
-
-    default boolean is(TokenType tokenType) {
-        return tokenType() == tokenType;
-    }
 
     default boolean isValue() {
         return tokenType().isValue();

@@ -6,7 +6,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.mame.CachingSettings;
+import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import com.github.kjetilv.uplift.util.Bytes;
 import java.util.Map;
 import java.util.Objects;
@@ -15,8 +15,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /// A [JSON session][JsonSession] that shares equal values between parses. Create it with
-/// [com.github.kjetilv.uplift.json.mame.CachingJsonSessions].
-public final class CachingJsonSession<H extends HashKind<H>> implements JsonSession {
+/// [com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions].
+public final class MemoizingJsonSession<H extends HashKind<H>> implements JsonSession {
     private final Canonicalizer<String, H> canonicalizer;
 
     private final boolean collisionChecks;
@@ -29,35 +29,33 @@ public final class CachingJsonSession<H extends HashKind<H>> implements JsonSess
     private final KeyHandler<String> keyHandler = new StringHandler();
 
     /// @param kind             Hash kind
-    /// @param cachingSettings  Settings, null means the defaults
+    /// @param memoizingSettings  Settings, null means the defaults
     /// @param collisionHandler Called on collisions, null means that a collision throws
-    public CachingJsonSession(H kind, CachingSettings cachingSettings, BiConsumer<Hash<H>, Object> collisionHandler) {
-        this(kind, cachingSettings, collisionHandler, LeafHasher.create(kind, PojoBytes.UNSUPPORTED));
+    public MemoizingJsonSession(
+            H kind, MemoizingSettings memoizingSettings, BiConsumer<Hash<H>, Object> collisionHandler) {
+        this(kind, memoizingSettings, collisionHandler, LeafHasher.create(kind, PojoBytes.UNSUPPORTED));
     }
 
     /// @param kind             Hash kind
-    /// @param cachingSettings  Settings, null means the defaults
+    /// @param memoizingSettings  Settings, null means the defaults
     /// @param collisionHandler Called on collisions, null means that a collision throws
     /// @param leafHasher       Hashes leaf values. Tests use this to cause collisions.
-    public CachingJsonSession(
+    public MemoizingJsonSession(
             H kind,
-            CachingSettings cachingSettings,
+            MemoizingSettings memoizingSettings,
             BiConsumer<Hash<H>, Object> collisionHandler,
             LeafHasher<H> leafHasher) {
         this.collisionHandler = collisionHandler;
-        this.collisionChecks = cachingSettings == null || !cachingSettings.collisionsNeverHappen();
+        var settings = memoizingSettings == null ? MemoizingSettings.DEFAULT : memoizingSettings;
+        this.collisionChecks = !settings.collisionsNeverHappen();
         this.canonicalizer = Canonicalizers.canonicalizer(!collisionChecks);
         this.hashStrategy = new DefaultHashStrategy<>(
-                kind, Objects.requireNonNull(leafHasher, "leafHasher"), preserveNull(cachingSettings));
+                kind, Objects.requireNonNull(leafHasher, "leafHasher"), settings.preserveNulls());
     }
 
     @Override
     public Callbacks callbacks(Consumer<Object> onDone) {
         return new ValueClimber<>(hashStrategy, canonicalizer, keyHandler, onDone, collisionHandler);
-    }
-
-    private static boolean preserveNull(CachingSettings cachingSettings) {
-        return cachingSettings != null && cachingSettings.preserveNulls();
     }
 
     /// Keys are the names of [field tokens][Token.Field]. The parser already reuses tokens for repeated names,

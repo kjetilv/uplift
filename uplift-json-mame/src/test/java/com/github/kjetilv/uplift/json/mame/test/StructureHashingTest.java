@@ -7,8 +7,8 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
-import com.github.kjetilv.uplift.json.mame.CachingSettings;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.junit.jupiter.api.Test;
 
 /// Structure hashes must separate maps, lists and null, ignore key order, and match the stored content.
@@ -46,7 +46,7 @@ class StructureHashingTest {
 
     @Test
     void keyOrderDoesNotAffectSharing() {
-        var session = CachingJsonSessions.create(HashKind.K256);
+        var session = MemoizingJsonSessions.create(HashKind.K256);
 
         var first = parse(session, """
             { "a": 1, "b": { "c": 2, "d": 3 } }
@@ -60,7 +60,7 @@ class StructureHashingTest {
 
     @Test
     void droppedNullFieldDoesNotAffectSharing() {
-        var session = CachingJsonSessions.create(HashKind.K256);
+        var session = droppingNullsSession();
 
         var first = parse(session, """
             { "a": null, "b": 1 }
@@ -75,7 +75,7 @@ class StructureHashingTest {
 
     @Test
     void droppedNullElementDoesNotAffectSharing() {
-        var session = CachingJsonSessions.create(HashKind.K256);
+        var session = droppingNullsSession();
 
         var first = parse(session, """
             { "a": [ 1, null, 2 ] }
@@ -89,7 +89,7 @@ class StructureHashingTest {
 
     @Test
     void duplicateKeyDoesNotAffectSharing() {
-        var session = CachingJsonSessions.create(HashKind.K256);
+        var session = MemoizingJsonSessions.create(HashKind.K256);
 
         var first = parse(session, """
             { "a": 1, "a": 2 }
@@ -102,8 +102,13 @@ class StructureHashingTest {
         assertThat(second).isSameAs(first);
     }
 
+    /// Nulls are kept by default, so these sessions ask to drop them
+    private static JsonSession droppingNullsSession() {
+        return MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(false, false));
+    }
+
     private static JsonSession session(boolean preserveNulls) {
-        return CachingJsonSessions.create(HashKind.K256, new CachingSettings(preserveNulls, true));
+        return MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(preserveNulls, true));
     }
 
     private static Object parse(JsonSession session, String json) {

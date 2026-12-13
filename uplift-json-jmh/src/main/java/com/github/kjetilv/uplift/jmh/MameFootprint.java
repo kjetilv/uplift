@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 
 /// Parses one large JSON file, as a plain parse or with a caching session, and prints the time and the heap
 /// retained after the parse. Run it with decreasing `-Xmx` to find the peak heap that the parse needs.
@@ -21,8 +21,8 @@ public final class MameFootprint {
         try (var in = new BufferedInputStream(Files.newInputStream(path), 1 << 16)) {
             result = switch (mode) {
                 case "plain" -> Json.instance().read(in);
-                case "K128" -> parse(CachingJsonSessions.create(HashKind.K128), in);
-                case "K256" -> parse(CachingJsonSessions.create(HashKind.K256), in);
+                case "K128" -> parse(MemoizingJsonSessions.create(HashKind.K128), in);
+                case "K256" -> parse(MemoizingJsonSessions.create(HashKind.K256), in);
                 default -> throw new IllegalArgumentException("Unknown mode: " + mode);
             };
         }

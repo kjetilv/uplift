@@ -10,7 +10,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.jmh.Tweet;
 import com.github.kjetilv.uplift.jmh.TweetRW;
 import com.github.kjetilv.uplift.json.JsonReader;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -65,6 +65,6 @@ public class ReadTest {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        bReader = TweetRW.INSTANCE.bytesReader(CachingJsonSessions.create(HashKind.K128));
+        bReader = TweetRW.INSTANCE.bytesReader(MemoizingJsonSessions.create(HashKind.K128));
     }
 }

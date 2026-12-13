@@ -6,7 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 
 /// Parses JSON files, or JSONL files, with one caching session, and prints memory use before and after.
 /// This is a program to run by hand, not a test.
@@ -19,7 +19,7 @@ public final class MameMemoryRun {
         var list = Collections.synchronizedList(new ArrayList<>());
         IO.println("Before go: " + Mem.create());
         var goStart = Instant.now();
-        var callbacks = new AtomicReference<>(CachingJsonSessions.create(K128).callbacks(list::add));
+        var callbacks = new AtomicReference<>(MemoizingJsonSessions.create(K128).callbacks(list::add));
         var json = Json.instance();
         if (Arrays.stream(args).anyMatch(arg -> arg.endsWith(".jsonl"))) {
             lines(args).forEach(line -> json.parse(line, callbacks.get()));

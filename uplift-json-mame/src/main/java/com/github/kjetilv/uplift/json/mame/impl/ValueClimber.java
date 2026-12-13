@@ -9,6 +9,7 @@ import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 
 /// The root of a parse. Canonicalizes each complete value, and passes it on.
 final class ValueClimber<H extends HashKind<H>> extends AbstractClimber<H> {
@@ -29,7 +30,7 @@ final class ValueClimber<H extends HashKind<H>> extends AbstractClimber<H> {
     }
 
     /// A null value at the root is always passed on. The [null
-    /// setting][com.github.kjetilv.uplift.json.mame.CachingSettings#preserveNulls()]
+    /// setting][MemoizingSettings#preserveNulls()]
     /// only applies to values in maps and lists.
     @Override
     public Callbacks nuul() {

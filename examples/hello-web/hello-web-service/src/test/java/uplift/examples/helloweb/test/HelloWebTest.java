@@ -15,16 +15,16 @@ class HelloWebTest extends LambdaTestCase {
     @Test
     void helloYou() {
         assertResponse("you", """
-                Hello, %s!
-                """.formatted("/you"));
+            Hello, %s!
+            """.formatted("/you"));
     }
 
     @Test
     void helloStranger() {
         var random = UUID.randomUUID().toString();
         assertResponse(random, """
-                Hello, %s!
-                """.formatted("/" + random));
+            Hello, %s!
+            """.formatted("/" + random));
     }
 
     @Override

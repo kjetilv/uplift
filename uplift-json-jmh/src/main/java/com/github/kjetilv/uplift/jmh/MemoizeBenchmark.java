@@ -5,7 +5,7 @@ import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.util.GzipUtils;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Fork;
@@ -17,11 +17,11 @@ import tools.jackson.databind.ObjectMapper;
 @Fork
 @Warmup(iterations = 1, time = 10)
 @Measurement(iterations = 1, time = 10)
-public class CacheBenchmark {
+public class MemoizeBenchmark {
 
     @Benchmark
     public Object readJsonCached() throws Exception {
-        var jsonSession = CachingJsonSessions.create(K128);
+        var jsonSession = MemoizingJsonSessions.create(K128);
         var json = Json.instance(jsonSession);
         try (var lines = Files.lines(tmp)) {
             List<Object> list = new ArrayList<>();

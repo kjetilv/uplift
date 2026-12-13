@@ -6,8 +6,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
-import com.github.kjetilv.uplift.json.mame.CachingSettings;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +17,7 @@ class JsonSessionTest {
     @Test
     void testLists() {
         var reference = new AtomicReference<>();
-        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         Json.instance()
                 .parse(
                         // language=json
@@ -58,7 +58,7 @@ class JsonSessionTest {
     @Test
     void preservesNullValues() {
         var reference = new AtomicReference<>();
-        var jsonSession = CachingJsonSessions.create(HashKind.K256, new CachingSettings(true, false));
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256, MemoizingSettings.DEFAULT);
         Json.instance()
                 .parse(
                         // language=json
@@ -77,7 +77,7 @@ class JsonSessionTest {
         for (var preserveNulls : List.of(false, true)) {
             var called = new AtomicBoolean();
             var reference = new AtomicReference<>("not set");
-            var jsonSession = CachingJsonSessions.create(HashKind.K256, new CachingSettings(preserveNulls, false));
+            var jsonSession = MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(preserveNulls, false));
             Json.instance().parse("null", jsonSession.callbacks(value -> {
                 called.set(true);
                 reference.set((String) value);
@@ -89,7 +89,7 @@ class JsonSessionTest {
 
     @Test
     void passesOnRootScalars() {
-        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         var reference = new AtomicReference<>();
         Json.instance().parse("42", jsonSession.callbacks(reference::set));
         assertThat(reference).hasValue(42L);
@@ -102,7 +102,7 @@ class JsonSessionTest {
     @Test
     void testListsSession() {
         var reference = new AtomicReference<>();
-        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         var json = Json.instance(jsonSession);
 
         var string =
@@ -126,7 +126,7 @@ class JsonSessionTest {
     @Test
     void testMaps() {
         var reference = new AtomicReference<>();
-        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         Json.instance()
                 .parse(
                         // language=json
@@ -177,7 +177,7 @@ class JsonSessionTest {
     @Test
     void testMapsSession() {
         var reference = new AtomicReference<>();
-        var jsonSession = CachingJsonSessions.create(HashKind.K256);
+        var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         var json =
                 // language=json
                 """

@@ -6,7 +6,7 @@ import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
-import com.github.kjetilv.uplift.json.mame.CachingJsonSessions;
+import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.samplegen.User;
 import com.github.kjetilv.uplift.json.samplegen.Users;
 import java.time.Instant;
@@ -109,7 +109,7 @@ public class JsonRecordTest {
                 }
                 """;
         var readUser =
-                Users.INSTANCE.stringReader(CachingJsonSessions.create128()).read(json);
+                Users.INSTANCE.stringReader(MemoizingJsonSessions.create128()).read(json);
 
         assertThat(readUser.tags().get("foos"))
                 .asInstanceOf(MAP)
