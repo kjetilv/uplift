@@ -1,6 +1,7 @@
 package uplift.examples.helloweb;
 
 import module java.base;
+
 import com.github.kjetilv.uplift.lambda.Lambda;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import com.github.kjetilv.uplift.lambda.LambdaPayload;

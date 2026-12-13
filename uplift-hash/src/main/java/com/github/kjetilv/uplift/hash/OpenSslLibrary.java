@@ -105,11 +105,6 @@ record OpenSslLibrary(
         check(result, "EVP_DigestFinal_ex");
     }
 
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + location + "]";
-    }
-
     private void free(MemorySegment context) {
         try {
             Downcalls.CTX_FREE.invokeExact(ctxFree, context);
@@ -117,18 +112,14 @@ record OpenSslLibrary(
             throw new IllegalStateException("EVP_MD_CTX_free failed", e);
         }
     }
-
     private static final String PROPERTY = "uplift.hash.openssl.library";
-
     private static final List<String> MAC_CANDIDATES = List.of(
             "/opt/homebrew/lib/libcrypto.dylib",
             "/opt/homebrew/opt/openssl@3/lib/libcrypto.3.dylib",
             "/usr/local/lib/libcrypto.dylib",
             "/usr/local/opt/openssl@3/lib/libcrypto.3.dylib",
             "/opt/local/lib/libcrypto.dylib");
-
     private static final List<String> LINUX_CANDIDATES = List.of("libcrypto.so.3", "libcrypto.so.4", "libcrypto.so");
-
     private static final byte[] PROBE = "uplift-hash OpenSSL probe".getBytes(StandardCharsets.US_ASCII);
 
     private static boolean macOs() {
@@ -274,5 +265,10 @@ record OpenSslLibrary(
     private static final class Holder {
 
         private static final Outcome OUTCOME = load();
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[" + location + "]";
     }
 }

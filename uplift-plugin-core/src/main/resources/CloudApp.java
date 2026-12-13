@@ -1,6 +1,7 @@
 package lambda.uplift.app;
 
 import module java.base;
+
 import software.amazon.awscdk.App;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.Stack;
@@ -12,47 +13,38 @@ public final class CloudApp {
         App app = new App();
         try {
             Stack stack = new Stack(
-                app,
-                STACK,
-                StackProps.builder().env(
-                        Environment.builder()
-                            .account(ACCOUNT)
-                            .region(REGION)
-                            .build())
-                    .build()
-            );
+                    app,
+                    STACK,
+                    StackProps.builder()
+                            .env(Environment.builder()
+                                    .account(ACCOUNT)
+                                    .region(REGION)
+                                    .build())
+                            .build());
             resolveStackloaderClass()
-                .map(CloudApp::newInstance)
-                .ifPresentOrElse(
-                    consumer ->
-                        consumer.accept(stack),
-                    () -> {
+                    .map(CloudApp::newInstance)
+                    .ifPresentOrElse(consumer -> consumer.accept(stack), () -> {
                         throw new IllegalStateException("No stack loader in " + JAR);
-                    }
-                );
+                    });
         } finally {
             app.synth();
         }
     }
 
-    private static final String ACCOUNT =
-        Optional.ofNullable(System.getProperty("uplift.account")).orElseThrow(() ->
-            new IllegalStateException("Missing account"));
+    private static final String ACCOUNT = Optional.ofNullable(System.getProperty("uplift.account"))
+            .orElseThrow(() -> new IllegalStateException("Missing account"));
 
-    private static final String REGION =
-        Optional.ofNullable(System.getProperty("uplift.region")).orElseThrow(() ->
-            new IllegalStateException("Missing region"));
+    private static final String REGION = Optional.ofNullable(System.getProperty("uplift.region"))
+            .orElseThrow(() -> new IllegalStateException("Missing region"));
 
-    private static final String STACK =
-        Optional.ofNullable(System.getProperty("uplift.stack")).orElseThrow(() ->
-            new IllegalStateException("Missing stack"));
+    private static final String STACK = Optional.ofNullable(System.getProperty("uplift.stack"))
+            .orElseThrow(() -> new IllegalStateException("Missing stack"));
 
-    private static final String JAR =
-        Optional.ofNullable(System.getProperty("uplift.stackbuilderJar")).orElseThrow(() ->
-            new IllegalStateException("Jar file missing"));
+    private static final String JAR = Optional.ofNullable(System.getProperty("uplift.stackbuilderJar"))
+            .orElseThrow(() -> new IllegalStateException("Jar file missing"));
 
     private static final String BUILDER =
-        Optional.ofNullable(System.getProperty("uplift.stackbuilderClass")).orElse("");
+            Optional.ofNullable(System.getProperty("uplift.stackbuilderClass")).orElse("");
 
     private static <U> U newInstance(Class<U> consumerClass) {
         try {
@@ -65,15 +57,12 @@ public final class CloudApp {
     private static Optional<Class<Consumer<? super Stack>>> resolveStackloaderClass() {
         try (JarFile jarFile = new JarFile(JAR)) {
             return jarFile.stream()
-                .filter(entry ->
-                    entry.getName().endsWith(".class"))
-                .map(entry ->
-                    className(entry.getName()))
-                .filter(name ->
-                    BUILDER.isBlank() || BUILDER.equals(name))
-                .map(CloudApp::loadClass)
-                .map(CloudApp::asSupplier)
-                .findFirst();
+                    .filter(entry -> entry.getName().endsWith(".class"))
+                    .map(entry -> className(entry.getName()))
+                    .filter(name -> BUILDER.isBlank() || BUILDER.equals(name))
+                    .map(CloudApp::loadClass)
+                    .map(CloudApp::asSupplier)
+                    .findFirst();
         } catch (Exception e) {
             throw new IllegalStateException("Failed to resolve stack loader class of " + JAR, e);
         }
@@ -86,7 +75,7 @@ public final class CloudApp {
             return (Class<Consumer<? super Stack>>) clazz;
         }
         throw new IllegalStateException(
-            "Not a " + Consumer.class.getSimpleName() + "<" + Stack.class.getSimpleName() + ">: " + clazz);
+                "Not a " + Consumer.class.getSimpleName() + "<" + Stack.class.getSimpleName() + ">: " + clazz);
     }
 
     private static Class<?> loadClass(String name) {
@@ -99,9 +88,7 @@ public final class CloudApp {
 
     private static URLClassLoader getUrlClassLoader() {
         return new URLClassLoader(
-            all(stackloaderURL(), additional()),
-            Thread.currentThread().getContextClassLoader()
-        );
+                all(stackloaderURL(), additional()), Thread.currentThread().getContextClassLoader());
     }
 
     @SafeVarargs
@@ -112,10 +99,9 @@ public final class CloudApp {
     private static List<URL> additional() {
         try (Stream<Path> list = Files.list(Path.of(System.getProperty("user.dir")))) {
             return list.filter(Files::isRegularFile)
-                .filter(file ->
-                    file.getFileName().toString().endsWith(".jar"))
-                .map(toUrl())
-                .toList();
+                    .filter(file -> file.getFileName().toString().endsWith(".jar"))
+                    .map(toUrl())
+                    .toList();
         } catch (Exception e) {
             throw new IllegalStateException("Could not list additional jars", e);
         }

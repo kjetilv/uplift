@@ -6,6 +6,5 @@ public final class Greeter {
         return "\"Hello, " + name + "!\"";
     }
 
-    private Greeter() {
-    }
+    private Greeter() {}
 }

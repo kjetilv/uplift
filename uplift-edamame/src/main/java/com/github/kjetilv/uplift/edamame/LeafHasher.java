@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.edamame;
 import module java.base;
 
 import com.github.kjetilv.uplift.edamame.impl.DefaultLeafHasher;
-import com.github.kjetilv.uplift.edamame.impl.InternalFactory;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;

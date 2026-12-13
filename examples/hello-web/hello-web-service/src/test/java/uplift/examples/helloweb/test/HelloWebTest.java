@@ -1,20 +1,21 @@
 package uplift.examples.helloweb.test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import module java.base;
 import module java.net.http;
+
 import com.github.kjetilv.uplift.flambda.LambdaTestCase;
 import com.github.kjetilv.uplift.lambda.LambdaHandler;
 import org.junit.jupiter.api.Test;
 import uplift.examples.helloweb.Greeter;
 import uplift.examples.helloweb.HelloWeb;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 class HelloWebTest extends LambdaTestCase {
 
     @Test
     void helloYou() {
-        assertResponse("you", Greeter.greet("/" + "you"));
+        assertResponse("you", Greeter.greet("/you"));
     }
 
     @Test
@@ -30,9 +31,8 @@ class HelloWebTest extends LambdaTestCase {
 
     private void assertResponse(String someRando, String greeting) {
         reqs().get("/" + someRando)
-            .thenApply(HttpResponse::body)
-            .thenAccept(body ->
-                assertThat(body).isEqualTo(greeting))
-            .join();
+                .thenApply(HttpResponse::body)
+                .thenAccept(body -> assertThat(body).isEqualTo(greeting))
+                .join();
     }
 }
