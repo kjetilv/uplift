@@ -80,6 +80,7 @@ public enum HashBackend {
         };
         return new PooledByteDigest<>(kind, pool);
     }
+
     private static final String PROPERTY = "uplift.hash.backend";
 
     private static final class Configured {

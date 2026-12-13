@@ -112,6 +112,7 @@ record OpenSslLibrary(
             throw new IllegalStateException("EVP_MD_CTX_free failed", e);
         }
     }
+
     private static final String PROPERTY = "uplift.hash.openssl.library";
     private static final List<String> MAC_CANDIDATES = List.of(
             "/opt/homebrew/lib/libcrypto.dylib",
