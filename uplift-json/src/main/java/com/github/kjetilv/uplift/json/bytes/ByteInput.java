@@ -38,6 +38,13 @@ public interface ByteInput {
         return new MemorySegmentInput(segment);
     }
 
+    /// @param string String, encoded as UTF-8 in chunks. A surrogate without its pair becomes `?`, as with
+    ///               [String#getBytes(java.nio.charset.Charset)]
+    /// @return Input
+    static ByteInput of(String string) {
+        return new StringInput(string);
+    }
+
     /// @param dst    Buffer
     /// @param offset Start in buffer
     /// @param length Maximum number of bytes

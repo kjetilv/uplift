@@ -3,13 +3,16 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonReader;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVRecord;
 import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;
 import tools.jackson.databind.ObjectReader;
 import tools.jackson.dataformat.csv.CsvMapper;
 import tools.jackson.dataformat.csv.CsvSchema;
 
-/// Reads CSV with a header row into [Trade] records, with generated uplift readers and with Jackson CSV.
+/// Reads CSV with a header row into [Trade] records, with generated uplift readers, Jackson CSV and Apache Commons
+/// CSV.
 ///
 /// One operation reads the whole document, [#rows] rows. Each record goes to a [Blackhole].
 ///
@@ -18,6 +21,9 @@ import tools.jackson.dataformat.csv.CsvSchema;
 ///
 /// A description has [#words] words on average, from `words - words / 2` to `words + words / 2`. Each word has
 /// 3 to 6 letters. With 5 words, the data is the same as before this parameter was added.
+///
+/// Commons CSV reads only from a [Reader], so it has no byte array input. It has no binding to records either. It
+/// gives each row as a [CSVRecord] of strings, and [#trade(CSVRecord)] parses the typed cells and creates the record.
 @State(Scope.Benchmark)
 @Fork(1)
 @Warmup(iterations = 3, time = 2)
@@ -37,9 +43,13 @@ public class CsvReadBenchmark {
 
     private JsonReader<String, Trade> stringReader;
 
+    private JsonReader<String, Trade> chunkedReader;
+
     private JsonReader<InputStream, Trade> streamReader;
 
     private ObjectReader jacksonReader;
+
+    private CSVFormat commonsCsvFormat;
 
     private byte[] bytes;
 
@@ -49,11 +59,17 @@ public class CsvReadBenchmark {
     public void setup() {
         this.bytesReader = TradeRW.INSTANCE.csvBytesReader();
         this.stringReader = TradeRW.INSTANCE.csvReader();
+        this.chunkedReader = TradeRW.INSTANCE.csvChunkedReader();
         this.streamReader = TradeRW.INSTANCE.csvStreamReader();
         this.jacksonReader = CsvMapper.builder()
                 .build()
                 .readerFor(Trade.class)
                 .with(CsvSchema.emptySchema().withHeader());
+        this.commonsCsvFormat = CSVFormat.DEFAULT
+                .builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .get();
         this.string = csv(rows, words);
         this.bytes = string.getBytes(StandardCharsets.UTF_8);
         verify();
@@ -75,6 +91,11 @@ public class CsvReadBenchmark {
     }
 
     @Benchmark
+    public void upliftStringChunked(Blackhole blackhole) {
+        chunkedReader.read(string, blackhole::consume);
+    }
+
+    @Benchmark
     public void jacksonString(Blackhole blackhole) {
         jacksonReader.<Trade>readValues(string).forEachRemaining(blackhole::consume);
     }
@@ -89,6 +110,35 @@ public class CsvReadBenchmark {
         jacksonReader.<Trade>readValues(new ByteArrayInputStream(bytes)).forEachRemaining(blackhole::consume);
     }
 
+    @Benchmark
+    public void commonsCsvString(Blackhole blackhole) {
+        commonsCsv(new StringReader(string), blackhole::consume);
+    }
+
+    @Benchmark
+    public void commonsCsvStream(Blackhole blackhole) {
+        commonsCsv(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8), blackhole::consume);
+    }
+
+    private void commonsCsv(Reader reader, Consumer<Trade> consumer) {
+        try (var csv = commonsCsvFormat.parse(reader)) {
+            csv.forEach(row -> consumer.accept(trade(row)));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /// @param row Cells in the column order of the header row
+    private static Trade trade(CSVRecord row) {
+        return new Trade(
+                Long.parseLong(row.get(0)),
+                row.get(1),
+                row.get(2),
+                Integer.parseInt(row.get(3)),
+                Double.parseDouble(row.get(4)),
+                Boolean.parseBoolean(row.get(5)));
+    }
+
     /// Fails the trial if the libraries do not read the same records from each input type
     private void verify() {
         var expected = new ArrayList<Trade>();
@@ -98,6 +148,7 @@ public class CsvReadBenchmark {
         }
         Map.<String, Supplier<List<Trade>>>of(
                         "uplift string", () -> collect(rows -> stringReader.read(string, rows::add)),
+                        "uplift string chunked", () -> collect(rows -> chunkedReader.read(string, rows::add)),
                         "uplift stream",
                                 () -> collect(rows -> streamReader.read(new ByteArrayInputStream(bytes), rows::add)),
                         "jackson bytes",
@@ -107,7 +158,12 @@ public class CsvReadBenchmark {
                         "jackson stream",
                                 () -> jacksonReader
                                         .<Trade>readValues(new ByteArrayInputStream(bytes))
-                                        .readAll())
+                                        .readAll(),
+                        "commons csv string", () -> collect(rows -> commonsCsv(new StringReader(string), rows::add)),
+                        "commons csv stream",
+                                () -> collect(rows -> commonsCsv(
+                                        new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8),
+                                        rows::add)))
                 .forEach((name, read) -> {
                     if (!expected.equals(read.get())) {
                         throw new IllegalStateException(name + " read other records than uplift bytes");

@@ -104,6 +104,74 @@ class CsvSourceEquivalenceTest {
                         .isEqualTo(expected));
     }
 
+    /// Puts 2-, 3- and 4-byte characters at each position around the 8 KiB window edge
+    @Test
+    void multibyteCharactersAtTheWindowEdge() {
+        Stream.of("é", "€", "😀")
+                .forEach(character -> IntStream.range(8180, 8196).forEach(prefix -> {
+                    var cell = "x".repeat(prefix) + character + "y";
+                    var csv = "a,b\n" + cell + "," + character + "\n\"" + character + "\"," + cell + "\n";
+                    var bytes = csv.getBytes(StandardCharsets.UTF_8);
+                    var expected = List.of(
+                            "{",
+                            "Field[a]",
+                            ":",
+                            "Str[" + cell + "]",
+                            ",",
+                            "Field[b]",
+                            ":",
+                            "Str[" + character + "]",
+                            "}",
+                            "{",
+                            "Field[a]",
+                            ":",
+                            "Str[" + character + "]",
+                            ",",
+                            "Field[b]",
+                            ":",
+                            "Str[" + cell + "]",
+                            "}");
+                    assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+                    inputs(bytes)
+                            .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                                    .as("%s, %s after %d", name, character, prefix)
+                                    .isEqualTo(expected));
+                }));
+    }
+
+    /// The string input must give the same bytes as [String#getBytes(java.nio.charset.Charset)], also for a
+    /// surrogate without its pair, and for every read length
+    @Test
+    void stringInputMatchesGetBytes() {
+        var strings = List.of(
+                "",
+                "abc",
+                "æøå",
+                "€uro",
+                "a😀b",
+                "😀😀😀",
+                "\uD83Dx",
+                "x\uDE00",
+                "x\uD83D",
+                "\uDE00\uD83D",
+                "\uD83D\uD83D\uDE00",
+                "x".repeat(8191) + "😀" + "é".repeat(5000));
+        strings.forEach(string -> IntStream.of(1, 2, 3, 5, 8192)
+                .forEach(chunk -> assertThat(readAll(ByteInput.of(string), chunk))
+                        .as("%d bytes per read: %s", chunk, string.length() > 20 ? string.length() + " chars" : string)
+                        .isEqualTo(string.getBytes(StandardCharsets.UTF_8))));
+    }
+
+    private static byte[] readAll(ByteInput input, int chunk) {
+        var out = new ByteArrayOutputStream();
+        var buffer = new byte[chunk + 2];
+        for (var read = input.read(buffer, 1, chunk); read >= 0; read = input.read(buffer, 1, chunk)) {
+            assertThat(read).as("bytes per read").isBetween(1, chunk);
+            out.write(buffer, 1, read);
+        }
+        return out.toByteArray();
+    }
+
     /// @return Cell of this many characters, every third one `é`, which is two bytes in UTF-8
     private static String cell(int length) {
         return IntStream.range(0, length).mapToObj(i -> i % 3 == 0 ? "é" : "x").collect(Collectors.joining());
@@ -151,6 +219,11 @@ class CsvSourceEquivalenceTest {
         inputs.put("stream 1 byte", () -> ByteInput.of(trickle(bytes, 1)));
         inputs.put("stream 2 bytes", () -> ByteInput.of(trickle(bytes, 2)));
         inputs.put("stream 7 bytes", () -> ByteInput.of(trickle(bytes, 7)));
+        inputs.put("string", () -> ByteInput.of(new String(bytes, StandardCharsets.UTF_8)));
+        IntStream.of(1, 3, 7)
+                .forEach(chunk -> inputs.put(
+                        "string " + chunk + " bytes",
+                        () -> limited(ByteInput.of(new String(bytes, StandardCharsets.UTF_8)), chunk)));
         inputs.put("channel", () -> ByteInput.of(Channels.newChannel(trickle(bytes, 3)), bytes.length));
         inputs.put(
                 "direct buffer",
@@ -179,6 +252,10 @@ class CsvSourceEquivalenceTest {
             list.add(e.getClass().getSimpleName() + ": " + e.getMessage());
             return list;
         }
+    }
+
+    private static ByteInput limited(ByteInput input, int chunk) {
+        return (dst, offset, length) -> input.read(dst, offset, Math.min(length, chunk));
     }
 
     private static InputStream trickle(byte[] bytes, int chunk) {

@@ -16,8 +16,15 @@ import com.github.kjetilv.uplift.json.events.CsvReader;
 /// @param <T> Type of record
 public interface CsvRW<T extends Record> {
 
+    /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
     default JsonReader<String, T> csvReader() {
         return CsvReader.ofString(callbacks());
+    }
+
+    /// Encodes the string to UTF-8 one window at a time, so the whole document is never copied. This allocates
+    /// less than [#csvReader()] for a long string, but it is slower.
+    default JsonReader<String, T> csvChunkedReader() {
+        return CsvReader.ofStringChunked(callbacks());
     }
 
     default JsonReader<byte[], T> csvBytesReader() {

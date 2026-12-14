@@ -234,6 +234,8 @@ class CsvReaderTest {
         var rw = CsvRowRW.INSTANCE;
         var readers = new LinkedHashMap<String, Function<List<CsvRow>, Object>>();
         readers.put("string", rows -> read(rw.csvReader(), new String(bytes, StandardCharsets.UTF_8), rows));
+        readers.put(
+                "chunked string", rows -> read(rw.csvChunkedReader(), new String(bytes, StandardCharsets.UTF_8), rows));
         readers.put("bytes", rows -> read(rw.csvBytesReader(), bytes, rows));
         readers.put("stream", rows -> read(rw.csvStreamReader(), new ByteArrayInputStream(bytes), rows));
         readers.put("stream 1 byte", rows -> read(rw.csvStreamReader(), trickle(bytes, 1), rows));

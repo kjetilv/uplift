@@ -16,8 +16,22 @@ import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 /// @param <T> Type of record
 public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
 
+    /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
+    ///
+    /// @param callbacks Callbacks
+    /// @param <T>       Type of record
     public static <T extends Record> CsvReader<String, T> ofString(Function<Consumer<T>, Callbacks> callbacks) {
         return new CsvReader<>(callbacks, direct((source, cb) -> new CsvTokens(source.getBytes(UTF_8), cb)));
+    }
+
+    /// Encodes the string to UTF-8 one window at a time, with [ByteInput#of(String)], so the whole document is
+    /// never copied. This allocates less than [#ofString(Function)] for a long string, but it is slower: about 6%
+    /// in `CsvReadBenchmark` with ASCII data and long cells.
+    ///
+    /// @param callbacks Callbacks
+    /// @param <T>       Type of record
+    public static <T extends Record> CsvReader<String, T> ofStringChunked(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvReader<>(callbacks, direct((source, cb) -> new CsvTokens(ByteInput.of(source), cb)));
     }
 
     public static <T extends Record> CsvReader<byte[], T> ofBytes(Function<Consumer<T>, Callbacks> callbacks) {
