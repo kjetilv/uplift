@@ -44,6 +44,24 @@ public record StringSink(StringBuilder sb) implements Sink {
         sb.append(string);
     }
 
+    /// Appends the cell without a copy. Runs between quotes are appended as they are.
+    @Override
+    public void acceptCsv(String value) {
+        if (value.isEmpty()) {
+            sb.append("\"\"");
+        } else if (Sink.csvQuoted(value)) {
+            sb.append('"');
+            var start = 0;
+            for (var quote = value.indexOf('"'); quote >= 0; quote = value.indexOf('"', start)) {
+                sb.append(value, start, quote + 1).append('"');
+                start = quote + 1;
+            }
+            sb.append(value, start, value.length()).append('"');
+        } else {
+            sb.append(value);
+        }
+    }
+
     @Override
     public long length() {
         return sb.length();

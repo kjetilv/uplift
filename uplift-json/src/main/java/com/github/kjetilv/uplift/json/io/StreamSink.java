@@ -26,6 +26,11 @@ final class StreamSink extends AbstractEncodingSink {
 
     private long flushed;
 
+    /// Encoder and chunk for long CSV cells, created on first use
+    private CharsetEncoder encoder;
+
+    private char[] chars;
+
     StreamSink(OutputStream outputStream, Charset charset) {
         super(charset);
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream");
@@ -115,9 +120,56 @@ final class StreamSink extends AbstractEncodingSink {
         }
     }
 
+    /// With UTF-8, encodes the cell straight into the buffer, without [String#getBytes(Charset)]. A short cell
+    /// without quotes goes through [#accept(String)].
+    @Override
+    public void acceptCsv(String value) {
+        if (!utf8 || value.isEmpty()) {
+            super.acceptCsv(value);
+            return;
+        }
+        CsvCells.write(this, value, this::writeUtf8);
+    }
+
     @Override
     public long length() {
         return flushed + position;
+    }
+
+    /// Encodes a range of a string as UTF-8 into the buffer. The chars are copied in chunks with
+    /// [String#getChars(int, int, char\[\], int)], and encoded with the JDK encoder, which has a fast path for
+    /// arrays. A surrogate without its pair becomes `?`, as with [String#getBytes(Charset)].
+    ///
+    /// @param string String
+    /// @param from   Start index
+    /// @param to     End index, exclusive
+    private void writeUtf8(String string, int from, int to) {
+        if (encoder == null) {
+            encoder = StandardCharsets.UTF_8
+                    .newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPLACE)
+                    .onUnmappableCharacter(CodingErrorAction.REPLACE);
+            chars = new char[BUFFER_SIZE];
+        }
+        var next = from;
+        while (next < to) {
+            var count = Math.min(chars.length, to - next);
+            if (next + count < to && Character.isHighSurrogate(string.charAt(next + count - 1))) {
+                count--; // Keep a surrogate pair in one chunk
+            }
+            string.getChars(next, next + count, chars, 0);
+            var in = CharBuffer.wrap(chars, 0, count);
+            while (in.hasRemaining()) {
+                var out = ByteBuffer.wrap(buffer, position, buffer.length - position);
+                encoder.encode(in, out, true);
+                position = out.position();
+                if (in.hasRemaining()) {
+                    flush();
+                }
+            }
+            encoder.reset();
+            next += count;
+        }
     }
 
     /// Writes a short ASCII string straight into the buffer, without allocation. For short strings, such as

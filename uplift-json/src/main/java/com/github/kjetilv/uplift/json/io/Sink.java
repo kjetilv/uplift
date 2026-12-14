@@ -126,6 +126,30 @@ public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink,
         accept("\"" + JsonStrings.escape(field) + "\":");
     }
 
+    /// Writes a CSV cell, see RFC 4180. The cell is quoted if it contains `,`, `"`, `\r` or `\n`, and a quote in it
+    /// is doubled. An empty string is written as `""`, so that it is not read as null.
+    ///
+    /// @param value Cell value, not null
+    default void acceptCsv(String value) {
+        if (value.isEmpty()) {
+            accept("\"\"");
+        } else if (csvQuoted(value)) {
+            accept('"' + value.replace("\"", "\"\"") + '"');
+        } else {
+            accept(value);
+        }
+    }
+
+    /// @param value Cell value
+    /// @return Whether the cell must be quoted
+    static boolean csvQuoted(String value) {
+        // String.indexOf(int) is faster than a loop over the chars, also when it runs four times
+        return value.indexOf(',') >= 0
+                || value.indexOf('"') >= 0
+                || value.indexOf('\n') >= 0
+                || value.indexOf('\r') >= 0;
+    }
+
     @Override
     default void close() {}
 

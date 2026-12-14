@@ -66,7 +66,7 @@ final class Generator {
     }
 
     /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
-    /// `callbacks()`. Only [JsonRW] needs `callbacks(Consumer)` and `objectWriter()`.
+    /// `callbacks()` and `objectWriter()`. Only [JsonRW] needs `callbacks(Consumer)`.
     private String rwSource() {
         var interfaces = Stream.of(
                         Optional.of(name(JsonRW.class)).filter(_ -> isJsonRoot()),
@@ -82,19 +82,15 @@ final class Generator {
                     public %1$s callbacks(%2$s<%3$s> onDone) {
                         return %4$s.create(onDone);
                     }
-
-                    @Override
-                    public %5$s<%3$s> objectWriter() {
-                        return new %6$s();
-                    }
-                """.formatted(
-                                name(Callbacks.class),
-                                name(Consumer.class),
-                                recordName,
-                                callbacksClass(),
-                                name(ObjectWriter.class),
-                                writerClass())
+                """.formatted(name(Callbacks.class), name(Consumer.class), recordName, callbacksClass())
                 : "";
+        var writerMethod = """
+
+                @Override
+                public %1$s<%2$s> objectWriter() {
+                    return new %3$s();
+                }
+            """.formatted(name(ObjectWriter.class), recordName, writerClass());
         return header("Reading and writing")
                 + """
                 public final class %1$s implements %2$s {
@@ -105,7 +101,7 @@ final class Generator {
                     public %4$s<%5$s<%6$s>, %7$s> callbacks() {
                         return %8$s::create;
                     }
-                %9$s
+                %9$s%10$s
                     private %1$s() {
                     }
                 }
@@ -118,7 +114,8 @@ final class Generator {
                                 recordName,
                                 name(Callbacks.class),
                                 callbacksClass(),
-                                jsonMethods);
+                                jsonMethods,
+                                writerMethod);
     }
 
     /// A CSV row has one value per column. A component that is a record, a map, a list or an array has no CSV
@@ -325,17 +322,6 @@ final class Generator {
         };
     }
 
-    private String constructorArgument(RecordAttribute attribute) {
-        var name = attribute.javaName();
-        if (attribute.cardinality() != RecordAttribute.Cardinality.ARRAY) {
-            return name;
-        }
-        var conversion = attribute.isPrimitiveArray()
-                ? converterName(attribute.componentType().getKind()) + "(" + name + ")"
-                : name + ".toArray(" + render(attribute.componentType()) + "[]::new)";
-        return name + " == null ? null : " + conversion;
-    }
-
     private String converter(TypeKind primitiveKind) {
         return """
 
@@ -420,6 +406,17 @@ final class Generator {
     }
 
     private static final String DEFAULT_FACTORY_SUFFIX = "RW";
+
+    private static String constructorArgument(RecordAttribute attribute) {
+        var name = attribute.javaName();
+        if (attribute.cardinality() != RecordAttribute.Cardinality.ARRAY) {
+            return name;
+        }
+        var conversion = attribute.isPrimitiveArray()
+                ? converterName(attribute.componentType().getKind()) + "(" + name + ")"
+                : name + ".toArray(" + render(attribute.componentType()) + "[]::new)";
+        return name + " == null ? null : " + conversion;
+    }
 
     /// @return What a component is, if it is not a single value
     private static String description(RecordAttribute attribute) {

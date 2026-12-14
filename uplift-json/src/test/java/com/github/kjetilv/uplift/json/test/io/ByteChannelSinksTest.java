@@ -82,7 +82,9 @@ class ByteChannelSinksTest {
                     "long", "a".repeat(5000),
                     "multibyte", "æ€😀".repeat(700),
                     "escapes", "\"\\\n\u0001".repeat(300),
-                    "list", List.of(1, "two", Long.MIN_VALUE, "x".repeat(300))));
+                    "list", List.of(1, "two", Long.MIN_VALUE, "x".repeat(300)),
+                    "numbers",
+                            List.of(0, 9, 10, -1, -10, 1234567890123L, Long.MAX_VALUE, -Long.MAX_VALUE, true, false)));
 
     private static final List<String> FIELD_NAMES = Stream.concat(
                     Stream.of(

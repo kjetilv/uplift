@@ -13,6 +13,8 @@ import tools.jackson.databind.ObjectMapper;
 ///
 /// * `*String`, `*Bytes`: The tweet in `48.json`
 /// * `*Lines`: All tweets in `48.jsonl`, one `byte[]` per tweet
+/// * `upliftChannel`: All tweets in `48.jsonl`, written with the buffered channel writer to one stream, which is
+///   reset and reused for each operation
 @State(Scope.Benchmark)
 @Fork(1)
 @Warmup(iterations = 3, time = 2)
@@ -31,11 +33,20 @@ public class TweetWriteBenchmark {
 
     private List<Tweet> tweets;
 
+    private JsonWriter<Void, Tweet, WritableByteChannel> channelWriter;
+
+    private ByteArrayOutputStream out;
+
+    private WritableByteChannel channel;
+
     @Setup
     public void setup() {
         this.objectMapper = BenchmarkData.objectMapper();
         this.stringWriter = TweetRW.INSTANCE.stringWriter();
         this.bytesWriter = TweetRW.INSTANCE.bytesWriter();
+        this.channelWriter = TweetRW.INSTANCE.channelWriter(8192);
+        this.out = new ByteArrayOutputStream(1 << 20);
+        this.channel = Channels.newChannel(out);
         var reader = TweetRW.INSTANCE.bytesReader();
         this.tweet = reader.read(BenchmarkData.bytes(BenchmarkData.TWEET));
         this.tweets = BenchmarkData.nonNull(
@@ -71,6 +82,15 @@ public class TweetWriteBenchmark {
         for (var line : tweets) {
             blackhole.consume(bytesWriter.write(line).toByteArray());
         }
+    }
+
+    @Benchmark
+    public int upliftChannel() {
+        out.reset();
+        for (var line : tweets) {
+            channelWriter.write(line, channel);
+        }
+        return out.size();
     }
 
     @Benchmark

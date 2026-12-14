@@ -186,7 +186,7 @@ public class CsvReadBenchmark {
     /// @param rows  Number of data rows
     /// @param words Average number of words in a description
     /// @return CSV with a header row and `\n` line ends
-    private static String csv(int rows, int words) {
+    static String csv(int rows, int words) {
         var random = new Random(42);
         return IntStream.range(0, rows)
                 .mapToObj(i -> row(i, words, random))

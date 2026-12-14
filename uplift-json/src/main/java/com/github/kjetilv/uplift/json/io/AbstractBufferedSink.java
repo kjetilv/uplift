@@ -36,6 +36,10 @@ abstract sealed class AbstractBufferedSink implements Sink
         write(string.getBytes(charset));
     }
 
+    boolean utf8() {
+        return utf8;
+    }
+
     int bufferSize() {
         return bufferSize;
     }

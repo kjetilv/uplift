@@ -3,15 +3,22 @@ package com.github.kjetilv.uplift.json.rw;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.CsvWriter;
 import com.github.kjetilv.uplift.json.JsonReader;
+import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.events.CsvReader;
+import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
 
-/// Reading of a record type from CSV. Generated for records annotated with `@CsvRecord`. A record that is also
+/// Reading and writing of a record type as CSV. Generated for records annotated with `@CsvRecord`. A record that is
+/// also
 /// annotated with `@JsonRecord` gets a class that implements both this and [JsonRW].
 ///
 /// The readers read CSV with a header row, see [com.github.kjetilv.uplift.json.bytes.CsvTokens]. With
 /// `read(source, consumer)`, the consumer gets one record per data row. `read(source)` is for input with at most
 /// one data row.
+///
+/// The writers write a header row and one row per record, see [CsvWriter] and
+/// [com.github.kjetilv.uplift.json.io.CsvFieldEvents]. The output can be read back with the readers.
 ///
 /// @param <T> Type of record
 public interface CsvRW<T extends Record> {
@@ -87,8 +94,58 @@ public interface CsvRW<T extends Record> {
         return CsvReader.stream(callbacks(), source);
     }
 
+    /// @param out Output. The writer appends to it
+    /// @return Writer
+    default CsvWriter<T> csvWriter(StringBuilder out) {
+        return CsvRecordWriter.of(objectWriter(), out);
+    }
+
+    /// @param out Output. Closing the writer flushes to it, and does not close it
+    /// @return Writer
+    default CsvWriter<T> csvWriter(OutputStream out) {
+        return CsvRecordWriter.of(objectWriter(), out);
+    }
+
+    /// @param out Output. Closing the writer flushes to it, and does not close it
+    /// @return Writer
+    default CsvWriter<T> csvWriter(WritableByteChannel out) {
+        return CsvRecordWriter.of(objectWriter(), out);
+    }
+
+    /// @param path    File. Closing the writer closes it
+    /// @param options Options for opening the file. With none, the file is created, or truncated if it exists
+    /// @return Writer
+    default CsvWriter<T> csvWriter(Path path, OpenOption... options) {
+        return CsvRecordWriter.of(objectWriter(), path, options);
+    }
+
+    /// For a [Collection], the output is sized after the first record: the header and the first row are assumed to
+    /// have the same length, and every row to be that long, with some room to spare. This avoids most of the copies
+    /// when the builder grows.
+    ///
+    /// @param records Records
+    /// @return CSV with a header row and one row per record. Empty if there are no records
+    default String csvString(Iterable<? extends T> records) {
+        var out = new StringBuilder(1024);
+        try (var writer = csvWriter(out)) {
+            var iterator = records.iterator();
+            if (iterator.hasNext()) {
+                writer.accept(iterator.next());
+                if (records instanceof Collection<?> collection) {
+                    var estimate = out.length() / 2L * (collection.size() + 1) * 5 / 4;
+                    out.ensureCapacity((int) Math.min(estimate, Integer.MAX_VALUE - 16));
+                }
+                iterator.forEachRemaining(writer);
+            }
+        }
+        return out.toString();
+    }
+
     // Implementor responsibilities
 
     /// @return Factory for callbacks that build one record, and give it to the consumer
     Function<Consumer<T>, Callbacks> callbacks();
+
+    /// @return Writer that gives the fields of one record as events
+    ObjectWriter<T> objectWriter();
 }
