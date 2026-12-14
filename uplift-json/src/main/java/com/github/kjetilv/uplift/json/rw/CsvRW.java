@@ -40,6 +40,46 @@ public interface CsvRW<T extends Record> {
         return CsvReader.ofFile(callbacks());
     }
 
+    // LAZY STREAMS
+    //
+    // One record per data row. Each row is read when the stream asks for the next record, so a short-circuiting
+    // operation such as `limit` stops reading. A row that is not valid throws ReadException from the stream
+    // operation that reads it.
+
+    /// The stream holds the file open. Close the stream to close the file:
+    ///
+    /// ```java
+    /// try (var rows = TradeRW.INSTANCE.csvStream(path)) {
+    ///     rows.filter(Trade::settled).forEach(this::process);
+    /// }
+    /// ```
+    ///
+    /// @param path File
+    /// @return Stream of records
+    /// @throws UncheckedIOException If the file cannot be opened
+    default Stream<T> csvStream(Path path) {
+        return CsvReader.stream(callbacks(), path);
+    }
+
+    /// @param source Input stream. Closing the returned stream does not close it
+    /// @return Stream of records
+    default Stream<T> csvStream(InputStream source) {
+        return CsvReader.stream(callbacks(), source);
+    }
+
+    /// @param source Channel. Closing the returned stream does not close it
+    /// @param length Number of bytes to read. The stream never reads past this
+    /// @return Stream of records
+    default Stream<T> csvStream(ReadableByteChannel source, long length) {
+        return CsvReader.stream(callbacks(), source, length);
+    }
+
+    /// @param source UTF-8 bytes, scanned in place. Do not change them while the stream is in use
+    /// @return Stream of records
+    default Stream<T> csvStream(byte[] source) {
+        return CsvReader.stream(callbacks(), source);
+    }
+
     // Implementor responsibilities
 
     /// @return Factory for callbacks that build one record, and give it to the consumer

@@ -14,14 +14,18 @@ import java.io.UncheckedIOException;
 import java.nio.channels.Channels;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class CsvReaderTest {
 
@@ -159,6 +163,58 @@ class CsvReaderTest {
         assertThat(CsvJsonRowRW.INSTANCE.stringReader().read(json)).isEqualTo(rows.getFirst());
     }
 
+    @TempDir
+    private Path tempDir;
+
+    @Test
+    void csvStreamReadsRowsOnlyWhenAsked() throws IOException {
+        var csv = "id,code,active\n1,a,true\n2,b,false\nx,c,true\n";
+        var bytes = csv.getBytes(StandardCharsets.UTF_8);
+        var file = Files.writeString(tempDir.resolve("rows.csv"), csv);
+        var rw = CsvRowRW.INSTANCE;
+        Map.<String, Supplier<Stream<CsvRow>>>of(
+                        "file", () -> rw.csvStream(file),
+                        "bytes", () -> rw.csvStream(bytes),
+                        "stream", () -> rw.csvStream(trickle(bytes, 1)),
+                        "channel", () -> rw.csvStream(Channels.newChannel(trickle(bytes, 3)), bytes.length))
+                .forEach((name, stream) -> {
+                    try (var rows = stream.get()) {
+                        assertThat(rows.limit(2).toList())
+                                .as(name)
+                                .containsExactly(new CsvRow(1, "a", true), new CsvRow(2, "b", false));
+                    }
+                    try (var rows = stream.get()) {
+                        assertThatThrownBy(rows::toList)
+                                .as(name)
+                                .isInstanceOf(ReadException.class)
+                                .hasMessageContaining("Invalid number");
+                    }
+                });
+    }
+
+    @Test
+    void csvStreamOfMissingFileFails() {
+        assertThatThrownBy(() -> CsvRowRW.INSTANCE.csvStream(tempDir.resolve("missing.csv")))
+                .isInstanceOf(UncheckedIOException.class)
+                .hasMessageContaining("missing.csv");
+    }
+
+    @Test
+    void csvStreamDoesNotCloseInputStream() throws IOException {
+        var closed = new boolean[1];
+        var input = new ByteArrayInputStream("id,code,active\n1,a,true\n".getBytes(StandardCharsets.UTF_8)) {
+
+            @Override
+            public void close() {
+                closed[0] = true;
+            }
+        };
+        try (var rows = CsvRowRW.INSTANCE.csvStream(input)) {
+            assertThat(rows.toList()).containsExactly(new CsvRow(1, "a", true));
+        }
+        assertThat(closed[0]).isFalse();
+    }
+
     /// Reads with each CSV reader. All readers must give the same rows, or fail with the same message.
     ///
     /// @return Rows from the string reader
@@ -185,19 +241,34 @@ class CsvReaderTest {
         readers.put(
                 "channel",
                 rows -> read(rw.csvChannelReader(bytes.length), Channels.newChannel(trickle(bytes, 3)), rows));
-        readers.put("file", rows -> {
-            try {
-                var file = Files.createTempFile("csv-reader-test", ".csv");
-                try {
-                    return read(rw.csvFileReader(), Files.write(file, bytes), rows);
-                } finally {
-                    Files.delete(file);
-                }
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
+        readers.put("file", rows -> withFile(bytes, file -> read(rw.csvFileReader(), file, rows)));
+        readers.put("lazy bytes", rows -> read(rw.csvStream(bytes), rows));
+        readers.put("lazy stream 1 byte", rows -> read(rw.csvStream(trickle(bytes, 1)), rows));
+        readers.put(
+                "lazy channel", rows -> read(rw.csvStream(Channels.newChannel(trickle(bytes, 3)), bytes.length), rows));
+        readers.put("lazy file", rows -> withFile(bytes, file -> read(rw.csvStream(file), rows)));
         return readers;
+    }
+
+    /// Reads the stream, and closes it
+    private static Object read(Stream<CsvRow> stream, List<CsvRow> rows) {
+        try (stream) {
+            stream.forEach(rows::add);
+        }
+        return rows;
+    }
+
+    private static Object withFile(byte[] bytes, Function<Path, Object> action) {
+        try {
+            var file = Files.createTempFile("csv-reader-test", ".csv");
+            try {
+                return action.apply(Files.write(file, bytes));
+            } finally {
+                Files.delete(file);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static <S> Object read(JsonReader<S, CsvRow> reader, S source, List<CsvRow> rows) {

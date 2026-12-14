@@ -56,6 +56,73 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
         });
     }
 
+    // LAZY STREAMS
+    //
+    // The header row is read when the stream is created. Each data row is read when the stream asks for the next
+    // record, so a short-circuiting operation such as `limit` stops reading. A row that is not valid throws
+    // ReadException from the stream operation that reads it.
+
+    /// Lazy stream of the records in a file. The stream holds the file open. Close the stream, for example with
+    /// try-with-resources, to close the file.
+    ///
+    /// @param callbacks Callbacks
+    /// @param path      File
+    /// @param <T>       Type of record
+    /// @return Stream of records, one per data row
+    /// @throws UncheckedIOException If the file cannot be opened
+    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, Path path) {
+        Objects.requireNonNull(callbacks, "callbacks");
+        SeekableByteChannel channel;
+        try {
+            channel = Files.newByteChannel(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to open " + path, e);
+        }
+        try {
+            return stream(callbacks, ByteInput.of(channel, channel.size())).onClose(() -> close(channel, path));
+        } catch (IOException e) {
+            throw closing(channel, path, new UncheckedIOException("Failed to read size of " + path, e));
+        } catch (RuntimeException e) {
+            throw closing(channel, path, e);
+        }
+    }
+
+    /// Lazy stream of the records in an input stream. Closing the returned stream does not close the input
+    /// stream.
+    ///
+    /// @param callbacks Callbacks
+    /// @param source    Input stream
+    /// @param <T>       Type of record
+    /// @return Stream of records, one per data row
+    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, InputStream source) {
+        return stream(callbacks, ByteInput.of(source));
+    }
+
+    /// Lazy stream of the records in the next `length` bytes of a channel. Closing the returned stream does not
+    /// close the channel.
+    ///
+    /// @param callbacks Callbacks
+    /// @param source    Channel
+    /// @param length    Number of bytes to read. The stream never reads past this
+    /// @param <T>       Type of record
+    /// @return Stream of records, one per data row
+    public static <T extends Record> Stream<T> stream(
+            Function<Consumer<T>, Callbacks> callbacks, ReadableByteChannel source, long length) {
+        return stream(callbacks, ByteInput.of(source, length));
+    }
+
+    /// Lazy stream of the records in a byte array. The array is scanned in place, so do not change it while the
+    /// stream is in use.
+    ///
+    /// @param callbacks Callbacks
+    /// @param source    UTF-8 bytes
+    /// @param <T>       Type of record
+    /// @return Stream of records, one per data row
+    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, byte[] source) {
+        Objects.requireNonNull(callbacks, "callbacks");
+        return rows(new CsvTokens(source, callbacks.apply(_ -> {})), callbacks);
+    }
+
     private final Function<Consumer<T>, Callbacks> callbacksInitializer;
 
     private final Opener<S> opener;
@@ -87,8 +154,60 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
         });
     }
 
+    private static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, ByteInput input) {
+        Objects.requireNonNull(callbacks, "callbacks");
+        return rows(new CsvTokens(input, callbacks.apply(_ -> {})), callbacks);
+    }
+
+    private static <T extends Record> Stream<T> rows(CsvTokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
+        return StreamSupport.stream(new Rows<>(tokens, callbacks), false);
+    }
+
+    /// Closes the channel after a failure
+    ///
+    /// @return The failure, with any failure to close added as suppressed
+    private static RuntimeException closing(Channel channel, Path path, RuntimeException failure) {
+        try {
+            close(channel, path);
+        } catch (RuntimeException e) {
+            failure.addSuppressed(e);
+        }
+        return failure;
+    }
+
+    private static void close(Channel channel, Path path) {
+        try {
+            channel.close();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to close " + path, e);
+        }
+    }
+
     private static <S> Opener<S> direct(BiFunction<S, Callbacks, CsvTokens> tokens) {
         return (source, callbacks, rows) -> rows.accept(tokens.apply(source, callbacks));
+    }
+
+    /// Reads one data row for each [#tryAdvance(Consumer)]. Each row gets new callbacks, and so a new builder.
+    private static final class Rows<T extends Record> extends Spliterators.AbstractSpliterator<T> {
+
+        private final CsvTokens tokens;
+
+        private final Function<Consumer<T>, Callbacks> callbacks;
+
+        private Rows(CsvTokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
+            super(Long.MAX_VALUE, Spliterator.ORDERED | Spliterator.NONNULL);
+            this.tokens = tokens;
+            this.callbacks = callbacks;
+        }
+
+        @Override
+        public boolean tryAdvance(Consumer<? super T> action) {
+            if (tokens.done()) {
+                return false;
+            }
+            Json.instance().parse(tokens, callbacks.apply(action::accept));
+            return true;
+        }
     }
 
     /// Opens a source, and gives its tokens to the row loop. Closes what it opened.
