@@ -1,15 +1,10 @@
 package com.github.kjetilv.uplift.json.bytes;
 
 import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.Tokens;
 
 /// [CsvTokens] for documents where no column is in a nested value. Sends each cell as it is read. A skipped
 /// column is sent as [Token#SKIP_FIELD] with a [Token#NULL] value.
-final class FlatCsvTokens implements Tokens {
-
-    private final CsvHeader header;
-
-    private final CsvLexer lexer;
+final class FlatCsvTokens extends AbstractCsvTokens {
 
     private final Token[] fields;
 
@@ -20,20 +15,9 @@ final class FlatCsvTokens implements Tokens {
     private int column;
 
     FlatCsvTokens(CsvHeader header) {
-        this.header = header;
-        this.lexer = header.lexer();
+        super(header);
         this.fields = header.fields();
         this.lastColumn = header.columns() - 1;
-    }
-
-    @Override
-    public long position() {
-        return lexer.position();
-    }
-
-    @Override
-    public boolean done() {
-        return phase == Phase.ROW && header.noMoreRows();
     }
 
     @Override
@@ -69,16 +53,16 @@ final class FlatCsvTokens implements Tokens {
         };
     }
 
+    @Override
+    public boolean done() {
+        return phase == Phase.ROW && header.noMoreRows();
+    }
+
     private enum Phase {
         ROW,
         FIELD,
         COLON,
         VALUE,
         SEPARATOR
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + header + ", pos " + lexer.position() + "]";
     }
 }

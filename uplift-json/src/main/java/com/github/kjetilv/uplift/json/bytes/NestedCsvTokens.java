@@ -3,15 +3,10 @@ package com.github.kjetilv.uplift.json.bytes;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.Tokens;
 
 /// [CsvTokens] for documents where a column is in a nested value. Reads each row, then sends its tokens from a
 /// script made from the header. A nested value with only empty cells is sent as [Token#NULL].
-final class NestedCsvTokens implements Tokens {
-
-    private final CsvHeader header;
-
-    private final CsvLexer lexer;
+final class NestedCsvTokens extends AbstractCsvTokens {
 
     /// Tokens of one row, in the order they are sent. A value is a placeholder, see [#valueColumns]
     private final Token[] script;
@@ -33,8 +28,7 @@ final class NestedCsvTokens implements Tokens {
     private int position;
 
     NestedCsvTokens(CsvHeader header) {
-        this.header = header;
-        this.lexer = header.lexer();
+        super(header);
         var tokens = new ArrayList<Token>();
         var values = new ArrayList<Integer>();
         var ends = new HashMap<Integer, Integer>();
@@ -48,16 +42,6 @@ final class NestedCsvTokens implements Tokens {
         this.objectColumns =
                 IntStream.range(0, script.length).mapToObj(nestedColumns::get).toArray(int[][]::new);
         this.cells = new Token[header.columns()];
-    }
-
-    @Override
-    public long position() {
-        return lexer.position();
-    }
-
-    @Override
-    public boolean done() {
-        return position == 0 && header.noMoreRows();
     }
 
     @Override
@@ -83,6 +67,11 @@ final class NestedCsvTokens implements Tokens {
         return script[at];
     }
 
+    @Override
+    public boolean done() {
+        return position == 0 && header.noMoreRows();
+    }
+
     private boolean allNull(int[] columns) {
         for (var column : columns) {
             if (cells[column] != Token.NULL) {
@@ -90,10 +79,5 @@ final class NestedCsvTokens implements Tokens {
             }
         }
         return true;
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "[" + header + ", pos " + lexer.position() + "]";
     }
 }
