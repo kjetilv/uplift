@@ -15,13 +15,13 @@ public record MemoizingSettings(boolean preserveNulls, boolean collisionsNeverHa
 
     /// Keeps nulls, checks for collisions
     public MemoizingSettings() {
-        this(false);
+        this(true, false);
     }
 
-    /// Keeps nulls
+    /// Keeps nulls, does not check for collisions. See [#collisionsNeverHappen()] for the risk.
     ///
-    /// @param collisionsNeverHappen See [#collisionsNeverHappen()]
-    public MemoizingSettings(boolean collisionsNeverHappen) {
-        this(true, collisionsNeverHappen);
+    /// @return Settings without collision checks
+    public static MemoizingSettings withoutCollisionChecks() {
+        return new MemoizingSettings(true, true);
     }
 }

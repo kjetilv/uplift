@@ -5,6 +5,7 @@ import java.util.Objects;
 
 /// Base for [CsvTokens]: the header and the lexer. Each subclass sends the tokens of a row in its own way, and
 /// implements [#done()] itself, so that the parser loop calls no shared method between rows.
+@SuppressWarnings("PackageVisibleField")
 abstract sealed class AbstractCsvTokens implements Tokens permits FlatCsvTokens, NestedCsvTokens {
 
     final CsvHeader header;

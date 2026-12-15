@@ -11,7 +11,7 @@ public sealed interface Token {
     Token.BeginArray BEGIN_ARRAY = new BeginArray(TokenType.BEGIN_ARRAY);
     Token.EndArray END_ARRAY = new EndArray(TokenType.END_ARRAY);
     Token.Colon COLON = new Colon(TokenType.COLON);
-    Token.Comma COMMA = new Comma(TokenType.COLON);
+    Token.Comma COMMA = new Comma(TokenType.COMMA);
     Token.True TRUE = new True(TokenType.BOOL);
     Token.False FALSE = new False(TokenType.BOOL);
     Token.Null NULL = new Null(TokenType.NULL);

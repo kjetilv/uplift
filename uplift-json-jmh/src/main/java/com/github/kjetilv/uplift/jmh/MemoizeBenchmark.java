@@ -20,7 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 public class MemoizeBenchmark {
 
     @Benchmark
-    public Object readJsonCached() throws Exception {
+    public Object readJsonMemoized() throws Exception {
         var jsonSession = MemoizingJsonSessions.create(K128);
         var json = Json.instance(jsonSession);
         try (var lines = Files.lines(tmp)) {
@@ -32,7 +32,7 @@ public class MemoizeBenchmark {
     }
 
     @Benchmark
-    public Object readJsonUncached() throws Exception {
+    public Object readJsonUnmemoized() throws Exception {
         var json = Json.instance();
         try (var lines = Files.lines(tmp)) {
             return lines.map(json::read).toList();

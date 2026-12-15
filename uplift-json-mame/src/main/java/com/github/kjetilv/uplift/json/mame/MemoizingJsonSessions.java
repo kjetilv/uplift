@@ -15,7 +15,7 @@ import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
 /// * The order of keys in a map is not kept. Map hashes do not depend on key order, so two maps with the
 ///   same entries in a different order share one instance. The iteration order of a map is not specified,
 ///   and JSON written from it can have its keys in a different order than the input.
-/// * There is no limit and no eviction. It holds all distinct values and key names that
+/// * A session has no limit and no eviction. It holds all distinct values and key names that
 ///   the session has parsed, long strings included, for the life of the session. Use a session for a
 ///   bounded set of inputs, and release it when they are parsed.
 /// * Each map, list and leaf value is replaced by its shared instance as soon as it is parsed, before the
