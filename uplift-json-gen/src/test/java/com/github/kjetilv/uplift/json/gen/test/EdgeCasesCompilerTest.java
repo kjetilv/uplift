@@ -6,7 +6,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void charArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record CharArray(char[] cs) {
 
@@ -33,7 +33,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void charFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Chars(char c, Character boxed) {
                 }
@@ -55,7 +55,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void enumArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record EnumArray(HttpClient.Version[] versions) {
 
@@ -82,7 +82,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void instantArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record InstantArray(Instant[] times) {
 
@@ -109,7 +109,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void renamedField() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Renamed(
                     @com.github.kjetilv.uplift.json.anno.Field("first-name") String firstName,
@@ -130,7 +130,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void renamedSingularList() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Parent(
                     @com.github.kjetilv.uplift.json.anno.Field("kids")
@@ -160,7 +160,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void twoPrimitiveArraysOfSameType() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record TwoArrays(int[] a, int[] b) {
 
@@ -188,7 +188,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void typeAnnotatedComponents() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Annotated(
                     Annotated.@Annotated.Tag Inner inner,
@@ -245,7 +245,7 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void uuidArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record UuidArray(UUID[] ids) {
 

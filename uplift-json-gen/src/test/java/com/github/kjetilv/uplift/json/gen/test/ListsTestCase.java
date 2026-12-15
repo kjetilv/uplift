@@ -9,7 +9,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void stringListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<String> ss) {
                 }
@@ -44,7 +44,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void longListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Long> ls) {
                 }
@@ -73,7 +73,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void intListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Integer> ls) {
                 }
@@ -102,7 +102,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void shortListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Short> ls) {
                 }
@@ -131,7 +131,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void byteListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Byte> ls) {
                 }
@@ -160,7 +160,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void floatListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Float> ls) {
                 }
@@ -189,7 +189,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void doubleListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Double> ls) {
                 }
@@ -218,7 +218,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void bigDecimalListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<BigDecimal> ls) {
                 }
@@ -247,7 +247,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void bigIntegerListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<BigInteger> ls) {
                 }
@@ -276,7 +276,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void uuidListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<UUID> ls) {
                 }
@@ -299,7 +299,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void enumListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record ListField(List<HttpClient.Version> version) {
                 }
@@ -328,7 +328,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void durationListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Duration> ds) {
                 }
@@ -357,7 +357,7 @@ public class ListsTestCase extends CompilerTestCase {
 
     @Test
     void booleanListFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(List<Boolean> ls) {
                 }

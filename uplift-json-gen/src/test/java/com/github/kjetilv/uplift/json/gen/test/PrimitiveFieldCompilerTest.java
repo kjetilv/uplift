@@ -9,7 +9,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void longPrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(long l) {
                 }
@@ -32,7 +32,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void longFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(Long l) {
                 }
@@ -47,7 +47,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void intPrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(int i) {
                 }
@@ -70,7 +70,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void shortPrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(short s) {
                 }
@@ -93,7 +93,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void bytePrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(byte b) {
                 }
@@ -110,7 +110,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void floatPrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(float f) {
                 }
@@ -133,7 +133,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void doublePrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(double d) {
                 }
@@ -150,7 +150,7 @@ public class PrimitiveFieldCompilerTest extends CompilerTestCase {
 
     @Test
     void booleanPrimitiveFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(boolean b) {
                 }

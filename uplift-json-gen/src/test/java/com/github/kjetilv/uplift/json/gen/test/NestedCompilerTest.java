@@ -9,7 +9,7 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void nestedType() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Eagle(Nest nest) {
                     record Nest(String foo) {}
@@ -39,7 +39,7 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void nestedTypeList() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo) {}
@@ -62,7 +62,7 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void nestedTypeArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Eagle(Nest[] nests) {
 
@@ -96,7 +96,7 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void compelexNestedTypeList() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo, List<Integer> nums) {}
@@ -159,7 +159,7 @@ class NestedCompilerTest extends CompilerTestCase {
 
     @Test
     void compelexNestedTypeArray() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Eagle(List<Nest> nests) {
                     record Nest(String foo, int[] nums) {

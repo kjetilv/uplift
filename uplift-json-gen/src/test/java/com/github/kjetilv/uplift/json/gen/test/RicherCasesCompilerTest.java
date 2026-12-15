@@ -9,7 +9,7 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void simpleCase() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record Foo(
                     Boolean foo,
@@ -51,7 +51,7 @@ public class RicherCasesCompilerTest extends CompilerTestCase {
 
     @Test
     void maps() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record FooMap(Map<String, ?> map) {
                 }

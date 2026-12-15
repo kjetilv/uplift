@@ -9,7 +9,7 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void stringArrayFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleArrayField(String[] ss) {
 
@@ -54,7 +54,7 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void longPrimitiveArrayFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(long[] ls) {
 
@@ -93,7 +93,7 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void longArrayFields() {
-        verifyRoundTrip(
+        verifyJsonRoundTrip(
                 // language=java
                 """
                 public record SingleField(Long[] ls) {
@@ -141,7 +141,7 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void floatPrimitiveArrayFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(float[] fs) {
 
@@ -180,7 +180,7 @@ public class ArraysCompilerTest extends CompilerTestCase {
 
     @Test
     void booleanArrayFields() {
-        verifyRoundTrip( // language=java
+        verifyJsonRoundTrip( // language=java
                 """
                 public record SingleField(boolean[] bs) {
 

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@SuppressWarnings("SameParameterValue")
 @Execution(ExecutionMode.CONCURRENT)
 public class CompilerTestCase {
 
@@ -40,22 +41,21 @@ public class CompilerTestCase {
         this.testInfo = testInfo;
     }
 
-    /// Verify roundtrip JSON/record type.
+    /// Verify roundtrip JSON/record type, with the record annotated with [JsonRecord].
     ///
     /// @param java Java code
     /// @param jsons JSON expressions that should survive parsing, writing, and parsing back
-    protected void verifyRoundTrip(String java, String... jsons) {
-        for (var source : List.of(withImports(java), addPackage(withImports(java)))) {
-            session = compilerSession(source);
-            assertThat(session.compilationFailed())
-                    .describedAs(
-                            "%sackaged version: Compilation failed:\n%s",
-                            source.startsWith("package") ? "P" : "Unp", session.compileError())
-                    .isFalse();
-            for (var json : jsons) {
-                session.readAndVerify(json);
-            }
-        }
+    protected void verifyJsonRoundTrip(String java, String... jsons) {
+        verifyRoundTrip(withImports(java), Session::readAndVerify, jsons);
+    }
+
+    /// Verify roundtrip CSV/record type, with the record annotated with [CsvRecord].
+    ///
+    /// @param java Java code
+    /// @param csvs CSV documents, each with a header row and one data row, that should survive parsing, writing,
+    ///             and parsing back
+    protected void verifyCsvRoundTrip(String java, String... csvs) {
+        verifyRoundTrip(withImports(java, CsvRecord.class), Session::readAndVerifyCsv, csvs);
     }
 
     /// Verify what is written after reading into the record: the written JSON has the same values as the
@@ -330,6 +330,29 @@ public class CompilerTestCase {
                 lines.forEach(line -> IO.println("⏐⏐    " + line));
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to read " + file, e);
+            }
+        }
+    }
+
+    /// Verify roundtrip between CSV and JSON, with the record annotated with [JsonRecord] and [CsvRecord]. Each CSV
+    /// document is read, written as JSON and read back, then written as CSV and read back.
+    ///
+    /// @param java Java code
+    /// @param csvs CSV documents, each with a header row and one data row
+    protected void verifyCsvJsonRoundTrip(String java, String... csvs) {
+        verifyRoundTrip(withImports(java, JsonRecord.class, CsvRecord.class), Session::readAndVerifyCsvJson, csvs);
+    }
+
+    private void verifyRoundTrip(String java, BiConsumer<Session, String> verifier, String... texts) {
+        for (var source : List.of(java, addPackage(java))) {
+            session = compilerSession(source);
+            assertThat(session.compilationFailed())
+                    .describedAs(
+                            "%sackaged version: Compilation failed:\n%s",
+                            source.startsWith("package") ? "P" : "Unp", session.compileError())
+                    .isFalse();
+            for (var text : texts) {
+                verifier.accept(session, text);
             }
         }
     }

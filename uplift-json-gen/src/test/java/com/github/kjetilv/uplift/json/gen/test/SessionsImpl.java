@@ -11,6 +11,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.gen.JsonRecordProcessor;
+import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
@@ -203,14 +204,26 @@ final class SessionsImpl {
 
         @Override
         public Object read(String json) {
-            JsonReader<String, ?> reader = rwMethod("stringReader");
+            JsonReader<String, ?> reader = rwMethod(JsonRW.class, "stringReader");
             return type().cast(reader.read(json));
         }
 
         @Override
         public String write(Object object) {
-            JsonWriter<String, Record, StringBuilder> writer = rwMethod("stringWriter");
+            JsonWriter<String, Record, StringBuilder> writer = rwMethod(JsonRW.class, "stringWriter");
             return writer.write((Record) type().cast(object)).toString();
+        }
+
+        @Override
+        public Object readCsv(String csv) {
+            JsonReader<String, ?> reader = rwMethod(CsvRW.class, "csvReader");
+            return type().cast(reader.read(csv));
+        }
+
+        @SuppressWarnings("unchecked")
+        @Override
+        public String writeCsv(Object object) {
+            return ((CsvRW<Record>) rw()).csvString(List.of((Record) type().cast(object)));
         }
 
         @Override
@@ -249,29 +262,11 @@ final class SessionsImpl {
         }
 
         @SuppressWarnings("unchecked")
-        private <T> T rwMethod(String methodName) {
-            Object result;
-            Class<?> rwClass;
-            try {
-                rwClass = classLoader.loadClass(fqName + "RW");
-            } catch (Exception e1) {
-                throw new IllegalStateException("Failed to load RW class", e1);
-            }
-            Field instanceField;
-            try {
-                instanceField = rwClass.getField("INSTANCE");
-            } catch (Exception e1) {
-                throw new IllegalStateException("Failed to get RW instance field", e1);
-            }
-            try {
-                result = instanceField.get(null);
-            } catch (Exception e1) {
-                throw new IllegalStateException("Failed to get rw " + instanceField, e1);
-            }
-            var rw = result;
+        private <T> T rwMethod(Class<?> rwType, String methodName) {
+            var rw = rw();
             Method method;
             try {
-                method = JsonRW.class.getMethod(methodName);
+                method = rwType.getMethod(methodName);
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to get method `" + methodName + "`", e);
             }
@@ -279,6 +274,26 @@ final class SessionsImpl {
                 return (T) method.invoke(rw);
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to get method `" + methodName + "`", e);
+            }
+        }
+
+        private Object rw() {
+            Class<?> rwClass;
+            try {
+                rwClass = classLoader.loadClass(fqName + "RW");
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to load RW class", e);
+            }
+            Field instanceField;
+            try {
+                instanceField = rwClass.getField("INSTANCE");
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to get RW instance field", e);
+            }
+            try {
+                return instanceField.get(null);
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to get rw " + instanceField, e);
             }
         }
     }
