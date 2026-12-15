@@ -33,7 +33,9 @@ abstract sealed class AbstractBufferedSink implements Sink
 
     @Override
     public final void accept(String string) {
-        write(string.getBytes(charset));
+        if (!utf8 || !writeShortAscii(string)) {
+            write(string.getBytes(charset));
+        }
     }
 
     boolean utf8() {
@@ -42,6 +44,15 @@ abstract sealed class AbstractBufferedSink implements Sink
 
     int bufferSize() {
         return bufferSize;
+    }
+
+    /// Writes a short ASCII string straight into the buffer, without [String#getBytes(Charset)]. Called only for
+    /// UTF-8. This version writes nothing.
+    ///
+    /// @param string String
+    /// @return false if nothing was written, so the caller must write the string
+    boolean writeShortAscii(String string) {
+        return false;
     }
 
     /// Writes encoded bytes. The bytes may be shared, and must not be changed.

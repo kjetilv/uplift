@@ -35,6 +35,28 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
         }
     }
 
+    /// Writes a string of up to [#MAX_SHORT_LENGTH] ASCII chars straight into the buffer. For short strings, such as
+    /// punctuation, map keys and small values, this is faster than [String#getBytes(Charset)].
+    @Override
+    boolean writeShortAscii(String string) {
+        var count = string.length();
+        if (count > MAX_SHORT_LENGTH || buffer.capacity() < MAX_SHORT_LENGTH) {
+            return false;
+        }
+        ensure(count);
+        var start = buffer.position();
+        for (var i = 0; i < count; i++) {
+            var c = string.charAt(i);
+            if (c >= 0x80) {
+                buffer.position(start);
+                return false;
+            }
+            buffer.put((byte) c);
+        }
+        length += count;
+        return true;
+    }
+
     /// With UTF-8, writes the digits straight into the buffer, without a string
     @Override
     public void accept(long value) {
@@ -116,6 +138,9 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
     private static final byte[] TRUE = Canonical.TRUE.getBytes(StandardCharsets.UTF_8);
 
     private static final byte[] FALSE = Canonical.FALSE.getBytes(StandardCharsets.UTF_8);
+
+    /// Longest string for [#writeShortAscii(String)]
+    private static final int MAX_SHORT_LENGTH = 32;
 
     /// Sign and 19 digits
     private static final int MAX_LONG_LENGTH = 20;

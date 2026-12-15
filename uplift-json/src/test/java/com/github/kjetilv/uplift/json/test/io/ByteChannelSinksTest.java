@@ -79,6 +79,11 @@ class ByteChannelSinksTest {
             Map.of("k", "v"),
             sequenced(
                     "short", "s",
+                    "empty", "",
+                    "short multibyte", "æ€😀",
+                    "ascii 32", "z".repeat(32),
+                    "ascii 33", "z".repeat(33),
+                    "ascii then multibyte", "z".repeat(20) + "é",
                     "long", "a".repeat(5000),
                     "multibyte", "æ€😀".repeat(700),
                     "escapes", "\"\\\n\u0001".repeat(300),
