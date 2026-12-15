@@ -33,9 +33,10 @@ abstract sealed class AbstractBufferedSink implements Sink
 
     @Override
     public final void accept(String string) {
-        if (!utf8 || !writeShortAscii(string)) {
-            write(string.getBytes(charset));
+        if (utf8 && writeShortAscii(string)) {
+            return;
         }
+        write(string.getBytes(charset));
     }
 
     boolean utf8() {
