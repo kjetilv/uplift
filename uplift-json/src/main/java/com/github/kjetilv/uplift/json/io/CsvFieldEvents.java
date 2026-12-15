@@ -14,7 +14,8 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 ///   written as `""`, because the reader reads an empty cell as null.
 /// * After [#header()], the next row has the field names in place of the values.
 /// * A row ends with `\n`.
-/// * Arrays, objects and maps have no CSV form, and throw [UnsupportedOperationException].
+/// * The fields of a nested record are cells in the same row, see [#object(String, Record, ObjectWriter)].
+/// * Arrays, lists and maps have no CSV form, and throw [UnsupportedOperationException].
 ///
 /// Not thread-safe.
 public final class CsvFieldEvents implements FieldEvents {
@@ -26,6 +27,9 @@ public final class CsvFieldEvents implements FieldEvents {
 
     /// Whether a cell is written in the current row, so the next one needs a comma
     private boolean started;
+
+    /// Number of nested values being written. Their end is not the end of the row
+    private int depth;
 
     public CsvFieldEvents(Sink sink) {
         this.sink = Objects.requireNonNull(sink, "sink");
@@ -88,6 +92,9 @@ public final class CsvFieldEvents implements FieldEvents {
 
     @Override
     public void done() {
+        if (depth > 0) {
+            return;
+        }
         sink.accept('\n');
         header = false;
         started = false;
@@ -183,9 +190,21 @@ public final class CsvFieldEvents implements FieldEvents {
         throw unsupported(field, "a map");
     }
 
+    /// Writes the fields of the nested value as cells in the same row. A null value, and the header row, give
+    /// one cell for each field.
     @Override
     public <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer) {
-        throw unsupported(field, "a record");
+        depth++;
+        try {
+            if (header || value == null) {
+                writer.writeNull(this);
+            } else {
+                writer.write(value, this);
+            }
+        } finally {
+            depth--;
+        }
+        return this;
     }
 
     @Override

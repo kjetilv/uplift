@@ -8,6 +8,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenType;
+import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 import com.github.kjetilv.uplift.json.io.ReadException;
@@ -55,9 +56,9 @@ class CsvNumberTest {
         var csv = cells.stream().collect(Collectors.joining("\n", "n\n", "\n"));
         var expected = cells.stream().map(CsvNumberTest::reference).toList();
 
-        assertThat(numbers(new CsvTokens(csv.getBytes(StandardCharsets.UTF_8), NUMBERS)))
+        assertThat(numbers(CsvTokens.of(csv.getBytes(StandardCharsets.UTF_8), NUMBERS)))
                 .isEqualTo(expected);
-        assertThat(numbers(new CsvTokens(ByteInput.of(trickle(csv.getBytes(StandardCharsets.UTF_8))), NUMBERS)))
+        assertThat(numbers(CsvTokens.of(ByteInput.of(trickle(csv.getBytes(StandardCharsets.UTF_8))), NUMBERS)))
                 .isEqualTo(expected);
     }
 
@@ -65,7 +66,7 @@ class CsvNumberTest {
     void invalidNumbersFail() {
         List.of("1.2.3", "1-2", "--1", "+", "-", ".", "1.5x", "x1", "1 ", " 1", "1e")
                 .forEach(cell -> assertThatThrownBy(() ->
-                                numbers(new CsvTokens(("n\n" + cell + "\n").getBytes(StandardCharsets.UTF_8), NUMBERS)))
+                                numbers(CsvTokens.of(("n\n" + cell + "\n").getBytes(StandardCharsets.UTF_8), NUMBERS)))
                         .as(cell)
                         .isInstanceOf(ReadException.class));
     }
@@ -90,7 +91,7 @@ class CsvNumberTest {
         return integer.bitLength() < Long.SIZE ? (java.lang.Number) integer.longValueExact() : integer;
     }
 
-    private static List<java.lang.Number> numbers(CsvTokens tokens) {
+    private static List<java.lang.Number> numbers(Tokens tokens) {
         var numbers = new ArrayList<java.lang.Number>();
         while (!tokens.done()) {
             Token token;

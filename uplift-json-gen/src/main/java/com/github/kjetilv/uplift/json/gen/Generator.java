@@ -118,20 +118,61 @@ final class Generator {
                                 writerMethod);
     }
 
-    /// A CSV row has one value per column. A component that is a record, a map, a list or an array has no CSV
-    /// form.
+    /// A CSV record has single values, and nested records with single values. The values of nested records are
+    /// columns of their own, so all columns must have different names, and a record cannot contain itself. A map, a
+    /// list or an array has no CSV form.
     ///
-    /// @return An error for the first such component, if any
+    /// @return An error for the first violation, if any
     private Optional<GenException> csvViolation() {
+        try {
+            var columns = csvColumns(attributes, List.of(jsonRecord));
+            return columns.stream()
+                    .filter(column -> columns.stream()
+                                    .filter(other -> other.jsonName().equals(column.jsonName()))
+                                    .count()
+                            > 1)
+                    .reduce((_, second) -> second)
+                    .map(column -> new GenException(
+                            column.element(),
+                            "@" + CsvRecord.class.getSimpleName() + " has more than one column named `"
+                                    + column.jsonName() + "`"));
+        } catch (GenException e) {
+            return Optional.of(e);
+        }
+    }
+
+    /// @param attributes Attributes of a record
+    /// @param path Record types from the CSV record to this record
+    /// @return Attributes with single values, with the attributes of nested records in their place
+    private List<RecordAttribute> csvColumns(List<RecordAttribute> attributes, List<TypeElement> path) {
         return attributes.stream()
-                .filter(attribute -> attribute.cardinality() != RecordAttribute.Cardinality.SINGLE
-                        || attribute.kind() == RecordAttribute.Kind.RECORD
-                        || attribute.kind() == RecordAttribute.Kind.MAP)
-                .findFirst()
-                .map(attribute -> new GenException(
-                        attribute.element(),
-                        "@" + CsvRecord.class.getSimpleName() + " requires single values, `" + attribute.javaName()
-                                + "` is " + description(attribute)));
+                .flatMap(attribute -> {
+                    if (attribute.cardinality() != RecordAttribute.Cardinality.SINGLE
+                            || attribute.kind() == RecordAttribute.Kind.MAP) {
+                        throw new GenException(
+                                attribute.element(),
+                                "@" + CsvRecord.class.getSimpleName() + " requires single values, `"
+                                        + attribute.javaName() + "` is " + description(attribute));
+                    }
+                    if (attribute.kind() != RecordAttribute.Kind.RECORD) {
+                        return Stream.of(attribute);
+                    }
+                    var type = utils.typeElement(attribute.componentType());
+                    if (path.contains(type)) {
+                        throw new GenException(
+                                attribute.element(),
+                                "@" + CsvRecord.class.getSimpleName() + " cannot have `" + attribute.javaName()
+                                        + "`, its record type contains itself");
+                    }
+                    var nested = type.getRecordComponents().stream()
+                            .map(utils::attribute)
+                            .toList();
+                    return csvColumns(
+                            nested,
+                            Stream.concat(path.stream(), Stream.of(type)).toList())
+                            .stream();
+                })
+                .toList();
     }
 
     private String writerSource() {
@@ -146,9 +187,39 @@ final class Generator {
                     protected %4$s doWrite(%3$s object, %4$s events) {
                         return events%5$s;
                     }
-                }
+                %6$s}
                 """.formatted(
-                        writerClass(), name(AbstractObjectWriter.class), recordName, name(FieldEvents.class), calls);
+                                writerClass(),
+                                name(AbstractObjectWriter.class),
+                                recordName,
+                                name(FieldEvents.class),
+                                calls,
+                                writeNullMethod());
+    }
+
+    /// Only records with single values can write a null object as fields, see [ObjectWriter#writeNull].
+    private String writeNullMethod() {
+        if (!attributes.stream()
+                .allMatch(attribute -> attribute.cardinality() == RecordAttribute.Cardinality.SINGLE
+                        && attribute.kind() != RecordAttribute.Kind.MAP)) {
+            return "";
+        }
+        var calls = attributes.stream()
+                .map(attribute -> "\n            ."
+                        + (attribute.kind() == RecordAttribute.Kind.RECORD
+                                ? "object(%s, null, new %s())"
+                                        .formatted(
+                                                quoted(attribute.jsonName()),
+                                                generatedClass(attribute.componentType(), "_Writer"))
+                                : "value(%s, null)".formatted(quoted(attribute.jsonName()))))
+                .collect(Collectors.joining());
+        return """
+
+                @Override
+                public %1$s writeNull(%1$s events) {
+                    return events%2$s;
+                }
+            """.formatted(name(FieldEvents.class), calls);
     }
 
     private String builderSource() {

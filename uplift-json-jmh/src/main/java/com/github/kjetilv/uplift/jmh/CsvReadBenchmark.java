@@ -22,6 +22,8 @@ import tools.jackson.dataformat.csv.CsvSchema;
 /// A description has [#words] words on average, from `words - words / 2` to `words + words / 2`. Each word has
 /// 3 to 6 letters. With 5 words, the data is the same as before this parameter was added.
 ///
+/// The `upliftNested` benchmarks read the same data into [NestedTrade], which has two levels of nested records.
+///
 /// Commons CSV reads only from a [Reader], so it has no byte array input. It has no binding to records either. It
 /// gives each row as a [CSVRecord] of strings, and [#trade(CSVRecord)] parses the typed cells and creates the record.
 @State(Scope.Benchmark)
@@ -47,6 +49,10 @@ public class CsvReadBenchmark {
 
     private JsonReader<InputStream, Trade> streamReader;
 
+    private JsonReader<byte[], NestedTrade> nestedBytesReader;
+
+    private JsonReader<InputStream, NestedTrade> nestedStreamReader;
+
     private ObjectReader jacksonReader;
 
     private CSVFormat commonsCsvFormat;
@@ -61,6 +67,8 @@ public class CsvReadBenchmark {
         this.stringReader = TradeRW.INSTANCE.csvReader();
         this.chunkedReader = TradeRW.INSTANCE.csvChunkedReader();
         this.streamReader = TradeRW.INSTANCE.csvStreamReader();
+        this.nestedBytesReader = NestedTradeRW.INSTANCE.csvBytesReader();
+        this.nestedStreamReader = NestedTradeRW.INSTANCE.csvStreamReader();
         this.jacksonReader = CsvMapper.builder()
                 .build()
                 .readerFor(Trade.class)
@@ -78,6 +86,16 @@ public class CsvReadBenchmark {
     @Benchmark
     public void upliftBytes(Blackhole blackhole) {
         bytesReader.read(bytes, blackhole::consume);
+    }
+
+    @Benchmark
+    public void upliftNestedBytes(Blackhole blackhole) {
+        nestedBytesReader.read(bytes, blackhole::consume);
+    }
+
+    @Benchmark
+    public void upliftNestedStream(Blackhole blackhole) {
+        nestedStreamReader.read(new ByteArrayInputStream(bytes), blackhole::consume);
     }
 
     @Benchmark
@@ -151,6 +169,12 @@ public class CsvReadBenchmark {
                         "uplift string chunked", () -> collect(rows -> chunkedReader.read(string, rows::add)),
                         "uplift stream",
                                 () -> collect(rows -> streamReader.read(new ByteArrayInputStream(bytes), rows::add)),
+                        "uplift nested bytes",
+                                () -> collect(
+                                        rows -> nestedBytesReader.read(bytes, nested -> rows.add(nested.trade()))),
+                        "uplift nested stream",
+                                () -> collect(rows -> nestedStreamReader.read(
+                                        new ByteArrayInputStream(bytes), nested -> rows.add(nested.trade()))),
                         "jackson bytes",
                                 () -> jacksonReader.<Trade>readValues(bytes).readAll(),
                         "jackson string",

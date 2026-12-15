@@ -374,13 +374,18 @@ public class CompilerTestCase {
         var annotationLines = Arrays.stream(annotations)
                 .map(annotation -> "@" + annotation.getName() + "\n")
                 .collect(Collectors.joining());
+        var imports = IMPORTS.matcher(java);
+        var importLines = imports.lookingAt() ? imports.group().strip() + "\n" : "";
+        var declaration = imports.lookingAt() ? java.substring(imports.end()) : java;
         // language=java
         return """
             import module java.base;
             import module java.net.http;
-
-            """ + annotationLines + java;
+            """ + importLines + "\n" + annotationLines + declaration;
     }
+
+    /// Import statements at the start of the Java code. They must come before the annotations
+    private static final Pattern IMPORTS = Pattern.compile("(\\s*import\\s+[^;]+;)+\\s*");
 
     @SuppressWarnings("EmptyClass")
     private static String addPackage(String java) {

@@ -62,4 +62,20 @@ public interface Callbacks {
     default TokenType valueType(Token.Field field) {
         return null;
     }
+
+    /// Fields with nested values, in declaration order. Used with [#nested(Token.Field)] to find the fields of
+    /// nested values, for formats that write them as flat columns, such as CSV.
+    ///
+    /// @return Fields with [TokenType#BEGIN_OBJECT] as [value type][#valueType(Token.Field)]
+    default List<Token.Field> nestedFields() {
+        return List.of();
+    }
+
+    /// Callbacks for the value of a nested field. Creating them has no effect on this object.
+    ///
+    /// @param field A field from [#nestedFields()]
+    /// @return Callbacks for the nested value, or null if the field has no nested value
+    default Callbacks nested(Token.Field field) {
+        return null;
+    }
 }

@@ -6,6 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 import org.junit.jupiter.api.Test;
@@ -19,9 +20,9 @@ class CsvSourceEquivalenceTest {
     void inputsAgreeOnDocuments() {
         documents().forEach(csv -> {
             var bytes = csv.getBytes(StandardCharsets.UTF_8);
-            var expected = tokens(() -> new CsvTokens(bytes, UNTYPED));
+            var expected = tokens(() -> CsvTokens.of(bytes, UNTYPED));
             inputs(bytes)
-                    .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                    .forEach((name, input) -> assertThat(tokens(() -> CsvTokens.of(input.get(), UNTYPED)))
                             .as("%s: %s", name, csv)
                             .isEqualTo(expected));
         });
@@ -30,7 +31,7 @@ class CsvSourceEquivalenceTest {
     @Test
     void quotedCellsAndEmptyCells() {
         var csv = "a,b\n\"x,\"\"y\"\"\",\n\"\",z\n";
-        assertThat(tokens(() -> new CsvTokens(csv.getBytes(StandardCharsets.UTF_8), UNTYPED)))
+        assertThat(tokens(() -> CsvTokens.of(csv.getBytes(StandardCharsets.UTF_8), UNTYPED)))
                 .containsExactly(
                         "{",
                         "Field[a]",
@@ -67,9 +68,9 @@ class CsvSourceEquivalenceTest {
                 ":",
                 "Str[" + cell + "\"" + cell + "]",
                 "}");
-        assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+        assertThat(tokens(() -> CsvTokens.of(bytes, UNTYPED))).isEqualTo(expected);
         inputs(bytes)
-                .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                .forEach((name, input) -> assertThat(tokens(() -> CsvTokens.of(input.get(), UNTYPED)))
                         .as(name)
                         .isEqualTo(expected));
     }
@@ -93,13 +94,13 @@ class CsvSourceEquivalenceTest {
             var padded = new byte[offset + bytes.length + Long.BYTES];
             Arrays.fill(padded, (byte) ',');
             System.arraycopy(bytes, 0, padded, offset, bytes.length);
-            assertThat(tokens(() -> new CsvTokens(padded, offset, bytes.length, UNTYPED)))
+            assertThat(tokens(() -> CsvTokens.of(padded, offset, bytes.length, UNTYPED)))
                     .as("offset %d", offset)
                     .isEqualTo(expected);
         });
-        assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+        assertThat(tokens(() -> CsvTokens.of(bytes, UNTYPED))).isEqualTo(expected);
         inputs(bytes)
-                .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                .forEach((name, input) -> assertThat(tokens(() -> CsvTokens.of(input.get(), UNTYPED)))
                         .as(name)
                         .isEqualTo(expected));
     }
@@ -131,9 +132,9 @@ class CsvSourceEquivalenceTest {
                             ":",
                             "Str[" + cell + "]",
                             "}");
-                    assertThat(tokens(() -> new CsvTokens(bytes, UNTYPED))).isEqualTo(expected);
+                    assertThat(tokens(() -> CsvTokens.of(bytes, UNTYPED))).isEqualTo(expected);
                     inputs(bytes)
-                            .forEach((name, input) -> assertThat(tokens(() -> new CsvTokens(input.get(), UNTYPED)))
+                            .forEach((name, input) -> assertThat(tokens(() -> CsvTokens.of(input.get(), UNTYPED)))
                                     .as("%s, %s after %d", name, character, prefix)
                                     .isEqualTo(expected));
                 }));
@@ -236,7 +237,7 @@ class CsvSourceEquivalenceTest {
     }
 
     /// @return All tokens, as strings, or the type and message of the failure
-    private static List<String> tokens(Supplier<CsvTokens> supplier) {
+    private static List<String> tokens(Supplier<Tokens> supplier) {
         var list = new ArrayList<String>();
         try {
             var tokens = supplier.get();

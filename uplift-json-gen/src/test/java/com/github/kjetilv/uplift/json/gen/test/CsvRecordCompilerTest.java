@@ -96,15 +96,19 @@ class CsvRecordCompilerTest extends CompilerTestCase {
     }
 
     @Test
-    void nestedRecordIsRejected() {
-        verifyCsvCompilationFails( // language=java
+    void nestedRecord() {
+        verifyCsvRoundTrip( // language=java
                 """
-                public record Row(int id, Inner inner) {
+                import com.github.kjetilv.uplift.json.anno.Field;
 
-                    public record Inner(String name) {
+                public record Row(
+                        int id,
+                        Inner inner
+                ) {
+                    public record Inner(@Field("name") String name) {
                     }
                 }
-                """, "`inner` is a record");
+                """, "id,name\n42,Arthur", "id,name\n1729,Taxi");
     }
 
     @Test
@@ -114,6 +118,61 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 public record Row(int id, Map<String, Object> map) {
                 }
                 """, "`map` is a map");
+    }
+
+    @Test
+    void listInNestedRecordIsRejected() {
+        verifyCsvCompilationFails( // language=java
+                """
+                public record Row(int id, Inner inner) {
+
+                    public record Inner(List<String> names) {
+                    }
+                }
+                """, "@CsvRecord requires single values, `names` is a list");
+    }
+
+    @Test
+    void sameColumnNameIsRejected() {
+        verifyCsvCompilationFails( // language=java
+                """
+                public record Row(String name, Inner inner) {
+
+                    public record Inner(String name) {
+                    }
+                }
+                """, "@CsvRecord has more than one column named `name`");
+    }
+
+    @Test
+    void recursiveRecordIsRejected() {
+        verifyCsvCompilationFails( // language=java
+                """
+                public record Row(int id, Node node) {
+
+                    public record Node(String name, Node next) {
+                    }
+                }
+                """, "@CsvRecord cannot have `next`, its record type contains itself");
+    }
+
+    @Test
+    void roundTripNested() {
+        verifyCsvRoundTrip( // language=java
+                """
+                public record Row(int id, Person person, String note) {
+
+                    public record Person(String name, Address address) {
+                    }
+
+                    public record Address(String street, Integer zip) {
+                    }
+                }
+                """,
+                "id,name,street,zip,note\n1,Arthur,Main St,1234,full\n",
+                "id,name,street,zip,note\n2,,,,no person\n",
+                "id,name,street,zip,note\n3,Ford,,,no address\n",
+                "note,zip,name,id,street\nx,1234,Arthur,5,Main St\n");
     }
 
     @Test

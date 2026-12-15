@@ -122,6 +122,17 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
         return null;
     }
 
+    @Override
+    public List<Token.Field> nestedFields() {
+        return List.copyOf(objects.keySet());
+    }
+
+    @Override
+    public Callbacks nested(Token.Field field) {
+        var fun = objects.get(field);
+        return fun == null ? null : fun.apply(this, builder);
+    }
+
     private <V, S extends V> void build(BiConsumer<B, V> consumer, S value) {
         try {
             consumer.accept(builder, value);
