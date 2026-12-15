@@ -6,6 +6,7 @@ import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("ClassNameDiffersFromFileName")
 class CsvRecordCompilerTest extends CompilerTestCase {
 
     @Test
