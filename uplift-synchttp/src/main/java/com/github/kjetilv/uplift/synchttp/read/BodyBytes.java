@@ -8,20 +8,15 @@ import module java.base;
 /// never past the end of the body, so the next request on the connection is left in place.
 @SuppressWarnings("StatementWithEmptyBody")
 final class BodyBytes implements RequestBody {
-
     /// @return An empty body. It has no state, so one instance is shared.
     static BodyBytes empty() {
         return EMPTY_BODY;
     }
 
     private final ReadableByteChannel channel;
-
     private final ByteBuffer buffered;
-
     private final int bufferedLength;
-
     private long unreadFromChannel;
-
     private Runnable sendContinue;
 
     /// @param channel           Connection
@@ -111,9 +106,7 @@ final class BodyBytes implements RequestBody {
     }
 
     private static final BodyBytes EMPTY_BODY = new BodyBytes(null, ByteBuffer.allocate(0), 0L, null);
-
     private static final int DRAIN_BUFFER_SIZE = 8192;
-
     private static final ByteBuffer EMPTY = ByteBuffer.allocate(0);
 
     @Override

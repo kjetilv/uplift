@@ -7,12 +7,16 @@ import module java.base;
 
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
-import software.amazon.awscdk.services.lambda.*;
+import software.amazon.awscdk.services.lambda.Code;
+import software.amazon.awscdk.services.lambda.Function;
+import software.amazon.awscdk.services.lambda.FunctionUrl;
+import software.amazon.awscdk.services.lambda.FunctionUrlAuthType;
+import software.amazon.awscdk.services.lambda.FunctionUrlCorsOptions;
+import software.amazon.awscdk.services.lambda.IFunction;
 import software.amazon.awscdk.services.lambda.Runtime;
 
 @SuppressWarnings("unused")
 public class HelloWebBuilder implements Consumer<Stack> {
-
     @Override
     public void accept(Stack stack) {
         IFunction helloWorldFunction = Function.Builder.create(stack, "uplift-hello-web")

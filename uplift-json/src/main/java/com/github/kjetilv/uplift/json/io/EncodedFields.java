@@ -11,7 +11,6 @@ import module java.base;
 ///
 /// @param <T> Written form, such as a string or UTF-8 bytes. Callers must not change it.
 final class EncodedFields<T> {
-
     /// @param field Field name
     /// @return The field name escaped and quoted, followed by a colon
     static String written(String field) {
@@ -19,7 +18,6 @@ final class EncodedFields<T> {
     }
 
     private final Function<String, T> encoder;
-
     private final Entry<T>[] entries;
 
     /// @param encoder Creates the written form from the [escaped, quoted name and colon][#written(String)]
@@ -47,11 +45,8 @@ final class EncodedFields<T> {
     /// Field names as UTF-8 bytes, shared by the sinks that write bytes
     static final EncodedFields<byte[]> UTF_8_BYTES =
             new EncodedFields<>(written -> written.getBytes(StandardCharsets.UTF_8));
-
     private static final int SIZE = 1024;
-
     private static final int MASK = SIZE - 1;
-
     private static final int MAX_CACHED_LENGTH = 64;
 
     /// A field name, and its written form

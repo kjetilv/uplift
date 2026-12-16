@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 /// Hash collisions are forced with a leaf hasher that gives the strings `"a"` and `"b"` the same hash.
 class CollisionTest {
-
     @Test
     void handlerGetsCollidingPartAndOnDoneGetsWholeValue() {
         var collisions = new ArrayList<Object>();
@@ -93,7 +92,6 @@ class CollisionTest {
     }
 
     private static final LeafHasher<K256> REAL = LeafHasher.create(HashKind.K256);
-
     /// Hashes `"b"` as `"a"`, and all other leaves correctly
     private static final LeafHasher<K256> COLLIDING = leaf -> REAL.hash("b".equals(leaf) ? "a" : leaf);
 

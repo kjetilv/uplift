@@ -17,7 +17,6 @@ import com.github.kjetilv.uplift.json.io.Sink;
 ///
 /// @param <T> Type of record
 public final class CsvRecordWriter<T extends Record> implements CsvWriter<T> {
-
     /// @param objectWriter Writer for the record type
     /// @param out          Output. The writer appends to it
     /// @param <T>          Type of record
@@ -58,13 +57,9 @@ public final class CsvRecordWriter<T extends Record> implements CsvWriter<T> {
     }
 
     private final ObjectWriter<T> objectWriter;
-
     private final Sink sink;
-
     private final Closeable opened;
-
     private final CsvFieldEvents events;
-
     private boolean started;
 
     private CsvRecordWriter(ObjectWriter<T> objectWriter, Sink sink, Closeable opened) {

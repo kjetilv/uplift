@@ -5,7 +5,6 @@ import module java.base;
 /// The body of one request. Reading never goes past the end of the body on the connection, except for
 /// [ChunkedBody], which hands back bytes it read past the end, see [#leftover()].
 sealed interface RequestBody extends ReadableByteChannel permits BodyBytes, ChunkedBody {
-
     /// Does nothing. The connection belongs to the server.
     @Override
     default void close() {}

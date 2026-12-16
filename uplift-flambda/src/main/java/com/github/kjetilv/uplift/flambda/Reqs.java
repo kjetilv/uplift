@@ -5,7 +5,6 @@ import module java.net.http;
 
 @SuppressWarnings("unused")
 public interface Reqs {
-
     default CompletableFuture<HttpResponse<String>> get() {
         return execute("GET");
     }

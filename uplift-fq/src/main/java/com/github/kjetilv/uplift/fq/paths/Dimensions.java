@@ -5,21 +5,13 @@ import static java.text.MessageFormat.format;
 import module java.base;
 
 public final class Dimensions {
-
     private final int start;
-
     private final int end;
-
     private final int max;
-
     private final long maxValue;
-
     private final int[] powers;
-
     private final int[] expt10s;
-
     private final String format;
-
     private final Map<Long, Ledge> ledges = new ConcurrentHashMap<>();
 
     public Dimensions(int start, int end, int max) {

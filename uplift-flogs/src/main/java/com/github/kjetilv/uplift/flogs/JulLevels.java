@@ -4,7 +4,6 @@ import java.util.logging.Level;
 
 /// Maps between [java.util.logging] levels and [LogLevel]
 final class JulLevels {
-
     /// @return The nearest level: `SEVERE` is [LogLevel#ERROR], `WARNING` is [LogLevel#WARN], `INFO` and
     ///     `CONFIG` are [LogLevel#INFO], `FINE` is [LogLevel#DEBUG], and finer levels are [LogLevel#TRACE]
     static LogLevel toFlogs(Level level) {

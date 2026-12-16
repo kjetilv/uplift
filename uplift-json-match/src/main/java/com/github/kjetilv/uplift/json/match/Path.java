@@ -35,7 +35,6 @@ sealed interface Path<T> {
     Stream<Extract<T>> extract(T main);
 
     record ExactMatches<T>(List<Path<T>> paths, Structure<T> structure) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return exactArrayPaths(trace, structure.listElements(main), paths);
@@ -48,7 +47,6 @@ sealed interface Path<T> {
     }
 
     record Subset<T>(Path<T> path, Structure<T> structure) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return Stream.of(structure
@@ -66,7 +64,6 @@ sealed interface Path<T> {
     }
 
     record ExactObject<T>(List<ObjectField<T>> objectFields, Structure<T> structure) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return Stream.of(new Probe.FoundNode<>(branches(main, trace), trace));
@@ -91,7 +88,6 @@ sealed interface Path<T> {
     }
 
     record Subsequence<T>(List<Path<T>> paths, Structure<T> structure) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             var mainElements = structure.listElements(main);
@@ -126,7 +122,6 @@ sealed interface Path<T> {
     }
 
     record ObjectField<T>(String name, Path<T> next, Structure<T> structure) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return structure
@@ -149,7 +144,6 @@ sealed interface Path<T> {
     }
 
     record Destination<T>(T expected) implements Path<T> {
-
         @Override
         public Stream<Probe<T>> probe(T main, List<String> trace) {
             return Optional.ofNullable(main)

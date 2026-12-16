@@ -15,7 +15,6 @@ import org.slf4j.spi.MDCAdapter;
 /// class.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class MDC {
-
     /// Has no effect. Logs a warning.
     public static void put(String key, String val) {
         ignored("put", key);
@@ -66,7 +65,6 @@ public final class MDC {
     }
 
     public static final class MDCCloseable implements Closeable {
-
         private MDCCloseable() {}
 
         @Override

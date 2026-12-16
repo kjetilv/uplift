@@ -12,7 +12,6 @@ import java.util.LinkedHashMap;
 import org.junit.jupiter.api.Test;
 
 class ChunkedTransferByteChannelSinkTest {
-
     @Test
     void test() throws IOException {
         var out = new ByteArrayOutputStream();

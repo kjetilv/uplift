@@ -1,10 +1,16 @@
 package com.github.kjetilv.uplift.flogs.test;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.flogs.*;
+import com.github.kjetilv.uplift.flogs.FjulFormatter;
+import com.github.kjetilv.uplift.flogs.FlogsContext;
+import com.github.kjetilv.uplift.flogs.LogEntry;
+import com.github.kjetilv.uplift.flogs.LogFormatter;
+import com.github.kjetilv.uplift.flogs.LogLevel;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import org.junit.jupiter.api.Test;
@@ -12,7 +18,6 @@ import org.slf4j.MDC;
 
 /// The log context is bound for a scope, read through [MDC] or [FlogsContext], and written after the message.
 class ContextTest {
-
     @Test
     void isEmptyOutsideScope() {
         assertThat(FlogsContext.get()).isEmpty();

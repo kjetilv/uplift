@@ -5,7 +5,6 @@ import module java.compiler;
 
 /// Names derived from the element structure. Never from `toString()`.
 final class Names {
-
     /// @param typeElement Type
     /// @return Name relative to the package, such as `Eagle.Nest`
     static String relativeName(TypeElement typeElement) {

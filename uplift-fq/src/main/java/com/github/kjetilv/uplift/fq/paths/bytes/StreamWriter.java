@@ -5,7 +5,6 @@ import module java.base;
 import com.github.kjetilv.uplift.fq.paths.Writer;
 
 public record StreamWriter(OutputStream outputStream, byte separator) implements Writer<byte[]> {
-
     @Override
     public void close() {
         try {

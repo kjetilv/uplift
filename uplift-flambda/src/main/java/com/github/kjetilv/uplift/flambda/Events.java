@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.synchttp.rere.ReqHeader;
 /// moved from the headers to `cookies`. A body that is not valid UTF-8 is sent base64-encoded. `rawPath` and
 /// `http.path` are not decoded.
 final class Events {
-
     static RequestOut event(HttpReq httpReq, String requestId, Instant time, byte[] body) {
         var url = httpReq.path();
         var queryStart = url.indexOf('?');
@@ -56,18 +55,12 @@ final class Events {
     private Events() {}
 
     private static final String VERSION = "2.0";
-
     private static final String ROUTE_KEY = "$default";
-
     private static final String STAGE = "$default";
-
     private static final String ACCOUNT_ID = "000000000000";
-
     private static final String API_ID = "flambda";
-
     /// The client address is not available from the server
     private static final String SOURCE_IP = "127.0.0.1";
-
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern(
                     "dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
             .withZone(ZoneOffset.UTC);

@@ -6,7 +6,6 @@ import module java.base;
 ///
 /// @param messageDigest Message digest
 record JdkEngine(MessageDigest messageDigest) implements DigestEngine {
-
     /// Chosen by type: a map lookup would compute the record's hash code and equality on every call
     static EnginePool pool(HashKind<?> kind) {
         return switch (kind) {
@@ -32,7 +31,6 @@ record JdkEngine(MessageDigest messageDigest) implements DigestEngine {
     }
 
     private static final EnginePool POOL_128 = new EnginePool(() -> create(HashKind.K128));
-
     private static final EnginePool POOL_256 = new EnginePool(() -> create(HashKind.K256));
 
     private static DigestEngine create(HashKind<?> kind) {

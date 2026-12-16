@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.fq.paths.Writer;
 import jdk.incubator.vector.VectorSpecies;
 
 public final class ChannelAccessProvider<T> implements AccessProvider<Path, T> {
-
     private final Supplier<Arena> arena;
     private final byte separator;
     private final Function<MemorySegment, T> fromMemorySegment;
@@ -48,7 +47,6 @@ public final class ChannelAccessProvider<T> implements AccessProvider<Path, T> {
     }
 
     private static final VectorSpecies<Byte> SPECIES = VectorSpecies.ofPreferred(byte.class);
-
     private static final int LENGTH = SPECIES.length();
 
     @Override

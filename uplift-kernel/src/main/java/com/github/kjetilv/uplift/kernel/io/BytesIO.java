@@ -13,7 +13,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 @SuppressWarnings("unused")
 public final class BytesIO {
-
     public static byte[] readInputStream(InputStream stream) {
         return readBytesFrom(null, requireNonNull(stream, "stream"));
     }

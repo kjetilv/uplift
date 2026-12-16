@@ -7,11 +7,8 @@ import com.github.kjetilv.uplift.util.Time;
 
 @SuppressWarnings("unused")
 public final class Lambda {
-
     public static final Duration CONNECT_TIMEOUT = Duration.ofMinutes(1);
-
     public static final Duration RESPONSE_TIMEOUT = Duration.ofSeconds(1);
-
     public static final int PARALLELLISM = 4;
 
     public static void simply(String name, LambdaHandler lambdaHandler) {

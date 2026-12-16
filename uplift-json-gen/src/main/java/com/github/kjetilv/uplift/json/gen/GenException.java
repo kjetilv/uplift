@@ -5,7 +5,6 @@ import module java.compiler;
 
 /// A problem with user code, to be reported at the given element
 final class GenException extends RuntimeException {
-
     private final transient Element element;
 
     GenException(Element element, String message) {

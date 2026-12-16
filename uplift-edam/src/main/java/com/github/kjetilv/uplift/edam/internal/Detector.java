@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 record Detector(int depth) {
-
     <H extends HashKind<H>> List<HashPattern<H>> patterns(LongFunction<? extends Supplier<Hash<H>>> get, long count) {
         return LongStream.range(0, count)
                 .mapToObj(i -> patterns(get, i, 0, count))

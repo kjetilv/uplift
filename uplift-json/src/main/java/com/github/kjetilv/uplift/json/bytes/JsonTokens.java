@@ -9,13 +9,9 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class JsonTokens implements Tokens {
-
     private final BytesSource bytesSource;
-
     private final TokenResolver knownTokens;
-
     private final BytesSource.LexemeParser<java.lang.Number> numberParser = this::parseNumber;
-
     private char[] buffer = new char[0];
 
     public JsonTokens(BytesSource bytesSource, TokenResolver knownTokens) {
@@ -168,9 +164,7 @@ public final class JsonTokens implements Tokens {
 
     /// Any integer with this many digits or fewer fits in a long
     private static final int MAX_SAFE_LONG_DIGITS = 18;
-
     private static final BigDecimal LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE);
-
     private static final BigDecimal LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE);
 
     /// @param number Number with scale 0

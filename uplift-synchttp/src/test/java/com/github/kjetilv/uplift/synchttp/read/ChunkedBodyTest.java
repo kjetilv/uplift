@@ -9,7 +9,6 @@ import module java.base;
 import org.junit.jupiter.api.Test;
 
 class ChunkedBodyTest {
-
     @Test
     void decodesAndKeepsNextRequest() {
         var reader = HttpReqReader.defaultReader();
@@ -142,7 +141,6 @@ class ChunkedBodyTest {
                 .map(chunk -> ByteBuffer.wrap(chunk.getBytes(UTF_8)))
                 .collect(Collectors.toCollection(ArrayDeque::new));
         return new ReadableByteChannel() {
-
             @Override
             public int read(ByteBuffer dst) {
                 while (!queue.isEmpty() && !queue.peek().hasRemaining()) {

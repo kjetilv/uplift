@@ -8,7 +8,6 @@ import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 
 public final class CloudApp {
-
     public static void main(String[] args) {
         App app = new App();
         try {
@@ -33,16 +32,12 @@ public final class CloudApp {
 
     private static final String ACCOUNT = Optional.ofNullable(System.getProperty("uplift.account"))
             .orElseThrow(() -> new IllegalStateException("Missing account"));
-
     private static final String REGION = Optional.ofNullable(System.getProperty("uplift.region"))
             .orElseThrow(() -> new IllegalStateException("Missing region"));
-
     private static final String STACK = Optional.ofNullable(System.getProperty("uplift.stack"))
             .orElseThrow(() -> new IllegalStateException("Missing stack"));
-
     private static final String JAR = Optional.ofNullable(System.getProperty("uplift.stackbuilderJar"))
             .orElseThrow(() -> new IllegalStateException("Jar file missing"));
-
     private static final String BUILDER =
             Optional.ofNullable(System.getProperty("uplift.stackbuilderClass")).orElse("");
 

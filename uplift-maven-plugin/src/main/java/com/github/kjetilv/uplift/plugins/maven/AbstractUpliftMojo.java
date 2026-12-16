@@ -21,7 +21,6 @@ import org.apache.maven.project.MavenProject;
 /// or from the command line.
 @SuppressWarnings("ProtectedField")
 public abstract class AbstractUpliftMojo extends AbstractMojo {
-
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     protected MavenProject project;
 
@@ -33,7 +32,6 @@ public abstract class AbstractUpliftMojo extends AbstractMojo {
 
     @Parameter(property = "uplift.profile", defaultValue = "default")
     protected String profile;
-
     /// Defaults to the module's coordinates, normalised
     @Parameter(property = "uplift.stack")
     protected String stack;

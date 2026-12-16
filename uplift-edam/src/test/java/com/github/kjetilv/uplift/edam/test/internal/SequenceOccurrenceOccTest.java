@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("OptionalGetWithoutIsPresent")
 class SequenceOccurrenceOccTest {
-
     @Test
     void shouldProgress() {
         var h1 = K128.random();

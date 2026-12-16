@@ -9,7 +9,6 @@ import module java.base;
 import org.junit.jupiter.api.Test;
 
 class ServerSettingsTest {
-
     @Test
     void defaults() {
         assertThat(ServerSettings.DEFAULT.readTimeout()).isEqualTo(Duration.ofSeconds(60));

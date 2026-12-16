@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.s3.test.FakeHttpClient.Reply;
 import org.junit.jupiter.api.Test;
 
 class DefaultS3AccessorTest {
-
     @Test
     void listWithoutPrefixFollowsContinuationTokens() {
         var client = new FakeHttpClient(exchange -> new Reply(
@@ -229,7 +228,6 @@ class DefaultS3AccessorTest {
     }
 
     private record TestEnv() implements Env {
-
         @Override
         public URI awsLambdaUri() {
             return URI.create("http://localhost");

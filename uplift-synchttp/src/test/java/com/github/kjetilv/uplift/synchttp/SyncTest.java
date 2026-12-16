@@ -11,13 +11,8 @@ import java.net.http.HttpResponse;
 import jdk.incubator.vector.ByteVector;
 import jdk.incubator.vector.VectorSpecies;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class SyncTest {
-
-    private static final Logger log = LoggerFactory.getLogger(SyncTest.class);
-
     @Test
     void vectors() {
         var parsed = """

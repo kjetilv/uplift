@@ -8,7 +8,6 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class TimespanTest {
-
     @Test
     void spans() {
         var t = Instant.EPOCH;

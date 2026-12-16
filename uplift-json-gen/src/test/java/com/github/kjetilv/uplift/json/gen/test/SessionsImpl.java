@@ -3,7 +3,9 @@ package com.github.kjetilv.uplift.json.gen.test;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.util.Locale.ROOT;
-import static javax.tools.StandardLocation.*;
+import static javax.tools.StandardLocation.CLASS_OUTPUT;
+import static javax.tools.StandardLocation.CLASS_PATH;
+import static javax.tools.StandardLocation.SOURCE_OUTPUT;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import module java.base;
@@ -20,7 +22,6 @@ import javax.tools.ToolProvider;
 import org.slf4j.Logger;
 
 final class SessionsImpl {
-
     private static final Logger log = getLogger("javac");
 
     static Session session(String source, Path tempDirectory) {
@@ -201,7 +202,6 @@ final class SessionsImpl {
             ClassLoader classLoader,
             Exception compileError)
             implements Session {
-
         @Override
         public Object read(String json) {
             JsonReader<String, ?> reader = rwMethod(JsonRW.class, "stringReader");

@@ -5,7 +5,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 public final class ToStrings {
-
     public static void print(StringBuilder base, Map<String, List<String>> headers) {
         base.append(" headers:[");
         var count = 0;

@@ -25,7 +25,6 @@ import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
 /// * Sessions are thread-safe. Each call to [JsonSession#callbacks(Consumer)] is for one parse at a time.
 @SuppressWarnings("unused")
 public final class MemoizingJsonSessions {
-
     public static JsonSession create128() {
         return create(HashKind.K128);
     }

@@ -9,7 +9,6 @@ import module java.base;
 /// Keys and leaves come from small pools, so that trees share many equal parts. Strings are new instances
 /// each time, so that sharing can be checked by identity.
 final class RandomTrees {
-
     /// @param random Random source
     /// @param depth  Maximum depth of nested maps and lists
     /// @return Random map, with values of all supported kinds
@@ -82,7 +81,6 @@ final class RandomTrees {
 
     private static final List<String> KEYS =
             List.of("id", "name", "type", "tags", "owner", "status", "items", "meta", "", "a", "b", "c");
-
     private static final List<Supplier<Object>> LEAVES = List.of(
             () -> new String("x"),
             () -> new String("y"),

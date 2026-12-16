@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests for response bodies: length, encoding, and size.
 class ResponseBodyTest {
-
     @Test
     void largeBodyFromChannel() {
         var out = new ByteArrayOutputStream();
@@ -62,7 +61,6 @@ class ResponseBodyTest {
     private static ReadableByteChannel smallReads(byte[] bytes, int chunk) {
         var source = ByteBuffer.wrap(bytes);
         return new ReadableByteChannel() {
-
             @Override
             public int read(ByteBuffer dst) {
                 if (!source.hasRemaining()) {

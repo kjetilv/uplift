@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.lambda.LambdaPayload;
 import com.github.kjetilv.uplift.lambda.LambdaResult;
 
 public final class HelloWeb implements LambdaHandler {
-
     static void main() {
         Lambda.simply("lambda", new HelloWeb());
     }

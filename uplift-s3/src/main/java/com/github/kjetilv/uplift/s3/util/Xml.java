@@ -7,7 +7,6 @@ import module java.base;
 /// Elements are found by plain open and close tags, without attributes. This holds for the
 /// S3 response elements read here. The scanner does not handle nested elements with the same name.
 public final class Xml {
-
     /// @param xml XML text
     /// @param tag Element name
     /// @return Raw content of each `<tag>...</tag>` element, in document order

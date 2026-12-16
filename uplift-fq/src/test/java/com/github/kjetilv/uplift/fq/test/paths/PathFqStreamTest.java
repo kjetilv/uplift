@@ -7,7 +7,11 @@ import module java.base;
 
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.io.BytesStringFio;
-import com.github.kjetilv.uplift.fq.paths.*;
+import com.github.kjetilv.uplift.fq.paths.Dimensions;
+import com.github.kjetilv.uplift.fq.paths.PathFqWriter;
+import com.github.kjetilv.uplift.fq.paths.PathFqs;
+import com.github.kjetilv.uplift.fq.paths.PathProvider;
+import com.github.kjetilv.uplift.fq.paths.PathTombstone;
 import com.github.kjetilv.uplift.fq.paths.bytes.StreamAccessProvider;
 import com.github.kjetilv.uplift.fq.paths.bytes.StreamWriter;
 import org.junit.jupiter.api.Test;
@@ -16,7 +20,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class PathFqStreamTest {
-
     @Test
     void testWrite(@TempDir(cleanup = ON_SUCCESS) Path tmp) {
         var fooTxt = getPath(tmp);

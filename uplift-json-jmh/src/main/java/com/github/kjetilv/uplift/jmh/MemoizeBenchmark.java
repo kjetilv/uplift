@@ -21,7 +21,6 @@ import tools.jackson.databind.ObjectMapper;
 @Warmup(iterations = 1, time = 10)
 @Measurement(iterations = 1, time = 10)
 public class MemoizeBenchmark {
-
     @Benchmark
     public Object readJsonMemoized() {
         var jsonSession = MemoizingJsonSessions.create(K128);

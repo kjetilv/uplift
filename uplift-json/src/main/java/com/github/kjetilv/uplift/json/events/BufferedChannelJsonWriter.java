@@ -10,9 +10,7 @@ import com.github.kjetilv.uplift.json.io.Sink;
 
 public final class BufferedChannelJsonWriter<T extends Record>
         extends AbstractJsonWriter<Void, T, WritableByteChannel> {
-
     private final Charset charset;
-
     private final int bufferSize;
 
     public BufferedChannelJsonWriter(ObjectWriter<T> objectWriter, Charset charset, int bufferSize) {

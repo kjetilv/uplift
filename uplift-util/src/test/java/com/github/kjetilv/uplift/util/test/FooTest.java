@@ -1,6 +1,11 @@
 package com.github.kjetilv.uplift.util.test;
 
-import static java.time.Month.*;
+import static java.time.Month.APRIL;
+import static java.time.Month.FEBRUARY;
+import static java.time.Month.JANUARY;
+import static java.time.Month.JUNE;
+import static java.time.Month.NOVEMBER;
+import static java.time.Month.OCTOBER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;

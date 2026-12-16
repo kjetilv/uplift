@@ -3,11 +3,8 @@ package com.github.kjetilv.uplift.flogs;
 import module java.base;
 
 final class Floggers {
-
     private final Consumer<String> printer;
-
     private final Consumer<String> emergencyPrinter;
-
     private final Flogs.Settings settings;
 
     Floggers(Consumer<String> printer, Flogs.Settings settings) {

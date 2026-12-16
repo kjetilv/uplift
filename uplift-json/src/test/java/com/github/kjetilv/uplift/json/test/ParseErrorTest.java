@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 /// Invalid input always fails with a [ReadException], not wrapped, with the position in the input.
 class ParseErrorTest {
-
     @Test
     void invalidInputThrowsReadException() {
         List.of(

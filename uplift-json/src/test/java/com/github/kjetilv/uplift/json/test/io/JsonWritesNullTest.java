@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 /// Map entries that count as null are left out, and maps with no other entries are written as null. In
 /// lists, such values are written as null, to keep the indexes of the other elements.
 class JsonWritesNullTest {
-
     @Test
     void emptyMapIsNull() {
         assertWritten(Map.of(), "null");

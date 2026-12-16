@@ -8,25 +8,15 @@ import module java.base;
 /// connection into a separate buffer. Reads from the connection may go past the end of the body. Those bytes
 /// are handed back with [#leftover()].
 final class ChunkedBody implements RequestBody {
-
     private final ReadableByteChannel channel;
-
     private final ByteBuffer buffered;
-
     private final int readBufferSize;
-
     private ByteBuffer fromChannel;
-
     private Runnable sendContinue;
-
     private State state = State.SIZE;
-
     private long chunkRemaining;
-
     private int trailerBytes;
-
     private final byte[] line = new byte[MAX_LINE];
-
     private int lineLength;
 
     /// @param channel        Connection
@@ -214,12 +204,9 @@ final class ChunkedBody implements RequestBody {
     }
 
     private static final int MAX_LINE = 4096;
-
     private static final int MAX_TRAILERS = 8192;
-
     /// 15 hex digits fit in a positive long
     private static final int MAX_SIZE_DIGITS = 15;
-
     private static final int DRAIN_BUFFER_SIZE = 8192;
 
     @Override

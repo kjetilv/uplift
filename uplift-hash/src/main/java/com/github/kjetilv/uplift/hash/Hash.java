@@ -3,7 +3,9 @@ package com.github.kjetilv.uplift.hash;
 import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
-import static com.github.kjetilv.uplift.hash.StrUtils.*;
+import static com.github.kjetilv.uplift.hash.StrUtils.denormalize;
+import static com.github.kjetilv.uplift.hash.StrUtils.normalize;
+import static com.github.kjetilv.uplift.hash.StrUtils.par;
 import static com.github.kjetilv.uplift.util.Bytes.bytesToLong;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.util.Objects.requireNonNull;
@@ -18,7 +20,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// Instances can provide a [digest][#digest()], which is a compact string representation.
 /// These can be parsed back to hash instances with other [factory methods][Hash#from(String)],
 public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> {
-
     static Hash<K256> sha(Path path) {
         return hashFile(path, forInputStream(K256));
     }
@@ -161,7 +162,6 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
     }
 
     record H128(long long0, long long1) implements Hash<K128> {
-
         @Override
         public boolean isBlank() {
             return this == K128.blank() || long0 == 0L && long1 == 0L;
@@ -189,7 +189,6 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
     }
 
     record H256(long long0, long long1, long long2, long long3) implements Hash<K256> {
-
         @Override
         public boolean isBlank() {
             return this == K256.blank() || long0 == 0L && long1 == 0L && long2 == 0L && long3 == 0L;

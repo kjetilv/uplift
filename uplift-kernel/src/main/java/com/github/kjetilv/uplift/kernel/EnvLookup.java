@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class EnvLookup {
-
     private static final Logger log = LoggerFactory.getLogger(EnvLookup.class);
 
     @SuppressWarnings("SameParameterValue")

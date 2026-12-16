@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 
 @SuppressWarnings({"MethodMayBeStatic", "unused"})
 public abstract class AbstractObjectWriter<T extends Record> implements ObjectWriter<T> {
-
     @Override
     public final FieldEvents write(T object, FieldEvents events) {
         try {

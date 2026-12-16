@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
 public record PathProvider(Path root, String suffix) implements SourceProvider<Path> {
-
     public PathProvider {
         if (SafeFiles.nonDirectory(root)) {
             throw new IllegalArgumentException("Expected directory, got: " + root);

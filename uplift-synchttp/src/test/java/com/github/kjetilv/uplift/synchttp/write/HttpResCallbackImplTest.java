@@ -8,7 +8,6 @@ import module java.base;
 import org.junit.jupiter.api.Test;
 
 class HttpResCallbackImplTest {
-
     @Test
     void writeSimple() {
         var baos = new ByteArrayOutputStream();

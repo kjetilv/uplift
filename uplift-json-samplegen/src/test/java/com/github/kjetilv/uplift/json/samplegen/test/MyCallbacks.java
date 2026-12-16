@@ -10,9 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class MyCallbacks implements Callbacks {
     private final AtomicBoolean called = new AtomicBoolean();
-
     private final int count;
-
     private final List<String> stuff;
 
     MyCallbacks() {

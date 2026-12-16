@@ -8,7 +8,6 @@ import module java.base;
 import org.junit.jupiter.api.Test;
 
 class ResponseHeaderTest {
-
     @Test
     void nonAsciiHeaderValueIsUtf8() {
         assertThat(respond(callback ->

@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqWriter;
 
 public final class PathFqWriter<I, O> extends AbstractPathFq<I, O> implements FqWriter<O> {
-
     private final Dimensions dimensions;
     private final Function<Path, Writer<I>> newWriter;
     private final Runnable next;

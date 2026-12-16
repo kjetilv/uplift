@@ -7,7 +7,7 @@ import com.github.kjetilv.uplift.flogs.Logger;
 
 /// A flogs logger that records its calls, enabled at and above a threshold
 final class Capture implements Logger {
-
+    @SuppressWarnings("PackageVisibleField")
     final List<Call> calls = new CopyOnWriteArrayList<>();
 
     private final LogLevel threshold;

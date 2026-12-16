@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class ChannelJsonReader<T extends Record> extends AbstractJsonReader<ReadableByteChannel, T> {
-
     private final long length;
 
     public ChannelJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer, long length) {

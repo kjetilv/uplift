@@ -265,7 +265,6 @@ class LambdaPayloadTest {
                   "isBase64Encoded": false
                 }
             """;
-
     private static final String VER_2 =
             // language=json
             """
@@ -339,7 +338,6 @@ class LambdaPayloadTest {
               }
             }
             """;
-
     private static final String VER_2_A =
             // language=json
             """

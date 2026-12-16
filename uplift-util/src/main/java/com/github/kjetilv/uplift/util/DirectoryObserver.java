@@ -1,20 +1,18 @@
 package com.github.kjetilv.uplift.util;
 
 import static java.lang.String.CASE_INSENSITIVE_ORDER;
-import static java.nio.file.StandardWatchEventKinds.*;
+import static java.nio.file.StandardWatchEventKinds.ENTRY_CREATE;
+import static java.nio.file.StandardWatchEventKinds.ENTRY_DELETE;
+import static java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY;
 import static java.time.Instant.now;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import module java.base;
 
 public final class DirectoryObserver implements AutoCloseable {
-
     public static final int MAX_WAIT_TIME = 1000;
-
     private final Path root;
-
     private final WatchService service;
-
     private final AtomicLong waitTime = new AtomicLong(10);
 
     public DirectoryObserver(Path root) {
@@ -98,7 +96,6 @@ public final class DirectoryObserver implements AutoCloseable {
     }
 
     private static final String EMPTY_STRING = "[]";
-
     private static final Comparator<Path> BY_NAME =
             Comparator.comparing(path -> path.getFileName().toString(), CASE_INSENSITIVE_ORDER);
 
@@ -114,7 +111,6 @@ public final class DirectoryObserver implements AutoCloseable {
     }
 
     public record Added(List<Path> added) implements FileState {
-
         @Override
         public String toString() {
             return getClass().getSimpleName() + "[" + added.size() + ": " + print(added) + "]";
@@ -122,7 +118,6 @@ public final class DirectoryObserver implements AutoCloseable {
     }
 
     public record Changed(List<Path> current) implements FileState {
-
         @Override
         public String toString() {
             return getClass().getSimpleName() + "[" + current.size() + ": " + print(current) + "]";
@@ -130,7 +125,6 @@ public final class DirectoryObserver implements AutoCloseable {
     }
 
     public record NoChange() implements FileState {
-
         @Override
         public boolean changed() {
             return false;
@@ -138,7 +132,6 @@ public final class DirectoryObserver implements AutoCloseable {
     }
 
     public sealed interface FileState {
-
         default boolean changed() {
             return true;
         }

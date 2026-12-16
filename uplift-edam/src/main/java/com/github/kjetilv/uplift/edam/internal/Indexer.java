@@ -5,7 +5,6 @@ package com.github.kjetilv.uplift.edam.internal;
 ///
 /// @param <T>
 public interface Indexer<T> {
-
     /// @param t Object to map
     /// @return Unique long for the given object
     /// @throws IllegalStateException if the limit is reached

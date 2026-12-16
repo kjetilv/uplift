@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.json.mame.impl;
 
-import com.github.kjetilv.uplift.edamame.*;
+import com.github.kjetilv.uplift.edamame.Canonicalizer;
+import com.github.kjetilv.uplift.edamame.Canonicalizers;
+import com.github.kjetilv.uplift.edamame.KeyHandler;
+import com.github.kjetilv.uplift.edamame.LeafHasher;
+import com.github.kjetilv.uplift.edamame.PojoBytes;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
@@ -18,14 +22,10 @@ import java.util.function.Consumer;
 /// [com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions].
 public final class MemoizingJsonSession<H extends HashKind<H>> implements JsonSession {
     private final Canonicalizer<String, H> canonicalizer;
-
     private final boolean collisionChecks;
-
     /// Called on collisions. If null, a collision throws [IllegalStateException]. See [ValueClimber].
     private final BiConsumer<Hash<H>, Object> collisionHandler;
-
     private final HashStrategy<H> hashStrategy;
-
     private final KeyHandler<String> keyHandler = new StringHandler();
 
     /// @param kind             Hash kind

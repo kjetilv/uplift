@@ -10,8 +10,8 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Escape sequences in strings and field names, when reading and writing.
+@SuppressWarnings("UnnecessaryUnicodeEscape")
 class StringEscapeTest {
-
     @Test
     void decodesNamedEscapes() {
         assertThat(readAll("\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t\"")).isEqualTo("\" \\ / \b \f \n \r \t");

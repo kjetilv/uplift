@@ -1,6 +1,11 @@
 package com.github.kjetilv.uplift.fq.test;
 
-import static java.nio.file.Files.*;
+import static java.nio.file.Files.copy;
+import static java.nio.file.Files.createDirectories;
+import static java.nio.file.Files.exists;
+import static java.nio.file.Files.lines;
+import static java.nio.file.Files.size;
+import static java.nio.file.Files.walk;
 import static java.nio.file.StandardCopyOption.COPY_ATTRIBUTES;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
@@ -17,7 +22,6 @@ import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
 public class Jeopardy {
-
     void main() {
         var downloads = Path.of(System.getenv("HOME")).resolve("Downloads");
         var workDir = downloads.resolve("JEOPARDY.jsonl");
@@ -129,7 +133,6 @@ public class Jeopardy {
     }
 
     private static final Pattern WS = Pattern.compile("\\s+");
-
     private static final Pattern DOLLAR = Pattern.compile("\\$");
 
     private static int computeValue(String val) {

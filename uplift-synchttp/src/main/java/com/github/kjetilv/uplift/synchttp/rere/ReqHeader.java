@@ -7,7 +7,6 @@ import module java.base;
 import com.github.kjetilv.uplift.synchttp.Utils;
 
 public record ReqHeader(MemorySegment segment, int offset, int separatorOffset, int length) {
-
     public boolean isContentLength() {
         return is(CONTENT_LENGTH);
     }

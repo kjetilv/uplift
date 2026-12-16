@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.util;
 import module java.base;
 
 public record OnDemand(InstantSource clock) {
-
     public <T> void force(Supplier<T> supplier, T t) {
         if (supplier instanceof BuilderImpl<T>.ResettableSupplier resettableSupplier) {
             resettableSupplier.force(t);
@@ -38,14 +37,12 @@ public record OnDemand(InstantSource clock) {
             AtomicReference<T> holder,
             AtomicBoolean reset)
             implements Builder<T> {
-
         @Override
         public Supplier<T> get(Supplier<? extends T> supplier) {
             return new ResettableSupplier(supplier);
         }
 
         private final class ResettableSupplier implements Supplier<T> {
-
             private final Supplier<? extends T> supplier;
 
             private ResettableSupplier(Supplier<? extends T> supplier) {
@@ -89,7 +86,6 @@ public record OnDemand(InstantSource clock) {
 
     @FunctionalInterface
     public interface Builder<T> {
-
         Supplier<T> get(Supplier<? extends T> supplier);
     }
 }

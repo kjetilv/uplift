@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public interface Callbacks {
-
     default Callbacks objectStarted() {
         return this;
     }

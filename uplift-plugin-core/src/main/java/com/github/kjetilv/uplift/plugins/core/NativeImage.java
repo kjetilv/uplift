@@ -9,15 +9,10 @@ import module java.base;
  * to produce the binary, and zipping the result.
  */
 public final class NativeImage {
-
     private final Spec spec;
-
     private final Path upliftDir;
-
     private final Path classpathDir;
-
     private final Docker docker;
-
     private final Log log;
 
     public NativeImage(Spec spec, Path upliftDir, Path classpathDir, Docker docker, Log log) {
@@ -91,11 +86,8 @@ public final class NativeImage {
     private static final String ENTRY = "bootstrap";
 
     private static final String TEMPLATE = "lambda/Dockerfile";
-
     private static final String TEMPLATE_DISTFILE = "lambda/Dockerfile-distfile";
-
     private static final String TEMPLATE_DISTURI = "lambda/Dockerfile-disturi";
-
     /** Where the classpath lands inside the container, per the volume mount below. */
     private static final String CONTAINED_CLASSPATH = "/out/classpath/";
 

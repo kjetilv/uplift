@@ -6,17 +6,13 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
 public final class MapCallbacks implements Callbacks {
-
     public static MapCallbacks create(Callbacks parent, Consumer<Map<String, Object>> onDone) {
         return new MapCallbacks(parent, onDone);
     }
 
     private final Callbacks parent;
-
     private final Consumer<Map<String, Object>> onDone;
-
     private final Map<String, Object> map;
-
     private String currentField;
 
     public MapCallbacks(Callbacks parent, Consumer<Map<String, Object>> onDone) {

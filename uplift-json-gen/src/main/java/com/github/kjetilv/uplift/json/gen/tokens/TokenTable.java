@@ -13,13 +13,9 @@ import com.github.kjetilv.uplift.json.TokenResolver;
 /// longest run bounds the comparisons in any lookup. Every lookup ends with a full comparison of the
 /// candidate.
 public final class TokenTable implements TokenResolver {
-
     private final Token.Field[] table;
-
     private final int mask;
-
     private final boolean sampled;
-
     private final int size;
 
     public TokenTable(Token.Field... fields) {
@@ -71,7 +67,6 @@ public final class TokenTable implements TokenResolver {
 
     /// Longest accepted run of occupied slots for the sampled hash
     private static final int MAX_RUN = 8;
-
     private static final int LOAD_FACTOR_INVERSE = 8;
 
     private static boolean equals(byte[] bytes, int offset, int length, Token.Field field) {

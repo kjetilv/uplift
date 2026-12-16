@@ -12,7 +12,6 @@ import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 class JsonSessionTest {
-
     @SuppressWarnings("unchecked")
     @Test
     void testLists() {

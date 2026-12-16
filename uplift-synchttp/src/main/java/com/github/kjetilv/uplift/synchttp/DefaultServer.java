@@ -8,27 +8,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 final class DefaultServer implements Server.Open, Server.Init {
-
     private static final Logger log = LoggerFactory.getLogger(DefaultServer.class);
-
     private final InetSocketAddress address;
-
     private final AtomicBoolean closed = new AtomicBoolean();
-
     private final ServerSocketChannel serverSocketChannel;
-
     private final CompletableFuture<Void> serverThread;
-
     private final Processor processor;
-
     private final LongAdder connectionCount = new LongAdder();
-
     private final ThreadFactory threadFactory;
-
     private final ServerSettings settings;
-
     private final Set<Connection> connections = ConcurrentHashMap.newKeySet();
-
     private final Thread shutdownHook;
 
     DefaultServer(InetSocketAddress address, ServerSettings settings) {

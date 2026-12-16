@@ -11,7 +11,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 @SuppressWarnings("unused")
 @Mojo(name = "synth", requiresDependencyResolution = ResolutionScope.RUNTIME, threadSafe = true)
 public class SynthMojo extends AbstractLambdaZipMojo {
-
     @Override
     protected void perform() throws MojoExecutionException {
         ensureCdkApp();

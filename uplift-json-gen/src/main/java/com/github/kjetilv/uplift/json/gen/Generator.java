@@ -1,6 +1,10 @@
 package com.github.kjetilv.uplift.json.gen;
 
-import static com.github.kjetilv.uplift.json.gen.Names.*;
+import static com.github.kjetilv.uplift.json.gen.Names.flatName;
+import static com.github.kjetilv.uplift.json.gen.Names.qualified;
+import static com.github.kjetilv.uplift.json.gen.Names.quoted;
+import static com.github.kjetilv.uplift.json.gen.Names.relativeName;
+import static com.github.kjetilv.uplift.json.gen.Names.upcased;
 import static com.github.kjetilv.uplift.json.gen.SourceTypes.render;
 
 import module java.base;
@@ -20,19 +24,12 @@ import javax.lang.model.type.TypeKind;
 /// Generates the sources for one record type. All types in generated code are fully qualified, so
 /// generated sources need no imports, and cannot conflict with user types.
 final class Generator {
-
     private final TypeElement jsonRecord;
-
     private final PackageElement jsonRecordPackage;
-
     private final Provenance provenance;
-
     private final Function<String, JavaFileObject> fileForName;
-
     private final GenUtils utils;
-
     private final List<RecordAttribute> attributes;
-
     private final String recordName;
 
     Generator(

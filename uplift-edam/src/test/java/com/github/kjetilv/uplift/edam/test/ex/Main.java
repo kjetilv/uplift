@@ -13,9 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Main {
-
     private static final Logger log = LoggerFactory.getLogger("Main");
-
     public static final Set<Integer> NO_DIVS = Set.of(3, 7, 9, 11, 13, 17, 19, 21, 23);
 
     static void main() {

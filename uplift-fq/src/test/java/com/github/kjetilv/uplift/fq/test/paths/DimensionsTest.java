@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.fq.paths.Dimensions;
 import org.junit.jupiter.api.Test;
 
 class DimensionsTest {
-
     @Test
     void test100andMyriad() {
         var dim = new Dimensions(2, 4, 9);

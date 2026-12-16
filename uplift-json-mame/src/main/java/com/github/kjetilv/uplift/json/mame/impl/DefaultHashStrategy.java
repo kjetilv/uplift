@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 record DefaultHashStrategy<H extends HashKind<H>>(
         H kind, Supplier<HashBuilder<Bytes, H>> supplier, LeafHasher<H> leafHasher, boolean preserveNulls)
         implements HashStrategy<H> {
-
     DefaultHashStrategy {
         requireNonNull(kind, "kind");
         requireNonNull(supplier, "supplier");

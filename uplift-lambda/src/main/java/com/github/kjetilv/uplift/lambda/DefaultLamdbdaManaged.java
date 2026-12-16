@@ -10,15 +10,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 final class DefaultLamdbdaManaged implements LamdbdaManaged {
-
     private final String name;
-
     private final URI lambdaUri;
-
     private final LambdaClientSettings settings;
-
     private final LambdaHandler handler;
-
     private final HttpClient client;
 
     DefaultLamdbdaManaged(String name, URI lambdaUri, LambdaClientSettings settings, LambdaHandler handler) {

@@ -5,14 +5,17 @@ import static java.util.Objects.requireNonNull;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.edam.patterns.*;
+import com.github.kjetilv.uplift.edam.patterns.Occurrence;
+import com.github.kjetilv.uplift.edam.patterns.PatternMatch;
+import com.github.kjetilv.uplift.edam.patterns.PatternOccurrence;
+import com.github.kjetilv.uplift.edam.patterns.Timelined;
+import com.github.kjetilv.uplift.edam.patterns.Timespan;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 /// Analysis of repeated occurrences.  Spans
 @SuppressWarnings("unused")
 public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
-
     ZoneId UTC = ZoneId.of("UTC");
 
     /// @return The number of occurrences of the [#trigger()] id
@@ -79,7 +82,6 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     ///
     /// @param trigger Occurrence
     record Single<H extends HashKind<H>>(Occurrence<H> trigger) implements Analysis<H> {
-
         @Override
         public Timespan timespan() {
             return new Timespan(startTime());
@@ -130,7 +132,6 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     ///
     /// @param occurrences The occurrences
     record Repeats<H extends HashKind<H>>(List<Occurrence<H>> occurrences) implements Analysis<H> {
-
         @Override
         public Duration duration() {
             return Duration.between(startTime(), lastTime());
@@ -187,7 +188,6 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     /// @param matches The matches
     record Patterns<H extends HashKind<H>>(Occurrence<H> trigger, List<PatternMatch<H>> matches)
             implements Analysis<H> {
-
         public Patterns {
             requireNonNull(trigger, "occurrence");
             requireNotEmpty(matches, "sequences");

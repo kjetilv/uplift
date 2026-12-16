@@ -12,7 +12,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 public class BytesJsonReaderTest {
-
     @Test
     void testJsonReader() {
         var uuid = UUID.randomUUID();
@@ -77,13 +76,11 @@ public class BytesJsonReaderTest {
                         1450,
                         List.of(
                                 new User.Address.Resident("foo", true, null, new LinkedHashMap<>() {
-
                                     {
                                         put("zip", "zot");
                                     }
                                 }),
                                 new User.Address.Resident("bar", false, uuid, new LinkedHashMap<>() {
-
                                     {
                                         put("foo", "bar");
                                         put("zip", true);

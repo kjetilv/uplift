@@ -3,7 +3,16 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonReader;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
 import org.openjdk.jmh.infra.Blackhole;
 import tools.jackson.databind.ObjectMapper;
 
@@ -18,19 +27,12 @@ import tools.jackson.databind.ObjectMapper;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class TweetReadBenchmark {
-
     private ObjectMapper objectMapper;
-
     private JsonReader<byte[], Tweet> bytesReader;
-
     private JsonReader<String, Tweet> stringReader;
-
     private JsonReader<InputStream, Tweet> streamReader;
-
     private byte[] bytes;
-
     private String string;
-
     private List<byte[]> lines;
 
     @Setup

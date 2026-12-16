@@ -4,7 +4,11 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.bytes.*;
+import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.JsonTokens;
+import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.ReadException;
@@ -12,7 +16,6 @@ import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 record JsonImpl(JsonSession jsonSession) implements Json {
-
     JsonImpl() {
         this(null);
     }

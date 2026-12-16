@@ -17,7 +17,6 @@ import module java.base;
 ///
 /// All backends give the same hash for the same bytes.
 public enum HashBackend {
-
     /// [MessageDigest] from the JDK security providers
     JDK,
 
@@ -84,7 +83,6 @@ public enum HashBackend {
     private static final String PROPERTY = "uplift.hash.backend";
 
     private static final class Configured {
-
         private static final HashBackend BACKEND = Optional.ofNullable(System.getProperty(PROPERTY))
                 .filter(value -> !value.isBlank())
                 .map(HashBackend::parse)

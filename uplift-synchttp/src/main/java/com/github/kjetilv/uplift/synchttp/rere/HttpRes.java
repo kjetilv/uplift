@@ -5,7 +5,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 public record HttpRes(int statusCode, int contentLength, ResHeader[] headers, ReadableByteChannel body) {
-
     public static final ResHeader[] NO_HEADERS = new ResHeader[0];
 
     public HttpRes(int statusCode, ResHeader... headers) {

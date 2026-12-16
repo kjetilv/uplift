@@ -9,17 +9,39 @@ import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
-import io.netty.channel.*;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
-import io.netty.handler.codec.http.*;
+import io.netty.handler.codec.http.DefaultFullHttpResponse;
+import io.netty.handler.codec.http.FullHttpRequest;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpObjectAggregator;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.HttpVersion;
+import io.netty.handler.codec.http.QueryStringDecoder;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Param;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.TearDown;
+import org.openjdk.jmh.annotations.Warmup;
 
 @Fork(1)
 @Warmup(iterations = 3, time = 5)
@@ -27,20 +49,15 @@ import org.openjdk.jmh.annotations.*;
 @State(Scope.Benchmark)
 public class ComprehensiveHttpBenchmark {
     private EventLoopGroup bossGroup;
-
     private HttpClient httpClient;
-
     private Channel nettyChannel;
-
     private HttpRequest nettyRequest;
 
     @Param
     private Scenario scenario;
 
     private HttpRequest upliftRequest;
-
     private Server.Open upliftServer;
-
     private EventLoopGroup workerGroup;
 
     @Benchmark
@@ -83,7 +100,6 @@ public class ComprehensiveHttpBenchmark {
                     .group(bossGroup, workerGroup)
                     .channel(NioServerSocketChannel.class)
                     .childHandler(new ChannelInitializer<SocketChannel>() {
-
                         @Override
                         protected void initChannel(SocketChannel ch) {
                             ch.pipeline()
@@ -108,7 +124,6 @@ public class ComprehensiveHttpBenchmark {
             """
             {"name":"benchmark","value":42}
             """.getBytes(UTF_8);
-
     private static final byte[] RESPONSE_BODY = "Hello, World!".getBytes(UTF_8);
 
     private static HttpRequest buildRequest(URI baseUri, Scenario scenario) {
@@ -143,7 +158,6 @@ public class ComprehensiveHttpBenchmark {
     }
 
     private static final class RoutingHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
-
         @Override
         protected void channelRead0(ChannelHandlerContext ctx, FullHttpRequest msg) {
             var content = msg.content();
@@ -183,11 +197,8 @@ public class ComprehensiveHttpBenchmark {
         DELETE_EMPTY("/empty", "DELETE", false),
         DELETE_BODY_OUT("/body", "DELETE", false),
         DELETE_EMPTY_QP("/empty?id=42", "DELETE", false);
-
         final boolean hasRequestBody;
-
         final String method;
-
         final String path;
 
         Scenario(String path, String method, boolean hasRequestBody) {

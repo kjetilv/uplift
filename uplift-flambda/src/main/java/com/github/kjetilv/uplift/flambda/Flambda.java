@@ -3,26 +3,23 @@ package com.github.kjetilv.uplift.flambda;
 import module java.base;
 import module java.net.http;
 
-import com.github.kjetilv.uplift.synchttp.*;
+import com.github.kjetilv.uplift.synchttp.HttpCallbackProcessor;
+import com.github.kjetilv.uplift.synchttp.HttpHandler;
+import com.github.kjetilv.uplift.synchttp.Server;
+import com.github.kjetilv.uplift.synchttp.ServerSettings;
+import com.github.kjetilv.uplift.synchttp.Servers;
 import com.github.kjetilv.uplift.util.Virtuals;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("unused")
 public final class Flambda implements AutoCloseable, Runnable {
-
     private static final Logger log = LoggerFactory.getLogger(Flambda.class);
-
     private final Server.Open lambdaServer;
-
     private final Server.Open apiServer;
-
     private final String name;
-
     private final FlambdaState flambdaState;
-
     private final Thread shutdownHook;
-
     private final AtomicBoolean closed = new AtomicBoolean();
 
     public Flambda(FlambdaSettings settings) {

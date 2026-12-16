@@ -5,6 +5,5 @@ import module java.base;
 @Target(ElementType.RECORD_COMPONENT)
 @Retention(RetentionPolicy.SOURCE)
 public @interface Field {
-
     String value();
 }

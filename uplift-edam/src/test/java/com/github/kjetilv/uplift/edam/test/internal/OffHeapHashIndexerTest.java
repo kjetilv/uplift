@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class OffHeapHashIndexerTest {
-
     @Test
     void exchange() {
         try (var arena = Arena.ofConfined()) {

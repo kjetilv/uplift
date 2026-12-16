@@ -1,11 +1,19 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.github.kjetilv.uplift.edam.Analysis;
 import com.github.kjetilv.uplift.edam.Window;
-import com.github.kjetilv.uplift.edam.internal.*;
+import com.github.kjetilv.uplift.edam.internal.Analyzer;
+import com.github.kjetilv.uplift.edam.internal.Analyzers;
+import com.github.kjetilv.uplift.edam.internal.Hasher;
+import com.github.kjetilv.uplift.edam.internal.InternalFactory;
+import com.github.kjetilv.uplift.edam.internal.OffHeapIndexer128;
+import com.github.kjetilv.uplift.edam.internal.OffHeapStorage;
+import com.github.kjetilv.uplift.edam.internal.ThrowableHasher;
 import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.edam.patterns.PatternMatch;
 import com.github.kjetilv.uplift.hash.Hash;
@@ -21,25 +29,15 @@ import org.junit.jupiter.api.Test;
 
 class AnalyzerTest {
     private Arena arena;
-
     private final RuntimeException re0 = new RuntimeException("a");
-
     private final Hasher<Throwable, K128> throwableHasher = new ThrowableHasher<>(false, HashBuilder.forKind(K128));
-
     private final Hash<K128> hash0 = throwableHasher.hash(re0);
-
     private final RuntimeException re1 = new RuntimeException("b");
-
     private final Hash<K128> hash1 = throwableHasher.hash(re1);
-
     private final RuntimeException re2 = new RuntimeException("c");
-
     private final Hash<K128> hash2 = throwableHasher.hash(re2);
-
     private final AtomicReference<Instant> now = new AtomicReference<>(Instant.ofEpochMilli(0));
-
     private final RuntimeException re3 = new RuntimeException("d");
-
     private Analyzer<Throwable, K128> repeatAnalyzer;
 
     @BeforeEach

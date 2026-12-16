@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
-
     public static Supplier<Sleeper> deferred(Supplier<String> description) {
         return deferredThen(description, null);
     }
@@ -65,9 +64,7 @@ public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
     }
 
     private static final double MAX_SLEEP = 10d;
-
     private static final double MIN_SLEEP = 0.5d;
-
     private static final double SQRT_2 = Math.sqrt(2d);
 
     private static LongConsumer defaultDoze() {
@@ -86,7 +83,6 @@ public record Sleeper(State state, LongConsumer doze, Consumer<State> onMax) {
 
     public record State(
             String description, double time, double maxTime, double slept, Instant starting, Instant deadline) {
-
         public Duration duration() {
             var now = Instant.now();
             return Duration.between(starting, now);

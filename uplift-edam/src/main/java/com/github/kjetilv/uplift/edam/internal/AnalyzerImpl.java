@@ -7,13 +7,9 @@ import com.github.kjetilv.uplift.edam.patterns.Occurrence;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 final class AnalyzerImpl<T, H extends HashKind<H>> implements Analyzer<T, H> {
-
     private final InstantSource now;
-
     private final Lock lock = new ReentrantLock();
-
     private final Hasher<T, H> hasher;
-
     private SequenceTracker<H> sequenceTracker;
 
     AnalyzerImpl(Hasher<T, H> hasher, Storage<Occurrence<H>, H> storage, InstantSource now, int maxLength) {

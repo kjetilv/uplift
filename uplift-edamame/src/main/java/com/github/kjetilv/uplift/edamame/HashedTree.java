@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.util.Collectioons;
 /// [hash][#hash()].
 @SuppressWarnings("unused")
 public sealed interface HashedTree<K, H extends HashKind<H>> {
-
     /// @return The hash of this part of the tree
     Hash<H> hash();
 
@@ -25,7 +24,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     /// @param map  Map
     /// @param <MK>  Type of key in the map
     record Node<MK, K extends HashKind<K>>(Hash<K> hash, Map<MK, HashedTree<MK, K>> map) implements HashedTree<MK, K> {
-
         @Override
         public Object unwrap() {
             return transformMap(map, HashedTree::unwrap);
@@ -37,7 +35,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     /// @param hash Hash
     /// @param list List
     record Nodes<MK, K extends HashKind<K>>(Hash<K> hash, List<HashedTree<MK, K>> list) implements HashedTree<MK, K> {
-
         @Override
         public Object unwrap() {
             return Collectioons.transformList(list, HashedTree::unwrap);
@@ -49,7 +46,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     /// @param hash  Hash
     /// @param value Leaf
     record Leaf<MK, K extends HashKind<K>>(Hash<K> hash, Object value) implements HashedTree<MK, K> {
-
         @Override
         public Object unwrap() {
             return value;
@@ -65,7 +61,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
     ///
     /// @param canonical Canonical value
     record Canonical<MK, K extends HashKind<K>>(CanonicalValue<K> canonical) implements HashedTree<MK, K> {
-
         public Canonical {
             Objects.requireNonNull(canonical, "canonical");
             if (canonical instanceof CanonicalValue.Collision<K>) {
@@ -86,7 +81,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
 
     /// Null value, which may occur in a list. Has the [null][HashKind#blank()] hash.
     record Null<MK, K extends HashKind<K>>(HashKind<K> kind) implements HashedTree<MK, K> {
-
         @SuppressWarnings("unchecked")
         public static <K, H extends HashKind<H>> Null<K, H> instanceFor(H kind) {
             return switch (kind) {
@@ -107,7 +101,6 @@ public sealed interface HashedTree<K, H extends HashKind<H>> {
         }
 
         private static final Null<?, ?> NULL_K128 = new Null<>(HashKind.K128);
-
         private static final Null<?, ?> NULL_K256 = new Null<>(HashKind.K256);
     }
 }

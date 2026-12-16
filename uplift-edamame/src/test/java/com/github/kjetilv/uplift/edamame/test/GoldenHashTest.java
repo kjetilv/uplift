@@ -18,7 +18,6 @@ import org.junit.jupiter.api.TestFactory;
 /// Update the recorded values only if the change is intended. Hashes are not known to be stored anywhere,
 /// so a format change has no effect outside a running process.
 class GoldenHashTest {
-
     @TestFactory
     Stream<DynamicTest> goldenHashes() {
         return Stream.concat(

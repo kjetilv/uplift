@@ -8,7 +8,6 @@ import javax.lang.model.type.WildcardType;
 
 /// Renders types as Java source. Type annotations are dropped, and declared types are fully qualified.
 final class SourceTypes extends SimpleTypeVisitor14<String, Void> {
-
     static String render(TypeMirror type) {
         return type.accept(INSTANCE, null);
     }

@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 public record Diff<T>(T expected, T found) {
-
     boolean isDiff() {
         return !Objects.equals(expected, found);
     }

@@ -8,7 +8,6 @@ import module java.base;
 /// All other bytes of the UTF-8 encoding are written as `%XX`, with upper case hex digits.
 /// This differs from [URLEncoder], which writes space as `+` and does not encode `*`.
 public final class UriEncoding {
-
     /// @param value     Value to encode
     /// @param keepSlash If true, `/` is not encoded. Use this for paths.
     /// @return Encoded value

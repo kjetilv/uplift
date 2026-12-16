@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.Sink;
 
 public final class BytesJsonWriter<T extends Record, O extends OutputStream> extends AbstractJsonWriter<byte[], T, O> {
-
     public BytesJsonWriter(ObjectWriter<T> objectWriter, O outputStream) {
         super(objectWriter, () -> outputStream);
     }

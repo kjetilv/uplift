@@ -8,7 +8,6 @@ import module java.net.http;
 record HttpInvocationSink(
         Function<? super HttpRequest, ? extends CompletableFuture<HttpResponse<InputStream>>> send, InstantSource time)
         implements InvocationSink {
-
     HttpInvocationSink(
             Function<? super HttpRequest, ? extends CompletableFuture<HttpResponse<InputStream>>> send,
             InstantSource time) {

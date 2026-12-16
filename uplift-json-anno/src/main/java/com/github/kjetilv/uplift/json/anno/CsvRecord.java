@@ -12,7 +12,6 @@ import module java.base;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.SOURCE)
 public @interface CsvRecord {
-
     /// @return Name of the generated class. Empty for the default, the record name with the suffix `RW`. If the
     ///     record also has [JsonRecord#factoryClass()], the two must be the same
     String factoryClass() default "";

@@ -3,7 +3,6 @@ package org.slf4j;
 import module java.base;
 
 public record MarkerImpl(String name) implements Marker {
-
     public MarkerImpl {
         Objects.requireNonNull(name, "name");
     }

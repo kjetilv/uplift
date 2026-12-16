@@ -16,15 +16,12 @@ import com.github.kjetilv.uplift.util.Bytes;
 
 @SuppressWarnings("unused")
 public final class Throwables {
-
     private Throwables() {}
 
     private static final Window DEFAULT_WINDOW = new Window(Duration.ofMinutes(5), 64);
-
     private static final int DEFAULT_LENGTH = 3;
 
     public static final class OnHeap {
-
         public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(H kind) {
             return create(null, null, kind, null, -1, false);
         }
@@ -53,7 +50,6 @@ public final class Throwables {
     }
 
     public static final class OffHeap {
-
         public static <H extends HashKind<H>> Handler<Throwable, Info<Throwable, H>, H> create(H kind) {
             return create(Arena.ofAuto(), kind);
         }

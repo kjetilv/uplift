@@ -17,7 +17,6 @@ public sealed interface Probe<T> {
     Stream<String> lines(String indent, String delta);
 
     record FoundNode<T>(List<Probe<T>> branches, List<String> trace) implements Node<T> {
-
         @Override
         public Rate successRate() {
             if (branches.isEmpty()) {

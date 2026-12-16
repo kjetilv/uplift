@@ -8,7 +8,6 @@ import module java.base;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
 public record PathTombstone(Path value) implements Tombstone<Path> {
-
     public PathTombstone {
         requireNonNull(value, "value");
     }

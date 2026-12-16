@@ -1,15 +1,17 @@
 package org.slf4j;
 
-import static com.github.kjetilv.uplift.flogs.LogLevel.*;
+import static com.github.kjetilv.uplift.flogs.LogLevel.DEBUG;
+import static com.github.kjetilv.uplift.flogs.LogLevel.ERROR;
+import static com.github.kjetilv.uplift.flogs.LogLevel.INFO;
+import static com.github.kjetilv.uplift.flogs.LogLevel.TRACE;
+import static com.github.kjetilv.uplift.flogs.LogLevel.WARN;
 
 import module java.base;
 
 import org.slf4j.event.Level;
 
 class Slf4jLogger implements Logger {
-
     private final String name;
-
     private final com.github.kjetilv.uplift.flogs.Logger l;
 
     Slf4jLogger(String name, com.github.kjetilv.uplift.flogs.Logger l) {

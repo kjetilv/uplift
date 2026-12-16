@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
 class NestedCompilerTest extends CompilerTestCase {
-
     @Test
     void nestedType() {
         verifyJsonRoundTrip( // language=java

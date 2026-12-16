@@ -5,7 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.edamame.*;
+import com.github.kjetilv.uplift.edamame.Canonicalizer;
+import com.github.kjetilv.uplift.edamame.Canonicalizers;
+import com.github.kjetilv.uplift.edamame.KeyHandler;
+import com.github.kjetilv.uplift.edamame.LeafHasher;
+import com.github.kjetilv.uplift.edamame.MapsMemoizers;
+import com.github.kjetilv.uplift.edamame.PojoBytes;
 import com.github.kjetilv.uplift.edamame.impl.RecursiveTreeHasher;
 import com.github.kjetilv.uplift.edamame.impl.TreeHasher;
 import com.github.kjetilv.uplift.hash.HashBuilder;
@@ -15,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 /// Hash invariants: equal values must hash equal, different values must hash different.
 class HashingTest {
-
     @Test
     void mapAndListHashDiffer() {
         assertThat(hash(Map.of("", "x"))).isNotEqualTo(hash(List.of("x")));
@@ -157,7 +161,6 @@ class HashingTest {
         TreeHasher<String, K128> sameBytesHasher = new RecursiveTreeHasher<>(
                 () -> HashBuilder.forKind(K128),
                 new KeyHandler<>() {
-
                     @Override
                     public Bytes bytes(String key) {
                         return Bytes.from("same");
@@ -280,10 +283,8 @@ class HashingTest {
     }
 
     private static final LeafHasher<K128> LEAF_HASHER = LeafHasher.create(K128, PojoBytes.TOSTRING);
-
     private static final TreeHasher<String, K128> TREE_HASHER =
             new RecursiveTreeHasher<>(() -> HashBuilder.forKind(K128), Object::toString, LEAF_HASHER, K128);
-
     private static final List<String> FIELDS = List.of(
             "id",
             "name",
@@ -322,7 +323,6 @@ class HashingTest {
     }
 
     private record Left(String value) {
-
         @Override
         public String toString() {
             return value;
@@ -330,7 +330,6 @@ class HashingTest {
     }
 
     private record Right(String value) {
-
         @Override
         public String toString() {
             return value;

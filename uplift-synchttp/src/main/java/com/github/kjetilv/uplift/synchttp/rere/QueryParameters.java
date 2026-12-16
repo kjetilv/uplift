@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.synchttp.Utils;
 
 @SuppressWarnings("unused")
 public record QueryParameters(int startIndex, QueryParameter... parameters) {
-
     public static final QueryParameter[] NONE = new QueryParameter[0];
 
     /// Parses the query part of a URL. Parameters are separated by `&`. A parameter without `=` has an empty

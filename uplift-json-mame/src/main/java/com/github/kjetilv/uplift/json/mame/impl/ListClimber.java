@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.util.Bytes;
 
 final class ListClimber<H extends HashKind<H>> extends StructureClimber<H> {
-
     private final List<HashedTree<String, H>> list = new ArrayList<>();
 
     ListClimber(

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
 class CsvRecordCompilerTest extends CompilerTestCase {
-
     @Test
     void csvOnlyImplementsCsvRW() {
         var rw = generatedRW( // language=java

@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
 public class PrimitiveFieldCompilerTest extends CompilerTestCase {
-
     @Test
     void longPrimitiveFields() {
         verifyJsonRoundTrip( // language=java

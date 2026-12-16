@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
 class FlogsTest {
-
     @Test
     void test() {
         Flogs.initialize(LogLevel.ERROR);

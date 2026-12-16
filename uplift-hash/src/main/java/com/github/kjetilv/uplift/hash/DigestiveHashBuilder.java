@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// @param toBytes    Converts an item to bytes, possibly several chunks
 record DigestiveHashBuilder<T, H extends HashKind<H>>(ByteDigest<H> byteDigest, Function<T, Stream<Bytes>> toBytes)
         implements HashBuilder<T, H> {
-
     DigestiveHashBuilder {
         Objects.requireNonNull(byteDigest, "byteDigest");
         Objects.requireNonNull(toBytes, "toBytes");

@@ -22,7 +22,6 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("SameParameterValue")
 @Execution(ExecutionMode.CONCURRENT)
 public class CompilerTestCase {
-
     private static final Logger log = LoggerFactory.getLogger(CompilerTestCase.class);
 
     @SuppressWarnings({"unused", "FieldCanBeLocal"})
@@ -30,7 +29,6 @@ public class CompilerTestCase {
     private AfterEachCallback afterTestExecutionCallback = this::afterExecutionCallback;
 
     private Session session;
-
     private TestInfo testInfo;
 
     @TempDir
@@ -205,6 +203,15 @@ public class CompilerTestCase {
                 .orElseThrow(() -> new AssertionError("No " + rwClass + " in " + session.generatedFiles()));
     }
 
+    /// Verify roundtrip between CSV and JSON, with the record annotated with [JsonRecord] and [CsvRecord]. Each CSV
+    /// document is read, written as JSON and read back, then written as CSV and read back.
+    ///
+    /// @param java Java code
+    /// @param csvs CSV documents, each with a header row and one data row
+    protected void verifyCsvJsonRoundTrip(String java, String... csvs) {
+        verifyRoundTrip(withImports(java, JsonRecord.class, CsvRecord.class), Session::readAndVerifyCsvJson, csvs);
+    }
+
     private Session compilerSession(String java) {
         var source = java.replace("TESTNAME", testName());
         return Sessions.session(source, tempDirectory);
@@ -334,15 +341,6 @@ public class CompilerTestCase {
         }
     }
 
-    /// Verify roundtrip between CSV and JSON, with the record annotated with [JsonRecord] and [CsvRecord]. Each CSV
-    /// document is read, written as JSON and read back, then written as CSV and read back.
-    ///
-    /// @param java Java code
-    /// @param csvs CSV documents, each with a header row and one data row
-    protected void verifyCsvJsonRoundTrip(String java, String... csvs) {
-        verifyRoundTrip(withImports(java, JsonRecord.class, CsvRecord.class), Session::readAndVerifyCsvJson, csvs);
-    }
-
     private void verifyRoundTrip(String java, BiConsumer<Session, String> verifier, String... texts) {
         for (var source : List.of(java, addPackage(java))) {
             session = compilerSession(source);
@@ -358,11 +356,11 @@ public class CompilerTestCase {
     }
 
     private static final Pattern PARS = Pattern.compile("\\(\\)");
-
     private static final Comparator<Path> LONGEST_FIRST =
             Comparator.comparing(Path::getNameCount).reversed();
-
     private static final boolean PRINT_GENERATED = Boolean.getBoolean("print-generated");
+    /// Import statements at the start of the Java code. They must come before the annotations
+    private static final Pattern IMPORTS = Pattern.compile("(\\s*import\\s+[^;]+;)+\\s*");
 
     private static String withImports(String java) {
         return withImports(java, JsonRecord.class);
@@ -383,9 +381,6 @@ public class CompilerTestCase {
             import module java.net.http;
             """ + importLines + "\n" + annotationLines + declaration;
     }
-
-    /// Import statements at the start of the Java code. They must come before the annotations
-    private static final Pattern IMPORTS = Pattern.compile("(\\s*import\\s+[^;]+;)+\\s*");
 
     @SuppressWarnings("EmptyClass")
     private static String addPackage(String java) {

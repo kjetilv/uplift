@@ -3,7 +3,9 @@ package com.github.kjetilv.uplift.edamame.test;
 import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
@@ -17,7 +19,6 @@ import org.junit.jupiter.api.Test;
 /// Storage behaviour of [MapsMemoizer], including the overflow path taken on hash collisions.
 @SuppressWarnings("unchecked")
 class MapsMemoizerStorageTest {
-
     @Test
     void keepsNullMapValue() {
         var memoizer = MapsMemoizers.<Long, K128>create(K128);

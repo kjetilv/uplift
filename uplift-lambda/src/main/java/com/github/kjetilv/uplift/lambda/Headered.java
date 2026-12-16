@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.lambda;
 import module java.base;
 
 interface Headered {
-
     default Optional<String> header(String name) {
         var value = headers().get(name);
         if (value == null) {

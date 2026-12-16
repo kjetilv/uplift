@@ -7,12 +7,15 @@ import module java.base;
 import com.github.kjetilv.uplift.flogs.Flogs;
 import com.github.kjetilv.uplift.flogs.FlogsHandler;
 import com.github.kjetilv.uplift.flogs.LogLevel;
-import java.util.logging.*;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogManager;
+import java.util.logging.LogRecord;
 import org.junit.jupiter.api.Test;
 
 /// [FlogsHandler] passes JUL records to flogs, and [FlogsHandler#install()] makes it the only root handler.
 class JulHandlerTest {
-
     @Test
     void passesRecordsLoggedThroughTheJulApi() {
         var capture = new Capture(LogLevel.TRACE);
@@ -61,7 +64,6 @@ class JulHandlerTest {
         var record = new LogRecord(Level.FINE, "fine {0}");
         record.setParameters(new Object[] {
             new Object() {
-
                 @Override
                 public String toString() {
                     throw new AssertionError("Formatted for a disabled level");

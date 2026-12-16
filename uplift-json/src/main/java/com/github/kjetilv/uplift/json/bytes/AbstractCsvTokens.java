@@ -7,7 +7,6 @@ import java.util.Objects;
 /// implements [#done()] itself, so that the parser loop calls no shared method between rows.
 @SuppressWarnings("PackageVisibleField")
 abstract sealed class AbstractCsvTokens implements Tokens permits FlatCsvTokens, NestedCsvTokens {
-
     final CsvHeader header;
     final CsvLexer lexer;
 

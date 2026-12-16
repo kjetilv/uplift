@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.synchttp.rere;
 import module java.base;
 
 public record ReqHeaders(ReqHeader... headers) implements Iterable<ReqHeader> {
-
     @Override
     public Iterator<ReqHeader> iterator() {
         return stream().iterator();

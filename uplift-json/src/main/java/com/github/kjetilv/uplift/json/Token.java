@@ -24,7 +24,6 @@ public sealed interface Token {
     TokenType tokenType();
 
     record BeginObject(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "{";
@@ -32,7 +31,6 @@ public sealed interface Token {
     }
 
     record EndObject(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "}";
@@ -40,7 +38,6 @@ public sealed interface Token {
     }
 
     record BeginArray(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "[";
@@ -48,7 +45,6 @@ public sealed interface Token {
     }
 
     record EndArray(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "]";
@@ -56,7 +52,6 @@ public sealed interface Token {
     }
 
     record Colon(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return ":";
@@ -64,7 +59,6 @@ public sealed interface Token {
     }
 
     record Comma(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return ",";
@@ -72,7 +66,6 @@ public sealed interface Token {
     }
 
     record True(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "true";
@@ -80,7 +73,6 @@ public sealed interface Token {
     }
 
     record False(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "false";
@@ -88,7 +80,6 @@ public sealed interface Token {
     }
 
     record Null(TokenType tokenType) implements Token {
-
         @Override
         public String toString() {
             return "null";
@@ -97,7 +88,6 @@ public sealed interface Token {
 
     /// String value, decoded once
     record Str(String value) implements Token {
-
         public Str(byte[] bytes) {
             this(new String(bytes, UTF_8));
         }
@@ -119,7 +109,6 @@ public sealed interface Token {
     }
 
     record SkipField() implements Token {
-
         @Override
         public TokenType tokenType() {
             return null;
@@ -133,7 +122,6 @@ public sealed interface Token {
     /// @param hash   [Arrays#hashCode(byte\[\])] of the bytes
     /// @param value  The name
     record Field(byte[] bytes, int length, int hash, String value) implements Token {
-
         public Field(String string) {
             this(string.getBytes(UTF_8), string);
         }

@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.util.Throwables;
 
 public record ThrowableInfoProvider<H extends HashKind<H>>(int briefCount)
         implements InfoProvider<Throwable, Info<Throwable, H>, H> {
-
     public ThrowableInfoProvider() {
         this(1);
     }

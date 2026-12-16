@@ -4,11 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.fq.FqWriter;
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.paths.PathFqs;
 
 final class Chains {
-
+    @SuppressWarnings("resource")
     static void assertChain(int chainLength, int batchSize, int items, PathFqs<byte[], String> pathFqs) {
         List<CompletableFuture<Void>> chain = new ArrayList<>();
 
@@ -20,7 +21,7 @@ final class Chains {
             var finalI = i;
 
             var linkName = Name.of(format.formatted(i));
-            var writer = pathFqs.writer(linkName);
+            FqWriter<String> writer = pathFqs.writer(linkName);
             var precedingLinkName = Name.of(format.formatted(i - 1));
 
             pathFqs.init(linkName, precedingLinkName);

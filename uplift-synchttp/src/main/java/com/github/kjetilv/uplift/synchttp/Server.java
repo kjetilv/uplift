@@ -8,9 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public interface Server {
-
     interface Init extends Server {
-
         default Server.Open open(Processor processor) {
             return switch (run(processor)) {
                 case Servers.Result.OK<Open>(var result) -> result;
@@ -23,7 +21,6 @@ public interface Server {
     }
 
     interface Open extends Server, AutoCloseable {
-
         Logger log = LoggerFactory.getLogger(Server.Open.class);
 
         @SuppressWarnings("HttpUrlsUsage")
@@ -48,12 +45,10 @@ public interface Server {
     }
 
     interface Closed extends Server {
-
         Duration time();
     }
 
     interface Processor extends AutoCloseable {
-
         /// Serves one connection, until it should be closed. Called once per connection, on a thread
         /// that serves only that connection. The caller closes the connection afterwards.
         ///

@@ -11,7 +11,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.OperationsPerInvocation;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.TearDown;
+import org.openjdk.jmh.annotations.Warmup;
 
 /// Measures the server side, with a raw socket client on one keep-alive connection.
 ///
@@ -50,7 +59,6 @@ public class RawSocketBenchmark {
     }
 
     private static final int PIPELINED = 16;
-
     private static final byte[] REQUEST = ("""
         GET /api/items?user=1234&token=abcdef0123456789&album=xyz HTTP/1.1\r
         Host: localhost:8080\r
@@ -65,7 +73,6 @@ public class RawSocketBenchmark {
         Connection: keep-alive\r
         \r
         """).getBytes(UTF_8);
-
     private static final byte[] RESPONSE_BODY = "{\"hello\":\"world\"}".getBytes(UTF_8);
 
     private static void handle(HttpReq req, HttpResponseCallback callback) {
@@ -87,15 +94,10 @@ public class RawSocketBenchmark {
     @State(Scope.Thread)
     public static class Connection {
         private InputStream in;
-
         private OutputStream out;
-
         private byte[] pipelinedRequests;
-
         private byte[] responseBuffer;
-
         private int responseLength;
-
         private Socket socket;
 
         @TearDown(Level.Trial)

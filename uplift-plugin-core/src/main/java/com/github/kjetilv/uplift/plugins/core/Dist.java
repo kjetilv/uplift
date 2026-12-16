@@ -8,7 +8,6 @@ import module java.net.http;
  * branches on which, so the type is resolved and verified up front.
  */
 public record Dist(Type type, URI uri) {
-
     public static Dist verified(URI uri) {
         return new Dist(typeOf(uri), uri);
     }

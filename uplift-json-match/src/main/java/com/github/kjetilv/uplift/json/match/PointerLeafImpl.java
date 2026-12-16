@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 record PointerLeafImpl<T>() implements Pointer.Leaf<T> {
-
     @Override
     public Stream<T> get(T t) {
         return Stream.ofNullable(t);

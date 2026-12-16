@@ -10,23 +10,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CsvNestedTest {
-
-    private static final CsvRW<CsvNestedRow> RW = CsvNestedRowRW.INSTANCE;
-
-    private static final List<CsvNestedRow> ROWS = List.of(
-            new CsvNestedRow(1, new Person("Arthur", new Address("Main St", 1234)), "full"),
-            new CsvNestedRow(2, null, "no person"),
-            new CsvNestedRow(3, new Person("Ford", null), "no address"),
-            new CsvNestedRow(4, new Person(null, new Address("Side St", null)), null));
-
-    private static final String CSV = """
-        id,name,street,zip_code,note
-        1,Arthur,Main St,1234,full
-        2,,,,no person
-        3,Ford,,,no address
-        4,,Side St,,
-        """;
-
     @Test
     void writesNestedValuesAsColumns() {
         assertThat(RW.csvString(ROWS)).isEqualTo(CSV);
@@ -67,6 +50,20 @@ class CsvNestedTest {
             """))
                 .containsExactly(new CsvNestedRow(1, new Person(null, new Address("Main St", null)), null));
     }
+
+    private static final CsvRW<CsvNestedRow> RW = CsvNestedRowRW.INSTANCE;
+    private static final List<CsvNestedRow> ROWS = List.of(
+            new CsvNestedRow(1, new Person("Arthur", new Address("Main St", 1234)), "full"),
+            new CsvNestedRow(2, null, "no person"),
+            new CsvNestedRow(3, new Person("Ford", null), "no address"),
+            new CsvNestedRow(4, new Person(null, new Address("Side St", null)), null));
+    private static final String CSV = """
+        id,name,street,zip_code,note
+        1,Arthur,Main St,1234,full
+        2,,,,no person
+        3,Ford,,,no address
+        4,,Side St,,
+        """;
 
     private static List<CsvNestedRow> read(String csv) {
         var rows = new ArrayList<CsvNestedRow>();

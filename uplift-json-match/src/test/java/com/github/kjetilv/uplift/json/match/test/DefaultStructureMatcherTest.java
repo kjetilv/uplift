@@ -9,7 +9,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class DefaultStructureMatcherTest {
-
     @Test
     void diff1() {
         var json1 = JsonDings.json(

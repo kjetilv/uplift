@@ -23,7 +23,6 @@ import org.slf4j.LoggerFactory;
 /// timeout, 429 when too many requests are waiting, 503 when Flambda is closed, and 413 for a request larger
 /// than the configured limit.
 record ApiHandler(FlambdaSettings settings, FlambdaState flambdaState) implements HttpHandler {
-
     private static final Logger log = LoggerFactory.getLogger(ApiHandler.class);
 
     @Override
@@ -90,17 +89,12 @@ record ApiHandler(FlambdaSettings settings, FlambdaState flambdaState) implement
     }
 
     private static final String CORS_PREFIX = "access-control-";
-
     /// Headers the server sets itself
     private static final Set<String> SERVER_HEADERS =
             Set.of("content-length", "transfer-encoding", "connection", "keep-alive");
-
     private static final String REQ_FORMAT = "{} {} -> {}";
-
     private static final String ERROR_SYMBOL = "❌";
-
     private static final String WARN_SYMBOL = "⚠️";
-
     private static final String OK_SYMBOL = "✅";
 
     private static boolean noBody(HttpReq httpReq, int status) {

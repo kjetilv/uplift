@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 public record Occurrence<H extends HashKind<H>>(Instant time, Hash<H> hash, long sn)
         implements Comparable<Occurrence<H>>, Supplier<Hash<H>>, Spanning {
-
     public Occurrence(Instant time, Hash<H> hash) {
         this(time, hash, Sns.next());
     }
@@ -47,7 +46,6 @@ public record Occurrence<H extends HashKind<H>>(Instant time, Hash<H> hash, long
     }
 
     private static final class Sns {
-
         private static final LongAdder sns = new LongAdder();
 
         private static long next() {

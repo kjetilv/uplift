@@ -9,23 +9,14 @@ import module java.base;
 /// [#intLevel()]. OFF is never logged.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class Level implements Comparable<Level> {
-
     public static final Level OFF = new Level("OFF", 0);
-
     public static final Level FATAL = new Level("FATAL", 100);
-
     public static final Level ERROR = new Level("ERROR", 200);
-
     public static final Level WARN = new Level("WARN", 300);
-
     public static final Level INFO = new Level("INFO", 400);
-
     public static final Level DEBUG = new Level("DEBUG", 500);
-
     public static final Level TRACE = new Level("TRACE", 600);
-
     public static final Level ALL = new Level("ALL", Integer.MAX_VALUE);
-
     public static final String CATEGORY = "Level";
 
     /// @return The level with the name, created with the int level if it does not exist
@@ -72,7 +63,6 @@ public final class Level implements Comparable<Level> {
     }
 
     private final String name;
-
     private final int intLevel;
 
     private Level(String name, int intLevel) {

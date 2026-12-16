@@ -11,11 +11,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 final class MyCallbacks implements Callbacks {
     private final AtomicReference<Throwable> callStack = new AtomicReference<>();
-
     private final AtomicBoolean called = new AtomicBoolean();
-
     private final int count;
-
     private final List<String> stuff;
 
     MyCallbacks() {

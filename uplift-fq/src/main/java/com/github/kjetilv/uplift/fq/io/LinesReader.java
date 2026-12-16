@@ -6,21 +6,13 @@ import module java.base;
 import module jdk.incubator.vector;
 
 public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable {
-
     private final MemorySegment segment;
-
     private final RandomAccessFile randomAccessFile;
-
     private final byte separator;
-
     private final int endSlice;
-
     private final long size;
-
     private long lineStart;
-
     private long maskStart;
-
     private VectorMask<Byte> mask = ZERO;
 
     public LinesReader(RandomAccessFile randomAccessFile, byte separator, Arena arena) {
@@ -94,11 +86,8 @@ public final class LinesReader implements Supplier<MemorySegment>, AutoCloseable
     }
 
     private static final VectorSpecies<Byte> SPECIES = VectorSpecies.ofPreferred(byte.class);
-
     private static final int LENGTH = SPECIES.length();
-
     private static final VectorMask<Byte> ZERO = VectorMask.fromValues(SPECIES, new boolean[LENGTH]);
-
     private static final ByteOrder BYTE_ORDER = ByteOrder.nativeOrder();
 
     @SuppressWarnings("rawtypes")

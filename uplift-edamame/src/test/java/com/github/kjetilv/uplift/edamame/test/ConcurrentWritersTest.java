@@ -13,7 +13,6 @@ import org.junit.jupiter.api.TestFactory;
 
 /// Several threads store the same identifiers at the same time, each with its own equal copies of the trees.
 class ConcurrentWritersTest {
-
     @TestFactory
     Stream<DynamicTest> concurrentWriters() {
         return Stream.of(
@@ -22,7 +21,6 @@ class ConcurrentWritersTest {
     }
 
     private static final int THREADS = 8;
-
     private static final int IDS = 300;
 
     private static <H extends HashKind<H>> void concurrentWriters(H kind) throws Exception {

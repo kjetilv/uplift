@@ -29,17 +29,14 @@ import org.apache.maven.project.MavenProjectHelper;
         requiresDependencyResolution = ResolutionScope.RUNTIME,
         threadSafe = true)
 public class NativeLambdaMojo extends AbstractMojo {
-
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     private MavenProject project;
-
     /// Entry point passed to native-image.
     @Parameter(property = "uplift.main", required = true)
     private String main;
 
     @Parameter(property = "uplift.identifier", defaultValue = "${project.artifactId}")
     private String identifier;
-
     /// Raw `os.arch`, which is what the lambda Dockerfile wants. Note this differs
     /// from the CDK goals, which translate it to docker's own naming.
     @Parameter(property = "uplift.arch")
@@ -62,7 +59,6 @@ public class NativeLambdaMojo extends AbstractMojo {
 
     @Parameter(property = "docker.binary", defaultValue = Docker.DEFAULT_BINARY)
     private String dockerBinary;
-
     /// Skips the build. The goal needs a running docker daemon and takes minutes, so CI
     /// that only wants the libraries compiled and tested can leave it out.
     @Parameter(property = "uplift.skipNativeLambda", defaultValue = "false")

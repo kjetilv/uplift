@@ -35,7 +35,6 @@ enum Tag {
     UUID,
     MAP,
     LIST;
-
     private final Bytes bytes = new Bytes(new byte[] {(byte) ordinal()});
 
     Bytes bytes() {

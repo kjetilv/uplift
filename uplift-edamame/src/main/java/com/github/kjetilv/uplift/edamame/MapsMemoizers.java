@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 /// Factory methods for [MapsMemoizer]s.
 public final class MapsMemoizers {
-
     /// This method returns a memoizer using strings for keys, via regular [toString][#toString()]
     ///
     /// @param <I> Top-level id type

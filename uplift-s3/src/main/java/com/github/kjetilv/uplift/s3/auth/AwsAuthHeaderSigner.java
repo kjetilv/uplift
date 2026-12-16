@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 
 /// Common methods and properties for all AWS4 signer variants
 public final class AwsAuthHeaderSigner extends AbstractSigner {
-
     private static final Logger log = LoggerFactory.getLogger(AwsAuthHeaderSigner.class);
 
     /// Create a new AWS V4 signer.

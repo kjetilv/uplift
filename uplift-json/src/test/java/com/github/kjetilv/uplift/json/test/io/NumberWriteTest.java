@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 /// Numbers are formatted in one place, so untyped writes and field writes agree. Decimals use exponent
 /// notation where [BigDecimal#toString()] does, and NaN and infinity are rejected.
 class NumberWriteTest {
-
     @Test
     void decimalsUseToString() {
         Stream.of("0.0000001", "1.5e10", "1e100000", "1.5", "-0.25", "100")

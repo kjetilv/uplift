@@ -9,9 +9,7 @@ import module java.base;
 /// message is only formatted if it refers to a parameter, such as `{0}`. The formatted message is passed to
 /// flogs without parameters, so flogs' `{}` placeholders do not apply to it.
 public class FloggerFinder extends System.LoggerFinder {
-
     private final Function<String, Logger> floggers;
-
     private final Map<String, System.Logger> loggers = new ConcurrentHashMap<>();
 
     /// Used by the service loader. Loggers come from [Flogs#get(String)].
@@ -76,7 +74,6 @@ public class FloggerFinder extends System.LoggerFinder {
     }
 
     private record SystemFlogger(String name, Logger flogger) implements System.Logger {
-
         @Override
         public String getName() {
             return name;

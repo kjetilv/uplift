@@ -15,19 +15,12 @@ import java.util.Map;
  * the uplift coordinates as system properties.
  */
 public final class CdkApp {
-
     private final Cdk cdk;
-
     private final Path stackbuilderJar;
-
     private final String stackbuilderClass;
-
     private final String account;
-
     private final String region;
-
     private final String stack;
-
     private final List<Dependency> dependencies;
 
     public CdkApp(
@@ -123,11 +116,8 @@ public final class CdkApp {
     }
 
     private static final String CLOUD_APP = "CloudApp.java";
-
     private static final String APP_PACKAGE = "src/main/java/lambda/uplift/app";
-
     private static final String GENERATED_MAIN = "lambda.uplift.app.CloudApp";
-
     private static final String TEMPLATE_MAIN = "com.myorg.AppApp";
 
     private static String indent(String line) {

@@ -4,7 +4,6 @@ import module java.base;
 
 /// One digest state of a [backend][HashBackend]. Not thread-safe: one user at a time, see [EnginePool].
 interface DigestEngine {
-
     /// Add bytes from an array.
     ///
     /// @param bytes  Array

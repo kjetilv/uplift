@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.hash.Hash;
 
 /// Uses an off-heap memory segment to store hashes.
 public final class OffHeapIndexer128 extends AbstractOffHeapIndexer<K128> {
-
     private final MemorySegment segment;
 
     public OffHeapIndexer128(Arena arena, HashFun<Hash<?>> hashFunction, long count) {
@@ -29,13 +28,10 @@ public final class OffHeapIndexer128 extends AbstractOffHeapIndexer<K128> {
     }
 
     private static final MemoryLayout HL = structLayout(JAVA_LONG, JAVA_LONG);
-
     private static final VarHandle H0 = HL.varHandle(groupElement(0));
-
     private static final VarHandle H1 = HL.varHandle(groupElement(1));
 
     record SegmentSlot128(MemorySegment slice) implements Slot<K128> {
-
         @Override
         public Hash<K128> load() {
             return K128.of((long) H0.get(slice, 0), (long) H1.get(slice, 0));

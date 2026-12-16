@@ -3,9 +3,7 @@ package com.github.kjetilv.uplift.json.io;
 import module java.base;
 
 public final class ByteChannelSink extends AbstractEncodingSink {
-
     private final WritableByteChannel byteChannel;
-
     private final LongAdder bytesWritten = new LongAdder();
 
     public ByteChannelSink(WritableByteChannel byteChannel, Charset charset) {

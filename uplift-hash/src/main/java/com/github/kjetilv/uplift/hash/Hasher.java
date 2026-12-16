@@ -5,7 +5,6 @@ import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 import module java.base;
 
 public final class Hasher {
-
     @SuppressWarnings("JavaPrintToLogpoint")
     static void main(String[] args) {
         var builder = forInputStream(HashKind.K256);

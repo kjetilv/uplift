@@ -5,9 +5,7 @@ import module java.base;
 /// Input from the remaining bytes of a buffer, from its position to its limit. The buffer's position is not
 /// changed.
 final class ByteBufferInput implements ByteInput {
-
     private final ByteBuffer bytes;
-
     private int next;
 
     ByteBufferInput(ByteBuffer bytes) {

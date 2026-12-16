@@ -19,15 +19,11 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 ///
 /// Not thread-safe.
 public final class CsvFieldEvents implements FieldEvents {
-
     private final Sink sink;
-
     /// Whether the current row has the field names
     private boolean header;
-
     /// Whether a cell is written in the current row, so the next one needs a comma
     private boolean started;
-
     /// Number of nested values being written. Their end is not the end of the row
     private int depth;
 

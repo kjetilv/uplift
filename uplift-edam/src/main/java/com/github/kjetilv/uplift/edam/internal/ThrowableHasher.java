@@ -9,15 +9,10 @@ import com.github.kjetilv.uplift.util.Bytes;
 import com.github.kjetilv.uplift.util.Throwables;
 
 public final class ThrowableHasher<H extends HashKind<H>> implements Hasher<Throwable, H> {
-
     private final HashBuilder<Bytes, H> hashBuilder;
-
     private final boolean messages;
-
     private final Lock lock = new ReentrantLock();
-
     private final HashBuilder<String, H> strings;
-
     private final HashBuilder<Integer, H> ints;
 
     public ThrowableHasher(boolean messages, HashBuilder<Bytes, H> hashBuilder) {

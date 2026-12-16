@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 
 public interface Session {
-
     default Path generatedFilesDir() {
         return generatedFiles().stream()
                 .map(Path::getParent)
@@ -62,6 +61,28 @@ public interface Session {
                 .isEqualTo(object);
     }
 
+    Throwable compileError();
+
+    Object read(String json);
+
+    String write(Object object);
+
+    /// @param csv CSV document with a header row and at most one data row
+    /// @return The record, or null if there is no data row
+    Object readCsv(String csv);
+
+    /// @param object Record
+    /// @return CSV document with a header row and one data row
+    String writeCsv(Object object);
+
+    Path generatedDir();
+
+    Optional<Path> packageDir();
+
+    List<Path> generatedFiles();
+
+    Path generatedFile(Path path);
+
     /// @param csv CSV document with a header row and one data row
     /// @return Cells by column name, as strings. An empty cell is null, a quoted empty cell is an empty string
     private static Map<String, String> cells(String csv) {
@@ -97,26 +118,4 @@ public interface Session {
                 .describedAs("Re-read object different from original: %s <> %s (original)", rereadObject, object)
                 .isEqualTo(object);
     }
-
-    Throwable compileError();
-
-    Object read(String json);
-
-    String write(Object object);
-
-    /// @param csv CSV document with a header row and at most one data row
-    /// @return The record, or null if there is no data row
-    Object readCsv(String csv);
-
-    /// @param object Record
-    /// @return CSV document with a header row and one data row
-    String writeCsv(Object object);
-
-    Path generatedDir();
-
-    Optional<Path> packageDir();
-
-    List<Path> generatedFiles();
-
-    Path generatedFile(Path path);
 }

@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.synchttp.Utils;
 
 /// A query parameter. [#name()] and [#value()] are decoded: `%XX` escapes, and `+` as space.
 public record QueryParameter(MemorySegment segment, long offset, long eqOffset, long length) {
-
     public String name() {
         return Utils.decode(segment, offset, nameLength());
     }

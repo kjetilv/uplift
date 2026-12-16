@@ -8,7 +8,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 /// Destroys the stack, then removes the generated CDK application.
 @Mojo(name = "destroy", requiresDependencyResolution = ResolutionScope.COMPILE, threadSafe = true)
 public class DestroyMojo extends AbstractCdkMojo {
-
     @Override
     protected void perform() throws MojoExecutionException {
         ensureCdkApp();

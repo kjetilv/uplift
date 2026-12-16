@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.fq.paths.bytes.StreamAccessProvider;
 import com.github.kjetilv.uplift.fq.paths.ffm.ChannelAccessProvider;
 
 public final class AccessProviders {
-
     public static AccessProvider<Path, byte[]> stream(boolean gzipped, BiConsumer<Path, Duration> onMax) {
         return new StreamAccessProvider(gzipped, onMax);
     }

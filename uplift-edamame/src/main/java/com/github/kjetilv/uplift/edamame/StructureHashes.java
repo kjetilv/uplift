@@ -15,7 +15,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// * Maps, lists and leaves never share a hash.
 /// * Map hashes do not depend on iteration order.
 public final class StructureHashes {
-
     /// @param builder    New hash builder
     /// @param map        Map of hashed trees, as it will be stored
     /// @param keyHandler Provides key bytes

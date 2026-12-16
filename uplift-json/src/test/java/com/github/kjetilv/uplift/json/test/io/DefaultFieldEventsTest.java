@@ -5,7 +5,6 @@ import com.github.kjetilv.uplift.json.io.StringSink;
 import org.junit.jupiter.api.Test;
 
 class DefaultFieldEventsTest {
-
     @Test
     void writeString() {
         var sb = new StringBuilder();

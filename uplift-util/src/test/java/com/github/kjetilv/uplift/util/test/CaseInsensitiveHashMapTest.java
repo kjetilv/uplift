@@ -7,7 +7,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class CaseInsensitiveHashMapTest {
-
     @Test
     void putAndGet() {
         var foo = Map.of(

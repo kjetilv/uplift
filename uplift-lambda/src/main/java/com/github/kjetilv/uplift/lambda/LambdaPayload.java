@@ -15,7 +15,6 @@ public record LambdaPayload(
         Map<String, String> headers,
         String body,
         Map<?, ?> source) {
-
     public static LambdaPayload parse(String json) {
         return payload(json, RequestOutRW.INSTANCE.stringReader().read(json));
     }

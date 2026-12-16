@@ -11,11 +11,8 @@ import module java.base;
  * docker build would then report nothing but an exit code.
  */
 public final class Docker {
-
     public static final String DEFAULT_BINARY = "docker";
-
     private final String binary;
-
     private final Log log;
 
     public Docker(String binary, Log log) {

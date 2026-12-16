@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests reading requests that arrive in several reads, and several requests from one channel.
 class HttpReqReaderStreamTest {
-
     static void assertStatus(ThrowingCallable callable, int status) {
         assertThatThrownBy(callable)
                 .isInstanceOfSatisfying(
@@ -134,7 +133,6 @@ class HttpReqReaderStreamTest {
                 .map(chunk -> ByteBuffer.wrap(chunk.getBytes(UTF_8)))
                 .collect(Collectors.toCollection(ArrayDeque::new));
         return new ReadableByteChannel() {
-
             @Override
             public int read(ByteBuffer dst) {
                 while (!queue.isEmpty() && !queue.peek().hasRemaining()) {

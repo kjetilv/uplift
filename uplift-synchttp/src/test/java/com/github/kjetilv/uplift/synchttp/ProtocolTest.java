@@ -1,6 +1,12 @@
 package com.github.kjetilv.uplift.synchttp;
 
-import static com.github.kjetilv.uplift.synchttp.TestConnections.*;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.connect;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.get;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.halfClosedExchange;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.openExchange;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.readHead;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.readUntilClosed;
+import static com.github.kjetilv.uplift.synchttp.TestConnections.withServer;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -12,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests for protocol handling: errors, limits, timeouts, versions, chunked bodies and 100 Continue.
 class ProtocolTest {
-
     @Test
     void malformedRequestGets400() {
         assertThat(withServer(ProtocolTest::echo, server -> openExchange(server, "GARBAGE\r\n\r\n")))

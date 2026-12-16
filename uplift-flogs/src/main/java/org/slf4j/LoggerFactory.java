@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class LoggerFactory {
-
     public static ILoggerFactory getILoggerFactory() {
         return org.slf4j.LoggerFactory::getLogger;
     }

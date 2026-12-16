@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
 public record ValueCallbacks(Consumer<Object> onDone) implements Callbacks {
-
     @Override
     public Callbacks objectStarted() {
         return new MapCallbacks(this, onDone::accept);

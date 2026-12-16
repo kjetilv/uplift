@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import org.junit.jupiter.api.Test;
 
 public class MultiThreadedTest {
-
     @SuppressWarnings("unchecked")
     @Test
     void test() {

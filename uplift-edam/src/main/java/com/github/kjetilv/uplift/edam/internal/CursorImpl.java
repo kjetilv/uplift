@@ -7,19 +7,12 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 final class CursorImpl<H extends HashKind<H>> implements Storage.Cursor<Occurrence<H>, H> {
-
     private long index;
-
     private final Hash<H> hash;
-
     private final Instant cutoffTime;
-
     private final Function<Long, Occurrence<H>> getter;
-
     private final LongPredicate indexCutoff;
-
     private final int step;
-
     private final BiPredicate<Occurrence<H>, Instant> timeCutoff;
 
     CursorImpl(

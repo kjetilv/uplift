@@ -7,19 +7,12 @@ import module java.base;
 import com.github.kjetilv.uplift.fq.Fqs;
 
 final class DefaultBuilder<T> implements FqFlows.Builder<T> {
-
     private final Name name;
-
     private final Fqs<T> fqs;
-
     private String suffix;
-
     private Integer batchSize;
-
     private Duration timeout;
-
     private FqFlows.ErrorHandler<T> handler;
-
     private final List<Flow<T>> flows = new ArrayList<>();
 
     DefaultBuilder(Name name, Fqs<T> fqs) {

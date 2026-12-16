@@ -13,11 +13,8 @@ import com.github.kjetilv.uplift.util.Bytes;
 
 abstract sealed class StructureClimber<H extends HashKind<H>> extends AbstractClimber<H>
         permits ListClimber, MapClimber {
-
     private final Supplier<HashBuilder<Bytes, H>> newBuilder;
-
     private final Callbacks parent;
-
     private final Consumer<HashedTree<String, H>> onDone;
 
     StructureClimber(

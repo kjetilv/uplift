@@ -8,9 +8,7 @@ import com.github.kjetilv.uplift.fq.FqReader;
 import com.github.kjetilv.uplift.fq.Fqs;
 
 final class SequentialFlowRunner<T> implements FlowRunner<T> {
-
     private final FqFlows.ErrorHandler<T> handler;
-
     private final EntryStreamer<T> entryStreamer;
 
     SequentialFlowRunner(FqFlows.ErrorHandler<T> handler, EntryStreamer<T> entryStreamer) {
@@ -40,7 +38,6 @@ final class SequentialFlowRunner<T> implements FlowRunner<T> {
     }
 
     interface EntryStreamer<T> {
-
         Stream<Entries<T>> entries(Flow<T> flow, FqReader<T> reader);
     }
 }

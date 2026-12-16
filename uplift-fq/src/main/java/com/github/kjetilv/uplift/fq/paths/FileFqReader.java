@@ -8,11 +8,8 @@ import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqReader;
 
 final class FileFqReader<I, O> implements FqReader<O> {
-
     private final Fio<I, O> fio;
-
     private final Reader<I> reader;
-
     private final LongAdder count = new LongAdder();
 
     FileFqReader(Fio<I, O> fio, Reader<I> reader) {

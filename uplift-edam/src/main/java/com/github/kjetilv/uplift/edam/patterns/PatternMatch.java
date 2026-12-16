@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 public record PatternMatch<H extends HashKind<H>>(
         HashPattern<H> hashPattern, List<PatternOccurrence<H>> occurrences, Timespan timespan)
         implements Timelined, Comparable<PatternMatch<H>>, Iterable<PatternOccurrence<H>> {
-
     public static <H extends HashKind<H>> String toShortString(List<PatternMatch<H>> sequenceOccurrences) {
         return toShortString(sequenceOccurrences, null);
     }

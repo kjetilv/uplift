@@ -6,7 +6,6 @@ import static com.github.kjetilv.uplift.json.io.Canonical.TRUE;
 import module java.base;
 
 public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
-
     Pattern QUOTE = Pattern.compile("\"");
 
     static Sink stream(OutputStream outputStream) {
@@ -159,7 +158,6 @@ public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink,
 
     @FunctionalInterface
     interface Mark {
-
         boolean moved();
     }
 }

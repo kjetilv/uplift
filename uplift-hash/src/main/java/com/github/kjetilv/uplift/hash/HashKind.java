@@ -9,10 +9,8 @@ import module java.base;
 ///
 @SuppressWarnings("unused")
 public sealed interface HashKind<H extends HashKind<H>> {
-
     /// 128-bit hash
     K128 K128 = new K128();
-
     /// 256-bit hash
     K256 K256 = new K256();
 
@@ -66,17 +64,20 @@ public sealed interface HashKind<H extends HashKind<H>> {
             String digestPadding,
             Hash<K128> blank)
             implements HashKind<K128> {
-
-        private K128() {
-            this("MD5", 128, 16, 2, 22, "==", BLANK_128);
-        }
-
         public static Hash<K128> fromUuid(String uuidString) {
             return fromUuid(UUID.fromString(uuidString));
         }
 
         public static Hash<K128> fromUuid(UUID uuid) {
             return of(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits());
+        }
+
+        public static Hash<K128> of(long l0, long l1) {
+            return new Hash.H128(l0, l1);
+        }
+
+        private K128() {
+            this("MD5", 128, 16, 2, 22, "==", BLANK_128);
         }
 
         @Override
@@ -94,10 +95,6 @@ public sealed interface HashKind<H extends HashKind<H>> {
             return of(u.getMostSignificantBits(), u.getLeastSignificantBits());
         }
 
-        public static Hash<K128> of(long l0, long l1) {
-            return new Hash.H128(l0, l1);
-        }
-
         private static final Hash<K128> BLANK_128 = new Hash.H128(0L, 0L);
     }
 
@@ -110,6 +107,9 @@ public sealed interface HashKind<H extends HashKind<H>> {
             String digestPadding,
             Hash<K256> blank)
             implements HashKind<K256> {
+        public static Hash<K256> of(long l0, long l1, long l2, long l3) {
+            return new Hash.H256(l0, l1, l2, l3);
+        }
 
         private K256() {
             this("SHA3-256", 256, 32, 4, 43, "=", BLANK_256);
@@ -133,10 +133,6 @@ public sealed interface HashKind<H extends HashKind<H>> {
                     u0.getLeastSignificantBits(),
                     u1.getMostSignificantBits(),
                     u1.getLeastSignificantBits());
-        }
-
-        public static Hash<K256> of(long l0, long l1, long l2, long l3) {
-            return new Hash.H256(l0, l1, l2, l3);
         }
 
         private static final Hash<K256> BLANK_256 = new Hash.H256(0L, 0L, 0L, 0L);

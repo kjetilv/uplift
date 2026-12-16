@@ -9,7 +9,6 @@ import module java.base;
 /// Lookup reads the name eight bytes at a time. The first and last eight bytes, and the length, select the
 /// slot. They also decide equality for names of up to 16 bytes; longer names compare the bytes between too.
 final class DefaultTokenResolver implements TokenResolver {
-
     private final Entry[] cache = new Entry[CACHE_SIZE];
 
     @Override
@@ -46,11 +45,8 @@ final class DefaultTokenResolver implements TokenResolver {
     }
 
     private static final int CACHE_BITS = 12;
-
     private static final int CACHE_SIZE = 1 << CACHE_BITS;
-
     private static final int MAX_CACHED_LENGTH = 64;
-
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
 
     /// @return Up to seven bytes, little-endian, zero above
@@ -75,7 +71,6 @@ final class DefaultTokenResolver implements TokenResolver {
 
     /// A cached field, with the words used to find and compare it
     private record Entry(Token.Field field, long first, long last) {
-
         boolean matches(long first, long last, int length, byte[] bytes, int offset) {
             return field.length() == length
                     && this.first == first

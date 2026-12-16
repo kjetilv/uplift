@@ -4,7 +4,6 @@ import module java.base;
 
 /// Some collection-related nitty-gritty bits.
 public final class Collectioons {
-
     public static <T, L extends Collection<T>, R> List<R> transformList(L list, Function<T, R> transform) {
         return list.stream().map(transform).toList();
     }
@@ -19,9 +18,7 @@ public final class Collectioons {
 
     public static Iterable<?> iterable(Object array) {
         return () -> new Iterator<>() {
-
             private final int length = Array.getLength(array);
-
             private int index;
 
             @Override

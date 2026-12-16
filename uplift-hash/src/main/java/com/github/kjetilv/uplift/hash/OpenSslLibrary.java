@@ -39,7 +39,6 @@ record OpenSslLibrary(
         MemorySegment init,
         MemorySegment update,
         MemorySegment fin) {
-
     static Optional<OpenSslLibrary> instance() {
         return Holder.OUTCOME.library();
     }
@@ -233,7 +232,6 @@ record OpenSslLibrary(
     }
 
     private record Outcome(Optional<OpenSslLibrary> library, Optional<String> failure) {
-
         static Outcome loaded(OpenSslLibrary library) {
             return new Outcome(Optional.of(library), Optional.empty());
         }
@@ -246,25 +244,18 @@ record OpenSslLibrary(
     /// Downcall handles without a target address. The address is the first argument. They do not depend on the
     /// library, so a native image can create them at build time and treat them as constants.
     private static final class Downcalls {
-
         private static final Linker LINKER = Linker.nativeLinker();
-
         private static final MethodHandle CTX_NEW = LINKER.downcallHandle(FunctionDescriptor.of(ADDRESS));
-
         private static final MethodHandle CTX_FREE = LINKER.downcallHandle(FunctionDescriptor.ofVoid(ADDRESS));
-
         private static final MethodHandle INIT =
                 LINKER.downcallHandle(FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
-
         private static final MethodHandle UPDATE = LINKER.downcallHandle(
                 FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG), Linker.Option.critical(true));
-
         private static final MethodHandle FIN = LINKER.downcallHandle(
                 FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS), Linker.Option.critical(true));
     }
 
     private static final class Holder {
-
         private static final Outcome OUTCOME = load();
     }
 

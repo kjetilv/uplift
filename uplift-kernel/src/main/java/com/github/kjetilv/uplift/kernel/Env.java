@@ -5,7 +5,6 @@ import module java.base;
 import com.github.kjetilv.uplift.kernel.aws.DefaultEnv;
 
 public interface Env {
-
     AtomicReference<DefaultEnv> ENV = new AtomicReference<>();
 
     static Env actual() {

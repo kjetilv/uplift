@@ -13,9 +13,7 @@ import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.util.Bytes;
 
 final class MapClimber<H extends HashKind<H>> extends StructureClimber<H> {
-
     private final Map<String, HashedTree<String, H>> map = new HashMap<>();
-
     private String currentField;
 
     MapClimber(

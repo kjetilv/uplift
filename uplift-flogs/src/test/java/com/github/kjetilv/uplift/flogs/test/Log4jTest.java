@@ -1,11 +1,19 @@
 package com.github.kjetilv.uplift.flogs.test;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.flogs.FlogsContext;
-import org.apache.logging.log4j.*;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogBuilder;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
+import org.apache.logging.log4j.ThreadContext;
 import org.apache.logging.log4j.message.Message;
 import org.apache.logging.log4j.util.Supplier;
 import org.junit.jupiter.api.Test;
@@ -13,7 +21,6 @@ import org.junit.jupiter.api.Test;
 /// The Log4j API sends each call to [Logger#log(Level, Marker, String, Object...)], calls suppliers only when
 /// the level is enabled, and logs through flogs.
 class Log4jTest {
-
     @Test
     void sendsLevelMethodsToTheirLevel() {
         var logger = new Recording(Level.TRACE);
@@ -240,7 +247,6 @@ class Log4jTest {
 
     private static Message message(String text, Throwable throwable) {
         return new Message() {
-
             @Override
             public Throwable getThrowable() {
                 return throwable;
@@ -257,9 +263,7 @@ class Log4jTest {
 
     /// Records calls at and above a threshold
     private static final class Recording implements Logger {
-
         final List<Call> calls = new ArrayList<>();
-
         private final Level threshold;
 
         private Recording(Level threshold) {

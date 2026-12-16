@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 import com.github.kjetilv.uplift.flogs.Logger;
 
 class CommonsLogger implements Log {
-
     private final Logger logger;
 
     CommonsLogger(Logger logger) {

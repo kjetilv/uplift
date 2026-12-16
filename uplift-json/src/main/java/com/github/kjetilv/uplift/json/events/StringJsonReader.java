@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class StringJsonReader<T extends Record> extends AbstractJsonReader<String, T> {
-
     public StringJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer) {
         this(callbacksInitializer, null);
     }

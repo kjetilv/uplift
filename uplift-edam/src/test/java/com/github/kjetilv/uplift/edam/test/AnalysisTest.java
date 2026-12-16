@@ -16,9 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class AnalysisTest {
     public static final Hash<K128> H0 = K128.random();
-
     public static final Hash<K128> H1 = K128.random();
-
     public static final Hash<K128> H2 = K128.random();
 
     @Test

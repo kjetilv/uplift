@@ -18,7 +18,6 @@ public record LogEntry(
         String threadName,
         Boolean virtual,
         Map<String, String> context) {
-
     /// Creates an entry for the current thread, with the [FlogsContext] in effect. A null message is logged as
     /// `null`, and null arguments as no arguments.
     @SuppressWarnings("deprecation")
@@ -77,13 +76,9 @@ public record LogEntry(
     }
 
     private static final Object[] NO_ARGS = {};
-
     private static final String WORKER = "ForkJoinPool.commonPool-worker-";
-
     private static final ZoneId Z = ZoneId.of("Z");
-
     private static final String POOL = "🎱 ";
-
     private static final String GHOST = "👻 ";
 
     private static Throwable argumentThrowable(Object[] args) {

@@ -6,13 +6,9 @@ import module java.base;
 
 abstract sealed class AbstractBufferedSink implements Sink
         permits BufferedByteChannelSink, ChunkedTransferByteChannelSink {
-
     public static final int DEFAULT_BUFFER_SIZE = 8192;
-
     private final Charset charset;
-
     private final int bufferSize;
-
     private final boolean utf8;
 
     AbstractBufferedSink(Charset charset, int bufferSize) {

@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.lambda;
 import module java.base;
 
 final class Params {
-
     static Optional<String> param(String original, String pattern, String name) {
         return Optional.of(replace(unstarred(pattern), name))
                 .map(Pattern::compile)

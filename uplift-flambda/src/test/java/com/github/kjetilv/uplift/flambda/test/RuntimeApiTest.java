@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests Flambda over raw HTTP, with the test acting as the Lambda runtime.
 class RuntimeApiTest {
-
     static FlambdaSettings settings(int queueLength) {
         return new FlambdaSettings(
                 "runtimeApiTest",
@@ -98,7 +97,6 @@ class RuntimeApiTest {
     }
 
     private Flambda flambda;
-
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
     @BeforeEach
@@ -430,12 +428,8 @@ class RuntimeApiTest {
     }
 
     static final int TIMEOUT_STATUS = 504;
-
     static final int FUNCTION_ERROR_STATUS = 502;
-
     static final int MALFORMED_STATUS = 502;
-
     static final String NEXT = "/2018-06-01/runtime/invocation/next";
-
     static final Instant NOW = Instant.parse("2026-03-12T19:03:58.390Z");
 }

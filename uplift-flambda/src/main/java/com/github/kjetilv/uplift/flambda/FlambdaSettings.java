@@ -30,12 +30,9 @@ public record FlambdaSettings(
         Duration timeout,
         CorsSettings cors,
         InstantSource time) {
-
     private static final Logger log = LoggerFactory.getLogger(FlambdaSettings.class);
-
     /// Lambda's limit for synchronous invocation payloads
     public static final int DEFAULT_MAX_REQUEST_SIZE = 6 * 1024 * 1024;
-
     public static final Duration DEFAULT_TIMEOUT = Duration.ofMinutes(1);
 
     public FlambdaSettings(String name, CorsSettings cors) {

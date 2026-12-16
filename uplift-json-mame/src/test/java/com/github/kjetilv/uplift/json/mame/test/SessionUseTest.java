@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 /// Sessions must share values with both hash kinds, for several values in one input, and between parses
 /// on different threads.
 class SessionUseTest {
-
     @Test
     void k128SharesEqualValues() {
         var session = MemoizingJsonSessions.create128();
@@ -107,9 +106,7 @@ class SessionUseTest {
     }
 
     private static final int THREADS = 8;
-
     private static final int PARSES = 200;
-
     /// Equal documents, with keys in different orders
     private static final List<String> DOCUMENTS = List.of("""
         { "id": 1, "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] } }
@@ -118,7 +115,6 @@ class SessionUseTest {
         """, """
         { "tags": [ "a", "b" ], "owner": { "name": "n", "roles": [ "r" ] }, "id": 1 }
         """);
-
     private static final String MULTI = """
         { "a": { "b": 1 } }
         { "a": { "b": 1 } }

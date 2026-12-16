@@ -10,16 +10,11 @@ import org.slf4j.LoggerFactory;
 /// can be stopped by closing the connection from another thread. A blocking [SocketChannel] read does not
 /// support timeouts.
 final class Connection implements ByteChannel, GatheringByteChannel {
-
     private static final Logger log = LoggerFactory.getLogger(Connection.class);
-
     private final SocketChannel channel;
-
     /// [System#nanoTime()] when the current read started, or 0 if no read is in progress
     private volatile long readStart;
-
     private volatile boolean timedOut;
-
     private boolean endOfInput;
 
     Connection(SocketChannel channel) {
@@ -130,7 +125,6 @@ final class Connection implements ByteChannel, GatheringByteChannel {
 
     /// Max time to discard input before closing
     private static final Duration LINGER_TIME = Duration.ofSeconds(1);
-
     /// Max number of bytes to discard before closing
     private static final long LINGER_LIMIT = 1024 * 1024;
 

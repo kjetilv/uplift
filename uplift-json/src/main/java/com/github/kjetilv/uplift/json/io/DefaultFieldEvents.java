@@ -10,9 +10,7 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 /// Not thread-safe. This class holds mutable state, since it is the inner loop of all object writes.
 @SuppressWarnings("DuplicatedCode")
 public final class DefaultFieldEvents implements FieldEvents {
-
     private final Sink sink;
-
     /// Whether a field has been written, so the next one needs a comma
     private boolean started;
 

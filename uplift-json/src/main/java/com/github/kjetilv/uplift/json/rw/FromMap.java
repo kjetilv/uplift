@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
 final class FromMap implements Consumer<Object> {
-
     private final Callbacks callbacks;
 
     FromMap(Callbacks callbacks) {

@@ -6,7 +6,6 @@ import module java.base;
 
 /// Socket helpers for server tests
 final class TestConnections {
-
     static String withServer(HttpHandler handler, Function<Server.Open, String> action) {
         return withServer(null, handler, action);
     }

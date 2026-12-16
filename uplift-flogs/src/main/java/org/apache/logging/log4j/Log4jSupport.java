@@ -9,7 +9,6 @@ import org.apache.logging.log4j.util.MessageSupplier;
 
 /// Functions for the default methods of [Logger]
 final class Log4jSupport {
-
     /// @return The text of a message object. A [Message] gives its formatted message.
     static String text(Object message) {
         return message instanceof Message msg ? String.valueOf(msg.getFormattedMessage()) : String.valueOf(message);
@@ -62,11 +61,8 @@ final class Log4jSupport {
     private Log4jSupport() {}
 
     static final Object[] NO_PARAMS = {};
-
     private static final AtomicBoolean FLUENT_WARNED = new AtomicBoolean();
-
     private static final String LOG4J_PACKAGE = Logger.class.getPackageName() + ".";
-
     private static final StackWalker WALKER = StackWalker.getInstance();
 
     /// @return The first class in the stack that is not in the Log4j package

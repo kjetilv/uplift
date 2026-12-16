@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 
 public class HttpResWriter {
     private static final Logger log = LoggerFactory.getLogger(HttpResWriter.class);
-
     private final WritableByteChannel out;
 
     public HttpResWriter(WritableByteChannel out) {

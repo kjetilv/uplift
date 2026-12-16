@@ -5,7 +5,6 @@ import module java.base;
 /// Input for a streaming source. The source calls it only when its window is consumed.
 @FunctionalInterface
 public interface ByteInput {
-
     /// @param stream Stream, read in chunks
     /// @return Input
     static ByteInput of(InputStream stream) {

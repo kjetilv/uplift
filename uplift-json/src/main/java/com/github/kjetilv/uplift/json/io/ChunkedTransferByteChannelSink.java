@@ -11,14 +11,10 @@ import module java.base;
 /// A write that does not fit in the current chunk starts a new one. A write larger than a chunk is split
 /// over several. [#close()] writes the last chunk and the terminating empty chunk.
 public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
-
     private final WritableByteChannel byteChannel;
-
     private final ByteBuffer buffer;
-
     /// Space reserved for the size line: hex digits of the largest chunk, and CRLF
     private final int maxHeader;
-
     private long length;
 
     public ChunkedTransferByteChannelSink(WritableByteChannel byteChannel, Charset charset, int bufferSize) {
@@ -107,9 +103,7 @@ public final class ChunkedTransferByteChannelSink extends AbstractBufferedSink {
     }
 
     private static final String S = "\r\n";
-
     private static final byte[] CRLF = S.getBytes(UTF_8);
-
     private static final byte[] TAIL = ("0" + S + S).getBytes(UTF_8);
 
     @Override

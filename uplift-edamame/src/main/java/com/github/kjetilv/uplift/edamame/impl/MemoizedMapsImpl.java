@@ -9,11 +9,8 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 final class MemoizedMapsImpl<I, K, H extends HashKind<H>> implements MemoizedMaps<I, K> {
-
     private final Map<I, Hash<H>> hashes;
-
     private final Map<Hash<H>, Map<K, Object>> objects;
-
     private final Map<I, Map<K, Object>> overflow;
 
     MemoizedMapsImpl(Map<I, Hash<H>> hashes, Map<Hash<H>, Map<K, Object>> objects, Map<I, Map<K, Object>> overflow) {

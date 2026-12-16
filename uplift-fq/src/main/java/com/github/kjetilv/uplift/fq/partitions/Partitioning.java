@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.partitions;
 import module java.base;
 
 public record Partitioning(long minSize) {
-
     public Optional<Partitions> of(long total) {
         if (total < minSize * 2) {
             return Optional.empty();

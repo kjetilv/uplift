@@ -9,19 +9,18 @@ package com.github.kjetilv.uplift.json.mame;
 ///                              or with trusted input. [K128][com.github.kjetilv.uplift.hash.HashKind.K128] uses
 ///                              MD5, for which colliding inputs can be constructed on purpose.
 public record MemoizingSettings(boolean preserveNulls, boolean collisionsNeverHappen) {
-
     /// Keeps nulls, checks for collisions
     public static final MemoizingSettings DEFAULT = new MemoizingSettings();
-
-    /// Keeps nulls, checks for collisions
-    public MemoizingSettings() {
-        this(true, false);
-    }
 
     /// Keeps nulls, does not check for collisions. See [#collisionsNeverHappen()] for the risk.
     ///
     /// @return Settings without collision checks
     public static MemoizingSettings withoutCollisionChecks() {
         return new MemoizingSettings(true, true);
+    }
+
+    /// Keeps nulls, checks for collisions
+    public MemoizingSettings() {
+        this(true, false);
     }
 }

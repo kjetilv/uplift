@@ -10,11 +10,8 @@ import com.github.kjetilv.uplift.util.SafeFiles;
 
 @SuppressWarnings("unused")
 abstract class AbstractPathFq<I, T> {
-
     private final Fio<I, T> fio;
-
     private final Path directory;
-
     private final Tombstone<Path> tombstone;
 
     AbstractPathFq(Path directory, Fio<I, T> fio, Tombstone<Path> tombstone) {

@@ -6,7 +6,11 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.bytes.*;
+import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
+import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 import org.junit.jupiter.api.Test;
@@ -14,7 +18,6 @@ import org.junit.jupiter.api.Test;
 /// All byte sources must read the same documents to the same values, and fail on the same invalid documents.
 /// Streams that return 1 or 7 bytes per read make every token cross a buffer boundary.
 class SourceEquivalenceTest {
-
     @Test
     void sourcesAgreeOnDocuments() {
         documents().forEach(json -> {
@@ -118,7 +121,6 @@ class SourceEquivalenceTest {
     /// @return Stream that returns at most `chunk` bytes per read
     private static InputStream trickle(byte[] bytes, int chunk) {
         return new ByteArrayInputStream(bytes) {
-
             @Override
             public synchronized int read(byte[] b, int off, int len) {
                 return super.read(b, off, Math.min(len, chunk));

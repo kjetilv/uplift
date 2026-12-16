@@ -1,11 +1,18 @@
 package com.github.kjetilv.uplift.json;
 
-import static com.github.kjetilv.uplift.json.TokenType.*;
+import static com.github.kjetilv.uplift.json.TokenType.BEGIN_ARRAY;
+import static com.github.kjetilv.uplift.json.TokenType.BEGIN_OBJECT;
+import static com.github.kjetilv.uplift.json.TokenType.BOOL;
+import static com.github.kjetilv.uplift.json.TokenType.COMMA;
+import static com.github.kjetilv.uplift.json.TokenType.END_OBJECT;
+import static com.github.kjetilv.uplift.json.TokenType.NULL;
+import static com.github.kjetilv.uplift.json.TokenType.NUMBER;
+import static com.github.kjetilv.uplift.json.TokenType.STRING;
+import static com.github.kjetilv.uplift.json.TokenType.valueTokens;
 
 import com.github.kjetilv.uplift.json.io.ReadException;
 
 final class DefaultPullParser implements PullParser {
-
     @Override
     public Callbacks pull(Tokens tokens, Callbacks callbacks) {
         return processValue(tokens, tokens.next(), callbacks, 0);

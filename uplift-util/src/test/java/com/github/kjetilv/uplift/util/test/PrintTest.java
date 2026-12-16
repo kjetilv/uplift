@@ -7,7 +7,6 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class PrintTest {
-
     @Test
     void semiSecrets() {
         Assertions.assertThat(Print.semiSecret("a")).isEqualTo("⁎");

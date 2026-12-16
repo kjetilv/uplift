@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.util;
 import module java.base;
 
 public final class Throwables {
-
     public static String summary(Throwable throwable) {
         return chain(throwable).map(Throwable::toString).collect(Collectors.joining(" -> "));
     }

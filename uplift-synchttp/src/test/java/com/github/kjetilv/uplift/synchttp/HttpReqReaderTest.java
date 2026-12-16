@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.synchttp.rere.ReqHeader;
 import org.junit.jupiter.api.Test;
 
 class HttpReqReaderTest {
-
     @Test
     void rootRequest() {
         assertSelf(ROOT);
@@ -166,14 +165,12 @@ class HttpReqReaderTest {
         Content-Length: 10\r
         \r
         """;
-
     private static final String HTTP_2_LINE_BREAKS = """
         GET foo/bar HTTP/1.1\r
         foo: bar\r
         \r
 
         """;
-
     private static final String LONG_REQ = """
         GET /foo/bar HTTP/1.1\r
         foo: bar\r
@@ -187,29 +184,24 @@ class HttpReqReaderTest {
 
 
         """;
-
     private static final String ROOT = """
         GET / HTTP/1.1\r
         foo: bar\r
         """;
-
     private static final String SHORT_REQ = """
         GET foo/bar HTTP/1.1\r
         foo: bar\r
         """;
-
     private static final String HTTP_LINE_BREAKS = """
         GET foo/bar HTTP/1.1\r
         foo: bar\r
         \r
         """;
-
     private static final String HTTP_LINE_BREAKS_QP = """
         GET foo/bar?president=crazy&congress=supine HTTP/1.1\r
         foo: bar\r
         \r
         """;
-
     private static final String HTTP_LINE_BREAKS_QP_2 = """
         GET foo/bar?president=crazy&foo=&bar=&congress=supine HTTP/1.1\r
         foo: bar\r

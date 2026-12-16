@@ -8,11 +8,8 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 /// A Log4j logger that logs through a flogs logger. A formatter logger formats messages with
 /// [String#format(String, Object...)], and passes only a last [Throwable] parameter on to flogs.
 final class Log4jLogger implements Logger {
-
     private final String name;
-
     private final com.github.kjetilv.uplift.flogs.Logger logger;
-
     private final boolean formatter;
 
     Log4jLogger(String name, com.github.kjetilv.uplift.flogs.Logger logger, boolean formatter) {

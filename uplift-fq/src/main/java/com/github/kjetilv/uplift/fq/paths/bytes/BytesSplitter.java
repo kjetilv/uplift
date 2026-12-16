@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.paths.bytes;
 import module java.base;
 
 public final class BytesSplitter {
-
     private final byte[] buffer;
     private final int limiter;
     private final InputStream inputStream;
@@ -112,6 +111,5 @@ public final class BytesSplitter {
     }
 
     private static final byte[] EMPTY = new byte[0];
-
     private static final int DEFAULT_BUFFER_SIZE = 8192;
 }

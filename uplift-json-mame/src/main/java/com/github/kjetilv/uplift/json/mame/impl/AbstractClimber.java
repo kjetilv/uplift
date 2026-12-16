@@ -10,11 +10,8 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
 abstract sealed class AbstractClimber<H extends HashKind<H>> implements Climber permits StructureClimber, ValueClimber {
-
     private final KeyHandler<String> keyHandler;
-
     private final HashStrategy<H> hashStrategy;
-
     private final Canonicalizer<String, H> canonicalizer;
 
     AbstractClimber(

@@ -8,13 +8,9 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 abstract sealed class AbstractIndexer<H extends HashKind<H>> implements Indexer<Hash<H>>
         permits AbstractOffHeapIndexer, OnHeapIndexer {
-
     private final long limit;
-
     private final long lastIndex;
-
     private final HashFun<Hash<?>> hashFunction;
-
     private long count;
 
     AbstractIndexer(HashFun<Hash<?>> hashFunction, long items) {
@@ -76,7 +72,6 @@ abstract sealed class AbstractIndexer<H extends HashKind<H>> implements Indexer<
 
     protected sealed interface Slot<H extends HashKind<H>>
             permits OffHeapIndexer128.SegmentSlot128, OffHeapIndexer256.SegmentSlot256, OnHeapIndexer.IndexedSlot {
-
         Hash<H> load();
 
         void store(Hash<H> hash);

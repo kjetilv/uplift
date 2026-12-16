@@ -1,19 +1,25 @@
 package com.github.kjetilv.uplift.fq.paths;
 
 import static com.github.kjetilv.uplift.util.SafeFiles.couldCreate;
-import static java.nio.file.Files.*;
+import static java.nio.file.Files.exists;
+import static java.nio.file.Files.isRegularFile;
+import static java.nio.file.Files.isWritable;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.fq.*;
+import com.github.kjetilv.uplift.fq.AccessProvider;
+import com.github.kjetilv.uplift.fq.Fio;
+import com.github.kjetilv.uplift.fq.FqReader;
+import com.github.kjetilv.uplift.fq.FqWriter;
+import com.github.kjetilv.uplift.fq.Fqs;
+import com.github.kjetilv.uplift.fq.SourceProvider;
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.util.SafeFiles;
 import com.github.kjetilv.uplift.util.Sleeper;
 
 public final class PathFqs<I, O> implements Fqs<O> {
-
     public static <I, O> PathFqs<I, O> create(
             Path directory,
             Function<I, O> read,
@@ -47,13 +53,9 @@ public final class PathFqs<I, O> implements Fqs<O> {
     }
 
     private final Fio<I, O> fio;
-
     private final Dimensions dimensions;
-
     private final AccessProvider<Path, I> accessProvider;
-
     private final SourceProvider<Path> sourceProvider;
-
     private final ConcurrentMap<Name, DirSynch> filesCreated = new ConcurrentHashMap<>();
 
     public PathFqs(
@@ -110,7 +112,6 @@ public final class PathFqs<I, O> implements Fqs<O> {
 
     private static <I, O> Fio<I, O> fio(Function<I, O> read, Function<O, I> write) {
         return new Fio<>() {
-
             @Override
             public O read(I line) {
                 return read.apply(line);
@@ -137,7 +138,6 @@ public final class PathFqs<I, O> implements Fqs<O> {
     }
 
     private record DirSynch(Name name, Lock lock, Condition condition, Supplier<Sleeper> sleeper) {
-
         private DirSynch(Name name) {
             var lock = new ReentrantLock();
             var condition = lock.newCondition();

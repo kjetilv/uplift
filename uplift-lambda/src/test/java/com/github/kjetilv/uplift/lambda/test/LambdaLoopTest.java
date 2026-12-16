@@ -6,7 +6,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.flogs.FlogsContext;
-import com.github.kjetilv.uplift.lambda.*;
+import com.github.kjetilv.uplift.lambda.Invocation;
+import com.github.kjetilv.uplift.lambda.InvocationSource;
+import com.github.kjetilv.uplift.lambda.LambdaLooper;
+import com.github.kjetilv.uplift.lambda.LambdaLoopers;
+import com.github.kjetilv.uplift.lambda.LambdaPayload;
+import com.github.kjetilv.uplift.lambda.LambdaResult;
 import com.github.kjetilv.uplift.util.Virtuals;
 import java.net.http.HttpClient;
 import java.net.http.HttpHeaders;
@@ -16,7 +21,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("MagicNumber")
 class LambdaLoopTest {
-
     @Test
     void flow() {
         Collection<String> responses = new ArrayList<>();
@@ -160,7 +164,6 @@ class LambdaLoopTest {
     }
 
     private static final class TestResponse implements HttpResponse<InputStream> {
-
         private final InputStream ok;
 
         private TestResponse(InputStream ok) {

@@ -9,11 +9,10 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import java.io.ByteArrayInputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("AccessStaticViaInstance")
 class HashTest {
-
     @Test
     void backAndForth128() {
         assertBackAndForth(K128);
@@ -66,24 +65,6 @@ class HashTest {
     @Test
     void testNull() {
         assertEquals(K128.blank(), K128.of(0L, 0L));
-    }
-
-    @Test
-    static void uuidsAsDigests() {
-        var string = UUID.randomUUID().toString();
-        var hash = K128.fromUuid(string);
-
-        var digest = hash.digest();
-        var hash1 = Hash.from(digest);
-
-        assertEquals(string, hash1.asUuid().toString());
-    }
-
-    @Test
-    static void uuidsAsString() {
-        var string = UUID.randomUUID().toString();
-        var hash = K128.fromUuid(string);
-        assertEquals(string, hash.asUuid().toString());
     }
 
     private static <K extends HashKind<K>> void assertBackAndForth(K kind) {

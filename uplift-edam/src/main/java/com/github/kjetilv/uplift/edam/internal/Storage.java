@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 public interface Storage<T extends Supplier<Hash<H>>, H extends HashKind<H>> extends LongFunction<Occurrence<H>> {
-
     default Storage<T, H> store(T occurrence) {
         return store(List.of(occurrence));
     }
@@ -33,7 +32,6 @@ public interface Storage<T extends Supplier<Hash<H>>, H extends HashKind<H>> ext
     long count();
 
     interface Cursor<T extends Supplier<Hash<H>>, H extends HashKind<H>> extends Iterable<T>, Supplier<T> {
-
         @Override
         default T get() {
             return next().orElse(null);

@@ -11,7 +11,6 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 class OnDemandTest {
-
     @SuppressWarnings("MagicNumber")
     @Test
     void test() {

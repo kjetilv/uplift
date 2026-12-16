@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.fq.io.LinesReader;
 import com.github.kjetilv.uplift.fq.paths.Reader;
 
 class ChannelReader<T> implements Reader<T> {
-
     private final Function<MemorySegment, T> mapper;
     private final LinesReader reader;
 

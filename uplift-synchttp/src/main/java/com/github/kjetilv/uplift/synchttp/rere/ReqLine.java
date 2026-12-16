@@ -1,6 +1,12 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
-import static com.github.kjetilv.uplift.synchttp.HttpMethod.*;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.DELETE;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.GET;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.HEAD;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.OPTIONS;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.PATCH;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.POST;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.PUT;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 
@@ -16,7 +22,6 @@ public record ReqLine(
         int versionIndex,
         int lineBreak,
         QueryParameters queryParameters) {
-
     public ReqLine(MemorySegment segment, int urlIndex, int versionIndex, int lineBreak) {
         this(segment, urlIndex, versionIndex, lineBreak, null);
     }
@@ -107,9 +112,7 @@ public record ReqLine(
     }
 
     private static final int DELTA = 'a' - 'A';
-
     private static final MemorySegment HTTP_11 = MemorySegment.ofArray("HTTP/1.1".getBytes(US_ASCII));
-
     private static final MemorySegment HTTP_10 = MemorySegment.ofArray("HTTP/1.0".getBytes(US_ASCII));
 
     @Override

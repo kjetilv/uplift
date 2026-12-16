@@ -8,7 +8,6 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class PartitionsTest {
-
     @Test
     void evenPartitions() {
         var partitions = new Partitioning(40).of(120);

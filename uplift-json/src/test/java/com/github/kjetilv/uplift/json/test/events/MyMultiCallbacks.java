@@ -11,11 +11,8 @@ import java.util.stream.Collectors;
 
 final class MyMultiCallbacks implements Callbacks {
     private final AtomicReference<Throwable> callStack = new AtomicReference<>();
-
     private final AtomicBoolean called = new AtomicBoolean();
-
     private final int count;
-
     private final List<List<String>> stuff;
 
     MyMultiCallbacks() {

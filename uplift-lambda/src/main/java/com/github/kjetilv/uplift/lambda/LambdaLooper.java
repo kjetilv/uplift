@@ -12,40 +12,23 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class LambdaLooper implements Runnable, AutoCloseable {
-
     private static final Logger log = LoggerFactory.getLogger(LambdaLooper.class);
-
     /// Key of the AWS request ID in the [FlogsContext]
     public static final String REQUEST_ID = "requestId";
-
     private final String name;
-
     private final InvocationSource source;
-
     private final LambdaHandler lambdaHandler;
-
     private final ResponseResolver responseResolver;
-
     private final InvocationSink sink;
-
     private final ResultLog resultLog;
-
     private final InstantSource time;
-
     private final LongAdder initiated = new LongAdder();
-
     private final LongAdder initiatedFail = new LongAdder();
-
     private final LongAdder completedOk = new LongAdder();
-
     private final LongAdder completedFail = new LongAdder();
-
     private final Instant startTime;
-
     private final AtomicReference<Instant> lastTime = new AtomicReference<>(Instant.EPOCH);
-
     private final AtomicReference<Duration> duration = new AtomicReference<>(Duration.ZERO);
-
     private final AtomicReference<Throwable> lastException = new AtomicReference<>();
 
     LambdaLooper(
@@ -202,12 +185,10 @@ public final class LambdaLooper implements Runnable, AutoCloseable {
     }
 
     public interface ResponseResolver {
-
         HttpRequest resolve(Invocation invocation);
     }
 
     public interface ResultLog {
-
         boolean ok(Invocation invocation, Throwable throwable);
     }
 }

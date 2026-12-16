@@ -8,11 +8,8 @@ import module java.base;
 import com.github.kjetilv.uplift.json.JsonWriter;
 
 final class PathWriter<T extends Record> implements JsonWriter<Path, T, Path> {
-
     private final Path path;
-
     private final JsonWriter<?, T, WritableByteChannel> writer;
-
     private final OpenOption[] openOptions;
 
     PathWriter(JsonWriter<?, T, WritableByteChannel> writer, Path path, OpenOption... openOptions) {

@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.flows;
 import module java.base;
 
 final class Flows {
-
     static <T> void validateAll(List<Flow<T>> flows) {
         requireFlows(flows);
         var sources = sourceFlows(flows);

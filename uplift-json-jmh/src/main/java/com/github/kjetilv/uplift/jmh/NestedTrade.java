@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.json.anno.CsvRecord;
 /// columns as [Trade].
 @CsvRecord
 public record NestedTrade(long id, Order order, boolean settled) {
-
     /// @return The same values as a [Trade]
     public Trade trade() {
         return new Trade(

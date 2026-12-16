@@ -19,21 +19,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class DefaultS3Accessor implements S3Accessor {
-
     private static final Logger log = LoggerFactory.getLogger(DefaultS3Accessor.class);
-
     private final String accessKey;
-
     private final String secretKey;
-
     private final String sessionToken;
-
     private final String bucket;
-
     private final String region;
-
     private final HttpClient httpClient;
-
     private final InstantSource time;
 
     public DefaultS3Accessor(Env env, HttpClient httpClient, String bucket, String region) {
@@ -234,17 +226,11 @@ public final class DefaultS3Accessor implements S3Accessor {
     }
 
     private static final String UNSIGNED_PAYLOAD = "UNSIGNED-PAYLOAD";
-
     private static final String EMPTY_BODY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-
     private static final long MAX_PRESIGN_SECONDS = Duration.ofDays(7).toSeconds();
-
     private static final int MAX_DELETE_KEYS = 1000;
-
     private static final int MAX_RETRIES = 3;
-
     private static final long BACKOFF_BASE_MILLIS = 100L;
-
     private static final Set<Integer> RETRYABLE_STATUSES = Set.of(500, 502, 503, 504);
 
     private static void backoff(HttpRequest request, int attempt) {
@@ -333,7 +319,6 @@ public final class DefaultS3Accessor implements S3Accessor {
     }
 
     private sealed interface Outcome<T> {
-
         record Ok<T>(T body) implements Outcome<T> {}
 
         record NotFound<T>() implements Outcome<T> {}

@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 class ScriptRun {
-
     private static final Logger log = LoggerFactory.getLogger(ScriptRun.class);
 
     public static ScriptRun.Builder build(Path path) {
@@ -19,21 +18,13 @@ class ScriptRun {
     }
 
     boolean completed;
-
     private final List<LineListener> listeners;
-
     private final Path path;
-
     private final ProcessBuilder processBuilder;
-
     private final String[] command;
-
     private final Process process;
-
     private final CompletableFuture<Integer> stdout;
-
     private final CompletableFuture<Integer> stderr;
-
     private final CountDownLatch inputLatch = new CountDownLatch(2);
 
     ScriptRun(Path path, ProcessBuilder processBuilder, List<LineListener> listeners, String... command) {
@@ -152,7 +143,6 @@ class ScriptRun {
     }
 
     public interface Builder {
-
         ScriptRun.Builder command(String... args);
 
         ScriptRun.Builder cwd(Path path);
@@ -163,7 +153,6 @@ class ScriptRun {
     }
 
     public interface LineListener {
-
         default Result stderr(String line) {
             return stdout(line);
         }

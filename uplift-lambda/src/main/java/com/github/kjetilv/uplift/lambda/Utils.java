@@ -53,9 +53,7 @@ final class Utils {
     private Utils() {}
 
     private static final int CUTOFF_PRINT = 25;
-
     private static final int MAX_PRINT = 50;
-
     private static final Charset UTF_8 = StandardCharsets.UTF_8;
 
     private static String toPlainString(byte[] body) {

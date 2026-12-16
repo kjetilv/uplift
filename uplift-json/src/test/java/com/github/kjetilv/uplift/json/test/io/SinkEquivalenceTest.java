@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 /// The stream sink encodes directly into a buffer. Its output must equal the string sink's output, encoded
 /// with [String#getBytes(Charset)], including where characters cross the buffer boundary.
 class SinkEquivalenceTest {
-
     @Test
     void writesSameAsStringSink() {
         values().forEach(value -> {

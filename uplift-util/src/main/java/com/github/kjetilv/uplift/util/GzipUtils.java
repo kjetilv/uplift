@@ -4,8 +4,8 @@ import static com.github.kjetilv.uplift.util.Throwables.chain;
 
 import module java.base;
 
+@SuppressWarnings("unused")
 public final class GzipUtils {
-
     public static boolean incompleteGZipHeader(Throwable e) {
         return chain(e).anyMatch(EOFException.class::isInstance);
     }

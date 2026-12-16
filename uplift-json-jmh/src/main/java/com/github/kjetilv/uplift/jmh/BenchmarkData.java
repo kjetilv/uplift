@@ -11,7 +11,6 @@ import tools.jackson.databind.json.JsonMapper;
 ///
 /// All data is loaded into memory up front, so that no benchmark measures resource loading.
 final class BenchmarkData {
-
     /// A Jackson mapper configured to match uplift as closely as possible:
     ///
     /// * Unknown properties are ignored, as uplift ignores them
@@ -84,11 +83,8 @@ final class BenchmarkData {
     private BenchmarkData() {}
 
     static final String TWEET = "48.json";
-
     static final String TWEET_LINES = "48.jsonl";
-
     static final String ISO_LINES = "iso_deliverables_metadata.jsonl.gz";
-
     private static final Charset UTF_8 = StandardCharsets.UTF_8;
 
     private static InputStream open(String resource) {

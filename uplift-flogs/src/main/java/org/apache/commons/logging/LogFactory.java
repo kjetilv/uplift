@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.flogs.Logger;
 
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class LogFactory {
-
     public static Log getLog(Class<?> clazz) {
         return getLog(Objects.requireNonNull(clazz, "clazz").getName());
     }

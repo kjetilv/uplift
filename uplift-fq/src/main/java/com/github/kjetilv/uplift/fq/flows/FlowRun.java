@@ -3,8 +3,7 @@ package com.github.kjetilv.uplift.fq.flows;
 import module java.base;
 
 public record FlowRun<T>(Flow<T> flow, Instant start, Instant end) {
-
-    private Duration truncated(Duration duration) {
+    private static Duration truncated(Duration duration) {
         if (duration.toHours() > 1) {
             return duration.truncatedTo(ChronoUnit.MINUTES);
         }

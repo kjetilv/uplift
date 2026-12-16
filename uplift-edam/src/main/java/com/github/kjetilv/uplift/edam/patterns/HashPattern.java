@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 @SuppressWarnings("unused")
 public record HashPattern<H extends HashKind<H>>(List<Hash<H>> hashes)
         implements Comparable<HashPattern<H>>, Iterable<Hash<H>> {
-
     @SafeVarargs
     @SuppressWarnings("unused")
     public HashPattern(Hash<H>... hashes) {

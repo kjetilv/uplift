@@ -5,7 +5,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 abstract class AbstractFormatter<E> implements LogFormatter<E> {
-
     /// Substitutes parameters into a message, as SLF4J does:
     ///
     /// * Each `{}` is replaced by the next parameter, in order

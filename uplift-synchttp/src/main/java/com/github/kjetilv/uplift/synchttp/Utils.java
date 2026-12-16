@@ -10,11 +10,8 @@ import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
 public final class Utils {
-
     public static final VectorSpecies<Byte> BYTE_SPECIES = VectorSpecies.ofPreferred(byte.class);
-
     public static final int BYTE_VECTOR_LENGTH = BYTE_SPECIES.length();
-
     public static final ByteOrder BYTE_ORDER = ByteOrder.nativeOrder();
 
     public static String string(MemorySegment memorySegment, long offset, long length) {

@@ -1,7 +1,6 @@
 package com.github.kjetilv.uplift.fq.paths;
 
 record LedgeImpl(long ledge, String format) implements Ledge {
-
     @Override
     public String asSegment() {
         return String.format(format, ledge);

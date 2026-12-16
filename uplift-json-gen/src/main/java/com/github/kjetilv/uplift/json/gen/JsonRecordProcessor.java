@@ -4,7 +4,11 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
-import javax.annotation.processing.*;
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.ProcessingEnvironment;
+import javax.annotation.processing.RoundEnvironment;
+import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.annotation.processing.SupportedOptions;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -19,10 +23,8 @@ import javax.tools.JavaFileObject;
 @SupportedAnnotationTypes("com.github.kjetilv.uplift.json.anno.*")
 @SupportedOptions(JsonRecordProcessor.REPRODUCIBLE)
 public final class JsonRecordProcessor extends AbstractProcessor {
-
     /// Processor option. If `true`, generated sources carry no timestamp and no user name.
     public static final String REPRODUCIBLE = "uplift.json.gen.reproducible";
-
     private GenUtils genUtils;
 
     @Override

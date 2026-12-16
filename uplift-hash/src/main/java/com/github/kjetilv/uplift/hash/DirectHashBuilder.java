@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 ///
 /// @param byteDigest Digest
 record DirectHashBuilder<H extends HashKind<H>>(ByteDigest<H> byteDigest) implements HashBuilder<Bytes, H> {
-
     DirectHashBuilder {
         Objects.requireNonNull(byteDigest, "byteDigest");
     }

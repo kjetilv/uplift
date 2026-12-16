@@ -8,11 +8,8 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 abstract class AbstractStorage<H extends HashKind<H>> implements Storage<Occurrence<H>, H> {
-
     private long index;
-
     private boolean full;
-
     private final Window window;
 
     protected AbstractStorage(Window window) {

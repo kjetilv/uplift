@@ -8,9 +8,7 @@ import module java.base;
 /// An engine that is released when all slots are full is dropped. Engines that hold native memory must free it when
 /// they become unreachable.
 final class EnginePool {
-
     private final Supplier<DigestEngine> factory;
-
     private final AtomicReferenceArray<DigestEngine> slots = new AtomicReferenceArray<>(SLOTS);
 
     EnginePool(Supplier<DigestEngine> factory) {

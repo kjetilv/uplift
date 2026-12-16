@@ -1,7 +1,10 @@
 package com.github.kjetilv.uplift.edam.test.internal;
 
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.github.kjetilv.uplift.edam.internal.Hasher;
 import com.github.kjetilv.uplift.edam.internal.ThrowableHasher;
@@ -9,7 +12,6 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import org.junit.jupiter.api.Test;
 
 class HashesTest {
-
     @Test
     void testBasicFunctionality() {
         Hasher<Throwable, K128> hasher = new ThrowableHasher<>(false, HashBuilder.forKind(K128));

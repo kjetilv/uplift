@@ -10,7 +10,6 @@ import java.util.Comparator;
 import org.junit.jupiter.api.Test;
 
 class BytesSplitterTest {
-
     @Test
     void endLine() {
         assertLines("""

@@ -2,8 +2,8 @@ package com.github.kjetilv.uplift.json.gen.test;
 
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("ClassNameDiffersFromFileName")
 public class EdgeCasesCompilerTest extends CompilerTestCase {
-
     @Test
     void charArray() {
         verifyJsonRoundTrip( // language=java

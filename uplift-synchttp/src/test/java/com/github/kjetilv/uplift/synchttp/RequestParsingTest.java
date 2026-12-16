@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests for query parameters and header values.
 class RequestParsingTest {
-
     @Test
     void queryParameters() {
         assertThat(query("GET /a?x=1&y=2 HTTP/1.1\r\nHost: h\r\n\r\n")).isEqualTo("/a [x=1, y=2]");

@@ -11,23 +11,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 final class HttpInvocationSource implements InvocationSource {
-
     private static final Logger log = LoggerFactory.getLogger(HttpInvocationSource.class);
-
     private final URI endpoint;
-
     private final InstantSource time;
-
     private final Function<HttpRequest, CompletableFuture<HttpResponse<InputStream>>> fetch;
-
     private final HttpRequest request;
-
     private final LongAdder requestsMade = new LongAdder();
-
     private final LongAdder requestsFailed = new LongAdder();
-
     private final AtomicBoolean disconnected = new AtomicBoolean();
-
     private final AtomicBoolean closed = new AtomicBoolean();
 
     HttpInvocationSource(

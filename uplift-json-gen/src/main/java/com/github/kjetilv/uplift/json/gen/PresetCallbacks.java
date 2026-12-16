@@ -9,23 +9,14 @@ import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
 
 public final class PresetCallbacks<B extends Supplier<T>, T extends Record> implements Callbacks {
-
     private final B builder;
-
     private final Callbacks parent;
-
     private final Consumer<T> onDone;
-
     private final TokenResolver tokenResolver;
-
     private final Map<Token.Field, BiConsumer<B, ? extends Number>> numbers;
-
     private final Map<Token.Field, BiConsumer<B, String>> strings;
-
     private final Map<Token.Field, BiConsumer<B, Boolean>> booleans;
-
     private final Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects;
-
     private Token.Field currentField;
 
     public PresetCallbacks(

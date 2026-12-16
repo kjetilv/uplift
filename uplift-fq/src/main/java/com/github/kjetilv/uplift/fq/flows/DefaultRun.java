@@ -5,9 +5,7 @@ import static java.util.Objects.requireNonNull;
 import module java.base;
 
 final class DefaultRun<T> implements FqFlows.Run<T> {
-
     private final CompletableFuture<List<FlowRun<T>>> runFlows;
-
     private final CompletableFuture<Long> feedItems;
 
     DefaultRun(CompletableFuture<List<FlowRun<T>>> runFlows, LongSupplier feedItems) {

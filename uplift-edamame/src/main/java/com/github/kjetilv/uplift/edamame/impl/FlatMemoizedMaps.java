@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.edamame.MemoizedMaps;
 ///
 /// @param maps Stored maps by identifier
 record FlatMemoizedMaps<I, K>(Map<I, Map<K, ?>> maps) implements MemoizedMaps<I, K> {
-
     @Override
     public int size() {
         return maps.size();

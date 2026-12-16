@@ -4,7 +4,6 @@ import module java.base;
 
 @FunctionalInterface
 public interface InvocationSource extends AutoCloseable {
-
     @Override
     default void close() {}
 

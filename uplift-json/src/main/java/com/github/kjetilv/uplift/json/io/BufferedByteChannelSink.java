@@ -5,11 +5,8 @@ import module java.base;
 /// Writes to a channel through a buffer. The buffer is written when the next write does not fit, and on
 /// [#close()]. A write larger than the buffer goes straight to the channel, after the buffer.
 public final class BufferedByteChannelSink extends AbstractBufferedSink {
-
     private final WritableByteChannel byteChannel;
-
     private final ByteBuffer buffer;
-
     private long length;
 
     public BufferedByteChannelSink(WritableByteChannel byteChannel, Charset charset, int bufferSize) {
@@ -136,12 +133,9 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
     }
 
     private static final byte[] TRUE = Canonical.TRUE.getBytes(StandardCharsets.UTF_8);
-
     private static final byte[] FALSE = Canonical.FALSE.getBytes(StandardCharsets.UTF_8);
-
     /// Longest string for [#writeShortAscii(String)]
     private static final int MAX_SHORT_LENGTH = 32;
-
     /// Sign and 19 digits
     private static final int MAX_LONG_LENGTH = 20;
 

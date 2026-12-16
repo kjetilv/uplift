@@ -20,7 +20,6 @@ import module java.base;
 ///
 /// [org.slf4j.MDC] can read the context, but it cannot change it.
 public final class FlogsContext {
-
     /// @param key   Key, not null
     /// @param value Value. Null removes the key.
     /// @return A scope with this key and value, in addition to the context in effect when it runs
@@ -62,7 +61,6 @@ public final class FlogsContext {
     ///
     /// @param changes Keys and values, in insertion order. A null value removes the key.
     public record Scope(Map<String, String> changes) {
-
         public Scope {
             changes = Collections.unmodifiableMap(new LinkedHashMap<>(changes));
         }

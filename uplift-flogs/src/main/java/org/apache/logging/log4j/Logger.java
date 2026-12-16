@@ -18,7 +18,6 @@ import org.apache.logging.log4j.util.Supplier;
 /// calls.
 @SuppressWarnings({"unused", "OverloadedVarargsMethod"})
 public interface Logger {
-
     /// @return [LogBuilder#NOOP]. The first use of the fluent API logs a warning.
     default LogBuilder always() {
         return Log4jSupport.fluent();

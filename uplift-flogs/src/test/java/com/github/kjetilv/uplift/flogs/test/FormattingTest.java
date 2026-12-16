@@ -5,7 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.flogs.*;
+import com.github.kjetilv.uplift.flogs.FjulFormatter;
+import com.github.kjetilv.uplift.flogs.Flogs;
+import com.github.kjetilv.uplift.flogs.LogEntry;
+import com.github.kjetilv.uplift.flogs.LogFormatter;
+import com.github.kjetilv.uplift.flogs.LogLevel;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import org.junit.jupiter.api.Test;
@@ -14,7 +18,6 @@ import org.slf4j.LoggerFactory;
 /// Messages are formatted as SLF4J formats them, logging never throws to the caller, and JUL records are
 /// formatted at their nearest level.
 class FormattingTest {
-
     @Test
     void substitutesPlaceholders() {
         assertThat(message("Can't find {}", "x")).isEqualTo("Can't find x");
@@ -42,7 +45,6 @@ class FormattingTest {
         assertThat(message("{}", (Object) new Object[] {"a", new long[] {3}})).isEqualTo("[a, [3]]");
         assertThat(message("{}", (Object) selfContaining)).isEqualTo("[a, [...]]");
         assertThat(message("{}", new Object() {
-
                     @Override
                     public String toString() {
                         throw new IllegalStateException("broken");

@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.json.Json;
 import org.junit.jupiter.api.Test;
 
 public class JsonLinesTest {
-
     @Test
     void parse() {
         var parse = (MyMultiCallbacks) Json.instance()

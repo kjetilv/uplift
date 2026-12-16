@@ -12,7 +12,6 @@ import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
 
 class StreamReaderTest {
-
     @Test
     void test(@TempDir(cleanup = CleanupMode.ALWAYS) Path tmp) {
         var body = """

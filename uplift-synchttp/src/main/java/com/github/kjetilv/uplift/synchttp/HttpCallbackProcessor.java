@@ -21,17 +21,11 @@ import org.slf4j.LoggerFactory;
 /// Each connection holds one request buffer and one response buffer from the pools, until it closes.
 /// The handler must complete the response before it returns.
 public final class HttpCallbackProcessor implements Server.Processor {
-
     private static final Logger log = LoggerFactory.getLogger(HttpCallbackProcessor.class);
-
     private final HttpHandler httpHandler;
-
     private final Segments reqSegments;
-
     private final Segments resSegments;
-
     private final boolean close;
-
     private final Arena arena;
 
     public HttpCallbackProcessor(HttpHandler httpHandler) {
@@ -113,11 +107,8 @@ public final class HttpCallbackProcessor implements Server.Processor {
 
     private static final MemorySegment CONNECTION =
             MemorySegment.ofArray("connection".getBytes(StandardCharsets.UTF_8));
-
     private static final ResHeader CONNECTION_CLOSE = new ResHeader("connection", "close");
-
     private static final byte[] CONTINUE = "HTTP/1.1 100 Continue\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
-
     /// Max number of unread body bytes to read and discard, for the connection to be reused
     private static final long DRAIN_LIMIT = 64 * 1024;
 

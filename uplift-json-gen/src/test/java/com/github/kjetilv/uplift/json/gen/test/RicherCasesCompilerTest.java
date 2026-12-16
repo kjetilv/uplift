@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("ClassNameDiffersFromFileName")
 public class RicherCasesCompilerTest extends CompilerTestCase {
-
     @Test
     void simpleCase() {
         verifyJsonRoundTrip( // language=java

@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.json.rw.BytesSource;
 /// Source over a memory segment, copied in chunks. Use [#of(MemorySegment)] to scan a heap segment over a byte
 /// array in place.
 public final class MemorySegmentIntsBytesSource extends AbstractIntsBytesSource {
-
     /// Creates a source for the segment: in place for a heap segment over a byte array, otherwise copying in
     /// chunks
     ///

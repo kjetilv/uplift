@@ -6,19 +6,12 @@ import module java.base;
 
 @SuppressWarnings("unused")
 final class Flogger implements Logger {
-
     public static final Object[] NO_ARGS = new Object[0];
-
     private final String name;
-
     private final String shortName;
-
     private final Flogs.Settings settings;
-
     private final String sourceName;
-
     private final Consumer<String> writer;
-
     private final Consumer<String> emergencyWriter;
 
     Flogger(String name, Consumer<String> writer, Consumer<String> emergencyWriter, Flogs.Settings settings) {

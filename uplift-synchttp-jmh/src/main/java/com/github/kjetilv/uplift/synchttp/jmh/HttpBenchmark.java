@@ -9,7 +9,15 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.TearDown;
+import org.openjdk.jmh.annotations.Warmup;
 
 @Fork(1)
 @Warmup(iterations = 3, time = 5)
@@ -17,13 +25,9 @@ import org.openjdk.jmh.annotations.*;
 @State(Scope.Benchmark)
 public class HttpBenchmark {
     private HttpClient httpClient;
-
     private NettyServer nettyServer;
-
     private URI nettyUri;
-
     private Server.Open upliftServer;
-
     private URI upliftUri;
 
     @Benchmark

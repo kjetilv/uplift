@@ -14,14 +14,12 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 public final class OffHeapStorage<H extends HashKind<H>> extends AbstractStorage<H> {
-
     public static <H extends HashKind<H>> Storage<Occurrence<H>, H> create(
             Window window, Indexer<Hash<H>> indexer, Arena arena) {
         return new OffHeapStorage<>(window, indexer, arena);
     }
 
     private final MemorySegment segment;
-
     private final Indexer<Hash<H>> indexer;
 
     OffHeapStorage(Window window, Indexer<Hash<H>> indexer, Arena arena) {
@@ -52,12 +50,8 @@ public final class OffHeapStorage<H extends HashKind<H>> extends AbstractStorage
     }
 
     private static final Instant START_TIME = Instant.now();
-
     private static final StructLayout OL = structLayout(JAVA_LONG, JAVA_LONG);
-
     private static final VarHandle NH = OL.varHandle(groupElement(0));
-
     private static final VarHandle IH = OL.varHandle(groupElement(1));
-
     private static final long OLS = OL.byteSize();
 }

@@ -13,23 +13,15 @@ import module java.base;
 /// cannot take, because it does not fit or is a high surrogate at the end of the array, is encoded by
 /// [#encode(int)]. In `CsvReadBenchmark`, a loop with [String#charAt(int)] for each character was 2 times slower.
 final class StringInput implements ByteInput {
-
     private final String string;
-
     private final int length;
-
     private int next;
-
     /// Bytes of a character that did not fit in the previous read
     private final byte[] pending = new byte[4];
-
     private int pendingFrom;
-
     private int pendingTo;
-
     /// Characters copied from the string for the current read
     private final char[] chars;
-
     /// Replaces a surrogate without its pair with `?`, as [String#getBytes(java.nio.charset.Charset)] does
     private final CharsetEncoder encoder = StandardCharsets.UTF_8
             .newEncoder()

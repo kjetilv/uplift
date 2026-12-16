@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 /// The cell is the lexeme. It is a view into the window if it lies in the window and has no `""` escapes.
 /// Otherwise its bytes are collected in a separate buffer. The cell is valid until the next call.
 final class CsvLexer extends AbstractByteWindow {
-
     private boolean quoted;
 
     CsvLexer(ByteInput input) {
@@ -232,21 +231,13 @@ final class CsvLexer extends AbstractByteWindow {
 
     /// Any integer with this many digits or fewer fits in a long
     private static final int MAX_SAFE_LONG_DIGITS = 18;
-
     private static final BigDecimal LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE);
-
     private static final BigDecimal LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE);
-
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
     private static final long ONES = 0x0101010101010101L;
-
     private static final long HIGH_BITS = 0x8080808080808080L;
-
     private static final long COMMAS = ',' * ONES;
-
     private static final long LINE_FEEDS = '\n' * ONES;
-
     private static final long CARRIAGE_RETURNS = '\r' * ONES;
 
     /// Marks the bytes of a word that are a comma, `\n` or `\r`, by setting their high bits. Each test is the

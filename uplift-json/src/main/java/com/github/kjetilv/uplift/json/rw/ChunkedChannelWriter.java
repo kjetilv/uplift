@@ -8,11 +8,8 @@ import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
 import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 
 public class ChunkedChannelWriter<T extends Record> implements JsonWriter<Void, T, WritableByteChannel> {
-
     private final Charset charset;
-
     private final int bufferSize;
-
     private final ObjectWriter<T> objectWriter;
 
     public ChunkedChannelWriter(Charset charset, int bufferSize, ObjectWriter<T> objectWriter) {

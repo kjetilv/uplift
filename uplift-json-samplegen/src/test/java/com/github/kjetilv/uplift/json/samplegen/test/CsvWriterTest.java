@@ -20,29 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class CsvWriterTest {
-
     @TempDir
     Path tempDir;
-
-    private static final CsvRW<CsvWriteRow> RW = CsvWriteRowRW.INSTANCE;
-
-    /// The first row has only nulls, so the header must not depend on the values
-    private static final List<CsvWriteRow> ROWS = List.of(
-            new CsvWriteRow(1, null, null, null, null, null),
-            new CsvWriteRow(2, "plain", 1.5, true, 'x', CsvKind.PLAIN),
-            new CsvWriteRow(3, "", 1.0E10, false, ',', CsvKind.SPECIAL),
-            new CsvWriteRow(4, "a,b \"q\" \r\n\\ é 01234", -0.25, null, '"', null),
-            new CsvWriteRow(5, "01234", 0.0, true, 'é', CsvKind.PLAIN));
-
-    private static final String CSV = """
-        id,text,amount,flag,mark,kind
-        1,,,,,
-        2,plain,1.5,true,x,PLAIN
-        3,"",1.0E10,false,",",SPECIAL
-        4,"a,b ""q"" \r
-        \\ é 01234",-0.25,,\"""\",
-        5,01234,0.0,true,é,PLAIN
-        """;
 
     @Test
     void exactText() {
@@ -126,7 +105,6 @@ class CsvWriterTest {
     void streamIsFlushedButNotClosed() {
         var closed = new boolean[1];
         var stream = new ByteArrayOutputStream() {
-
             @Override
             public void close() {
                 closed[0] = true;
@@ -204,4 +182,22 @@ class CsvWriterTest {
                 .isInstanceOf(UnsupportedOperationException.class)
                 .hasMessage("CSV has no form for `names`, it is a list");
     }
+
+    private static final CsvRW<CsvWriteRow> RW = CsvWriteRowRW.INSTANCE;
+    /// The first row has only nulls, so the header must not depend on the values
+    private static final List<CsvWriteRow> ROWS = List.of(
+            new CsvWriteRow(1, null, null, null, null, null),
+            new CsvWriteRow(2, "plain", 1.5, true, 'x', CsvKind.PLAIN),
+            new CsvWriteRow(3, "", 1.0E10, false, ',', CsvKind.SPECIAL),
+            new CsvWriteRow(4, "a,b \"q\" \r\n\\ é 01234", -0.25, null, '"', null),
+            new CsvWriteRow(5, "01234", 0.0, true, 'é', CsvKind.PLAIN));
+    private static final String CSV = """
+        id,text,amount,flag,mark,kind
+        1,,,,,
+        2,plain,1.5,true,x,PLAIN
+        3,"",1.0E10,false,",",SPECIAL
+        4,"a,b ""q"" \r
+        \\ é 01234",-0.25,,\"""\",
+        5,01234,0.0,true,é,PLAIN
+        """;
 }

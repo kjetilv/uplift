@@ -22,7 +22,6 @@ import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
 ///
 /// @param <T> Type of record
 public interface CsvRW<T extends Record> {
-
     /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
     default JsonReader<String, T> csvReader() {
         return CsvReader.ofString(callbacks());

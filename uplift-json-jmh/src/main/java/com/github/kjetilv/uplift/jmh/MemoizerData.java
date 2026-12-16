@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.json.Json;
 
 /// Reads lines of the bundled JSON Lines data set into maps
 final class MemoizerData {
-
     /// @param lines Maximum number of lines
     /// @return Maps, one per line
     static List<Map<?, ?>> maps(int lines) {

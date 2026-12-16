@@ -15,7 +15,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 /// Maven has no task dependencies to do it for them.
 @SuppressWarnings("ProtectedField")
 public abstract class AbstractLambdaZipMojo extends AbstractCdkMojo {
-
     /// Overrides discovery. Normally the zips come from dependencies of type zip.
     @Parameter(property = "uplift.lambdaZips")
     protected List<File> lambdaZips;

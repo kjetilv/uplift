@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("unchecked")
 class OffHeapStorageTest {
-
     @Test
     void ring() {
         try (var arena = Arena.ofConfined()) {

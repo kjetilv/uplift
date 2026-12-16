@@ -4,9 +4,7 @@ import module java.base;
 
 /// Input from a memory segment, copied in chunks
 final class MemorySegmentInput implements ByteInput {
-
     private final MemorySegment segment;
-
     private long next;
 
     MemorySegmentInput(MemorySegment segment) {

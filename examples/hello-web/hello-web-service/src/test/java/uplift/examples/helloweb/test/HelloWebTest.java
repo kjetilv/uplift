@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import uplift.examples.helloweb.HelloWeb;
 
 class HelloWebTest extends LambdaTestCase {
-
     @Test
     void helloYou() {
         assertResponse("you", """

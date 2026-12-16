@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 /// Number cells must give the same type, value and scale as [BigDecimal#BigDecimal(String)], with or without
 /// the fast paths, from an array and from a stream.
 class CsvNumberTest {
-
     @Test
     void numbersMatchBigDecimal() {
         var cells = List.of(
@@ -73,7 +72,6 @@ class CsvNumberTest {
 
     /// Callbacks without a resolver, where all fields are numbers
     private static final Callbacks NUMBERS = new Callbacks() {
-
         @Override
         public TokenType valueType(Token.Field field) {
             return TokenType.NUMBER;
@@ -107,7 +105,6 @@ class CsvNumberTest {
 
     private static InputStream trickle(byte[] bytes) {
         return new ByteArrayInputStream(bytes) {
-
             @Override
             public synchronized int read(byte[] b, int off, int len) {
                 return super.read(b, off, Math.min(len, 1));

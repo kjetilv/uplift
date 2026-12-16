@@ -19,7 +19,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Warmup(iterations = 1, time = 10)
 @Measurement(iterations = 1, time = 10)
 public class ReadBenchmark {
-
     public static final ObjectMapper objectMapper = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_DEFAULT)
@@ -77,20 +76,13 @@ public class ReadBenchmark {
 
     private static final URL RESOURCE = Objects.requireNonNull(
             Thread.currentThread().getContextClassLoader().getResource("48.json"), "resource");
-
     private static final URL RESOURCE_L = Objects.requireNonNull(
             Thread.currentThread().getContextClassLoader().getResource("48.jsonl"), "resource");
-
     private static final Path PATH_L = Paths.get(RESOURCE_L.getPath());
-
     private static final byte[] data;
-
     private static final JsonReader<String, Tweet> reader;
-
     private static final JsonReader<byte[], Tweet> bReader;
-
     private static final int X = 50_000;
-
     private static JsonWriter<String, Tweet, StringBuilder> writer;
 
     static {

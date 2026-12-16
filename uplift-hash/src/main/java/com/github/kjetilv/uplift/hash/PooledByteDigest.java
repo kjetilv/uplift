@@ -11,11 +11,8 @@ import com.github.kjetilv.uplift.util.Bytes;
 ///
 /// @param <H> Hash kind
 final class PooledByteDigest<H extends HashKind<H>> implements ByteDigest<H> {
-
     private final H kind;
-
     private final EnginePool pool;
-
     private DigestEngine engine;
 
     PooledByteDigest(H kind, EnginePool pool) {

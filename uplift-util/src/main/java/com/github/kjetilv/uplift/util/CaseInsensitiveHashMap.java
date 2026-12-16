@@ -5,7 +5,6 @@ import static java.util.Objects.requireNonNull;
 import module java.base;
 
 public final class CaseInsensitiveHashMap<V> implements Map<String, V> {
-
     public static <T, V> Collector<T, ?, Map<String, List<V>>> caseInsensitive(
             Function<? super T, String> key, Function<? super T, ? extends List<V>> values) {
         return caseInsensitive(

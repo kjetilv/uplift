@@ -11,13 +11,6 @@ import module java.base;
 ///
 /// @param <T> Type of record
 public interface CsvWriter<T extends Record> extends Consumer<T>, AutoCloseable {
-
-    /// Writes one row. The first call also writes the header row.
-    ///
-    /// @param record Record
-    @Override
-    void accept(T record);
-
     /// Writes one row for each record
     ///
     /// @param records Records
@@ -35,6 +28,12 @@ public interface CsvWriter<T extends Record> extends Consumer<T>, AutoCloseable 
         records.forEachOrdered(this);
         return this;
     }
+
+    /// Writes one row. The first call also writes the header row.
+    ///
+    /// @param record Record
+    @Override
+    void accept(T record);
 
     @Override
     void close();

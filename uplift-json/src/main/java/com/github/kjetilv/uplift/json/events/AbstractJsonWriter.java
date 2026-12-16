@@ -8,9 +8,7 @@ import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.Sink;
 
 abstract class AbstractJsonWriter<S, T extends Record, O> implements JsonWriter<S, T, O> {
-
     private final ObjectWriter<T> objectWriter;
-
     private final Supplier<O> builder;
 
     AbstractJsonWriter(ObjectWriter<T> objectWriter) {

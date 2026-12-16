@@ -7,7 +7,6 @@ import module java.base;
  * used, because the templates themselves are unchanged.
  */
 public final class Templates {
-
     /**
      * Renders a classpath resource, dropping blank lines. Null values are left unset,
      * which is how the templates express "absent" rather than "empty".

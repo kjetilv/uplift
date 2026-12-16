@@ -3,13 +3,9 @@ package com.github.kjetilv.uplift.util;
 import module java.base;
 
 final class BuilderImpl implements ScriptRun.Builder {
-
     private final Path path;
-
     private final List<ScriptRun.LineListener> listeners = new ArrayList<>();
-
     private Path cwd;
-
     private String[] args;
 
     BuilderImpl(Path path) {

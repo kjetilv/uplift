@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.flogs.LogLevel;
 ///
 /// This package is not exported.
 public final class IgnoredContextChanges {
-
     /// @param facade    Facade class that received the call
     /// @param operation Name of the operation
     /// @param key       Key, may be null
@@ -33,9 +32,7 @@ public final class IgnoredContextChanges {
     private IgnoredContextChanges() {}
 
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
-
     private static final StackWalker WALKER = StackWalker.getInstance();
-
     private static final String THIS_CLASS = IgnoredContextChanges.class.getName();
 
     /// @return The first class in the stack that is not this class, the facade or a nested class of the facade

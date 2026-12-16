@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.util;
 import module java.base;
 
 public final class Virtuals {
-
     public static ExecutorService executor(String name) {
         return Executors.newThreadPerTaskExecutor(virtualThreadFactory(name));
     }

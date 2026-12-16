@@ -54,38 +54,23 @@ public abstract class AbstractLogEntryFormatter extends AbstractFormatter<LogEnt
     protected abstract String name(LogEntry entry);
 
     private static final boolean AWS_LAMBDA = System.getProperty("_X_AMZN_TRACE_ID") != null;
-
     private static final char END = 'm';
-
     private static final char ESC = 0x1b;
-
     private static final char PAR = '[';
-
     private static final char[] EMPTY = new char[0];
-
     private static final char[] BOLD_OFF = ifAws(ESC, PAR, '2', '2', END);
-
     private static final char[] BOLD_ON = ifAws(ESC, PAR, '1', END);
-
     private static final char[] COLOR_OFF = ifAws(ESC, PAR, '0', END);
-
     private static final char[] CYAN = ifAws(ESC, PAR, '3', '6', END);
-
     private static final char[] GREEN = ifAws(ESC, PAR, '3', '2', END);
-
     private static final int ISO_LENGTH = 24;
-
     private static final char[] ITAL_OFF = ifAws(ESC, PAR, '2', '3', END);
-
     private static final char[] ITAL_ON = ifAws(ESC, PAR, '3', END);
-
     private static final char[] RED = ifAws(ESC, PAR, '3', '1', END);
-
     private static final char[] SPACES = IntStream.range(0, 64)
             .mapToObj(_ -> " ")
             .collect(Collectors.joining())
             .toCharArray();
-
     private static final char[] YELLOW = ifAws(ESC, PAR, '3', '3', END);
 
     /// Appends the context as ` {k1=v1, k2=v2}`, in the order of the map. Appends nothing for an empty

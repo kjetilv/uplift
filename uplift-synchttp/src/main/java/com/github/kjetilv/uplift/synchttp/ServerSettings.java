@@ -12,11 +12,8 @@ import module java.base;
 ///                    system caps the value, at `kern.ipc.somaxconn` on macOS and `net.core.somaxconn` on
 ///                    Linux. Zero or negative gives the default, 1024.
 public record ServerSettings(Duration readTimeout, int backlog) {
-
     public static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(60);
-
     public static final int DEFAULT_BACKLOG = 1024;
-
     public static final ServerSettings DEFAULT = new ServerSettings(null, 0);
 
     public ServerSettings {

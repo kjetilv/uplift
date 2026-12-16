@@ -4,11 +4,8 @@ import module java.base;
 
 /// A simple, thread-safe pool of [memory segments][MemorySegment].
 public final class Segments {
-
     private final long baseSize;
-
     private final long basePoolSize;
-
     private final Deque<Pooled> free;
 
     public Segments(Arena arena) {
@@ -41,10 +38,8 @@ public final class Segments {
     }
 
     private static final int UNPOOLED = -1;
-
     /// 4KiB min
     private static final int DEFAULT_BASE_SIZE = 1 << 12;
-
     /// 16MiB
     private static final int DEFAULT_BASE_POOL_SIZE = 1 << 24;
 

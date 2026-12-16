@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 
 /// AWS4 signer for Amazon S3 requests authorized by query string parameters (presigned URLs).
 public final class AwsAuthQueryParamSigner extends AbstractSigner {
-
     private static final Logger log = LoggerFactory.getLogger(AwsAuthQueryParamSigner.class);
 
     /// Create a new AWS V4 signer.

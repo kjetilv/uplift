@@ -1,7 +1,12 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
-import static com.github.kjetilv.uplift.edamame.HashedTree.*;
-import static com.github.kjetilv.uplift.util.Collectioons.*;
+import static com.github.kjetilv.uplift.edamame.HashedTree.Leaf;
+import static com.github.kjetilv.uplift.edamame.HashedTree.Node;
+import static com.github.kjetilv.uplift.edamame.HashedTree.Nodes;
+import static com.github.kjetilv.uplift.edamame.HashedTree.Null;
+import static com.github.kjetilv.uplift.util.Collectioons.isEmptyArray;
+import static com.github.kjetilv.uplift.util.Collectioons.iterable;
+import static com.github.kjetilv.uplift.util.Collectioons.transformList;
 import static java.util.Objects.requireNonNull;
 
 import module java.base;
@@ -21,7 +26,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 public record RecursiveTreeHasher<I, H extends HashKind<H>>(
         Supplier<HashBuilder<Bytes, H>> newBuilder, KeyHandler<I> keyHandler, LeafHasher<H> leafHasher, H kind)
         implements TreeHasher<I, H> {
-
     /// @param newBuilder Hash builder, not null
     /// @param keyHandler Key handler, not null
     /// @param leafHasher Hasher, not null
@@ -78,7 +82,7 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
             Map<?, ?> value, KeyHandler<MK> keyHandler, Function<Object, HashedTree<MK, K>> transform) {
         Map<MK, HashedTree<MK, K>> transformed = HashMap.newHashMap(value.size());
         value.forEach((key, val) -> {
-            if (!isEmpty(val)) {
+            if (hasValue(val)) {
                 var normalized = keyHandler.normalize(key);
                 if (transformed.putIfAbsent(normalized, transform.apply(val)) != null) {
                     throw duplicateKey(value, key, normalized, keyHandler);
@@ -91,7 +95,7 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
     private static IllegalArgumentException duplicateKey(
             Map<?, ?> value, Object key, Object normalized, KeyHandler<?> keyHandler) {
         var otherKey = value.keySet().stream()
-                .filter(other -> other != key && !isEmpty(value.get(other)))
+                .filter(other -> other != key && hasValue(value.get(other)))
                 .filter(other -> normalized.equals(keyHandler.normalize(other)))
                 .findFirst()
                 .map(RecursiveTreeHasher::describe)
@@ -104,9 +108,9 @@ public record RecursiveTreeHasher<I, H extends HashKind<H>>(
         return key + " (" + key.getClass().getSimpleName() + ")";
     }
 
-    private static boolean isEmpty(Object value) {
-        return value != null
-                && switch (value) {
+    private static boolean hasValue(Object value) {
+        return value == null
+                || !switch (value) {
                     case Map<?, ?> map -> map.isEmpty();
                     case Iterable<?> iterable -> !iterable.iterator().hasNext();
                     case Object object -> isEmptyArray(object);

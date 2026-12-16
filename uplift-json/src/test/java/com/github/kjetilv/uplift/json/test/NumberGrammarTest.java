@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 /// Numbers must follow the JSON grammar: `-? (0 | [1-9][0-9]*) (.[0-9]+)? ([eE][+-]?[0-9]+)?`
 class NumberGrammarTest {
-
     @Test
     void acceptsValidNumbers() {
         List.of("0", "-0", "7", "123", "-123", "1.5", "-0.25", "1e5", "1E+5", "1.5e-3", "0.0", "10E2")

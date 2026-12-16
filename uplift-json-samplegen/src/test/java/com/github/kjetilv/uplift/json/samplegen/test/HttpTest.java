@@ -12,7 +12,6 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 
 public class HttpTest {
-
     @Test
     void testHttpCallbacksStreamBody() throws Exception {
         var handler = new HttpCallbackProcessor((_, callbacks) -> callbacks

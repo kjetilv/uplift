@@ -60,7 +60,6 @@ public final class ScalingServer {
     private ScalingServer() {}
 
     private static final byte[] BODY = "Hello, World!".getBytes(UTF_8);
-
     private static final LongAdder THREAD_FAILURES = new LongAdder();
 
     private static void close(SocketChannel channel) {

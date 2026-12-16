@@ -4,7 +4,6 @@ import com.github.kjetilv.uplift.lambda.ResponseIn;
 
 /// How an API request ended
 public sealed interface Outcome {
-
     /// Flambda was closed
     record Closed() implements Outcome {}
 

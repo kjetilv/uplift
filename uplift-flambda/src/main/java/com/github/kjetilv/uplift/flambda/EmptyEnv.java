@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.kernel.Env;
 
 @SuppressWarnings({"NewExceptionWithoutArguments", "unused"})
 public class EmptyEnv implements Env {
-
     @Override
     public URI awsLambdaUri() {
         throw new UnsupportedOperationException();

@@ -4,7 +4,6 @@ import module java.base;
 
 /// Input from the next `len` bytes of a channel. Never reads past `len` bytes.
 final class ChannelInput implements ByteInput {
-
     private final ReadableByteChannel channel;
     private final long len;
     private long consumed;

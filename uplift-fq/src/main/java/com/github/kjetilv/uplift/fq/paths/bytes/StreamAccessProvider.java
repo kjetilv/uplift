@@ -1,7 +1,12 @@
 package com.github.kjetilv.uplift.fq.paths.bytes;
 
-import static com.github.kjetilv.uplift.util.GzipUtils.*;
-import static com.github.kjetilv.uplift.util.SafeFiles.*;
+import static com.github.kjetilv.uplift.util.GzipUtils.gzipFile;
+import static com.github.kjetilv.uplift.util.GzipUtils.incompleteGZipHeader;
+import static com.github.kjetilv.uplift.util.GzipUtils.unzip;
+import static com.github.kjetilv.uplift.util.GzipUtils.zip;
+import static com.github.kjetilv.uplift.util.SafeFiles.fileInputStream;
+import static com.github.kjetilv.uplift.util.SafeFiles.newFileOutputStream;
+import static com.github.kjetilv.uplift.util.SafeFiles.sizeOf;
 
 import module java.base;
 
@@ -11,7 +16,6 @@ import com.github.kjetilv.uplift.fq.paths.Writer;
 import com.github.kjetilv.uplift.util.Sleeper;
 
 public final class StreamAccessProvider implements AccessProvider<Path, byte[]> {
-
     private final boolean gzipped;
     private final BiConsumer<Path, Duration> onMax;
 

@@ -13,17 +13,11 @@ import javax.lang.model.type.TypeKind;
 
 /// Type analysis of record components
 final class GenUtils {
-
     private final Types types;
-
     private final Elements elements;
-
     private final TypeMirror iterableErasure;
-
     private final TypeMirror listErasure;
-
     private final TypeMirror mapErasure;
-
     private final List<BaseTypeMirror> baseTypes;
 
     GenUtils(Types types, Elements elements) {
@@ -162,7 +156,6 @@ final class GenUtils {
     }
 
     private record BaseTypeMirror(BaseType baseType, TypeMirror type) {
-
         private boolean matches(TypeMirror typeMirror) {
             return baseType.isPrimitive(typeMirror)
                     || typeMirror instanceof DeclaredType declared

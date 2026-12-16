@@ -16,14 +16,9 @@ final class StrUtils {
     private StrUtils() {}
 
     private static final char BAD_1 = '/';
-
     private static final char BAD_2 = '+';
-
     private static final char GOOD_1 = '-';
-
     private static final char GOOD_2 = '_';
-
     private static final String LPAR = "⟨";
-
     private static final String RPAR = "⟩";
 }

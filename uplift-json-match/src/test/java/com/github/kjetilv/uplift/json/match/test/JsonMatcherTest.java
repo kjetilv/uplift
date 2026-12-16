@@ -1,6 +1,8 @@
 package com.github.kjetilv.uplift.json.match.test;
 
-import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.*;
+import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.EXACT;
+import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.SUBSEQ;
+import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.SUBSET;
 import static com.github.kjetilv.uplift.json.match.Structures.MAPS;
 import static com.github.kjetilv.uplift.json.match.Structures.matcher;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,9 +16,7 @@ import org.junit.jupiter.api.Test;
 @SuppressWarnings("SameParameterValue")
 class JsonMatcherTest {
     private StructureMatcher<Object> exactMatcher1;
-
     private StructureMatcher<Object> subsetMatcher1;
-
     private StructureMatcher<Object> subsetMatcher2;
 
     @BeforeEach

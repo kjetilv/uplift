@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.synchttp.rere.ResHeader;
 import org.junit.jupiter.api.Test;
 
 class HttpResWriterTest {
-
     @Test
     void writeSimple() {
         var baos = new ByteArrayOutputStream();

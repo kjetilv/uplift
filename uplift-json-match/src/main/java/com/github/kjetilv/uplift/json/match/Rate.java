@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.json.match;
 
 public record Rate(int num, int den) {
     public static final Rate FAILURE = new Rate(0, 1);
-
     public static final Rate SUCCESS = new Rate(1, 1);
 
     public static Rate of(int numerator, int denominator) {

@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public record Timespan(Instant start, Instant end) implements Spanning, Comparable<Timespan> {
-
     public static Timespan of(Spanning... spannings) {
         return of(Stream.of(spannings));
     }

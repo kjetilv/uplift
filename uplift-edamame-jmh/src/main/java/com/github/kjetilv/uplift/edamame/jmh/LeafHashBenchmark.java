@@ -6,7 +6,17 @@ import com.github.kjetilv.uplift.edamame.LeafHasher;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashBackend;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Param;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
 
 /// Hashes one leaf value with the [default leaf hasher][LeafHasher#create], for each
 /// [hash backend][HashBackend]. Each hash uses a new builder.
@@ -23,7 +33,6 @@ import org.openjdk.jmh.annotations.*;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
 public class LeafHashBenchmark {
-
     @Param({"JDK", "OPENSSL"})
     public HashBackend backend;
 
@@ -31,7 +40,6 @@ public class LeafHashBenchmark {
     public String value;
 
     private LeafHasher<K128> hasher;
-
     private Object leaf;
 
     @Setup

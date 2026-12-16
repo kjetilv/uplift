@@ -7,11 +7,8 @@ import module java.base;
 ///
 /// Carries the approximate byte position of the error, and the path of fields leading to it.
 public class ReadException extends RuntimeException {
-
     private final String text;
-
     private final long position;
-
     private final List<String> fieldPath;
 
     public ReadException(String msg) {

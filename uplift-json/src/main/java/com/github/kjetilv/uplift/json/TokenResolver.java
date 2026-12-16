@@ -8,7 +8,6 @@ import module java.base;
 /// canonical instances, and `null` for names they do not know.
 @FunctionalInterface
 public interface TokenResolver {
-
     TokenResolver DEFAULT = new DefaultTokenResolver();
 
     static TokenResolver orDefault(Callbacks callbacks) {

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 @Disabled
 @SuppressWarnings({"UseOfSystemOutOrSystemErr", "MagicNumber"})
 class HumbleS3Test {
-
     @Test
     void getIds() {
         S3Accessor defaultS3Accessor =

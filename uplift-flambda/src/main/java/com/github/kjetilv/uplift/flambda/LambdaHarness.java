@@ -11,20 +11,13 @@ import com.github.kjetilv.uplift.util.Virtuals;
 
 @SuppressWarnings("unused")
 public class LambdaHarness implements AutoCloseable {
-
     public static final CorsSettings CORS_DEFAULTS =
             new CorsSettings(List.of("*"), List.of("GET"), Collections.emptyList());
-
     private final String name;
-
     private final Flambda flambda;
-
     private final LambdaLooper looper;
-
     private final Reqs reqs;
-
     private final LambdaHandler handler;
-
     private final ExecutorService executor;
 
     public LambdaHarness(String name, LambdaHandler lambdaHandler) {
@@ -76,9 +69,7 @@ public class LambdaHarness implements AutoCloseable {
     }
 
     private static final int _64K = 65536;
-
     private static final int SHORT_Q = 10;
-
     private static final InstantSource SYSTEM_TIME = Instant::now;
 
     private static InstantSource resolve(InstantSource time) {

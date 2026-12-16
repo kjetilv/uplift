@@ -1,6 +1,9 @@
 package com.github.kjetilv.uplift.json.bytes;
 
-import com.github.kjetilv.uplift.json.*;
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.Tokens;
 
 /// [Tokens] for CSV with a header row. Each data row gives one object: [Token#BEGIN_OBJECT], then for each
 /// column the field, [Token#COLON] and the value, separated by [Token#COMMA], and then [Token#END_OBJECT].
@@ -27,7 +30,6 @@ import com.github.kjetilv.uplift.json.*;
 /// A document where no column is in a nested value gets [Tokens] that send each cell as it is read. Otherwise,
 /// each row is read before its tokens are sent. The choice is made once, from the header.
 public final class CsvTokens {
-
     /// @param bytes     CSV document
     /// @param callbacks Callbacks, to resolve the header
     /// @return Tokens

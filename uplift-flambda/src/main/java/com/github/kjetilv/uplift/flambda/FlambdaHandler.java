@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 /// The Lambda Runtime API: `/{version}/runtime/invocation/next`, `.../invocation/{id}/response`,
 /// `.../invocation/{id}/error` and `.../init/error`. Other paths give 404.
 record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) implements HttpHandler {
-
     private static final Logger log = LoggerFactory.getLogger(FlambdaHandler.class);
 
     @Override
@@ -115,9 +114,7 @@ record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) imple
 
     /// Lambda's limit for synchronous invocation responses
     private static final long MAX_RESPONSE_SIZE = 6L * 1024 * 1024;
-
     private static final List<String> NEXT = List.of("invocation", "next");
-
     private static final List<String> INIT_ERROR = List.of("init", "error");
 
     /// @return True for `invocation/{id}/{action}`

@@ -13,11 +13,8 @@ import com.github.kjetilv.uplift.util.Non;
 /// Each request is pending from [#exchange(LambdaReq, Duration)] until it ends, by a response, a timeout,
 /// throttling or [#close()]. It is then removed. A response that arrives after the request ended is rejected.
 public final class FlambdaState implements AutoCloseable {
-
     private final BlockingQueue<Pending> queue;
-
     private final Map<Hash<K128>, Pending> pending = new ConcurrentHashMap<>();
-
     private volatile boolean closed;
 
     public FlambdaState(int queueLength) {
@@ -123,11 +120,8 @@ public final class FlambdaState implements AutoCloseable {
     public record Delivery(LambdaReq request, String invocationId) {}
 
     private static final class Pending {
-
         private final LambdaReq lambdaReq;
-
         private final CompletableFuture<Outcome> result = new CompletableFuture<>();
-
         private volatile String invocationId;
 
         private Pending(LambdaReq lambdaReq) {

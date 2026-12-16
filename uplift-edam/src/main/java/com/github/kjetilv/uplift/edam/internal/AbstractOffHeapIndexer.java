@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 
 abstract sealed class AbstractOffHeapIndexer<H extends HashKind<H>> extends AbstractIndexer<H>
         permits OffHeapIndexer128, OffHeapIndexer256 {
-
     @SuppressWarnings("unchecked")
     static <H extends HashKind<H>> Indexer<Hash<H>> hashBuilder(
             Arena arena, Window window, HashBuilder<Bytes, H> hashBuilder, HashFun<Hash<?>> hashFun) {

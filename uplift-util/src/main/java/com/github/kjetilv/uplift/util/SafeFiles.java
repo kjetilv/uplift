@@ -8,7 +8,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public final class SafeFiles {
-
     public static OutputStream newFileOutputStream(String path) {
         return newFileOutputStream(Paths.get(path));
     }

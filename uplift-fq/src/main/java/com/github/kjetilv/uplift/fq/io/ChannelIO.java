@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.io;
 import module java.base;
 
 public final class ChannelIO {
-
     public static <T> RandomAccessFile randomAccessFile(Path source) {
         return randomAccessFile(source, false);
     }

@@ -4,7 +4,6 @@ import module java.base;
 
 /// Escaping of string content for JSON output.
 public final class JsonStrings {
-
     /// Escapes `"`, `\` and all control characters below U+0020. The common control characters use their
     /// short forms (`\n`, `\t` and so on), the others a six-character unicode escape. Other characters are
     /// written as they are.
@@ -87,20 +86,13 @@ public final class JsonStrings {
     private JsonStrings() {}
 
     private static final char[] HEX = "0123456789abcdef".toCharArray();
-
     private static final String[] ASCII =
             IntStream.range(0, 128).mapToObj(c -> String.valueOf((char) c)).toArray(String[]::new);
-
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
     private static final long ONES = 0x0101010101010101L;
-
     private static final long HIGH_BITS = 0x8080808080808080L;
-
     private static final long QUOTES = '"' * ONES;
-
     private static final long BACKSLASHES = '\\' * ONES;
-
     private static final long SPACES = ' ' * ONES;
 
     private static boolean needsEscape(byte b) {

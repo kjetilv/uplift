@@ -7,7 +7,6 @@ import module java.base;
 import org.junit.jupiter.api.Test;
 
 class SegmentsTest {
-
     @Test
     void concurrentAcquireNeverSharesASegment() {
         var segments = new Segments(Arena.ofAuto());

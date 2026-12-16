@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class DigestiveHashBuilderTest {
-
     @Test
     void test() {
         var builder = HashBuilder.forKind(K128);

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 /// The long readers and the int and long writers must give the same results as handling one byte at a time,
 /// big-endian.
 class BytesTest {
-
     @Test
     void bytesToLongReadsBigEndianAtAnyIndex() {
         var bytes = randomBytes(64);

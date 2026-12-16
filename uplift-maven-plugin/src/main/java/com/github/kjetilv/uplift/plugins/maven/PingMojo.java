@@ -6,7 +6,6 @@ import org.apache.maven.plugins.annotations.Mojo;
 @SuppressWarnings("unused")
 @Mojo(name = "ping", threadSafe = true)
 public class PingMojo extends AbstractUpliftMojo {
-
     @Override
     protected void perform() {
         report(null);

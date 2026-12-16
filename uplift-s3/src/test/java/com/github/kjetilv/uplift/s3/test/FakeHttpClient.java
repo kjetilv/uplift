@@ -5,9 +5,7 @@ import module java.net.http;
 
 /// [HttpClient] that records requests and answers them with a responder function.
 final class FakeHttpClient extends HttpClient {
-
     private final Responder responder;
-
     private final List<Exchange> exchanges = new CopyOnWriteArrayList<>();
 
     FakeHttpClient(Responder responder) {
@@ -66,7 +64,6 @@ final class FakeHttpClient extends HttpClient {
         exchanges.add(exchange);
         var reply = responder.reply(exchange);
         var info = new HttpResponse.ResponseInfo() {
-
             @Override
             public int statusCode() {
                 return reply.status();
@@ -84,7 +81,6 @@ final class FakeHttpClient extends HttpClient {
         };
         var subscriber = responseBodyHandler.apply(info);
         HttpRequest.BodyPublishers.ofString(reply.body()).subscribe(new Flow.Subscriber<>() {
-
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
                 subscriber.onSubscribe(subscription);
@@ -107,7 +103,6 @@ final class FakeHttpClient extends HttpClient {
         });
         var body = subscriber.getBody().toCompletableFuture().join();
         return new HttpResponse<>() {
-
             @Override
             public int statusCode() {
                 return reply.status();
@@ -172,7 +167,6 @@ final class FakeHttpClient extends HttpClient {
         var collected = new ByteArrayOutputStream();
         request.bodyPublisher()
                 .ifPresent(publisher -> publisher.subscribe(new Flow.Subscriber<>() {
-
                     @Override
                     public void onSubscribe(Flow.Subscription subscription) {
                         subscription.request(Long.MAX_VALUE);
@@ -202,7 +196,6 @@ final class FakeHttpClient extends HttpClient {
 
     @FunctionalInterface
     interface Responder {
-
         Reply reply(Exchange exchange) throws IOException;
     }
 }

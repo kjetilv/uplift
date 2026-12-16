@@ -13,9 +13,7 @@ import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 
 /// The root of a parse. Canonicalizes each complete value, and passes it on.
 final class ValueClimber<H extends HashKind<H>> extends AbstractClimber<H> {
-
     private final Consumer<Object> onDone;
-
     private final BiConsumer<Hash<H>, Object> collisionHandler;
 
     ValueClimber(

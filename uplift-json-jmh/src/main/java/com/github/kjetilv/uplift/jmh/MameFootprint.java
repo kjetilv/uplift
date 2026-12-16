@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 ///
 /// Arguments: mode (`plain`, `K128` or `K256`), path of the JSON file
 public final class MameFootprint {
-
     static void main(String[] args) throws IOException {
         var mode = args[0];
         var path = Path.of(args[1]);

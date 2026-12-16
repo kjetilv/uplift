@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.io;
 import module java.base;
 
 public record StringSink(StringBuilder sb) implements Sink {
-
     public StringSink {
         Objects.requireNonNull(sb, "sb");
     }

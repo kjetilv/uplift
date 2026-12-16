@@ -4,7 +4,6 @@ import com.github.kjetilv.uplift.synchttp.rere.HttpReq;
 import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 
 public interface HttpHandler {
-
     /// Handles one request. Called on the connection's own thread.
     ///
     /// The request is only valid until this method returns, see [HttpReq]. The response must be written

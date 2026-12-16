@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 /// Tests for connection handling: keep-alive, pipelining, body limits, handler failures and concurrency.
 class ConnectionTest {
-
     @Test
     void pipelinedRequestsAllGetResponses() {
         var output = withServer(
@@ -228,7 +227,6 @@ class ConnectionTest {
     }
 
     private static final Map<Integer, String> REASONS = Map.of(200, "OK", 404, "Not Found", 413, "Content Too Large");
-
     private static final String ERROR_500 =
             "HTTP/1.1 500 Internal Server Error\r\nconnection: close\r\ncontent-length: 0\r\n\r\n";
 

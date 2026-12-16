@@ -16,16 +16,13 @@ import org.junit.jupiter.api.TestFactory;
 /// * Equal parts of all stored trees are the same instance
 /// * An equal tree, built in a different key order, is the same instance
 class RoundTripPropertyTest {
-
     @TestFactory
     Stream<DynamicTest> roundTrip() {
         return Stream.concat(roundTrips(HashKind.K128), roundTrips(HashKind.K256));
     }
 
     private static final List<Long> SEEDS = List.of(1L, 2L, 3L, 42L);
-
     private static final int TREES = 150;
-
     private static final int DEPTH = 4;
 
     private static <H extends HashKind<H>> Stream<DynamicTest> roundTrips(H kind) {

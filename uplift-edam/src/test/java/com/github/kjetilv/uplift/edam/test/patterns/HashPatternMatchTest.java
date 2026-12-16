@@ -2,7 +2,9 @@ package com.github.kjetilv.uplift.edam.test.patterns;
 
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static java.time.Instant.EPOCH;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import module java.base;
 
@@ -13,7 +15,6 @@ import com.github.kjetilv.uplift.hash.Hash;
 import org.junit.jupiter.api.Test;
 
 class HashPatternMatchTest {
-
     @Test
     void counts() {
         var patternMatch = new PatternMatch<>(
@@ -39,11 +40,8 @@ class HashPatternMatchTest {
     }
 
     private static final Hash<K128> h0 = K128.random();
-
     private static final Hash<K128> h1 = K128.random();
-
     private static final Hash<K128> h2 = K128.random();
-
     private static final HashPattern<K128> HASH_PATTERN = new HashPattern<>(h0, h1, h2);
 
     private static Instant ep(int s) {

@@ -22,9 +22,7 @@ public record Tweet(
         Entities entities,
         User user,
         boolean favorited) {
-
     public record Entities(List<Hashtag> hashtags, List<UserMention> user_mentions, List<Url> urls) {
-
         public record UserMention(List<Long> indices, String name, String id_str, Long id, String screen_name) {}
 
         public record Hashtag(String text, List<Integer> indices) {}

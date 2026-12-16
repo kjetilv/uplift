@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 /// Storage for [Throwable]s.
 @SuppressWarnings("unused")
 public interface InfoProvider<T, I extends Info<T, H>, H extends HashKind<H>> {
-
     default I build(T item, Occurrence<H> occurrence) {
         return build(item, occurrence, null);
     }

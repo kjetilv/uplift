@@ -5,7 +5,6 @@ import module java.net.http;
 
 @SuppressWarnings("unused")
 record ReqsImpl(URI uri) implements Reqs {
-
     @Override
     public Reqs path(URI uri) {
         return new ReqsImpl(this.uri.resolve(uri));

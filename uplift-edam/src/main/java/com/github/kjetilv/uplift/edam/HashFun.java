@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.edam;
 import module java.base;
 
 public interface HashFun<T> extends ToLongFunction<T> {
-
     int DEFAULT_SIZE_MULTIPLE = 1_000;
 
     @Override

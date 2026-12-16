@@ -8,19 +8,12 @@ import module java.base;
  */
 @SuppressWarnings("unused")
 public final class Cdk {
-
     public static final String IMAGE = "cdk-site:latest";
-
     private final Path upliftDir;
-
     private final Path cdkApp;
-
     private final String awsAuth;
-
     private final String arch;
-
     private final Map<String, String> env;
-
     private final Docker docker;
 
     public Cdk(Path upliftDir, Path cdkApp, String awsAuth, String arch, Map<String, String> env, Docker docker) {

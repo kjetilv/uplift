@@ -1,6 +1,11 @@
 package com.github.kjetilv.uplift.flogs.test;
 
-import static java.lang.System.Logger.Level.*;
+import static java.lang.System.Logger.Level.DEBUG;
+import static java.lang.System.Logger.Level.ERROR;
+import static java.lang.System.Logger.Level.INFO;
+import static java.lang.System.Logger.Level.OFF;
+import static java.lang.System.Logger.Level.TRACE;
+import static java.lang.System.Logger.Level.WARNING;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
@@ -12,7 +17,6 @@ import org.junit.jupiter.api.Test;
 /// [FloggerFinder] follows the [System.Logger] contract: resource bundles, [MessageFormat] parameters, and
 /// `OFF` never being loggable.
 class SystemLoggerTest {
-
     @Test
     void isTheServiceLoadedFinder() {
         assertThat(System.LoggerFinder.getLoggerFinder()).isInstanceOf(FloggerFinder.class);
@@ -95,7 +99,6 @@ class SystemLoggerTest {
     }
 
     private static final ResourceBundle BUNDLE = new ListResourceBundle() {
-
         @Override
         protected Object[][] getContents() {
             return new Object[][] {{"greeting", "hello {0}"}};

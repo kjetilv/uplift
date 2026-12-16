@@ -5,7 +5,6 @@ import module java.base;
 import com.github.kjetilv.uplift.util.Print;
 
 public record Range(Long start, Long exclusiveEnd, Long length) {
-
     public static Optional<Range> read(String value) {
         return Stream.ofNullable(value)
                 .map(COMMA::split)
@@ -43,11 +42,8 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
     }
 
     private static final String BYTES_EQ = "bytes=";
-
     private static final String BYTES_PREAMBLE = "bytes=";
-
     private static final int BYTES_PREAMBLE_LENGTH = BYTES_PREAMBLE.length();
-
     private static final Pattern COMMA = Pattern.compile(",");
 
     private static Stream<Range> ranges(String header) {

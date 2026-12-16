@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class LambdaLoopers {
-
     private static final Logger log = LoggerFactory.getLogger(LambdaLoopers.class);
 
     public static LambdaLooper looper(

@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.edam.patterns.PatternOccurrence;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 record SequenceTracker<H extends HashKind<H>>(Storage<Occurrence<H>, H> storage, Detector detector) {
-
     SequenceTracker {
         requireNonNull(storage, "storage");
     }

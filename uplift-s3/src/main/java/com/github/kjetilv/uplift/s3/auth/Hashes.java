@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.s3.auth;
 import module java.base;
 
 public final class Hashes {
-
     /// Hashes the string contents (assumed to be UTF-8) using the SHA-256
     /// algorithm.
     public static byte[] sha256(String text) {
@@ -36,7 +35,6 @@ public final class Hashes {
             throw new IllegalStateException(e);
         }
     });
-
     private static final ThreadLocal<MessageDigest> SHA_256 = ThreadLocal.withInitial(() -> {
         try {
             return MessageDigest.getInstance("SHA-256");

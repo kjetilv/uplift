@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 /// A [ThrowableHasher] shares one hash builder between all calls. Concurrent calls must still give the
 /// same hashes as calls on one thread.
 class ThrowableHasherConcurrencyTest {
-
     @Test
     void concurrentHashesAreCorrect() throws Exception {
         var throwables = IntStream.range(0, 20)
@@ -46,7 +45,6 @@ class ThrowableHasherConcurrencyTest {
     }
 
     private static final int THREADS = 8;
-
     private static final int ROUNDS = 2000;
 
     private static ThrowableHasher<K128> hasher() {

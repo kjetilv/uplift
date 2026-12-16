@@ -6,7 +6,6 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import module java.base;
 
 public final class FileIO {
-
     public static boolean isZip(Path path) {
         return path.getFileName().toString().endsWith(".zip");
     }

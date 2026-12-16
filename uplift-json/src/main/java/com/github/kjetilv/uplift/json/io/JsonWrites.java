@@ -5,7 +5,6 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.Hash;
 
 public final class JsonWrites {
-
     @SuppressWarnings("ChainOfInstanceofChecks")
     public static void write(Sink sink, Object object) {
         switch (object) {

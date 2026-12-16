@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.edamame.MapsMemoizers;
 /// Prints the heap retained by the parsed data set, and by the same data memoized, after full GC. With the
 /// argument `copy`, the memoized maps are taken with [com.github.kjetilv.uplift.edamame.MapsMemoizer#maps(boolean)].
 public final class MemoizerFootprint {
-
     @SuppressWarnings("JavaPrintToLogpoint")
     static void main(String[] args) {
         var copy = args.length > 0 && args[0].equals("copy");

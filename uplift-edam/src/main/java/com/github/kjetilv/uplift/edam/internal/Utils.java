@@ -8,18 +8,15 @@ import module java.base;
 import com.github.kjetilv.uplift.util.Throwables;
 
 public final class Utils {
-
     private Utils() {}
 
     public static final class Time {
-
         public static final InstantSource UTC_NOW = Clock.system(ZoneOffset.UTC)::instant;
 
         private Time() {}
     }
 
     public static final class Lists {
-
         public static <T extends Comparable<T>, L extends Collection<T>> List<T> nonNullSorted(L list, String desc) {
             if (list == null || list.isEmpty()) {
                 return Collections.emptyList();
@@ -49,7 +46,6 @@ public final class Utils {
     }
 
     public static final class ThrowableUtils {
-
         public static List<String> lines(Throwable throwable) {
             return lines(throwable, 0);
         }
@@ -107,28 +103,24 @@ public final class Utils {
                 return duration.toHours() / 1000L;
             }
         },
-
         MILLIS(ChronoUnit.MILLIS, "ms") {
             @Override
             long units(Duration duration) {
                 return duration.toMillis();
             }
         },
-
         SECONDS(ChronoUnit.SECONDS, "s") {
             @Override
             long units(Duration duration) {
                 return duration.getSeconds();
             }
         },
-
         MINUTES(ChronoUnit.MINUTES, "min") {
             @Override
             long units(Duration duration) {
                 return duration.toMinutes();
             }
         },
-
         HOURS(ChronoUnit.HOURS, "H") {
             @Override
             long units(Duration duration) {
@@ -145,7 +137,6 @@ public final class Utils {
         }
 
         private final TemporalUnit unit;
-
         private final String name;
 
         Unit(TemporalUnit unit, String name) {
@@ -180,11 +171,8 @@ public final class Utils {
         }
 
         private static final Duration SEC = Duration.ofSeconds(1);
-
         private static final Duration MIN = Duration.ofMinutes(1);
-
         private static final Duration H = Duration.ofHours(1);
-
         private static final Duration D = Duration.ofDays(1);
     }
 }

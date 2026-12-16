@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.synchttp;
 import module java.base;
 
 public final class Servers {
-
     public static Server.Init create() {
         return create(0);
     }
@@ -46,7 +45,6 @@ public final class Servers {
     }
 
     public sealed interface Result<T> {
-
         @SuppressWarnings("UnusedReturnValue")
         default Result<T> onOK(Consumer<T> consumer) {
             return this;
@@ -60,7 +58,6 @@ public final class Servers {
         <R> Result<R> map(Function<T, R> function);
 
         record OK<T>(T result) implements Result<T> {
-
             @Override
             public Result<T> onOK(Consumer<T> consumer) {
                 consumer.accept(result);
@@ -75,7 +72,6 @@ public final class Servers {
 
         @SuppressWarnings("unchecked")
         record Denied<T>(InetSocketAddress address) implements Result<T> {
-
             @Override
             public Result<T> onDenied(Consumer<InetSocketAddress> consumer) {
                 consumer.accept(address);

@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.lambda.ResponseInRW;
 
 /// Interprets what a Lambda posts to the Runtime API.
 final class LambdaResponses {
-
     /// A response with `statusCode` is used as it is. Other valid JSON is wrapped as API Gateway does for payload
     /// format 2.0: status 200, content type `application/json`, and the function's output as the body.
     ///

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 /// Strings are scanned several bytes at a time. Special bytes, and bytes next to the special range, must be
 /// found at every offset, from every kind of source.
 class StringScanTest {
-
     @Test
     void findsSpecialsAtEveryOffset() {
         IntStream.rangeClosed(0, 17)
@@ -72,7 +71,6 @@ class StringScanTest {
 
     /// Returns one to three bytes per read, so that strings cross buffer refills
     private static final class TrickleInputStream extends ByteArrayInputStream {
-
         private int reads;
 
         private TrickleInputStream(byte[] bytes) {

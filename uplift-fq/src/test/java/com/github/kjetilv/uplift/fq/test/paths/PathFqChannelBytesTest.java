@@ -7,13 +7,17 @@ import module java.base;
 
 import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.io.BytesStringFio;
-import com.github.kjetilv.uplift.fq.paths.*;
+import com.github.kjetilv.uplift.fq.paths.AccessProviders;
+import com.github.kjetilv.uplift.fq.paths.Dimensions;
+import com.github.kjetilv.uplift.fq.paths.PathFqWriter;
+import com.github.kjetilv.uplift.fq.paths.PathFqs;
+import com.github.kjetilv.uplift.fq.paths.PathProvider;
+import com.github.kjetilv.uplift.fq.paths.PathTombstone;
 import com.github.kjetilv.uplift.fq.paths.ffm.ChannelWriter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class PathFqChannelBytesTest {
-
     @SuppressWarnings("UnnecessaryCallToStringValueOf")
     @Test
     void testWrite(@TempDir(cleanup = ON_SUCCESS) Path tmp) {

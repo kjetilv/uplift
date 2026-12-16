@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.synchttp.rere;
 import module java.base;
 
 public record ResHeader(String name, String value) {
-
     public static ResHeader contentLength(int contentLength) {
         return new ResHeader(CONTENT_LENGTH, String.valueOf(contentLength));
     }

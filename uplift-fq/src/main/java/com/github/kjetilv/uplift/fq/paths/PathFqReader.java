@@ -8,19 +8,12 @@ import com.github.kjetilv.uplift.fq.Fio;
 import com.github.kjetilv.uplift.fq.FqReader;
 
 final class PathFqReader<I, O> extends AbstractPathFq<I, O> implements FqReader<O> {
-
     private final Collection<Path> processed = new HashSet<>();
-
     private Reader<I> currentReader;
-
     private Path currentPath;
-
     private final Function<Path, Reader<I>> readerFactory;
-
     private final Runnable awaitNext;
-
     private final boolean deleting;
-
     private final LongAdder count = new LongAdder();
 
     PathFqReader(

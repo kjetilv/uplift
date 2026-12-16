@@ -5,7 +5,6 @@ import module java.base;
 import com.github.kjetilv.uplift.json.JsonReader;
 
 final class PathReader<T extends Record> implements JsonReader<Path, T> {
-
     private final LongFunction<JsonReader<ReadableByteChannel, T>> reader;
 
     PathReader(LongFunction<JsonReader<ReadableByteChannel, T>> reader) {

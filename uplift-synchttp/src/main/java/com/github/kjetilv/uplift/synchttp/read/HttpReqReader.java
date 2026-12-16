@@ -19,29 +19,21 @@ import com.github.kjetilv.uplift.synchttp.rere.ReqLine;
 ///
 /// A request that cannot be served gives an [HttpReqException] with the status to respond with.
 public final class HttpReqReader {
-
     @SuppressWarnings("resource")
     public static HttpReqReader defaultReader() {
         return new HttpReqReader(Arena.ofAuto().allocate(DEFAULT_SIZE));
     }
 
     private final MemorySegment segment;
-
     private final ByteBuffer buffer;
-
     private final int size;
-
     /// Start of unparsed data
     private int start;
-
     /// End of data read from the channel
     private int available;
-
     private boolean eof;
-
     /// Body of the last request read
     private RequestBody body;
-
     /// Start of the body of the last request read
     private int bodyStart;
 
@@ -274,12 +266,9 @@ public final class HttpReqReader {
     }
 
     private static final int DEFAULT_SIZE = 1 << 12;
-
     private static final MemorySegment TRANSFER_ENCODING =
             MemorySegment.ofArray("transfer-encoding".getBytes(StandardCharsets.UTF_8));
-
     private static final MemorySegment EXPECT = MemorySegment.ofArray("expect".getBytes(StandardCharsets.UTF_8));
-
     /// Max digits in a content length. 18 digits always fit in a long.
     private static final int MAX_CONTENT_LENGTH_DIGITS = 18;
 

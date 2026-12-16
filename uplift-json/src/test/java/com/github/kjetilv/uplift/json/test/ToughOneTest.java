@@ -10,7 +10,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 public class ToughOneTest {
-
     @Test
     void sirParseALot() {
         var map = Json.instance()

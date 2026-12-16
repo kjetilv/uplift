@@ -5,13 +5,9 @@ import com.github.kjetilv.uplift.json.Token;
 /// [CsvTokens] for documents where no column is in a nested value. Sends each cell as it is read. A skipped
 /// column is sent as [Token#SKIP_FIELD] with a [Token#NULL] value.
 final class FlatCsvTokens extends AbstractCsvTokens {
-
     private final Token[] fields;
-
     private final int lastColumn;
-
     private Phase phase = Phase.ROW;
-
     private int column;
 
     FlatCsvTokens(CsvHeader header) {

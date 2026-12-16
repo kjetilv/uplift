@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 /// The default resolver finds cached names by their first and last eight bytes and their length. Names that
 /// share those, and differ only in between, must not be confused.
 class DefaultTokenResolverTest {
-
     @Test
     void resolvesNamesThatDifferOnlyInTheMiddle() {
         IntStream.rangeClosed(0, 70)

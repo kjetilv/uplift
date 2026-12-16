@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.edamame.test;
 import module java.base;
 
 public record CanKey(String key) implements Comparable<CanKey> {
-
     public static CanKey get(String key) {
         return canon.computeIfAbsent(key, CanKey::new);
     }

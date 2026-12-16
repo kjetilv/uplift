@@ -6,9 +6,7 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 
 /// A valid token in the wrong place.
 public final class ParseException extends ReadException {
-
     private final Token token;
-
     private final TokenType[] expected;
 
     public ParseException(Object source, Token token, TokenType... expected) {

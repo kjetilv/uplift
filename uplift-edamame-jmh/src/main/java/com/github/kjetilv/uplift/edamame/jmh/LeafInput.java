@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.hash.HashKind.K128;
 
 /// Leaf hashers and leaf values for the leaf benchmarks
 final class LeafInput {
-
     /// @param backend Backend
     /// @return A leaf hasher that uses the backend
     static LeafHasher<K128> hasher(HashBackend backend) {

@@ -8,7 +8,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 @SuppressWarnings("unused")
 @Mojo(name = "init", requiresDependencyResolution = ResolutionScope.COMPILE, threadSafe = true)
 public class InitMojo extends AbstractCdkMojo {
-
     @Override
     protected void perform() throws MojoExecutionException {
         initCdkApp();

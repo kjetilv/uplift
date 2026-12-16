@@ -8,7 +8,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 @SuppressWarnings("unused")
 @Mojo(name = "bootstrap", requiresDependencyResolution = ResolutionScope.RUNTIME, threadSafe = true)
 public class BootstrapMojo extends AbstractLambdaZipMojo {
-
     @Override
     protected void perform() throws MojoExecutionException {
         ensureCdkApp();

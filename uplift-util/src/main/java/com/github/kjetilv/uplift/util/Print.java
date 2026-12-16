@@ -49,10 +49,7 @@ public final class Print {
     private Print() {}
 
     private static final String STAR = "⁎";
-
     public static final String RINGO = STAR + STAR;
-
     private static final int K = 1_024;
-
     private static final int M = K * K;
 }

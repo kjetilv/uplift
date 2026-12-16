@@ -8,13 +8,17 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.io.*;
+import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
+import com.github.kjetilv.uplift.json.io.ByteChannelSink;
+import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
+import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
+import com.github.kjetilv.uplift.json.io.JsonWrites;
+import com.github.kjetilv.uplift.json.io.Sink;
 import org.junit.jupiter.api.Test;
 
 /// The buffered and chunked channel sinks must write all output for any buffer size, including writes larger
 /// than the buffer.
 class ByteChannelSinksTest {
-
     @Test
     void bufferedWritesEverything() {
         BUFFER_SIZES.forEach(bufferSize -> VALUES.forEach(value -> assertThat(new String(
@@ -73,24 +77,32 @@ class ByteChannelSinksTest {
     private static final List<Integer> BUFFER_SIZES = Stream.concat(
                     IntStream.rangeClosed(0, 40).boxed(), Stream.of(255, 256, 1024, 4095, 4096, 8192))
             .toList();
-
     private static final List<Object> VALUES = List.of(
             Map.of(),
             Map.of("k", "v"),
             sequenced(
-                    "short", "s",
-                    "empty", "",
-                    "short multibyte", "æ€😀",
-                    "ascii 32", "z".repeat(32),
-                    "ascii 33", "z".repeat(33),
-                    "ascii then multibyte", "z".repeat(20) + "é",
-                    "long", "a".repeat(5000),
-                    "multibyte", "æ€😀".repeat(700),
-                    "escapes", "\"\\\n\u0001".repeat(300),
-                    "list", List.of(1, "two", Long.MIN_VALUE, "x".repeat(300)),
+                    "short",
+                    "s",
+                    "empty",
+                    "",
+                    "short multibyte",
+                    "æ€😀",
+                    "ascii 32",
+                    "z".repeat(32),
+                    "ascii 33",
+                    "z".repeat(33),
+                    "ascii then multibyte",
+                    "z".repeat(20) + "é",
+                    "long",
+                    "a".repeat(5000),
+                    "multibyte",
+                    "æ€😀".repeat(700),
+                    "escapes",
+                    "\"\\\n\u0001".repeat(300),
+                    "list",
+                    List.of(1, "two", Long.MIN_VALUE, "x".repeat(300)),
                     "numbers",
-                            List.of(0, 9, 10, -1, -10, 1234567890123L, Long.MAX_VALUE, -Long.MAX_VALUE, true, false)));
-
+                    List.of(0, 9, 10, -1, -10, 1234567890123L, Long.MAX_VALUE, -Long.MAX_VALUE, true, false)));
     private static final List<String> FIELD_NAMES = Stream.concat(
                     Stream.of(
                             "a",
@@ -104,7 +116,6 @@ class ByteChannelSinksTest {
                             "y".repeat(65)),
                     IntStream.range(0, 300).mapToObj(i -> "field" + i))
             .toList();
-
     private static final List<String> FIELD_NAME_COPIES =
             FIELD_NAMES.stream().map(String::new).toList();
 

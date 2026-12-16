@@ -1,6 +1,33 @@
 package com.github.kjetilv.uplift.edamame.impl;
 
-import static com.github.kjetilv.uplift.edamame.impl.Tag.*;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.BIG_DECIMAL;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.BIG_INTEGER;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.BOOL;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.BYTE;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.DAY_OF_WEEK;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.DOUBLE;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.ERA;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.FLOAT;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.INSTANT;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.INT;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.LOCAL_DATE;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.LOCAL_DATE_TIME;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.LONG;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.MONTH;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.MONTH_DAY;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.NUMBER;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.OBJECT;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.OFFSET_DATETIME;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.OFFSET_TIME;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.OTHER_NUMERIC;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.OTHER_TEMPORAL;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.SHORT;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.STRING;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.UUID;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.YEAR;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.YEAR_MONTH;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.ZONED_DATETIME;
+import static com.github.kjetilv.uplift.edamame.impl.Tag.ZONE_OFFSET;
 
 import module java.base;
 
@@ -17,7 +44,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// @see Tag
 public record DefaultLeafHasher<H extends HashKind<H>>(Supplier<HashBuilder<Bytes, H>> newBuilder, PojoBytes pojoBytes)
         implements LeafHasher<H> {
-
     public DefaultLeafHasher(Supplier<HashBuilder<Bytes, H>> newBuilder, PojoBytes pojoBytes) {
         this.newBuilder = Objects.requireNonNull(newBuilder, "newBuilder");
         this.pojoBytes = Objects.requireNonNull(pojoBytes, "pojoBytes");
@@ -42,15 +68,10 @@ public record DefaultLeafHasher<H extends HashKind<H>>(Supplier<HashBuilder<Byte
     }
 
     private static final Bytes TRUE_BYTES = Bytes.from("true");
-
     private static final Bytes FALSE_BYTES = Bytes.from("false");
-
     private static final int CACHED_PRIMITIVES = 16 * 1024;
-
     private static final Bytes[] INT_BYTES = new Bytes[CACHED_PRIMITIVES * 2];
-
     private static final Bytes[] LONG_BYTES = new Bytes[CACHED_PRIMITIVES * 2];
-
     private static final Bytes[] BYTE_BYTES = IntStream.rangeClosed(Byte.MIN_VALUE, Byte.MAX_VALUE)
             .mapToObj(i -> Bytes.from((byte) i))
             .toArray(Bytes[]::new);

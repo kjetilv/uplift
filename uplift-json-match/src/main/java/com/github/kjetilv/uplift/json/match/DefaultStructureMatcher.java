@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.json.match.Path.Subset;
 
 record DefaultStructureMatcher<T>(T main, Structure<T> str, Structures.ArrayStrategy arr)
         implements StructureMatcher<T>, StructureExtractor<T>, StructureDiffer<T> {
-
     DefaultStructureMatcher {
         Objects.requireNonNull(main, "main");
         Objects.requireNonNull(str, "str");

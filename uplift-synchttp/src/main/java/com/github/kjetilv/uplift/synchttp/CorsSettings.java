@@ -6,15 +6,10 @@ import com.github.kjetilv.uplift.synchttp.write.HttpResponseCallback;
 
 @SuppressWarnings({"WeakerAccess", "unused"})
 public record CorsSettings(List<String> origins, List<String> methods, List<String> headers, Integer maxAge) {
-
     public static final List<String> ALL_HOSTS = List.of("*");
-
     public static final int DEFAULT_MAX_AGE = 86400;
-
     public static final List<String> ONLY_GET = List.of("GET");
-
     public static final List<String> NO_HEADERS = List.of();
-
     public static final Map<String, Object> NO_CORS = Map.of();
 
     public CorsSettings(List<String> origins, List<String> methods) {

@@ -17,13 +17,9 @@ import software.amazon.awssdk.services.lambda.model.ListFunctionUrlConfigsReques
  * and the local artifacts that produced them. Read only.
  */
 public final class StackReport {
-
     private final String stack;
-
     private final String region;
-
     private final String profile;
-
     private final Log log;
 
     public StackReport(String stack, String region, String profile, Log log) {
@@ -177,7 +173,6 @@ public final class StackReport {
     }
 
     private static final String FUNCTION = "AWS::Lambda::Function";
-
     /** CDK adds its own log retention functions. They are noise in this report. */
     private static final String LOG_RETENTION = "-LogRetention";
 

@@ -28,6 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class CsvReaderTest {
+    @TempDir
+    private Path tempDir;
 
     @Test
     void typedColumns() {
@@ -163,9 +165,6 @@ class CsvReaderTest {
         assertThat(CsvJsonRowRW.INSTANCE.stringReader().read(json)).isEqualTo(rows.getFirst());
     }
 
-    @TempDir
-    private Path tempDir;
-
     @Test
     void csvStreamReadsRowsOnlyWhenAsked() throws IOException {
         var csv = "id,code,active\n1,a,true\n2,b,false\nx,c,true\n";
@@ -203,7 +202,6 @@ class CsvReaderTest {
     void csvStreamDoesNotCloseInputStream() throws IOException {
         var closed = new boolean[1];
         var input = new ByteArrayInputStream("id,code,active\n1,a,true\n".getBytes(StandardCharsets.UTF_8)) {
-
             @Override
             public void close() {
                 closed[0] = true;
@@ -289,7 +287,6 @@ class CsvReaderTest {
 
     private static InputStream trickle(byte[] bytes, int chunk) {
         return new ByteArrayInputStream(bytes) {
-
             @Override
             public synchronized int read(byte[] b, int off, int len) {
                 return super.read(b, off, Math.min(len, chunk));

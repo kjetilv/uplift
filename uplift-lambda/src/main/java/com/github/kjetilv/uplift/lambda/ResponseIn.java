@@ -16,7 +16,6 @@ public record ResponseIn(
         boolean isBase64Encoded,
         String reqId)
         implements Headered {
-
     public ResponseIn {
         headers = headers == null || headers.isEmpty() ? Collections.emptyMap() : Map.copyOf(headers);
         cookies = cookies == null || cookies.isEmpty() ? Collections.emptyList() : List.copyOf(cookies);
@@ -42,9 +41,7 @@ public record ResponseIn(
     }
 
     private static final byte[] EMPTY_BODY = new byte[0];
-
     private static final String BYTES = "bytes ";
-
     private static final int BYTES_LENGTH = BYTES.length();
 
     @Override

@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.flows;
 import module java.base;
 
 public record Entries<T>(Name name, List<T> items) {
-
     public static <T> Entries<T> single(Name name, T item) {
         return new Entries<>(name, List.of(item));
     }

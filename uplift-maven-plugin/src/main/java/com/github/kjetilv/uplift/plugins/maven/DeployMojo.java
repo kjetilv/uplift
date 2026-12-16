@@ -10,7 +10,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 @SuppressWarnings("unused")
 @Mojo(name = "deploy", requiresDependencyResolution = ResolutionScope.RUNTIME, threadSafe = true)
 public class DeployMojo extends AbstractLambdaZipMojo {
-
     @Override
     protected void perform() throws MojoExecutionException {
         ensureCdkApp();

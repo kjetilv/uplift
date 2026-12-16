@@ -9,14 +9,12 @@ import com.github.kjetilv.uplift.hash.HashKind;
 @SuppressWarnings({"UnusedReturnValue", "unused"})
 @FunctionalInterface
 public interface Handler<T, P extends Info<T, H>, H extends HashKind<H>> {
-
     default <R> R map(T item, Function<Handling<T, P, H>, R> action) {
         return action.apply(handling(item));
     }
 
     default Handler.With<T, P, H> handle(T item) {
         return new With<>() {
-
             @Override
             public <R> R with(BiFunction<Analysis<H>, P, R> processor) {
                 var handling = handling(item);
@@ -29,7 +27,6 @@ public interface Handler<T, P extends Info<T, H>, H extends HashKind<H>> {
 
     @FunctionalInterface
     interface With<T, P extends Info<T, H>, H extends HashKind<H>> {
-
         default void with(Consumer<Analysis<H>> consumer) {
             with((an, p) -> {
                 consumer.accept(an);
@@ -53,7 +50,6 @@ public interface Handler<T, P extends Info<T, H>, H extends HashKind<H>> {
     }
 
     interface Results<T, H extends HashKind<H>> {
-
         void singleOccurrence(T payload);
 
         void multipleOccurrences(T source, List<Occurrence<H>> list);

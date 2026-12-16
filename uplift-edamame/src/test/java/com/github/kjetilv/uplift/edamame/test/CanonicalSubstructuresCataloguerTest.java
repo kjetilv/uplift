@@ -18,7 +18,6 @@ import com.github.kjetilv.uplift.hash.HashKind.K128;
 import org.junit.jupiter.api.Test;
 
 class CanonicalSubstructuresCataloguerTest {
-
     @Test
     void testLeaf() {
         TreeHasher<K, K128> hasher = new RecursiveTreeHasher<>(
@@ -88,7 +87,6 @@ class CanonicalSubstructuresCataloguerTest {
     }
 
     public record K(String k) {
-
         static K ey(Object o) {
             return new K(o.toString());
         }

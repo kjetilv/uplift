@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 
 /// Requires OpenSSL 3 or later, and `--enable-native-access=uplift.hash`
 class HashBackendTest {
-
     @Test
     void openSslIsLoaded() {
         assertTrue(

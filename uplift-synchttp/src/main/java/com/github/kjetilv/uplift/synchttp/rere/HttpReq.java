@@ -1,6 +1,8 @@
 package com.github.kjetilv.uplift.synchttp.rere;
 
-import static com.github.kjetilv.uplift.synchttp.HttpMethod.*;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.GET;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.OPTIONS;
+import static com.github.kjetilv.uplift.synchttp.HttpMethod.POST;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
@@ -13,7 +15,6 @@ import com.github.kjetilv.uplift.synchttp.HttpMethod;
 @SuppressWarnings("unused")
 public record HttpReq(ReqLine reqLine, ReqHeaders headers, ReadableByteChannel body, Runnable closer)
         implements AutoCloseable {
-
     public static final MemorySegment CONTENT_LENGTH = ms("content-length");
 
     public ReqHeader header(int index) {
@@ -123,7 +124,6 @@ public record HttpReq(ReqLine reqLine, ReqHeaders headers, ReadableByteChannel b
     }
 
     private static final MemorySegment ORIGIN = ms("origin");
-
     private static final MemorySegment HOST = ms("host");
 
     private static MemorySegment ms(String origin) {

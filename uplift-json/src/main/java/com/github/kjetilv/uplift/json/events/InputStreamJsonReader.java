@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
 import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 public final class InputStreamJsonReader<T extends Record> extends AbstractJsonReader<InputStream, T> {
-
     public InputStreamJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer) {
         this(callbacksInitializer, null);
     }

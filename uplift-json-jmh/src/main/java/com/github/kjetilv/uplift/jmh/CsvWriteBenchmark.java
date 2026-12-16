@@ -3,7 +3,17 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 
 import org.apache.commons.csv.CSVFormat;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Param;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
 import tools.jackson.databind.ObjectWriter;
 import tools.jackson.dataformat.csv.CsvMapper;
 import tools.jackson.dataformat.csv.CsvSchema;
@@ -27,22 +37,16 @@ import tools.jackson.dataformat.csv.CsvSchema;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class CsvWriteBenchmark {
-
     @Param({"10000"})
     public int rows;
-
     /// Average number of words in a description, see [CsvReadBenchmark#words]
     @Param({"5", "50"})
     public int words;
 
     private List<Trade> trades;
-
     private ObjectWriter jacksonWriter;
-
     private CSVFormat commonsCsvFormat;
-
     private ByteArrayOutputStream out;
-
     private WritableByteChannel channel;
 
     @Setup

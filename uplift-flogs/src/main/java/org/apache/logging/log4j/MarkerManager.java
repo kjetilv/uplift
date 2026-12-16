@@ -6,7 +6,6 @@ import module java.base;
 /// effect.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class MarkerManager {
-
     public static Marker getMarker(String name) {
         return MARKERS.computeIfAbsent(Objects.requireNonNull(name, "name"), Log4jMarker::new);
     }
@@ -36,7 +35,6 @@ public final class MarkerManager {
     private static final Map<String, Marker> MARKERS = new ConcurrentHashMap<>();
 
     public record Log4jMarker(String name) implements Marker {
-
         public Log4jMarker {
             Objects.requireNonNull(name, "name");
         }

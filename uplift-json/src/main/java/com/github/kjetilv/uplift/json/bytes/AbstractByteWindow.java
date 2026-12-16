@@ -17,9 +17,7 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 /// The fields are package-private, not private, so that the scanning loops of the lexers access them
 /// directly.
 abstract class AbstractByteWindow {
-
     final byte[] buf;
-
     final boolean streaming;
     int pos;
     int limit;
@@ -155,9 +153,7 @@ abstract class AbstractByteWindow {
     }
 
     static final byte[] NO_BYTES = new byte[0];
-
     private static final int BUFFER_SIZE = 8192;
-
     private static final int MIN_COLLECTED = 64;
 
     @SuppressWarnings("NumericCastThatLosesPrecision")

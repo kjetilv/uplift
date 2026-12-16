@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public interface Marker {
-
     /// @return name of this Marker
     String getName();
 

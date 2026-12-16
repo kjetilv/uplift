@@ -3,7 +3,13 @@ package com.github.kjetilv.uplift.edamame.test;
 import static com.github.kjetilv.uplift.edamame.impl.InternalFactory.create;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static java.util.Map.entry;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import module java.base;
 
@@ -18,7 +24,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 import org.junit.jupiter.api.Test;
 
 class MapsMemoizersTest {
-
     static HashBuilder<Bytes, K128> md5HashBuilder() {
         return HashBuilder.forKind(K128);
     }

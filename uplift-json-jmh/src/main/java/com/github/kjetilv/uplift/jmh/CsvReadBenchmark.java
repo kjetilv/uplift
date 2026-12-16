@@ -5,7 +5,17 @@ import module java.base;
 import com.github.kjetilv.uplift.json.JsonReader;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
-import org.openjdk.jmh.annotations.*;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Param;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
 import org.openjdk.jmh.infra.Blackhole;
 import tools.jackson.databind.ObjectReader;
 import tools.jackson.dataformat.csv.CsvMapper;
@@ -33,32 +43,31 @@ import tools.jackson.dataformat.csv.CsvSchema;
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class CsvReadBenchmark {
+    /// @param rows  Number of data rows
+    /// @param words Average number of words in a description
+    /// @return CSV with a header row and `\n` line ends
+    static String csv(int rows, int words) {
+        var random = new Random(42);
+        return IntStream.range(0, rows)
+                .mapToObj(i -> row(i, words, random))
+                .collect(Collectors.joining("\n", "id,symbol,description,quantity,price,settled\n", "\n"));
+    }
 
     @Param({"10000"})
     public int rows;
-
     /// Average number of words in a description
     @Param({"5", "50"})
     public int words;
 
     private JsonReader<byte[], Trade> bytesReader;
-
     private JsonReader<String, Trade> stringReader;
-
     private JsonReader<String, Trade> chunkedReader;
-
     private JsonReader<InputStream, Trade> streamReader;
-
     private JsonReader<byte[], NestedTrade> nestedBytesReader;
-
     private JsonReader<InputStream, NestedTrade> nestedStreamReader;
-
     private ObjectReader jacksonReader;
-
     private CSVFormat commonsCsvFormat;
-
     private byte[] bytes;
-
     private String string;
 
     @Setup
@@ -146,6 +155,50 @@ public class CsvReadBenchmark {
         }
     }
 
+    /// Fails the trial if the libraries do not read the same records from each input type
+    private void verify() {
+        var expected = new ArrayList<Trade>();
+        bytesReader.read(bytes, expected::add);
+        if (expected.size() != rows) {
+            throw new IllegalStateException("Expected " + rows + " rows, uplift read " + expected.size());
+        }
+        Map.<String, Supplier<List<Trade>>>of(
+                        "uplift string",
+                        () -> collect(rows -> stringReader.read(string, rows::add)),
+                        "uplift string chunked",
+                        () -> collect(rows -> chunkedReader.read(string, rows::add)),
+                        "uplift stream",
+                        () -> collect(rows -> streamReader.read(new ByteArrayInputStream(bytes), rows::add)),
+                        "uplift nested bytes",
+                        () -> collect(rows -> nestedBytesReader.read(bytes, nested -> rows.add(nested.trade()))),
+                        "uplift nested stream",
+                        () -> collect(rows -> nestedStreamReader.read(
+                                new ByteArrayInputStream(bytes), nested -> rows.add(nested.trade()))),
+                        "jackson bytes",
+                        () -> jacksonReader.<Trade>readValues(bytes).readAll(),
+                        "jackson string",
+                        () -> jacksonReader.<Trade>readValues(string).readAll(),
+                        "jackson stream",
+                        () -> jacksonReader
+                                .<Trade>readValues(new ByteArrayInputStream(bytes))
+                                .readAll(),
+                        "commons csv string",
+                        () -> collect(rows -> commonsCsv(new StringReader(string), rows::add)),
+                        "commons csv stream",
+                        () -> collect(rows -> commonsCsv(
+                                new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8),
+                                rows::add)))
+                .forEach((name, read) -> {
+                    if (!expected.equals(read.get())) {
+                        throw new IllegalStateException(name + " read other records than uplift bytes");
+                    }
+                });
+    }
+
+    private static final int QUOTED_EVERY = 4;
+    private static final String[] SYMBOLS = {"AAPL", "MSFT", "NHY", "EQNR", "TEL", "DNB", "ORK", "YAR"};
+    private static final String[] WORDS = {"buy", "sell", "block", "order", "client", "desk", "market", "limit"};
+
     /// @param row Cells in the column order of the header row
     private static Trade trade(CSVRecord row) {
         return new Trade(
@@ -157,64 +210,10 @@ public class CsvReadBenchmark {
                 Boolean.parseBoolean(row.get(5)));
     }
 
-    /// Fails the trial if the libraries do not read the same records from each input type
-    private void verify() {
-        var expected = new ArrayList<Trade>();
-        bytesReader.read(bytes, expected::add);
-        if (expected.size() != rows) {
-            throw new IllegalStateException("Expected " + rows + " rows, uplift read " + expected.size());
-        }
-        Map.<String, Supplier<List<Trade>>>of(
-                        "uplift string", () -> collect(rows -> stringReader.read(string, rows::add)),
-                        "uplift string chunked", () -> collect(rows -> chunkedReader.read(string, rows::add)),
-                        "uplift stream",
-                                () -> collect(rows -> streamReader.read(new ByteArrayInputStream(bytes), rows::add)),
-                        "uplift nested bytes",
-                                () -> collect(
-                                        rows -> nestedBytesReader.read(bytes, nested -> rows.add(nested.trade()))),
-                        "uplift nested stream",
-                                () -> collect(rows -> nestedStreamReader.read(
-                                        new ByteArrayInputStream(bytes), nested -> rows.add(nested.trade()))),
-                        "jackson bytes",
-                                () -> jacksonReader.<Trade>readValues(bytes).readAll(),
-                        "jackson string",
-                                () -> jacksonReader.<Trade>readValues(string).readAll(),
-                        "jackson stream",
-                                () -> jacksonReader
-                                        .<Trade>readValues(new ByteArrayInputStream(bytes))
-                                        .readAll(),
-                        "commons csv string", () -> collect(rows -> commonsCsv(new StringReader(string), rows::add)),
-                        "commons csv stream",
-                                () -> collect(rows -> commonsCsv(
-                                        new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8),
-                                        rows::add)))
-                .forEach((name, read) -> {
-                    if (!expected.equals(read.get())) {
-                        throw new IllegalStateException(name + " read other records than uplift bytes");
-                    }
-                });
-    }
-
     private static List<Trade> collect(Consumer<List<Trade>> read) {
         var list = new ArrayList<Trade>();
         read.accept(list);
         return list;
-    }
-
-    private static final int QUOTED_EVERY = 4;
-
-    private static final String[] SYMBOLS = {"AAPL", "MSFT", "NHY", "EQNR", "TEL", "DNB", "ORK", "YAR"};
-
-    private static final String[] WORDS = {"buy", "sell", "block", "order", "client", "desk", "market", "limit"};
-
-    /// @param rows  Number of data rows
-    /// @param words Average number of words in a description
-    /// @return CSV with a header row and `\n` line ends
-    static String csv(int rows, int words) {
-        var random = new Random(42);
-        return IntStream.range(0, rows)
-                .mapToObj(i -> row(i, words, random))
-                .collect(Collectors.joining("\n", "id,symbol,description,quantity,price,settled\n", "\n"));
     }
 
     private static String row(int id, int words, Random random) {

@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
 import org.junit.jupiter.api.Test;
 
 class TokenTableTest {
-
     @Test
     void findsCanonicalInstances() {
         var fields = fields(NAMES);

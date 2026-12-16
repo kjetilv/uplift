@@ -6,7 +6,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public final class Maps {
-
     public static <K, V> Stream<V> get(Map<K, V> map, Predicate<K> keyLike) {
         return map.entrySet().stream().filter(e -> keyLike.test(e.getKey())).map(Map.Entry::getValue);
     }

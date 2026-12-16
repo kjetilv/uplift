@@ -13,7 +13,6 @@ import module java.base;
 /// @param size    Digest size in bytes
 record OpenSslEngine(OpenSslLibrary library, MemorySegment context, MemorySegment md, int size)
         implements DigestEngine {
-
     static EnginePool pool(HashKind<?> kind) {
         return switch (kind) {
             case HashKind.K128 _ -> Pools.POOL_128;
@@ -57,10 +56,8 @@ record OpenSslEngine(OpenSslLibrary library, MemorySegment context, MemorySegmen
     private static final long CHUNK = 256 * 1024;
 
     private static final class Pools {
-
         private static final EnginePool POOL_128 =
                 new EnginePool(() -> create(OpenSslLibrary.require(), HashKind.K128));
-
         private static final EnginePool POOL_256 =
                 new EnginePool(() -> create(OpenSslLibrary.require(), HashKind.K256));
     }

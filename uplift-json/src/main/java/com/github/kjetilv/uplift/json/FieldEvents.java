@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused") // Used from generated code
 public interface FieldEvents {
-
     default FieldEvents stringArray(String field, char[] values) {
         var strings = values == null
                 ? null

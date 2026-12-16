@@ -16,7 +16,6 @@ import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 /// @param <S> Type of source
 /// @param <T> Type of record
 public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
-
     /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
     ///
     /// @param callbacks Callbacks
@@ -139,7 +138,6 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
     }
 
     private final Function<Consumer<T>, Callbacks> callbacksInitializer;
-
     private final Opener<S> opener;
 
     private CsvReader(Function<Consumer<T>, Callbacks> callbacksInitializer, Opener<S> opener) {
@@ -204,9 +202,7 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
 
     /// Reads one data row for each [#tryAdvance(Consumer)]. Each row gets new callbacks, and so a new builder.
     private static final class Rows<T extends Record> extends Spliterators.AbstractSpliterator<T> {
-
         private final Tokens tokens;
-
         private final Function<Consumer<T>, Callbacks> callbacks;
 
         private Rows(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
@@ -228,7 +224,6 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
     /// Opens a source, and gives its tokens to the row loop. Closes what it opened.
     @FunctionalInterface
     private interface Opener<S> {
-
         /// @param source    Source
         /// @param callbacks Callbacks, to resolve the header
         /// @param rows      Row loop

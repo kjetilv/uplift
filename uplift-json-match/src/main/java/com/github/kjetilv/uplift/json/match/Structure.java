@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public interface Structure<T> {
-
     default List<T> listElements(T array) {
         return arrayElements(array).toList();
     }

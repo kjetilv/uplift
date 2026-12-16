@@ -4,11 +4,8 @@ import module java.base;
 
 @SuppressWarnings("unused")
 public final class MainSupport {
-
     public static final int MAX_REQUEST_SIZE = 0x1000;
-
     public static final int PORT_80 = 80;
-
     public static final int PORTS_AVAILABLE = 0xFFFF;
 
     public static boolean boolArg(Map<String, String> map, String param) {

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.TestInfo;
 
 @SuppressWarnings("unused")
 public abstract class LambdaTestCase {
-
     private LambdaHarness lambdaHarness;
 
     @BeforeEach

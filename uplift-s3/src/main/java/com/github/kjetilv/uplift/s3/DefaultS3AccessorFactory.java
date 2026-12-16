@@ -5,11 +5,8 @@ import module java.base;
 import com.github.kjetilv.uplift.kernel.Env;
 
 final class DefaultS3AccessorFactory implements S3AccessorFactory {
-
     private final Env env;
-
     private S3Accessor s3Accessor;
-
     private final Object createLock = new Object();
 
     DefaultS3AccessorFactory(Env env) {

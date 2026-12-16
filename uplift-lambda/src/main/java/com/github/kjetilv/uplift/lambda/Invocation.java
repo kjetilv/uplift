@@ -16,7 +16,6 @@ public record Invocation(
         CompletableFuture<HttpResponse<InputStream>> completableFuture,
         HttpResponse<InputStream> completionResponse,
         Throwable responseFailure) {
-
     public static Invocation none(HttpRequest initRequest, Instant created) {
         return new Invocation(created, initRequest, null, false, null, null, null, null, null, null, null, null);
     }

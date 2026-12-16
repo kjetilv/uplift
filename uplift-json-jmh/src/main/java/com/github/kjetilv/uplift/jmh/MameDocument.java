@@ -5,7 +5,6 @@ import module java.base;
 /// One large JSON document for json-mame measurements: lines of the ISO deliverables data set, joined into
 /// one array. The data has much repetition inside the document.
 final class MameDocument {
-
     /// @param lines Number of lines to use, at most
     /// @return The document as UTF-8 bytes
     static byte[] bytes(int lines) {

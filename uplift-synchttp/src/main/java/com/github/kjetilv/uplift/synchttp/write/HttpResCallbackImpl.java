@@ -9,25 +9,15 @@ import org.slf4j.LoggerFactory;
 
 final class HttpResCallbackImpl
         implements HttpResponseCallback, HttpResponseCallback.Headers, HttpResponseCallback.Body {
-
     private static final Logger log = LoggerFactory.getLogger(HttpResCallbackImpl.class);
-
     private final WritableByteChannel out;
-
     private final ByteBuffer buffer;
-
     private final boolean closeConnection;
-
     private boolean connectionHeader;
-
     private long contentLength = -1;
-
     private boolean started;
-
     private boolean committed;
-
     private boolean done;
-
     private boolean failed;
 
     /// @param out             Connection
@@ -316,14 +306,10 @@ final class HttpResCallbackImpl
     }
 
     private static final String COLON = ": ";
-
     private static final String CRLF = "\r\n";
-
     private static final String CONTENT_LENGTH = "content-length: ";
-
     /// Digits in Long.MAX_VALUE
     private static final int MAX_DIGITS = 19;
-
     private static final String CONNECTION = "connection";
 
     private static WriteResult failed(Exception e, long written, ByteBuffer buffer) {
@@ -349,7 +335,6 @@ final class HttpResCallbackImpl
     }
 
     private record WriteResult(long count, boolean terminated) {
-
         private WriteResult() {
             this(0, false);
         }

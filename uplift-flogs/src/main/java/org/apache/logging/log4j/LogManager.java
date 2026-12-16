@@ -7,7 +7,6 @@ import com.github.kjetilv.uplift.flogs.Flogs;
 /// Gives Log4j loggers that log through flogs. There is one logger for each name.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class LogManager {
-
     public static final String ROOT_LOGGER_NAME = "";
 
     /// @return The logger for the calling class
@@ -76,11 +75,8 @@ public final class LogManager {
     private LogManager() {}
 
     private static final Map<String, Logger> LOGGERS = new ConcurrentHashMap<>();
-
     private static final Map<String, Logger> FORMATTER_LOGGERS = new ConcurrentHashMap<>();
-
     private static final StackWalker WALKER = StackWalker.getInstance();
-
     private static final String THIS_CLASS = LogManager.class.getName();
 
     /// @return The name of the first class in the stack that is not this class

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 /// Structure hashes must separate maps, lists and null, ignore key order, and match the stored content.
 class StructureHashingTest {
-
     @Test
     void mapAndListAreKeptApartWithoutCollisionChecks() {
         var session = session(false);

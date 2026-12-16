@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.kernel.io.Range;
 
 @SuppressWarnings("unused")
 public interface S3Accessor {
-
     static S3Accessor fromEnvironment(Env env, Executor executor) {
         var client =
                 HttpClient.newBuilder().executor(executor).version(HTTP_1_1).build();
@@ -104,7 +103,6 @@ public interface S3Accessor {
     void remove(Collection<String> objects);
 
     record RemoteInfo(String key, Instant lastModified, long size) {
-
         @Override
         public String toString() {
             return getClass().getSimpleName() + "[" + key + "@" + lastModified + ": " + size + " bytes]";

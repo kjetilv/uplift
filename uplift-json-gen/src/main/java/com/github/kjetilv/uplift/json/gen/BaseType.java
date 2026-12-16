@@ -26,13 +26,9 @@ enum BaseType {
     OFFSETDATETIME(OffsetDateTime.class, FieldEventType.STRING, true),
     DURATION(Duration.class, FieldEventType.STRING, true),
     UUID(UUID.class, FieldEventType.STRING, true);
-
     private final Class<?> type;
-
     private final TypeKind primitiveKind;
-
     private final FieldEventType fieldEventType;
-
     private final boolean convert;
 
     BaseType(Class<?> type, FieldEventType fieldEventType) {

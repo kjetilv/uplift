@@ -7,23 +7,17 @@ import com.github.kjetilv.uplift.json.Token;
 /// [CsvTokens] for documents where a column is in a nested value. Reads each row, then sends its tokens from a
 /// script made from the header. A nested value with only empty cells is sent as [Token#NULL].
 final class NestedCsvTokens extends AbstractCsvTokens {
-
     /// Tokens of one row, in the order they are sent. A value is a placeholder, see [#valueColumns]
     private final Token[] script;
-
     /// For each position in [#script]: the column of the value, or -1 if the token is sent as it is
     private final int[] valueColumns;
-
     /// For each position in [#script] with a nested [Token#BEGIN_OBJECT]: the position of its
     /// [Token#END_OBJECT]. Otherwise -1
     private final int[] objectEnds;
-
     /// For each position in [#script] with a nested [Token#BEGIN_OBJECT]: the columns of its values
     private final int[][] objectColumns;
-
     /// Values of the current row, by column
     private final Token[] cells;
-
     /// Position in [#script]. 0 is before a row
     private int position;
 

@@ -6,11 +6,8 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
 public final class ListCallbacks implements Callbacks {
-
     private final Callbacks parent;
-
     private final Consumer<List<Object>> onDone;
-
     private final List<Object> list;
 
     public ListCallbacks(Callbacks parent, Consumer<List<Object>> onDone) {

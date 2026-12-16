@@ -6,7 +6,6 @@ import java.net.URI;
 import java.util.Optional;
 
 public final class DefaultEnv implements Env {
-
     @Override
     @SuppressWarnings("HttpUrlsUsage")
     public URI awsLambdaUri() {

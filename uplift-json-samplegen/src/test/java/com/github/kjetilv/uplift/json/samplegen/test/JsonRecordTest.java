@@ -20,7 +20,6 @@ import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 public class JsonRecordTest {
-
     // language=json
     public static final String JSON_ADDRESS = """
         { "address":
@@ -33,7 +32,6 @@ public class JsonRecordTest {
           }
         }
         """;
-
     // language=json
     public static final String JSON_USER = """
         {
@@ -80,9 +78,7 @@ public class JsonRecordTest {
           }
         }
         """;
-
     public static final JsonReader<String, User> STRING_READER = Users.INSTANCE.stringReader();
-
     public static final JsonWriter<String, User, StringBuilder> WRITER = Users.INSTANCE.stringWriter();
 
     @Test

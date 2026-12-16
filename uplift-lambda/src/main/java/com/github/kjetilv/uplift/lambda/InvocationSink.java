@@ -4,7 +4,6 @@ import module java.base;
 
 @FunctionalInterface
 public interface InvocationSink extends Consumer<Invocation> {
-
     @Override
     default void accept(Invocation invocation) {
         receive(invocation);

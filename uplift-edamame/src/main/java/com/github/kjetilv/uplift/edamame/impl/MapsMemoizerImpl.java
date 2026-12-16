@@ -5,7 +5,11 @@ import static java.util.Objects.requireNonNull;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.edamame.*;
+import com.github.kjetilv.uplift.edamame.CanonicalValue;
+import com.github.kjetilv.uplift.edamame.Canonicalizer;
+import com.github.kjetilv.uplift.edamame.MapsMemoizer;
+import com.github.kjetilv.uplift.edamame.MapsMemoizers;
+import com.github.kjetilv.uplift.edamame.MemoizedMaps;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 
@@ -25,17 +29,11 @@ class MapsMemoizerImpl<I, K, H extends HashKind<H>> implements MapsMemoizer<I, K
 
     // Concurrent maps: reads take no lock. Writes are serialized by the lock, and store the value before the
     // identifier, so a reader that finds an identifier also finds its value.
-
     private final Map<I, Hash<H>> hashes = new ConcurrentHashMap<>();
-
     private final Map<Hash<H>, Map<K, Object>> objects = new ConcurrentHashMap<>();
-
     private final Map<I, Map<K, Object>> overflow = new ConcurrentHashMap<>();
-
     private final Lock lock = new ReentrantLock();
-
     private final TreeHasher<K, H> treeHasher;
-
     private final Canonicalizer<K, H> canonicalValues;
 
     /// @param canonicalValues Not null

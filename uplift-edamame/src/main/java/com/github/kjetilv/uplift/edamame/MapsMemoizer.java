@@ -20,7 +20,6 @@ import module java.base;
 /// @see MapsMemoizers
 @SuppressWarnings("unused")
 public interface MapsMemoizer<I, H> extends MemoizedMaps<I, H> {
-
     /// Returns a read-only access for canonical maps.  This memoizer should not be invoked with further
     /// calls to {@link #put(Object, Map) put}/{@link #putIfAbsent(Object, Map) putIfAbsent}, as it carries
     /// a risk of concurrent modifications.

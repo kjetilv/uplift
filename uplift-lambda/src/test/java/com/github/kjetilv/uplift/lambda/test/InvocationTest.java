@@ -10,7 +10,6 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 class InvocationTest {
-
     @Test
     void noneIsEmpty() {
         Assertions.assertThat(Invocation.none(REQUEST, Instant.now()).empty()).isTrue();

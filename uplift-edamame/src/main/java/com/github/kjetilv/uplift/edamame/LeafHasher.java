@@ -13,7 +13,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// for testing purposes.
 @FunctionalInterface
 public interface LeafHasher<H extends HashKind<H>> {
-
     static <H extends HashKind<H>> LeafHasher<H> create(H kind) {
         return create(kind, null, null);
     }

@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.hash.HashKind;
 public record ThrowableInfo<H extends HashKind<H>>(
         Throwable source, Occurrence<H> occurrence, List<String> full, List<String> brief, List<String> messages)
         implements Info<Throwable, H> {
-
     public ThrowableInfo {
         Objects.requireNonNull(occurrence, "occurrence");
     }
@@ -39,11 +38,8 @@ public record ThrowableInfo<H extends HashKind<H>>(
     }
 
     private static final String SEP = " ⊢ ";
-
     private static final String END = " ⟘ ";
-
     private static final String PREFIX = "⟨";
-
     private static final String SUFFIX = "⟩";
 
     @Override

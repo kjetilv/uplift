@@ -7,7 +7,6 @@ import module java.base;
 /// @param <I> Id type, used to identify maps
 /// @param <K> Key type, used as keys in stored maps
 public interface MemoizedMaps<I, K> {
-
     /// @return The number of maps memoized
     int size();
 

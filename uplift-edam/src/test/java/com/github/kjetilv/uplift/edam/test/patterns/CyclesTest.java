@@ -7,7 +7,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CyclesTest {
-
     @Test
     void findNone() {
         var integers = Cycles.find(1, 2, 3, 1, 2, 3, 1, 2, 3, 4);

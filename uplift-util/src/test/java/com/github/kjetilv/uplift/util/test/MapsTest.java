@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.util.Maps;
 import org.junit.jupiter.api.Test;
 
 class MapsTest {
-
     @Test
     void transformMapTransformsValues() {
         assertThat(Maps.transformMap(Map.of("a", 1, "b", 2), i -> i * 10)).isEqualTo(Map.of("a", 10, "b", 20));

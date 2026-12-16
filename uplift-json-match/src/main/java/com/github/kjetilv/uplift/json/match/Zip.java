@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.match;
 import module java.base;
 
 final class Zip {
-
     static <X, Y> Stream<Idxd<Pair<X, Y>>> of(List<X> p1s, List<Y> p2s) {
         return IntStream.range(0, Math.min(p1s.size(), p2s.size()))
                 .mapToObj(index -> new Idxd<>(index, new Pair<>(p1s.get(index), p2s.get(index))));

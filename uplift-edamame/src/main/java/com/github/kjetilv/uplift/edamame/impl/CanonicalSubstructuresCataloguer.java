@@ -21,17 +21,13 @@ import com.github.kjetilv.uplift.hash.HashKind;
 ///
 /// @param <K>
 public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> implements Canonicalizer<K, H> {
-
     public static <MK, K extends HashKind<K>> Canonicalizer<MK, K> create() {
         return new CanonicalSubstructuresCataloguer<>();
     }
 
     private final Map<Hash<H>, Map<K, Object>> maps = new ConcurrentHashMap<>();
-
     private final Map<Hash<H>, List<Object>> lists = new ConcurrentHashMap<>();
-
     private final Map<Hash<H>, Object> leaves = new ConcurrentHashMap<>();
-
     private final boolean noCollisions;
 
     CanonicalSubstructuresCataloguer(boolean noCollisions) {

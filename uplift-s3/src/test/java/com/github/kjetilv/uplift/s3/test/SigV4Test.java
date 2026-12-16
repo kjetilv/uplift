@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 /// "Signature Calculations for the Authorization Header" and "Authenticating Requests: Using Query Parameters".
 /// The PUT case is the exception, see its comment.
 class SigV4Test {
-
     @Test
     void getObject() {
         var headers = new HashMap<String, String>();
@@ -78,11 +77,8 @@ class SigV4Test {
     }
 
     private static final Instant TIME = Instant.parse("2013-05-24T00:00:00Z");
-
     private static final String ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE";
-
     private static final String SECRET_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY";
-
     private static final String EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
     private static AwsAuthHeaderSigner headerSigner(String method, String uri) {

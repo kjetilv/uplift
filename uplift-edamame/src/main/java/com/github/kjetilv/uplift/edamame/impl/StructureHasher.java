@@ -12,9 +12,8 @@ import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.util.Bytes;
 
-/// Hashes maps and lists from the hashes of their parts. Use via [StructureHashes].
+/// Hashes maps and lists from the hashes of their parts.
 public final class StructureHasher {
-
     /// Hashes `MAP` tag, size, then for each entry: key length, key bytes and value hash.
     ///
     /// The tag separates maps from lists and leaves. The key length makes the encoding unambiguous.
@@ -60,7 +59,6 @@ public final class StructureHasher {
 
     /// Map entry as hashed: key bytes and value hash.
     private record HashedEntry<H extends HashKind<H>>(Bytes keyBytes, Hash<H> valueHash) {
-
         /// Orders by key bytes, unsigned. Two keys may have the same bytes if a [KeyHandler] maps them so;
         /// then the value hash decides.
         @SuppressWarnings({"unchecked", "rawtypes"})

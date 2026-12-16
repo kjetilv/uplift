@@ -1,6 +1,8 @@
 package com.github.kjetilv.uplift.fq.flows;
 
-import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.*;
+import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.DONE;
+import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.NEW;
+import static com.github.kjetilv.uplift.fq.flows.DefaultFqFlows.Phase.STARTED;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.Executors.newThreadPerTaskExecutor;
 
@@ -10,23 +12,14 @@ import com.github.kjetilv.uplift.fq.FqWriter;
 import com.github.kjetilv.uplift.fq.Fqs;
 
 final class DefaultFqFlows<T> implements FqFlows<T>, AutoCloseable {
-
     private final Name name;
-
     private final Fqs<T> fqs;
-
     private final List<Flow<T>> flows;
-
     private final Duration timeout;
-
     private final FlowRunner<T> runner;
-
     private final LongAdder counter = new LongAdder();
-
     private final AtomicReference<FqWriter<T>> sourceWriter = new AtomicReference<>();
-
     private final AtomicReference<Phase> phase = new AtomicReference<>(NEW);
-
     private CompletableFuture<List<FlowRun<T>>> flowsFuture;
 
     DefaultFqFlows(Name name, Fqs<T> fqs, Duration timeout, FlowRunner<T> runner, List<Flow<T>> flows) {

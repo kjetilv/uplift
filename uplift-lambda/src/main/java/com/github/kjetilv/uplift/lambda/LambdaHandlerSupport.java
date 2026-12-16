@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("unused")
 public abstract class LambdaHandlerSupport implements LambdaHandler {
-
     private static final Logger log = LoggerFactory.getLogger(LambdaHandlerSupport.class);
 
     @Override
@@ -25,9 +24,7 @@ public abstract class LambdaHandlerSupport implements LambdaHandler {
     protected abstract Optional<LambdaResult> lambdaResult(LambdaPayload payload);
 
     protected static final int OK = 200;
-
     protected static final int BAD_REQUEST = 400;
-
     protected static final int UNAUTHORIZED = 401;
 
     protected static Supplier<LambdaResult> errorSupplier(int statusCode, String error, Object... args) {

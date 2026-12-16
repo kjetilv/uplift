@@ -7,7 +7,6 @@ import java.lang.foreign.MemorySegment;
 import org.junit.jupiter.api.Test;
 
 class UtilsTest {
-
     @Test
     void indexOf() {
         var chars10 = "foo.foobar";

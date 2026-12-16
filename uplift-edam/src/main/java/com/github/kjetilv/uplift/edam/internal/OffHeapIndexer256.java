@@ -15,7 +15,6 @@ import com.github.kjetilv.uplift.hash.HashKind.K256;
 
 /// Uses an off-heap memory segment to store hashes.
 final class OffHeapIndexer256 extends AbstractOffHeapIndexer<K256> {
-
     private final MemorySegment segment;
 
     OffHeapIndexer256(Arena arena, HashFun<Hash<?>> hashFunction, long count) {
@@ -30,17 +29,12 @@ final class OffHeapIndexer256 extends AbstractOffHeapIndexer<K256> {
     }
 
     private static final MemoryLayout HL = structLayout(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG);
-
     private static final VarHandle H0 = HL.varHandle(groupElement(0));
-
     private static final VarHandle H1 = HL.varHandle(groupElement(1));
-
     private static final VarHandle H2 = HL.varHandle(groupElement(2));
-
     private static final VarHandle H3 = HL.varHandle(groupElement(3));
 
     record SegmentSlot256(MemorySegment slice) implements Slot<K256> {
-
         @Override
         public Hash<K256> load() {
             return K256.of(

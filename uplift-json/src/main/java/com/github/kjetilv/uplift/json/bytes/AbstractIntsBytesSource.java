@@ -20,7 +20,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// The current lexeme is held as an array range, not as a [Bytes] instance, so that the methods that
 /// return a string, a field or a number do not allocate one. [#lexeme()] creates it on demand.
 public abstract class AbstractIntsBytesSource extends AbstractByteWindow implements BytesSource {
-
     /// Streaming source
     ///
     /// @param input Input
@@ -300,19 +299,12 @@ public abstract class AbstractIntsBytesSource extends AbstractByteWindow impleme
     }
 
     private static final Bytes EMPTY = new Bytes(NO_BYTES, 0, 0);
-
     private static final int REPLACEMENT = 0xFFFD;
-
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
-
     private static final long ONES = 0x0101010101010101L;
-
     private static final long HIGH_BITS = 0x8080808080808080L;
-
     private static final long QUOTES = '"' * ONES;
-
     private static final long BACKSLASHES = '\\' * ONES;
-
     private static final long SPACES = ' ' * ONES;
 
     /// Marks the bytes of a word that are a quote, a backslash or a control character, by setting their high

@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.flogs.internal.IgnoredContextChanges;
 /// The stack is always empty.
 @SuppressWarnings({"unused", "WeakerAccess"})
 public final class ThreadContext {
-
     public static final Map<String, String> EMPTY_MAP = Map.of();
 
     /// Has no effect. Logs a warning.

@@ -19,7 +19,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Disabled
 public class ReadTest {
-
     public static final ObjectMapper objectMapper = JsonMapper.builder()
             .disable(FAIL_ON_UNKNOWN_PROPERTIES)
             .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_DEFAULT)
@@ -51,9 +50,7 @@ public class ReadTest {
 
     private static final URL RESOURCE = Objects.requireNonNull(
             Thread.currentThread().getContextClassLoader().getResource("48.json"), "resource");
-
     private static final byte[] data;
-
     private static final JsonReader<byte[], Tweet> bReader;
 
     static {

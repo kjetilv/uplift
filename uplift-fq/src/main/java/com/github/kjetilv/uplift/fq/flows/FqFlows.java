@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.fq.Fqs;
 
 @SuppressWarnings("unused")
 public interface FqFlows<T> {
-
     static <T> Builder<T> builder(Object name, Fqs<T> fqs) {
         return builder(name::toString, fqs);
     }
@@ -52,14 +51,12 @@ public interface FqFlows<T> {
     Run<T> run();
 
     interface Run<T> {
-
         List<FlowRun<T>> join();
 
         long count();
     }
 
     interface Processor<T> {
-
         default Processor<T> compose(Processor<T> previous) {
             return items -> process(previous.process(items));
         }
@@ -72,12 +69,10 @@ public interface FqFlows<T> {
     }
 
     interface ErrorHandler<T> {
-
         T failed(Flow<T> flow, T item, Exception e);
     }
 
     interface Builder<T> {
-
         default Builder<T> init(Name name, Processor<T> processor) {
             return fromSource().to(name).with(processor);
         }
@@ -133,7 +128,6 @@ public interface FqFlows<T> {
         FqFlows<T> build();
 
         interface To<T> {
-
             default With<T> to(String name) {
                 return to(Name.of(name));
             }
@@ -142,7 +136,6 @@ public interface FqFlows<T> {
         }
 
         interface With<T> {
-
             Builder<T> with(Processor<T> processor);
         }
     }

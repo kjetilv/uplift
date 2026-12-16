@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("unused")
 public final class Flogs {
-
     public static org.slf4j.Logger initializeAndGet(String logger) {
         initialize(null, null, null, null);
         return LoggerFactory.getLogger(logger);
@@ -127,11 +126,8 @@ public final class Flogs {
     private Flogs() {}
 
     private static final Map<String, Logger> loggers = new ConcurrentHashMap<>();
-
     private static final AtomicReference<Settings> settings = new AtomicReference<>();
-
     private static final AtomicReference<Floggers> floggersRef = new AtomicReference<>();
-
     private static final Supplier<Floggers> floggers = () -> floggersRef.updateAndGet(existingRef -> {
         if (existingRef != null) {
             return existingRef;
@@ -146,7 +142,6 @@ public final class Flogs {
     }
 
     record Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
-
         Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
             this.logLevel = logLevel != null ? logLevel : LogLevel.DEFAULT;
             this.printer = printer != null ? printer : IO::println;

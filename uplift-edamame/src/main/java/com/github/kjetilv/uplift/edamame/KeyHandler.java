@@ -19,7 +19,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// @see MapsMemoizers#createWith(KeyHandler, com.github.kjetilv.uplift.hash.HashKind)
 @FunctionalInterface
 public interface KeyHandler<K> {
-
     @SuppressWarnings("unchecked")
     static <MK> KeyHandler<MK> defaultHandler() {
         return key -> (MK) key.toString();

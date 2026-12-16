@@ -14,7 +14,6 @@ import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 /// Arguments: paths of the files to parse
 @SuppressWarnings("JavaPrintToLogpoint")
 public final class MameMemoryRun {
-
     static void main(String[] args) {
         var list = Collections.synchronizedList(new ArrayList<>());
         IO.println("Before go: " + Mem.create());

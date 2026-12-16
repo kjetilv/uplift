@@ -21,7 +21,6 @@ record RecordAttribute(
         Cardinality cardinality,
         TypeMirror componentType,
         BaseType baseType) {
-
     RecordAttribute {
         Objects.requireNonNull(element, "element");
         Objects.requireNonNull(kind, "kind");

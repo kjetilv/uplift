@@ -4,8 +4,19 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.*;
-import com.github.kjetilv.uplift.json.events.*;
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.JsonReader;
+import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.JsonWriter;
+import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.events.BufferedChannelJsonWriter;
+import com.github.kjetilv.uplift.json.events.BytesJsonReader;
+import com.github.kjetilv.uplift.json.events.BytesJsonWriter;
+import com.github.kjetilv.uplift.json.events.ChannelJsonReader;
+import com.github.kjetilv.uplift.json.events.ChannelJsonWriter;
+import com.github.kjetilv.uplift.json.events.InputStreamJsonReader;
+import com.github.kjetilv.uplift.json.events.StringJsonReader;
+import com.github.kjetilv.uplift.json.events.StringJsonWriter;
 
 @SuppressWarnings("unused")
 public interface JsonRW<T extends Record> {

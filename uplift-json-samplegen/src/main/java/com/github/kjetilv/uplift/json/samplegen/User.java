@@ -17,7 +17,6 @@ public record User(
         List<Integer> misc,
         Map<String, Object> tags,
         String balance) {
-
     public record Address(
             String streetName,
             Integer houseNumber,
@@ -25,7 +24,6 @@ public record User(
             List<Modifier> adjacents,
             Integer code,
             @Singular("rezzie") List<Resident> residents) {
-
         public record Resident(String name, boolean permanent, UUID uuid, Map<String, Object> properties) {}
 
         public enum Modifier {

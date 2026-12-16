@@ -7,7 +7,6 @@ import module java.base;
 /// Describes a section of a byte array
 @SuppressWarnings("unused")
 public record Bytes(byte[] bytes, int offset, int length) {
-
     public static Bytes from(byte[] bytes) {
         return new Bytes(bytes);
     }
@@ -113,7 +112,6 @@ public record Bytes(byte[] bytes, int offset, int length) {
     /// Reads and writes a long at any index of a byte array, as one access instead of one per byte
     private static final VarHandle LONGS_BIG_ENDIAN =
             MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
-
     /// Writes an int at any index of a byte array, as one access instead of one per byte
     private static final VarHandle INTS_BIG_ENDIAN =
             MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.BIG_ENDIAN);

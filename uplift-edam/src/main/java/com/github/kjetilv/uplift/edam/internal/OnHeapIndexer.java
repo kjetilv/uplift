@@ -9,9 +9,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 
 @SuppressWarnings("unused")
 final class OnHeapIndexer<H extends HashKind<H>> extends AbstractIndexer<H> {
-
     private final Hash<H>[] hashes;
-
     private final H kind;
 
     OnHeapIndexer(HashFun<Hash<?>> hashFunction, H kind, long count) {
@@ -36,7 +34,6 @@ final class OnHeapIndexer<H extends HashKind<H>> extends AbstractIndexer<H> {
     }
 
     record IndexedSlot<H extends HashKind<H>>(int index, Hash<H>[] hashes, H kind) implements Slot<H> {
-
         @Override
         public Hash<H> load() {
             var hash = hashes[index];

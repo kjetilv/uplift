@@ -21,7 +21,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// @param <T> Hashed type
 /// @param <H> Hash kind
 public interface HashBuilder<T, H extends HashKind<H>> {
-
     /// @param kind Hash kind
     /// @return Builder for input streams, using the [configured][HashBackend#configured()] backend
     static <H extends HashKind<H>> HashBuilder<InputStream, H> forInputStream(H kind) {
@@ -97,11 +96,8 @@ public interface HashBuilder<T, H extends HashKind<H>> {
 
     /// Splits an [InputStream] into a number of [Bytes]
     final class BytesIterator implements Iterator<Bytes> {
-
         private final byte[] buffer = new byte[8192];
-
         private int read;
-
         private final InputStream inputStream;
 
         private BytesIterator(InputStream inputStream) {

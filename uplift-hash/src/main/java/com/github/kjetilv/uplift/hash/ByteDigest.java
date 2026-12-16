@@ -6,7 +6,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 
 /// Hides the details of byte digestion
 interface ByteDigest<H extends HashKind<H>> {
-
     /// @return The kind of hash
     H kind();
 

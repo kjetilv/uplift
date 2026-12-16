@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.fq.partitions;
 import module java.base;
 
 public record Partitions(List<Partition> partitions) {
-
     public Partitions {
         if (partitions == null || partitions.isEmpty()) {
             throw new IllegalArgumentException("No partitions defined");

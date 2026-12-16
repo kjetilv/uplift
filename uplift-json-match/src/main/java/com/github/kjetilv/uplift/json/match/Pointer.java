@@ -21,14 +21,12 @@ public sealed interface Pointer<T> extends Comparable<Pointer<T>> {
     Object map(Object leaf);
 
     non-sealed interface Node<T> extends Pointer<T> {
-
         String name();
 
         Pointer<T> next();
     }
 
     non-sealed interface Array<T> extends Pointer<T> {
-
         int index();
 
         Pointer<T> elem();

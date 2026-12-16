@@ -7,7 +7,6 @@ import module java.base;
 import com.github.kjetilv.uplift.s3.util.UriEncoding;
 
 final class AwsAuths {
-
     static byte[] sign(String stringData, byte[] key) {
         try {
             var data = stringData.getBytes(StandardCharsets.UTF_8);
@@ -120,22 +119,14 @@ final class AwsAuths {
     private AwsAuths() {}
 
     static final String SCHEME = "AWS4";
-
     static final String ALGORITHM = "HMAC-SHA256";
-
     static final String TERMINATOR = "aws4_request";
-
     static final DateTimeFormatter DATETIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'", Locale.ROOT);
-
     static final DateTimeFormatter DATESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd", Locale.ROOT);
-
     static final ZoneId UTC = ZoneId.of("UTC");
-
     static final HexFormat HEX = HexFormat.of();
-
     private static final Pattern WS = Pattern.compile("\\s+");
-
     private static final String HMAC_SHA_256 = "HmacSHA256";
 
     /// Returns the canonicalized resource path for the service endpoint.

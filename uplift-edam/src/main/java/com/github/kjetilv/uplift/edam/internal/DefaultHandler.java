@@ -11,9 +11,7 @@ import com.github.kjetilv.uplift.edam.InfoProvider;
 import com.github.kjetilv.uplift.hash.HashKind;
 
 final class DefaultHandler<T, I extends Info<T, H>, H extends HashKind<H>> implements Handler<T, I, H> {
-
     private final Analyzer<T, H> analyzer;
-
     private final InfoProvider<T, I, H> infoProvider;
 
     DefaultHandler(Analyzer<T, H> analyzer, InfoProvider<T, I, H> infoProvider) {

@@ -7,7 +7,6 @@ import module java.base;
 
 /// Status lines, with reason phrases, for codes 100 to 599. Built once.
 final class StatusLine {
-
     /// @param statusCode Status code
     /// @return The status line, including CRLF. Do not modify.
     static byte[] bytes(int statusCode) {
@@ -20,9 +19,7 @@ final class StatusLine {
     private StatusLine() {}
 
     private static final int MIN = 100;
-
     private static final int MAX = 599;
-
     private static final Map<Integer, String> REASONS = Map.ofEntries(
             entry(100, "Continue"),
             entry(101, "Switching Protocols"),
@@ -60,7 +57,6 @@ final class StatusLine {
             entry(503, "Service Unavailable"),
             entry(504, "Gateway Timeout"),
             entry(505, "HTTP Version Not Supported"));
-
     private static final byte[][] LINES = IntStream.rangeClosed(MIN, MAX)
             .mapToObj(code -> ("HTTP/1.1 " + code + " " + REASONS.getOrDefault(code, "") + "\r\n").getBytes(US_ASCII))
             .toArray(byte[][]::new);

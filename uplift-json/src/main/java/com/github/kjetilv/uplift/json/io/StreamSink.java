@@ -15,20 +15,13 @@ import module java.base;
 ///
 /// Not thread-safe. This class holds mutable state, since it is the inner loop of all stream writes.
 final class StreamSink extends AbstractEncodingSink {
-
     private final OutputStream outputStream;
-
     private final boolean utf8;
-
     private final byte[] buffer;
-
     private int position;
-
     private long flushed;
-
     /// Encoder and chunk for long CSV cells, created on first use
     private CharsetEncoder encoder;
-
     private char[] chars;
 
     StreamSink(OutputStream outputStream, Charset charset) {
@@ -277,17 +270,12 @@ final class StreamSink extends AbstractEncodingSink {
     }
 
     private static final int BUFFER_SIZE = 512;
-
     /// Longest escape: a six-character unicode escape
     private static final int MAX_ESCAPE_LENGTH = 6;
-
     /// Longest string for [#writeShortAscii(String, boolean)]. Its worst case, all escapes, fits in the buffer.
     private static final int MAX_SHORT_LENGTH = 32;
-
     private static final byte[] TRUE = Canonical.TRUE.getBytes(StandardCharsets.UTF_8);
-
     private static final byte[] FALSE = Canonical.FALSE.getBytes(StandardCharsets.UTF_8);
-
     /// Sign and 19 digits
     private static final int MAX_LONG_LENGTH = 20;
 

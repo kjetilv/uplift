@@ -4,7 +4,6 @@ import module java.base;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public final class Non {
-
     public static <T, C extends Collection<T>> C empty(C cs, String contents) {
         if (cs == null || cs.isEmpty()) {
             throw new IllegalArgumentException("Empty collection: " + contents);

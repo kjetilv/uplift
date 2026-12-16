@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 /// Runs in its own surefire execution, where `uplift.hash.openssl.library` names a library that does not exist.
 /// Skipped in other runs: the library is loaded one time per JVM.
 class HashBackendFallbackTest {
-
     @BeforeEach
     void requireMissingLibrary() {
         assumeTrue(MISSING.equals(System.getProperty("uplift.hash.openssl.library")));

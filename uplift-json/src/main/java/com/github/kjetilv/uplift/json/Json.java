@@ -8,7 +8,6 @@ import com.github.kjetilv.uplift.json.rw.BytesSource;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public interface Json {
-
     Json INSTANCE = new JsonImpl();
 
     static Json instance() {

@@ -16,7 +16,6 @@ import java.util.logging.LogRecord;
 /// other thread gives the line the context of that other thread.
 @SuppressWarnings("unused")
 public abstract sealed class FjulFormatter extends Formatter {
-
     private final LogFormatter<LogEntry> formatter;
 
     protected FjulFormatter(LogFormatter<LogEntry> formatter) {

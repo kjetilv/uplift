@@ -5,7 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.edamame.*;
+import com.github.kjetilv.uplift.edamame.CanonicalValue;
+import com.github.kjetilv.uplift.edamame.Canonicalizer;
+import com.github.kjetilv.uplift.edamame.Canonicalizers;
+import com.github.kjetilv.uplift.edamame.HashedTree;
+import com.github.kjetilv.uplift.edamame.KeyHandler;
+import com.github.kjetilv.uplift.edamame.LeafHasher;
+import com.github.kjetilv.uplift.edamame.StructureHashes;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
@@ -14,7 +20,6 @@ import org.junit.jupiter.api.Test;
 /// [Canonical parts][HashedTree.Canonical] of a tree must give the same hashes and values as the parts they
 /// replace.
 class CanonicalPartsTest {
-
     @Test
     void canonicalChildrenGiveSameValueAsFullTree() {
         BOTH.forEach(CanonicalPartsTest::canonicalChildrenGiveSameValueAsFullTree);
@@ -49,9 +54,7 @@ class CanonicalPartsTest {
 
     /// Both collision settings
     private static final List<Boolean> BOTH = List.of(false, true);
-
     private static final LeafHasher<K128> LEAVES = LeafHasher.create(HashKind.K128);
-
     private static final KeyHandler<String> KEYS = KeyHandler.defaultHandler();
 
     private static void canonicalChildrenGiveSameValueAsFullTree(boolean assumeNoCollisions) {

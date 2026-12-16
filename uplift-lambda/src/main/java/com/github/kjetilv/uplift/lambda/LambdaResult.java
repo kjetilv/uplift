@@ -7,7 +7,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 public record LambdaResult(int statusCode, Map<String, String> headers, byte[] body, boolean binary) {
-
     public static LambdaResult internalError() {
         return new LambdaResult(500, null, null, false);
     }

@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.util.Bytes;
 
 /// Builders and input data for the hash benchmarks
 final class HashInput {
-
     /// @param kind    `K128` or `K256`
     /// @param backend Backend
     /// @return A new builder for bytes

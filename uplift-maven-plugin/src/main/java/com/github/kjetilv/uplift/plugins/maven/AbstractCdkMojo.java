@@ -13,11 +13,9 @@ import org.apache.maven.plugins.annotations.Parameter;
 /// Base for the goals that generate the throwaway CDK application.
 @SuppressWarnings("ProtectedField")
 public abstract class AbstractCdkMojo extends AbstractUpliftMojo {
-
     /// Defaults to the jar this module builds.
     @Parameter(property = "uplift.stackbuilderJar")
     protected File stackbuilderJar;
-
     /// Empty means "take the first Consumer<Stack> found in the jar".
     @Parameter(property = "uplift.stackbuilderClass")
     protected String stackbuilderClass;

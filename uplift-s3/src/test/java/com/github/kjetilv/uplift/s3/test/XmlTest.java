@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.s3.util.Xml;
 import org.junit.jupiter.api.Test;
 
 class XmlTest {
-
     @Test
     void elements() {
         assertThat(Xml.elements("<a><C>1</C><C></C><C>x</C></a>", "C")).containsExactly("1", "", "x");

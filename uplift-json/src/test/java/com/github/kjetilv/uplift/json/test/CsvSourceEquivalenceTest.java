@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 /// documents. Streams that return 1, 2 or 7 bytes per read make every cell, `""` escape and `\r\n` cross a
 /// window boundary.
 class CsvSourceEquivalenceTest {
-
     @Test
     void inputsAgreeOnDocuments() {
         documents().forEach(csv -> {
@@ -162,6 +161,8 @@ class CsvSourceEquivalenceTest {
                         .as("%d bytes per read: %s", chunk, string.length() > 20 ? string.length() + " chars" : string)
                         .isEqualTo(string.getBytes(StandardCharsets.UTF_8))));
     }
+    /// Callbacks without a resolver: all columns are strings
+    private static final Callbacks UNTYPED = new Callbacks() {};
 
     private static byte[] readAll(ByteInput input, int chunk) {
         var out = new ByteArrayOutputStream();
@@ -181,9 +182,6 @@ class CsvSourceEquivalenceTest {
     private static String value(String cell) {
         return cell.isEmpty() ? "null" : "Str[" + cell + "]";
     }
-
-    /// Callbacks without a resolver: all columns are strings
-    private static final Callbacks UNTYPED = new Callbacks() {};
 
     private static List<String> documents() {
         return List.of(
@@ -261,7 +259,6 @@ class CsvSourceEquivalenceTest {
 
     private static InputStream trickle(byte[] bytes, int chunk) {
         return new ByteArrayInputStream(bytes) {
-
             @Override
             public synchronized int read(byte[] b, int off, int len) {
                 return super.read(b, off, Math.min(len, chunk));
