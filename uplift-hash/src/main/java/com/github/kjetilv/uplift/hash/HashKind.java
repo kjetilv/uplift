@@ -16,16 +16,6 @@ public sealed interface HashKind<H extends HashKind<H>> {
     /// 256-bit hash
     K256 K256 = new K256();
 
-    /// Number of bytes in the hash kind
-    default int byteCount() {
-        return bits() / 8;
-    }
-
-    /// Number of longs in the hash kind
-    default int longCount() {
-        return bits() / 64;
-    }
-
     /// @return True iff the provided base64 string matches this kind's {@link Hash#digest() digest} format
     default boolean isDigest(String base64) {
         return base64.length() == digestLength() + paddingLength() && base64.endsWith(digestPadding());
@@ -39,6 +29,12 @@ public sealed interface HashKind<H extends HashKind<H>> {
     default int paddingLength() {
         return digestPadding().length();
     }
+
+    /// Number of bytes in the hash kind
+    int byteCount();
+
+    /// Number of longs in the hash kind
+    int longCount();
 
     /// @return Length of {@link Hash#digest() digests}, not including padding
     int digestLength();
@@ -61,18 +57,25 @@ public sealed interface HashKind<H extends HashKind<H>> {
     /// @return A random hash
     Hash<H> random();
 
-    record K128(String algorithm, int bits, int digestLength, String digestPadding, Hash<K128> blank)
+    record K128(
+            String algorithm,
+            int bits,
+            int byteCount,
+            int longCount,
+            int digestLength,
+            String digestPadding,
+            Hash<K128> blank)
             implements HashKind<K128> {
 
         private K128() {
-            this("MD5", 128, 22, "==", BLANK_128);
+            this("MD5", 128, 16, 2, 22, "==", BLANK_128);
         }
 
-        public Hash<K128> fromUuid(String uuidString) {
+        public static Hash<K128> fromUuid(String uuidString) {
             return fromUuid(UUID.fromString(uuidString));
         }
 
-        public Hash<K128> fromUuid(UUID uuid) {
+        public static Hash<K128> fromUuid(UUID uuid) {
             return of(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits());
         }
 
@@ -88,21 +91,28 @@ public sealed interface HashKind<H extends HashKind<H>> {
         @Override
         public Hash<K128> random() {
             var u = UUID.randomUUID();
-            return K128.of(u.getMostSignificantBits(), u.getLeastSignificantBits());
+            return of(u.getMostSignificantBits(), u.getLeastSignificantBits());
         }
 
-        public Hash<K128> of(long l0, long l1) {
+        public static Hash<K128> of(long l0, long l1) {
             return new Hash.H128(l0, l1);
         }
 
         private static final Hash<K128> BLANK_128 = new Hash.H128(0L, 0L);
     }
 
-    record K256(String algorithm, int bits, int digestLength, String digestPadding, Hash<K256> blank)
+    record K256(
+            String algorithm,
+            int bits,
+            int byteCount,
+            int longCount,
+            int digestLength,
+            String digestPadding,
+            Hash<K256> blank)
             implements HashKind<K256> {
 
         private K256() {
-            this("SHA3-256", 256, 43, "=", BLANK_256);
+            this("SHA3-256", 256, 32, 4, 43, "=", BLANK_256);
         }
 
         @Override
@@ -118,14 +128,14 @@ public sealed interface HashKind<H extends HashKind<H>> {
         public Hash<K256> random() {
             var u0 = UUID.randomUUID();
             var u1 = UUID.randomUUID();
-            return K256.of(
+            return of(
                     u0.getMostSignificantBits(),
                     u0.getLeastSignificantBits(),
                     u1.getMostSignificantBits(),
                     u1.getLeastSignificantBits());
         }
 
-        public Hash<K256> of(long l0, long l1, long l2, long l3) {
+        public static Hash<K256> of(long l0, long l1, long l2, long l3) {
             return new Hash.H256(l0, l1, l2, l3);
         }
 

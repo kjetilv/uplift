@@ -4,6 +4,7 @@ import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
 import static com.github.kjetilv.uplift.hash.StrUtils.*;
+import static com.github.kjetilv.uplift.util.Bytes.bytesToLong;
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.util.Objects.requireNonNull;
 
@@ -30,12 +31,11 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
     static <H extends HashKind<H>> Hash<H> from(byte[] bytes) {
         requireNonNull(bytes, "bytes");
         if (bytes.length == K128.byteCount()) {
-            var ls = Bytes.toLongs(bytes, new long[K128.longCount()]);
-            return (Hash<H>) new H128(ls[0], ls[1]);
+            return (Hash<H>) new H128(bytesToLong(bytes, 0), bytesToLong(bytes, 8));
         }
         if (bytes.length == K256.byteCount()) {
-            var ls = Bytes.toLongs(bytes, new long[K256.longCount()]);
-            return (Hash<H>) new H256(ls[0], ls[1], ls[2], ls[3]);
+            return (Hash<H>) new H256(
+                    bytesToLong(bytes, 0), bytesToLong(bytes, 8), bytesToLong(bytes, 16), bytesToLong(bytes, 24));
         }
         throw new IllegalStateException("Byte size for hash not recognized: " + bytes.length + " bytes");
     }
@@ -152,7 +152,7 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
             var digest = denormalize(raw);
             var decoded = Base64.getDecoder().decode(digest);
             for (var l = 0; l < ls.length; l++) {
-                ls[l] = Bytes.bytesToLong(decoded, l * 8);
+                ls[l] = bytesToLong(decoded, l * 8);
             }
             return ls;
         } catch (Exception e) {

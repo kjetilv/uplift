@@ -69,7 +69,7 @@ class HashTest {
     }
 
     @Test
-    void uuidsAsDigests() {
+    static void uuidsAsDigests() {
         var string = UUID.randomUUID().toString();
         var hash = K128.fromUuid(string);
 
@@ -80,7 +80,7 @@ class HashTest {
     }
 
     @Test
-    void uuidsAsString() {
+    static void uuidsAsString() {
         var string = UUID.randomUUID().toString();
         var hash = K128.fromUuid(string);
         assertEquals(string, hash.asUuid().toString());

@@ -44,14 +44,11 @@ public record Bytes(byte[] bytes, int offset, int length) {
         return from(new byte[] {b});
     }
 
+    /// @param bytes Bytes
+    /// @param start Index of the first of 8 bytes
+    /// @return The 8 bytes as a big-endian long
     public static long bytesToLong(byte[] bytes, int start) {
-        long lw = 0;
-        for (var i = 0; i < 7; i++) {
-            lw |= bytes[i + start] & 0xFF;
-            lw <<= 8;
-        }
-        lw |= bytes[7 + start] & 0xFF;
-        return lw;
+        return (long) LONGS_BIG_ENDIAN.get(bytes, start);
     }
 
     public static byte[] longsToBytes(long[] longs) {
@@ -62,12 +59,12 @@ public record Bytes(byte[] bytes, int offset, int length) {
         return bytes;
     }
 
+    /// @param bytes Bytes, at least 8 for each long
+    /// @param ls    Target, filled with big-endian longs from the start of the bytes
+    /// @return The target
     public static long[] toLongs(byte[] bytes, long[] ls) {
-        for (var i = 0; i < 8; i++) {
-            for (var j = 0; j < ls.length; j++) {
-                ls[j] <<= 8;
-                ls[j] |= bytes[i + j * 8] & 0xFF;
-            }
+        for (var j = 0; j < ls.length; j++) {
+            ls[j] = bytesToLong(bytes, j * Long.BYTES);
         }
         return ls;
     }
@@ -120,4 +117,8 @@ public record Bytes(byte[] bytes, int offset, int length) {
     public byte[] copyBytes() {
         return Arrays.copyOfRange(bytes, offset, offset + length);
     }
+
+    /// Reads a long from any index of a byte array, as one load instead of one load per byte
+    private static final VarHandle LONGS_BIG_ENDIAN =
+            MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
 }
