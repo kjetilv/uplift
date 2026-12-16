@@ -45,6 +45,11 @@ final class NestedCsvTokens extends AbstractCsvTokens {
     }
 
     @Override
+    public boolean done() {
+        return position == 0 && header.noMoreRows();
+    }
+
+    @Override
     public Token next(boolean fieldName, boolean canonical) {
         if (position == 0) {
             header.beginRow();
@@ -65,11 +70,6 @@ final class NestedCsvTokens extends AbstractCsvTokens {
         }
         position = at + 1 == script.length ? 0 : at + 1;
         return script[at];
-    }
-
-    @Override
-    public boolean done() {
-        return position == 0 && header.noMoreRows();
     }
 
     private boolean allNull(int[] columns) {

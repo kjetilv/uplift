@@ -100,11 +100,10 @@ public final class CsvRecordWriter<T extends Record> implements CsvWriter<T> {
         }
     }
 
+    private static final Set<OpenOption> DEFAULT_OPTIONS = Set.of(CREATE, TRUNCATE_EXISTING, WRITE);
+    private static final int BUFFER_SIZE = 8192;
+
     private static Sink channelSink(WritableByteChannel channel) {
         return new BufferedByteChannelSink(channel, UTF_8, BUFFER_SIZE);
     }
-
-    private static final Set<OpenOption> DEFAULT_OPTIONS = Set.of(CREATE, TRUNCATE_EXISTING, WRITE);
-
-    private static final int BUFFER_SIZE = 8192;
 }

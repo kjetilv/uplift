@@ -5,16 +5,6 @@ package com.github.kjetilv.uplift.json.io;
 /// quotes, so that each quote can be doubled without a copy of the string.
 final class CsvCells {
 
-    /// Encodes a range of a string, in the sink's charset
-    @FunctionalInterface
-    interface Encoder {
-
-        /// @param string String
-        /// @param from   Start index
-        /// @param to     End index, exclusive
-        void encode(String string, int from, int to);
-    }
-
     /// @param sink    Sink
     /// @param value   Cell value, not empty
     /// @param encoder Encoder for the sink
@@ -39,7 +29,16 @@ final class CsvCells {
     }
 
     private CsvCells() {}
-
     /// Up to this length, [Sink#accept(String)] is used for a cell without quotes
     private static final int SHORT_LENGTH = 32;
+
+    /// Encodes a range of a string, in the sink's charset
+    @FunctionalInterface
+    interface Encoder {
+
+        /// @param string String
+        /// @param from   Start index
+        /// @param to     End index, exclusive
+        void encode(String string, int from, int to);
+    }
 }

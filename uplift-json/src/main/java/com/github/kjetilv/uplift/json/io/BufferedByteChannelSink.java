@@ -18,43 +18,14 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
         this.buffer = ByteBuffer.allocateDirect(bufferSize());
     }
 
+    /// With UTF-8, writes shared bytes, without a string
     @Override
-    public void close() {
-        flush();
-    }
-
-    /// With UTF-8, writes an ASCII char straight into the buffer, without a string
-    @Override
-    public void accept(char c) {
-        if (utf8() && c < 0x80) {
-            ensure(1);
-            buffer.put((byte) c);
-            length++;
+    public void accept(boolean bool) {
+        if (utf8()) {
+            write(bool ? TRUE : FALSE);
         } else {
-            super.accept(c);
+            super.accept(bool);
         }
-    }
-
-    /// Writes a string of up to [#MAX_SHORT_LENGTH] ASCII chars straight into the buffer. For short strings, such as
-    /// punctuation, map keys and small values, this is faster than [String#getBytes(Charset)].
-    @Override
-    boolean writeShortAscii(String string) {
-        var count = string.length();
-        if (count > MAX_SHORT_LENGTH || buffer.capacity() < MAX_SHORT_LENGTH) {
-            return false;
-        }
-        ensure(count);
-        var start = buffer.position();
-        for (var i = 0; i < count; i++) {
-            var c = string.charAt(i);
-            if (c >= 0x80) {
-                buffer.position(start);
-                return false;
-            }
-            buffer.put((byte) c);
-        }
-        length += count;
-        return true;
     }
 
     /// With UTF-8, writes the digits straight into the buffer, without a string
@@ -81,20 +52,49 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
         length += end - start;
     }
 
-    /// With UTF-8, writes shared bytes, without a string
+    /// With UTF-8, writes an ASCII char straight into the buffer, without a string
     @Override
-    public void accept(boolean bool) {
-        if (utf8()) {
-            write(bool ? TRUE : FALSE);
+    public void accept(char c) {
+        if (utf8() && c < 0x80) {
+            ensure(1);
+            buffer.put((byte) c);
+            length++;
         } else {
-            super.accept(bool);
+            super.accept(c);
         }
+    }
+
+    @Override
+    public void close() {
+        flush();
     }
 
     /// @return Bytes accepted so far, written or buffered
     @Override
     public long length() {
         return length;
+    }
+
+    /// Writes a string of up to [#MAX_SHORT_LENGTH] ASCII chars straight into the buffer. For short strings, such as
+    /// punctuation, map keys and small values, this is faster than [String#getBytes(Charset)].
+    @Override
+    boolean writeShortAscii(String string) {
+        var count = string.length();
+        if (count > MAX_SHORT_LENGTH || buffer.capacity() < MAX_SHORT_LENGTH) {
+            return false;
+        }
+        ensure(count);
+        var start = buffer.position();
+        for (var i = 0; i < count; i++) {
+            var c = string.charAt(i);
+            if (c >= 0x80) {
+                buffer.position(start);
+                return false;
+            }
+            buffer.put((byte) c);
+        }
+        length += count;
+        return true;
     }
 
     @Override

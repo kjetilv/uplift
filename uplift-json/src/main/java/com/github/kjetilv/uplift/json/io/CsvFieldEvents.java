@@ -41,6 +41,16 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
+    public FieldEvents stringArray(String field, char[] values) {
+        throw unsupported(field, "an array");
+    }
+
+    @Override
+    public <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
+        throw unsupported(field, "an array");
+    }
+
+    @Override
     public FieldEvents string(String field, String value) {
         if (cell(field) && value != null) {
             text(value);
@@ -62,42 +72,6 @@ public final class CsvFieldEvents implements FieldEvents {
             sink.accept(value.booleanValue());
         }
         return this;
-    }
-
-    @Override
-    public <T> FieldEvents string(String field, T value, Function<T, String> toString) {
-        return string(field, header || value == null ? null : toString.apply(value));
-    }
-
-    @Override
-    public <T> FieldEvents number(String field, T value, Function<T, Number> toNumber) {
-        return number(field, header || value == null ? null : toNumber.apply(value));
-    }
-
-    @Override
-    public <T> FieldEvents bool(String field, T value, Function<T, Boolean> toBool) {
-        return bool(field, header || value == null ? null : toBool.apply(value));
-    }
-
-    @Override
-    public FieldEvents value(String field, Object value) {
-        return switch (value) {
-            case null -> string(field, null);
-            case CharSequence chars -> string(field, chars.toString());
-            case Number number -> number(field, number);
-            case Boolean bool -> bool(field, bool);
-            default -> throw unsupported(field, "a " + value.getClass().getSimpleName());
-        };
-    }
-
-    @Override
-    public void done() {
-        if (depth > 0) {
-            return;
-        }
-        sink.accept('\n');
-        header = false;
-        started = false;
     }
 
     @Override
@@ -166,16 +140,6 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
-    public FieldEvents stringArray(String field, char[] values) {
-        throw unsupported(field, "an array");
-    }
-
-    @Override
-    public <T> FieldEvents stringArray(String field, T[] values, Function<T, String> toString) {
-        throw unsupported(field, "an array");
-    }
-
-    @Override
     public FieldEvents stringArray(String field, List<String> values) {
         throw unsupported(field, "a list");
     }
@@ -213,8 +177,18 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
+    public <T> FieldEvents string(String field, T value, Function<T, String> toString) {
+        return string(field, header || value == null ? null : toString.apply(value));
+    }
+
+    @Override
     public <T> FieldEvents stringArray(String field, List<T> values, Function<T, String> toString) {
         throw unsupported(field, "a list");
+    }
+
+    @Override
+    public <T> FieldEvents number(String field, T value, Function<T, Number> toNumber) {
+        return number(field, header || value == null ? null : toNumber.apply(value));
     }
 
     @Override
@@ -223,8 +197,34 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
+    public <T> FieldEvents bool(String field, T value, Function<T, Boolean> toBool) {
+        return bool(field, header || value == null ? null : toBool.apply(value));
+    }
+
+    @Override
     public <T> FieldEvents boolArray(String field, List<? extends T> value, Function<T, Boolean> toBool) {
         throw unsupported(field, "a list");
+    }
+
+    @Override
+    public FieldEvents value(String field, Object value) {
+        return switch (value) {
+            case null -> string(field, null);
+            case CharSequence chars -> string(field, chars.toString());
+            case Number number -> number(field, number);
+            case Boolean bool -> bool(field, bool);
+            default -> throw unsupported(field, "a " + value.getClass().getSimpleName());
+        };
+    }
+
+    @Override
+    public void done() {
+        if (depth > 0) {
+            return;
+        }
+        sink.accept('\n');
+        header = false;
+        started = false;
     }
 
     /// Starts a cell. In a header row, writes the field name.

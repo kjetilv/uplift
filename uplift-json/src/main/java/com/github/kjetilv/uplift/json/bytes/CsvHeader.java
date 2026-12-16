@@ -11,32 +11,6 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 /// Also reads the cells of the data rows. See [CsvTokens] for the format.
 final class CsvHeader {
 
-    private final CsvLexer lexer;
-
-    /// Number of columns in the header
-    private final int columns;
-
-    /// Value type of each column, or null for skipped columns
-    private final TokenType[] types;
-
-    /// Field of each column, or [Token#SKIP_FIELD] for skipped columns
-    private final Token[] fields;
-
-    /// Values and nested values, in the order they are sent
-    private final Group root;
-
-    /// True if no column is in a nested value
-    private final boolean flat;
-
-    private CsvHeader(CsvLexer lexer, TokenType[] types, Token[] fields, Group root) {
-        this.lexer = lexer;
-        this.columns = types.length;
-        this.types = types;
-        this.fields = fields;
-        this.root = root;
-        this.flat = root.flat();
-    }
-
     /// Reads the header row.
     ///
     /// @param lexer     Lexer, before the header row
@@ -63,6 +37,27 @@ final class CsvHeader {
                     });
         }
         return new CsvHeader(lexer, types, fields, root);
+    }
+
+    private final CsvLexer lexer;
+    /// Number of columns in the header
+    private final int columns;
+    /// Value type of each column, or null for skipped columns
+    private final TokenType[] types;
+    /// Field of each column, or [Token#SKIP_FIELD] for skipped columns
+    private final Token[] fields;
+    /// Values and nested values, in the order they are sent
+    private final Group root;
+    /// True if no column is in a nested value
+    private final boolean flat;
+
+    private CsvHeader(CsvLexer lexer, TokenType[] types, Token[] fields, Group root) {
+        this.lexer = lexer;
+        this.columns = types.length;
+        this.types = types;
+        this.fields = fields;
+        this.root = root;
+        this.flat = root.flat();
     }
 
     CsvLexer lexer() {
@@ -138,6 +133,9 @@ final class CsvHeader {
         return new Token.Number(number);
     }
 
+    private static final byte[] TRUE = "true".getBytes(UTF_8);
+    private static final byte[] FALSE = "false".getBytes(UTF_8);
+
     private static List<String> names(CsvLexer lexer) {
         if (lexer.skipBlankLines()) {
             return List.of();
@@ -150,10 +148,6 @@ final class CsvHeader {
         }
         return List.copyOf(names);
     }
-
-    private static final byte[] TRUE = "true".getBytes(UTF_8);
-
-    private static final byte[] FALSE = "false".getBytes(UTF_8);
 
     /// Finds the field for a column: in the callbacks first, then in their nested values.
     ///
@@ -201,25 +195,6 @@ final class CsvHeader {
             this.field = field;
         }
 
-        private void add(List<Token.Field> path, Token.Field valueField, int column) {
-            if (path.isEmpty()) {
-                members.add(new Value(valueField, column));
-                return;
-            }
-            var first = path.getFirst();
-            members.stream()
-                    .flatMap(member -> member instanceof Group group && group.field.equals(first)
-                            ? Stream.of(group)
-                            : Stream.empty())
-                    .findFirst()
-                    .orElseGet(() -> {
-                        var group = new Group(first);
-                        members.add(group);
-                        return group;
-                    })
-                    .add(path.subList(1, path.size()), valueField, column);
-        }
-
         void script(List<Token> tokens, List<Integer> values, Map<Integer, Integer> ends, Map<Integer, int[]> columns) {
             var begin = tokens.size();
             emit(tokens, values, Token.BEGIN_OBJECT, -1);
@@ -251,6 +226,25 @@ final class CsvHeader {
         /// @return True if no member is a nested value
         boolean flat() {
             return members.stream().noneMatch(Group.class::isInstance);
+        }
+
+        private void add(List<Token.Field> path, Token.Field valueField, int column) {
+            if (path.isEmpty()) {
+                members.add(new Value(valueField, column));
+                return;
+            }
+            var first = path.getFirst();
+            members.stream()
+                    .flatMap(member -> member instanceof Group group && group.field.equals(first)
+                            ? Stream.of(group)
+                            : Stream.empty())
+                    .findFirst()
+                    .orElseGet(() -> {
+                        var group = new Group(first);
+                        members.add(group);
+                        return group;
+                    })
+                    .add(path.subList(1, path.size()), valueField, column);
         }
 
         private IntStream columns() {

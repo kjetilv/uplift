@@ -21,6 +21,11 @@ final class FlatCsvTokens extends AbstractCsvTokens {
     }
 
     @Override
+    public boolean done() {
+        return phase == Phase.ROW && header.noMoreRows();
+    }
+
+    @Override
     public Token next(boolean fieldName, boolean canonical) {
         return switch (phase) {
             case ROW -> {
@@ -51,11 +56,6 @@ final class FlatCsvTokens extends AbstractCsvTokens {
                 yield Token.COMMA;
             }
         };
-    }
-
-    @Override
-    public boolean done() {
-        return phase == Phase.ROW && header.noMoreRows();
     }
 
     private enum Phase {

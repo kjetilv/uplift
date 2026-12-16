@@ -75,8 +75,6 @@ final class StringInput implements ByteInput {
         return pos - offset;
     }
 
-    private static final int CHUNK = 8192;
-
     /// Encodes the character at `i` into [#pending]
     ///
     /// @return Number of bytes
@@ -104,4 +102,6 @@ final class StringInput implements ByteInput {
         pending[2] = (byte) (0x80 | c & 0x3F);
         return pendingTo = 3;
     }
+
+    private static final int CHUNK = 8192;
 }

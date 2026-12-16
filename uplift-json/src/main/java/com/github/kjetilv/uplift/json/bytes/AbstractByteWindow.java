@@ -21,29 +21,19 @@ abstract class AbstractByteWindow {
     final byte[] buf;
 
     final boolean streaming;
-
-    private final ByteInput input;
-
-    private boolean exhausted;
-
     int pos;
-
     int limit;
-
-    /// Offset in the input of `buf[0]`
-    private long base;
-
     /// Bytes collected for a lexeme that does not lie in the window
     byte[] collected = NO_BYTES;
-
     /// Number of bytes in [#collected]
     int index;
-
     byte[] lexemeBytes = NO_BYTES;
-
     int lexemeOffset;
-
     int lexemeLength;
+    private final ByteInput input;
+    private boolean exhausted;
+    /// Offset in the input of `buf[0]`
+    private long base;
 
     /// Streaming input
     ///

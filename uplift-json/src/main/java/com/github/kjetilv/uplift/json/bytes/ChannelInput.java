@@ -6,9 +6,7 @@ import module java.base;
 final class ChannelInput implements ByteInput {
 
     private final ReadableByteChannel channel;
-
     private final long len;
-
     private long consumed;
 
     ChannelInput(ReadableByteChannel channel, long len) {

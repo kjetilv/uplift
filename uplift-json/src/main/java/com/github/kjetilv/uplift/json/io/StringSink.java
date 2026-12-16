@@ -39,11 +39,6 @@ public record StringSink(StringBuilder sb) implements Sink {
         sb.append(FIELDS.get(field));
     }
 
-    @Override
-    public void accept(String string) {
-        sb.append(string);
-    }
-
     /// Appends the cell without a copy. Runs between quotes are appended as they are.
     @Override
     public void acceptCsv(String value) {
@@ -60,6 +55,11 @@ public record StringSink(StringBuilder sb) implements Sink {
         } else {
             sb.append(value);
         }
+    }
+
+    @Override
+    public void accept(String string) {
+        sb.append(string);
     }
 
     @Override

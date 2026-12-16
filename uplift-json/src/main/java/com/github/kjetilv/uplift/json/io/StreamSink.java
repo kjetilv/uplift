@@ -108,6 +108,17 @@ final class StreamSink extends AbstractEncodingSink {
         }
     }
 
+    /// With UTF-8, encodes the cell straight into the buffer, without [String#getBytes(Charset)]. A short cell
+    /// without quotes goes through [#accept(String)].
+    @Override
+    public void acceptCsv(String value) {
+        if (!utf8 || value.isEmpty()) {
+            super.acceptCsv(value);
+            return;
+        }
+        CsvCells.write(this, value, this::writeUtf8);
+    }
+
     @Override
     public void close() {
         flush();
@@ -118,17 +129,6 @@ final class StreamSink extends AbstractEncodingSink {
         if (!utf8 || !writeShortAscii(string, false)) {
             write(string.getBytes(charset()));
         }
-    }
-
-    /// With UTF-8, encodes the cell straight into the buffer, without [String#getBytes(Charset)]. A short cell
-    /// without quotes goes through [#accept(String)].
-    @Override
-    public void acceptCsv(String value) {
-        if (!utf8 || value.isEmpty()) {
-            super.acceptCsv(value);
-            return;
-        }
-        CsvCells.write(this, value, this::writeUtf8);
     }
 
     @Override

@@ -51,10 +51,10 @@ public final class CsvTokens {
         return of(new CsvLexer(input), callbacks);
     }
 
+    private CsvTokens() {}
+
     private static Tokens of(CsvLexer lexer, Callbacks callbacks) {
         var header = CsvHeader.read(lexer, callbacks);
         return header.flat() ? new FlatCsvTokens(header) : new NestedCsvTokens(header);
     }
-
-    private CsvTokens() {}
 }

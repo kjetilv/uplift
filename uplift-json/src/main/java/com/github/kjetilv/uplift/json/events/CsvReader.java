@@ -210,7 +210,7 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
         private final Function<Consumer<T>, Callbacks> callbacks;
 
         private Rows(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
-            super(Long.MAX_VALUE, Spliterator.ORDERED | Spliterator.NONNULL);
+            super(Long.MAX_VALUE, ORDERED | NONNULL);
             this.tokens = tokens;
             this.callbacks = callbacks;
         }
