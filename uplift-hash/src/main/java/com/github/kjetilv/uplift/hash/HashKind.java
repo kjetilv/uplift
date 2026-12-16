@@ -55,6 +55,7 @@ public sealed interface HashKind<H extends HashKind<H>> {
     /// @return A random hash
     Hash<H> random();
 
+    @SuppressWarnings("MethodMayBeStatic")
     record K128(
             String algorithm,
             int bits,
@@ -64,20 +65,20 @@ public sealed interface HashKind<H extends HashKind<H>> {
             String digestPadding,
             Hash<K128> blank)
             implements HashKind<K128> {
-        public static Hash<K128> fromUuid(String uuidString) {
+        private K128() {
+            this("MD5", 128, 16, 2, 22, "==", BLANK_128);
+        }
+
+        public Hash<K128> fromUuid(String uuidString) {
             return fromUuid(UUID.fromString(uuidString));
         }
 
-        public static Hash<K128> fromUuid(UUID uuid) {
+        public Hash<K128> fromUuid(UUID uuid) {
             return of(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits());
         }
 
-        public static Hash<K128> of(long l0, long l1) {
+        public Hash<K128> of(long l0, long l1) {
             return new Hash.H128(l0, l1);
-        }
-
-        private K128() {
-            this("MD5", 128, 16, 2, 22, "==", BLANK_128);
         }
 
         @Override
@@ -98,6 +99,7 @@ public sealed interface HashKind<H extends HashKind<H>> {
         private static final Hash<K128> BLANK_128 = new Hash.H128(0L, 0L);
     }
 
+    @SuppressWarnings("MethodMayBeStatic")
     record K256(
             String algorithm,
             int bits,
@@ -107,12 +109,12 @@ public sealed interface HashKind<H extends HashKind<H>> {
             String digestPadding,
             Hash<K256> blank)
             implements HashKind<K256> {
-        public static Hash<K256> of(long l0, long l1, long l2, long l3) {
-            return new Hash.H256(l0, l1, l2, l3);
-        }
-
         private K256() {
             this("SHA3-256", 256, 32, 4, 43, "=", BLANK_256);
+        }
+
+        public Hash<K256> of(long l0, long l1, long l2, long l3) {
+            return new Hash.H256(l0, l1, l2, l3);
         }
 
         @Override

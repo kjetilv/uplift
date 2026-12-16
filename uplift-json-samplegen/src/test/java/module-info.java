@@ -1,6 +1,7 @@
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
 /// @jenesis.release 25
+/// @jenesis.plugin uplift.json.gen
 module uplift.json.samplegen.test {
     requires java.compiler;
     requires java.net.http;

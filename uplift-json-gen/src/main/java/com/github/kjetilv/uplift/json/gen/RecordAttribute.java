@@ -26,7 +26,7 @@ record RecordAttribute(
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(cardinality, "cardinality");
         Objects.requireNonNull(componentType, "componentType");
-        if ((kind == Kind.VALUE) != (baseType != null)) {
+        if ((kind == Kind.VALUE) == (baseType == null)) {
             throw new IllegalArgumentException("Base type must be set for values only: " + kind + "/" + baseType);
         }
     }

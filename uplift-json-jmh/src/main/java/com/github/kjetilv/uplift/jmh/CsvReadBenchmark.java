@@ -36,6 +36,7 @@ import tools.jackson.dataformat.csv.CsvSchema;
 ///
 /// Commons CSV reads only from a [Reader], so it has no byte array input. It has no binding to records either. It
 /// gives each row as a [CSVRecord] of strings, and [#trade(CSVRecord)] parses the typed cells and creates the record.
+@SuppressWarnings("resource")
 @State(Scope.Benchmark)
 @Fork(1)
 @Warmup(iterations = 3, time = 2)

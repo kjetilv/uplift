@@ -83,7 +83,7 @@ public class ReadBenchmark {
     private static final JsonReader<String, Tweet> reader;
     private static final JsonReader<byte[], Tweet> bReader;
     private static final int X = 50_000;
-    private static JsonWriter<String, Tweet, StringBuilder> writer;
+    private static final JsonWriter<String, Tweet, StringBuilder> writer;
 
     static {
         try (var out = new ByteArrayOutputStream()) {

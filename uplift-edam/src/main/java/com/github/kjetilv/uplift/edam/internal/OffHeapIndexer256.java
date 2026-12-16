@@ -11,7 +11,6 @@ import module jdk.incubator.vector;
 
 import com.github.kjetilv.uplift.edam.HashFun;
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.hash.HashKind.K256;
 
 /// Uses an off-heap memory segment to store hashes.
 final class OffHeapIndexer256 extends AbstractOffHeapIndexer<K256> {
