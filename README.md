@@ -153,8 +153,10 @@ java -cp "$CP" org.openjdk.jmh.Main 'ReadBenchmark|MemoizeBenchmark|MemoizerBenc
 java -Xmx4g -cp "$CP" com.github.kjetilv.uplift.jmh.MemoizerFootprint
 ```
 
-`MemoizeBenchmark` must run from `target/classes`, as above: it reads its data file through a file path, which does not
-work from the shaded JMH jar.
+`MemoizeBenchmark` reads and decompresses its data file once, when the class loads, and then parses the bytes in
+memory. It works from `target/classes` and from the shaded JMH jar. The `MemoizeBenchmark` numbers in the table above
+were measured when the benchmark parsed the file line by line, as strings. They are not comparable with numbers from
+the current version.
 
 ## What's all that then (Roadmap)
 
