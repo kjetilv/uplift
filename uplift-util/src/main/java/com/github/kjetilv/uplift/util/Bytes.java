@@ -69,14 +69,10 @@ public record Bytes(byte[] bytes, int offset, int length) {
         return ls;
     }
 
+    /// Writes the int big-endian at the index
     @SuppressWarnings("SameParameterValue")
-    static Bytes intToBytes(int l, int index, byte[] bytes) {
-        long w = l;
-        for (var j = 3; j > 0; j--) {
-            bytes[index + j] = (byte) (w & 0xFF);
-            w >>= 8;
-        }
-        bytes[index] = (byte) (w & 0xFF);
+    static Bytes intToBytes(int i, int index, byte[] bytes) {
+        INTS_BIG_ENDIAN.set(bytes, index, i);
         return new Bytes(bytes);
     }
 
@@ -96,13 +92,9 @@ public record Bytes(byte[] bytes, int offset, int length) {
         return bytes;
     }
 
-    static Bytes longToBytes(long i, int index, byte[] bytes) {
-        var w = i;
-        for (var j = 7; j > 0; j--) {
-            bytes[index + j] = (byte) (w & 0xFF);
-            w >>= 8;
-        }
-        bytes[index] = (byte) (w & 0xFF);
+    /// Writes the long big-endian at the index
+    static Bytes longToBytes(long l, int index, byte[] bytes) {
+        LONGS_BIG_ENDIAN.set(bytes, index, l);
         return from(bytes);
     }
 
@@ -118,7 +110,11 @@ public record Bytes(byte[] bytes, int offset, int length) {
         return Arrays.copyOfRange(bytes, offset, offset + length);
     }
 
-    /// Reads a long from any index of a byte array, as one load instead of one load per byte
+    /// Reads and writes a long at any index of a byte array, as one access instead of one per byte
     private static final VarHandle LONGS_BIG_ENDIAN =
             MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.BIG_ENDIAN);
+
+    /// Writes an int at any index of a byte array, as one access instead of one per byte
+    private static final VarHandle INTS_BIG_ENDIAN =
+            MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.BIG_ENDIAN);
 }
