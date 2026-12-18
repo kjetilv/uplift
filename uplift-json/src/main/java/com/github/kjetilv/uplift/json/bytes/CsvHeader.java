@@ -16,11 +16,11 @@ final class CsvHeader {
     /// Reads the header row.
     ///
     /// @param lexer     Lexer, before the header row
-    /// @param callbacks Callbacks, to resolve the column names
+    /// @param callbacks Callbacks, to find the type of each column
+    /// @param resolver  Resolver of the callbacks, to resolve the column names
     /// @return Header
-    static CsvHeader read(CsvLexer lexer, Callbacks callbacks) {
+    static CsvHeader read(CsvLexer lexer, Callbacks callbacks, TokenResolver resolver) {
         var names = names(lexer);
-        var resolver = callbacks.tokenResolver();
         var root = new Group(null);
         var types = new TokenType[names.size()];
         var fields = new Token[names.size()];
@@ -28,17 +28,56 @@ final class CsvHeader {
         for (var column = 0; column < names.size(); column++) {
             var name = names.get(column);
             var columnIndex = column;
-            resolver.map(r -> r.get(name))
-                    .or(() ->
-                            Optional.ofNullable(TokenResolver.DEFAULT.get(name)).filter(_ -> resolver.isEmpty()))
-                    .flatMap(field -> locate(callbacks, field, resolver.isEmpty(), List.of()))
+            Optional.ofNullable(resolver.get(name))
+                    .flatMap(field -> locate(callbacks, field, List.of()))
                     .ifPresent(location -> {
                         types[columnIndex] = location.type();
                         fields[columnIndex] = location.field();
                         root.add(location.path(), location.field(), columnIndex);
                     });
         }
-        return new CsvHeader(lexer, types, fields, root);
+        return new CsvHeader(lexer, types, fields, root, false);
+    }
+
+    /// Reads a header row for plain values. Every column is a field named by its cell, and each cell of a data
+    /// row gets its type from its text, see [#inferred(CsvLexer)].
+    ///
+    /// @param lexer Lexer, before the header row
+    /// @return Header
+    /// @throws ReadException If a column name is repeated
+    static CsvHeader readPlain(CsvLexer lexer) {
+        var start = lexer.position();
+        var names = names(lexer);
+        if (names.stream().distinct().count() < names.size()) {
+            throw new ReadException("Repeated column name", names.toString(), start);
+        }
+        var root = new Group(null);
+        var fields = names.stream().map(TokenResolver.DEFAULT::get).toArray(Token.Field[]::new);
+        IntStream.range(0, fields.length).forEach(column -> root.add(List.of(), fields[column], column));
+        var types = new TokenType[names.size()];
+        Arrays.fill(types, TokenType.STRING);
+        return new CsvHeader(lexer, types, fields, root, true);
+    }
+
+    /// The value of a cell, with its type from its text, as in JSON: a quoted cell is a string, an empty cell is
+    /// [Token#NULL], `true` and `false` are booleans, a JSON number is a number, and other cells are strings.
+    ///
+    /// @param lexer Lexer, after a cell is read
+    /// @return Value
+    static Token inferred(CsvLexer lexer) {
+        if (lexer.quoted()) {
+            return new Token.Str(lexer.string());
+        }
+        if (lexer.empty()) {
+            return Token.NULL;
+        }
+        if (lexer.is(TRUE)) {
+            return Token.TRUE;
+        }
+        if (lexer.is(FALSE)) {
+            return Token.FALSE;
+        }
+        return lexer.jsonNumber() ? new Token.Number(lexer.number()) : new Token.Str(lexer.string());
     }
 
     private final CsvLexer lexer;
@@ -52,14 +91,17 @@ final class CsvHeader {
     private final Group root;
     /// True if no column is in a nested value
     private final boolean flat;
+    /// True if each cell gets its type from its text, see [#inferred(CsvLexer)]
+    private final boolean inferred;
 
-    private CsvHeader(CsvLexer lexer, TokenType[] types, Token[] fields, Group root) {
+    private CsvHeader(CsvLexer lexer, TokenType[] types, Token[] fields, Group root, boolean inferred) {
         this.lexer = lexer;
         this.columns = types.length;
         this.types = types;
         this.fields = fields;
         this.root = root;
         this.flat = root.flat();
+        this.inferred = inferred;
     }
 
     CsvLexer lexer() {
@@ -104,6 +146,9 @@ final class CsvHeader {
         if (rowEnded != (column == columns - 1)) {
             throw new ReadException(
                     rowEnded ? "Too few cells in row" : "Too many cells in row", "expected " + columns, start);
+        }
+        if (inferred) {
+            return inferred(lexer);
         }
         var type = types[column];
         if (type == null || lexer.empty() && (!lexer.quoted() || type != TokenType.STRING)) {
@@ -155,22 +200,17 @@ final class CsvHeader {
     ///
     /// @param callbacks Callbacks
     /// @param field     Field resolved from the column name
-    /// @param untyped   True if the callbacks have no resolver. Fields of unknown type are then strings
     /// @param path      Nested fields to the callbacks, used to stop at recursive types
     /// @return Location, or empty if the column is skipped
-    private static Optional<Location> locate(
-            Callbacks callbacks, Token.Field field, boolean untyped, List<Token.Field> path) {
+    private static Optional<Location> locate(Callbacks callbacks, Token.Field field, List<Token.Field> path) {
         var type = callbacks.valueType(field);
         if (type == TokenType.STRING || type == TokenType.NUMBER || type == TokenType.BOOL) {
             return Optional.of(new Location(path, field, type));
         }
-        if (type == null && untyped) {
-            return Optional.of(new Location(path, field, TokenType.STRING));
-        }
         return callbacks.nestedFields().stream()
                 .filter(nested -> !path.contains(nested))
                 .flatMap(nested -> Optional.ofNullable(callbacks.nested(nested))
-                        .flatMap(child -> locate(child, field, false, append(path, nested)))
+                        .flatMap(child -> locate(child, field, append(path, nested)))
                         .stream())
                 .findFirst();
     }

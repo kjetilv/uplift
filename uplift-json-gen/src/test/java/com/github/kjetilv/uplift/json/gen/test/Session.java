@@ -96,6 +96,9 @@ public interface Session {
             switch (token) {
                 case Token.Field field -> column = field.value();
                 case Token.Str str -> cells.put(column, str.value());
+                case Token.Number number -> cells.put(column, number.number().toString());
+                case Token.True _ -> cells.put(column, "true");
+                case Token.False _ -> cells.put(column, "false");
                 case Token.Null _ -> cells.put(column, null);
                 default -> {}
             }

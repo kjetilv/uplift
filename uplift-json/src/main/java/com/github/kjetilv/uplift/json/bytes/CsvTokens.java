@@ -9,8 +9,12 @@ import com.github.kjetilv.uplift.json.Tokens;
 /// column the field, [Token#COLON] and the value, separated by [Token#COMMA], and then [Token#END_OBJECT].
 ///
 /// The header row names the fields. The [Callbacks] resolve the names and give the value type of each field,
-/// see [Callbacks#valueType(Token.Field)]. A column with no known field is skipped. Callbacks without a
-/// [TokenResolver] get all columns, as strings.
+/// see [Callbacks#valueType(Token.Field)]. A column with no known field is skipped.
+///
+/// Callbacks without a [TokenResolver] get plain values, as [com.github.kjetilv.uplift.json.Json] does: every
+/// column is a field with the header name, a repeated name is an error, and each value gets its type from its
+/// text. A quoted cell is a string, an empty cell is [Token#NULL], `true` and `false` are booleans, a JSON number
+/// is a number, and other cells are strings. `007`, `+5`, `1.` and `.5` are not JSON numbers.
 ///
 /// A column can also name a field of a nested value, see [Callbacks#nested(Token.Field)]. The fields of a nested
 /// value are then sent as a nested object, in the place of the first of its columns. If all its cells in a row
@@ -25,7 +29,7 @@ import com.github.kjetilv.uplift.json.Tokens;
 ///
 /// Blank lines are ignored. A UTF-8 byte order mark at the start is ignored.
 ///
-/// Numbers may have a sign, and leading zeros. Booleans are `true` or `false`.
+/// For typed columns, numbers may have a sign, and leading zeros. Booleans are `true` or `false`.
 ///
 /// A document where no column is in a nested value gets [Tokens] that send each cell as it is read. Otherwise,
 /// each row is read before its tokens are sent. The choice is made once, from the header.
@@ -55,8 +59,25 @@ public final class CsvTokens {
 
     private CsvTokens() {}
 
+    /// Tokens for plain values, with no header row. Each row is an array, and each value gets its type from its
+    /// text, as with callbacks without a [TokenResolver]. Rows can have different numbers of cells.
+    ///
+    /// @param input CSV
+    /// @return Tokens
+    public static Tokens arrays(ByteInput input) {
+        return new ArrayCsvTokens(new CsvLexer(input));
+    }
+
+    /// @see #arrays(ByteInput)
+    public static Tokens arrays(byte[] bytes) {
+        return new ArrayCsvTokens(new CsvLexer(bytes, 0, bytes.length));
+    }
+
     private static Tokens of(CsvLexer lexer, Callbacks callbacks) {
-        var header = CsvHeader.read(lexer, callbacks);
+        var header = callbacks
+                .tokenResolver()
+                .map(resolver -> CsvHeader.read(lexer, callbacks, resolver))
+                .orElseGet(() -> CsvHeader.readPlain(lexer));
         return header.flat() ? new FlatCsvTokens(header) : new NestedCsvTokens(header);
     }
 }

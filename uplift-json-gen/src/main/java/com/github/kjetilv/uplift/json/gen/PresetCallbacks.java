@@ -9,6 +9,7 @@ import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
 
 public final class PresetCallbacks<B extends Supplier<T>, T extends Record> implements Callbacks {
+    private final Supplier<B> builders;
     private final B builder;
     private final Callbacks parent;
     private final Consumer<T> onDone;
@@ -19,8 +20,9 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
     private final Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects;
     private Token.Field currentField;
 
+    /// @param builders Creates a builder for each object. See [#line()]
     public PresetCallbacks(
-            B builder,
+            Supplier<B> builders,
             Callbacks parent,
             Map<Token.Field, BiConsumer<B, ? extends Number>> numbers,
             Map<Token.Field, BiConsumer<B, String>> strings,
@@ -28,7 +30,8 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
             Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects,
             Consumer<T> onDone,
             TokenResolver tokenResolver) {
-        this.builder = builder;
+        this.builders = builders;
+        this.builder = builders.get();
         this.parent = parent;
         this.numbers = numbers;
         this.strings = strings;
@@ -87,6 +90,13 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
             build(consumer, bool);
         }
         return this;
+    }
+
+    /// Starts a new object, with a new builder, for the next line of multi-line input. Without this, the next
+    /// object would get the values of this one in the fields where it has none.
+    @Override
+    public Callbacks line() {
+        return new PresetCallbacks<>(builders, parent, numbers, strings, booleans, objects, onDone, tokenResolver);
     }
 
     @Override

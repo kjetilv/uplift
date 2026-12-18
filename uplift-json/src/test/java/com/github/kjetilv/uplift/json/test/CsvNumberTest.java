@@ -7,6 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
@@ -70,8 +71,13 @@ class CsvNumberTest {
                         .isInstanceOf(ReadException.class));
     }
 
-    /// Callbacks without a resolver, where all fields are numbers
+    /// Callbacks with the default resolver, where all fields are numbers
     private static final Callbacks NUMBERS = new Callbacks() {
+        @Override
+        public Optional<TokenResolver> tokenResolver() {
+            return Optional.of(TokenResolver.DEFAULT);
+        }
+
         @Override
         public TokenType valueType(Token.Field field) {
             return TokenType.NUMBER;

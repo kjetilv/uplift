@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -157,6 +159,47 @@ class CsvTest {
         assertThatThrownBy(() -> CSV.lists(path))
                 .isInstanceOf(UncheckedIOException.class)
                 .hasMessageContaining(path.toString());
+    }
+
+    /// Custom callbacks get each line as an array, and [Callbacks#line()] between lines
+    @Test
+    void parseMultiCallsLineBetweenLines() {
+        var events = new ArrayList<String>();
+        var callbacks = new Callbacks() {
+
+            @Override
+            public Callbacks arrayStarted() {
+                events.add("[");
+                return this;
+            }
+
+            @Override
+            public Callbacks arrayEnded() {
+                events.add("]");
+                return this;
+            }
+
+            @Override
+            public Callbacks number(Token.Number number) {
+                events.add(String.valueOf(number.number()));
+                return this;
+            }
+
+            @Override
+            public Callbacks line() {
+                events.add("line");
+                return this;
+            }
+        };
+        CSV.parseMulti("1,2\n\n3\n", callbacks);
+        assertThat(events).containsExactly("[", "1", "2", "]", "line", "[", "3", "]");
+    }
+
+    @Test
+    void parseOfNothingReturnsTheCallbacks() {
+        var callbacks = new Callbacks() {};
+        assertThat(CSV.parse("", callbacks)).isSameAs(callbacks);
+        assertThat(CSV.parseMulti("\n", callbacks)).isSameAs(callbacks);
     }
 
     private List<Object> list(String csv) {

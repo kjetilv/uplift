@@ -273,7 +273,7 @@ final class Generator {
 
                     static %2$s<%3$s, %4$s> create(%6$s parent, %5$s<%4$s> onDone) {
                         return new %2$s<>(
-                            %3$s.create(),
+                            %3$s::create,
                             parent,
                             PRESETS.getNumbers(),
                             PRESETS.getStrings(),
