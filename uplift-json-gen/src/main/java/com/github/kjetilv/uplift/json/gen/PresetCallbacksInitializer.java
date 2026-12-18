@@ -98,17 +98,19 @@ public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends R
 
     public void onLocalDateTime(String name, BiConsumer<B, LocalDateTime> set) {
         strings.put(
-                new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, LocalDateTime.parse(str)));
+                new Token.Field(name.getBytes(UTF_8)),
+                (builder, str) -> build(builder, set, IsoDates.localDateTime(str)));
     }
 
     public void onLocalDate(String name, BiConsumer<B, LocalDate> set) {
-        strings.put(new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, LocalDate.parse(str)));
+        strings.put(
+                new Token.Field(name.getBytes(UTF_8)), (builder, str) -> build(builder, set, IsoDates.localDate(str)));
     }
 
     public void onOffsetDateTime(String name, BiConsumer<B, OffsetDateTime> set) {
         strings.put(
                 new Token.Field(name.getBytes(UTF_8)),
-                (builder, str) -> build(builder, set, OffsetDateTime.parse(str)));
+                (builder, str) -> build(builder, set, IsoDates.offsetDateTime(str)));
     }
 
     public void onInstant(String name, BiConsumer<B, Instant> set) {

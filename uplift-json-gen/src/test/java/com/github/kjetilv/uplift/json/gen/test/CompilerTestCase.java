@@ -95,6 +95,18 @@ public class CompilerTestCase {
         }
     }
 
+    /// Compiles a record with `@JsonRecord`, and checks that the compilation succeeded.
+    ///
+    /// @param java Java code
+    /// @return Session for reading and writing the record
+    protected Session compiled(String java) {
+        session = compilerSession(withImports(java));
+        assertThat(session.compilationFailed())
+                .describedAs("Compilation failed:\n%s", session.compileError())
+                .isFalse();
+        return session;
+    }
+
     /// Verify that reading fails, with a message somewhere in the cause chain.
     ///
     /// @param java    Java code
