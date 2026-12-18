@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class CsvReaderTest {
+class CsvRecordReaderTest {
     @TempDir
     private Path tempDir;
 

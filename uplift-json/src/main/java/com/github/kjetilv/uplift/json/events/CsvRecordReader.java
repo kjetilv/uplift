@@ -15,13 +15,13 @@ import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 ///
 /// @param <S> Type of source
 /// @param <T> Type of record
-public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
+public final class CsvRecordReader<S, T extends Record> implements JsonReader<S, T> {
     /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
     ///
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
-    public static <T extends Record> CsvReader<String, T> ofString(Function<Consumer<T>, Callbacks> callbacks) {
-        return new CsvReader<>(callbacks, direct((source, cb) -> CsvTokens.of(source.getBytes(UTF_8), cb)));
+    public static <T extends Record> CsvRecordReader<String, T> ofString(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(source.getBytes(UTF_8), cb)));
     }
 
     /// Encodes the string to UTF-8 one window at a time, with [ByteInput#of(String)], so the whole document is
@@ -30,38 +30,38 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
     ///
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
-    public static <T extends Record> CsvReader<String, T> ofStringChunked(Function<Consumer<T>, Callbacks> callbacks) {
-        return new CsvReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
+    public static <T extends Record> CsvRecordReader<String, T> ofStringChunked(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 
-    public static <T extends Record> CsvReader<byte[], T> ofBytes(Function<Consumer<T>, Callbacks> callbacks) {
-        return new CsvReader<>(callbacks, direct(CsvTokens::of));
+    public static <T extends Record> CsvRecordReader<byte[], T> ofBytes(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvRecordReader<>(callbacks, direct(CsvTokens::of));
     }
 
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
     /// @return Reader for a stream. The reader does not close the stream
-    public static <T extends Record> CsvReader<InputStream, T> ofStream(Function<Consumer<T>, Callbacks> callbacks) {
-        return new CsvReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
+    public static <T extends Record> CsvRecordReader<InputStream, T> ofStream(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 
     /// @param callbacks Callbacks
     /// @param length    Number of bytes to read. The reader never reads past this
     /// @param <T>       Type of record
     /// @return Reader for a channel. The reader does not close the channel
-    public static <T extends Record> CsvReader<ReadableByteChannel, T> ofChannel(
+    public static <T extends Record> CsvRecordReader<ReadableByteChannel, T> ofChannel(
             Function<Consumer<T>, Callbacks> callbacks, long length) {
         if (length < 0) {
             throw new IllegalArgumentException("length must be >= 0: " + length);
         }
-        return new CsvReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source, length), cb)));
+        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source, length), cb)));
     }
 
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
     /// @return Reader for a file. The reader opens and closes the file
-    public static <T extends Record> CsvReader<Path, T> ofFile(Function<Consumer<T>, Callbacks> callbacks) {
-        return new CsvReader<>(callbacks, (path, cb, rows) -> {
+    public static <T extends Record> CsvRecordReader<Path, T> ofFile(Function<Consumer<T>, Callbacks> callbacks) {
+        return new CsvRecordReader<>(callbacks, (path, cb, rows) -> {
             try (var channel = Files.newByteChannel(path)) {
                 rows.accept(CsvTokens.of(ByteInput.of(channel, channel.size()), cb));
             } catch (IOException e) {
@@ -140,7 +140,7 @@ public final class CsvReader<S, T extends Record> implements JsonReader<S, T> {
     private final Function<Consumer<T>, Callbacks> callbacksInitializer;
     private final Opener<S> opener;
 
-    private CsvReader(Function<Consumer<T>, Callbacks> callbacksInitializer, Opener<S> opener) {
+    private CsvRecordReader(Function<Consumer<T>, Callbacks> callbacksInitializer, Opener<S> opener) {
         this.callbacksInitializer = Objects.requireNonNull(callbacksInitializer, "callbacksInitializer");
         this.opener = Objects.requireNonNull(opener, "opener");
     }
