@@ -6,7 +6,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
-import com.github.kjetilv.uplift.json.callbacks.ValueCallbacks;
 import com.github.kjetilv.uplift.json.io.ReadException;
 
 /// Reads CSV with the [CsvTokens] token stream and the same [Callbacks] as [Json].
@@ -24,16 +23,25 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 /// - `lists` reads all lines into a list of values for each line
 /// - `maps` reads a header line, and gives each following line as a map from column name to value
 ///
+/// `list`, `lists` and `maps` build their values with the callbacks of a [JsonSession], as [Json] does. Use
+/// [#instance(JsonSession)] to choose the session, for example one that shares equal values between reads.
+///
 /// All methods read the whole source before they return. They do not close a source given to them. A [Path] is
-/// opened and closed by the method. The lists and maps returned by `list`, `lists` and `maps` cannot be changed. They
-/// can contain nulls.
+/// opened and closed by the method. The lists returned by `list`, `lists` and `maps` cannot be changed, and can
+/// contain nulls. With the default session, the lists and maps for each line cannot be changed either. With another
+/// session, they are as the session builds them.
 @SuppressWarnings("UnusedReturnValue")
 public interface Csv {
 
-    Csv INSTANCE = new Csv() {};
+    Csv INSTANCE = new CsvImpl();
 
     static Csv instance() {
         return INSTANCE;
+    }
+
+    /// @param jsonSession Session that builds the values for `list`, `lists` and `maps`. Null means the default
+    static Csv instance(JsonSession jsonSession) {
+        return jsonSession == null ? INSTANCE : new CsvImpl(jsonSession);
     }
 
     default Callbacks parse(String source, Callbacks callbacks) {
@@ -108,77 +116,41 @@ public interface Csv {
         return read(source, input -> all(CsvTokens.of(input, callbacks), callbacks));
     }
 
-    default List<Object> list(String source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(String source);
 
-    default List<Object> list(byte[] source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(byte[] source);
 
-    default List<Object> list(InputStream source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(InputStream source);
 
-    default List<Object> list(ByteBuffer source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(ByteBuffer source);
 
-    default List<Object> list(MemorySegment source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(MemorySegment source);
 
-    default List<Object> list(Path source) {
-        return first(collect(callbacks -> parse(source, callbacks)));
-    }
+    List<Object> list(Path source);
 
-    default List<List<Object>> lists(String source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(String source);
 
-    default List<List<Object>> lists(byte[] source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(byte[] source);
 
-    default List<List<Object>> lists(InputStream source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(InputStream source);
 
-    default List<List<Object>> lists(ByteBuffer source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(ByteBuffer source);
 
-    default List<List<Object>> lists(MemorySegment source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(MemorySegment source);
 
-    default List<List<Object>> lists(Path source) {
-        return collect(callbacks -> parseMulti(source, callbacks));
-    }
+    List<List<Object>> lists(Path source);
 
-    default List<Map<String, Object>> maps(String source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(String source);
 
-    default List<Map<String, Object>> maps(byte[] source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(byte[] source);
 
-    default List<Map<String, Object>> maps(InputStream source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(InputStream source);
 
-    default List<Map<String, Object>> maps(ByteBuffer source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(ByteBuffer source);
 
-    default List<Map<String, Object>> maps(MemorySegment source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(MemorySegment source);
 
-    default List<Map<String, Object>> maps(Path source) {
-        return collect(callbacks -> parseRecords(source, callbacks));
-    }
+    List<Map<String, Object>> maps(Path source);
 
     /// Parses the only line, if there is one
     ///
@@ -205,23 +177,6 @@ public interface Csv {
             }
         }
         return walker;
-    }
-
-    /// Collects the lines that a parse gives to [ValueCallbacks], each as a list or map that cannot be changed
-    @SuppressWarnings("unchecked")
-    private static <T> List<T> collect(Consumer<Callbacks> parse) {
-        var results = new ArrayList<T>();
-        parse.accept(new ValueCallbacks(value -> results.add((T)
-                switch (value) {
-                    case List<?> list -> Collections.unmodifiableList(list);
-                    case Map<?, ?> map -> Collections.unmodifiableMap(map);
-                    default -> throw new IllegalStateException("Not a line: " + value);
-                })));
-        return Collections.unmodifiableList(results);
-    }
-
-    private static List<Object> first(List<List<Object>> lines) {
-        return lines.isEmpty() ? List.of() : lines.getFirst();
     }
 
     private static byte[] bytes(String source) {

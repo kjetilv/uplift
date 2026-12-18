@@ -7,7 +7,9 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -200,6 +202,37 @@ class CsvTest {
         var callbacks = new Callbacks() {};
         assertThat(CSV.parse("", callbacks)).isSameAs(callbacks);
         assertThat(CSV.parseMulti("\n", callbacks)).isSameAs(callbacks);
+    }
+
+    /// `list`, `lists` and `maps` build their values with the session's callbacks, and return them as the session gives
+    /// them
+    @Test
+    void sessionBuildsTheValues() {
+        var built = new ArrayList<Object>();
+        JsonSession session = onDone -> new DefaultJsonSession().callbacks(value -> {
+            built.add(value);
+            onDone.accept(value);
+        });
+        var csv = Csv.instance(session);
+
+        var maps = csv.maps("a,b\n1,x\n2,y\n");
+        assertThat(maps).containsExactly(Map.of("a", 1L, "b", "x"), Map.of("a", 2L, "b", "y"));
+        assertThat(maps.get(0)).isSameAs(built.get(0));
+        assertThat(maps.get(1)).isSameAs(built.get(1));
+
+        built.clear();
+        var lists = csv.lists("1,x\n2,y\n");
+        assertThat(lists).containsExactly(List.of(1L, "x"), List.of(2L, "y"));
+        assertThat(lists.get(0)).isSameAs(built.get(0));
+
+        built.clear();
+        var list = csv.list("1,x\n");
+        assertThat(list).containsExactly(1L, "x").isSameAs(built.getFirst());
+    }
+
+    @Test
+    void nullSessionIsTheDefault() {
+        assertThat(Csv.instance(null)).isSameAs(Csv.instance());
     }
 
     private List<Object> list(String csv) {
