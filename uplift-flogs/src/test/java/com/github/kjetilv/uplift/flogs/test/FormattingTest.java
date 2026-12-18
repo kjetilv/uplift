@@ -119,6 +119,36 @@ class FormattingTest {
     }
 
     @Test
+    void writesTimestampsInUtcWithMilliseconds() {
+        assertThat(timestamp("2026-12-17T10:15:30.123456789Z")).isEqualTo("2026-12-17T10:15:30.123Z");
+        assertThat(timestamp("2026-12-17T10:15:30Z")).isEqualTo("2026-12-17T10:15:30.000Z");
+        assertThat(timestamp("1970-01-01T00:00:00Z")).isEqualTo("1970-01-01T00:00:00.000Z");
+        assertThat(timestamp("1969-12-31T23:59:59.999Z")).isEqualTo("1969-12-31T23:59:59.999Z");
+        assertThat(timestamp("2024-02-29T23:59:59.999Z")).isEqualTo("2024-02-29T23:59:59.999Z");
+        assertThat(timestamp("0000-01-01T00:00:00Z")).isEqualTo("0000-01-01T00:00:00.000Z");
+        assertThat(timestamp("9999-12-31T23:59:59.999Z")).isEqualTo("9999-12-31T23:59:59.999Z");
+    }
+
+    @Test
+    void writesTimestampsLikeAPattern() {
+        var pattern =
+                DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
+        var random = new Random(42);
+        IntStream.range(0, 10_000)
+                .mapToObj(_ -> Instant.ofEpochSecond(
+                        random.nextLong(-62_167_219_200L, 253_402_300_800L), random.nextInt(1_000_000_000)))
+                .forEach(time -> assertThat(timestamp(time)).isEqualTo(pattern.format(time)));
+    }
+
+    @Test
+    void writesTimestampsOutsideFourDigitYears() {
+        assertThat(timestamp("+10000-01-01T00:00:00.5Z")).isEqualTo("+10000-01-01T00:00:00.500Z");
+        assertThat(timestamp("-0001-12-31T23:59:59Z")).isEqualTo("-0001-12-31T23:59:59Z");
+        assertThat(timestamp(Instant.MIN)).isEqualTo("-1000000000-01-01T00:00:00Z");
+        assertThat(timestamp(Instant.MAX)).isEqualTo("+1000000000-12-31T23:59:59.999Z");
+    }
+
+    @Test
     void createsSlf4jLoggersConcurrently() throws Exception {
         try (var executor = Executors.newFixedThreadPool(8)) {
             var futures = IntStream.range(0, 2000)
@@ -136,7 +166,17 @@ class FormattingTest {
     private static String message(String message, Object... args) {
         var line = format(entry(message, args));
         var start = line.indexOf(" Name ") + " Name ".length();
-        return line.substring(start, line.lastIndexOf(" 🧵"));
+        return line.substring(start, line.lastIndexOf(" t"));
+    }
+
+    private static String timestamp(String time) {
+        return timestamp(Instant.parse(time));
+    }
+
+    private static String timestamp(Instant time) {
+        var line = format(new LogEntry(
+                time, "Name", "Name", LogLevel.INFO, "m", null, new Object[0], false, 7L, "t", false, null));
+        return line.substring(0, line.indexOf(' '));
     }
 
     private static LogEntry entry(String message, Object... args) {

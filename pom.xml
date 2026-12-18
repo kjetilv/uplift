@@ -118,6 +118,7 @@
         <module>uplift-edamame-jmh</module>
         <module>uplift-json-jmh</module>
         <module>uplift-synchttp-jmh</module>
+        <module>uplift-flogs-jmh</module>
 
         <!-- Examples -->
         <module>examples/hello-web</module>
@@ -154,6 +155,11 @@
             <dependency>
                 <groupId>com.github.kjetilv.uplift</groupId>
                 <artifactId>uplift-flogs</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.kjetilv.uplift</groupId>
+                <artifactId>uplift-flogs-jmh</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

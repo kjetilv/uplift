@@ -1,6 +1,5 @@
 package com.github.kjetilv.uplift.flogs;
 
-import static java.time.temporal.ChronoUnit.MILLIS;
 import static java.util.Objects.requireNonNull;
 
 import module java.base;
@@ -62,24 +61,11 @@ public record LogEntry(
         if (threadName == null) {
             return "";
         }
-        return threadName.startsWith(WORKER)
-                ? POOL + threadName.substring(WORKER.length())
-                : (virtual != null && virtual ? GHOST : "") + threadName;
-    }
-
-    ZonedDateTime zuluTime() {
-        return time.truncatedTo(MILLIS).atZone(Z);
-    }
-
-    boolean hasLevel() {
-        return logLevel != null;
+        return threadName.startsWith(WORKER) ? threadName.substring(WORKER.length()) : threadName;
     }
 
     private static final Object[] NO_ARGS = {};
     private static final String WORKER = "ForkJoinPool.commonPool-worker-";
-    private static final ZoneId Z = ZoneId.of("Z");
-    private static final String POOL = "🎱 ";
-    private static final String GHOST = "👻 ";
 
     private static Throwable argumentThrowable(Object[] args) {
         return args.length > 0 && args[args.length - 1] instanceof Throwable lastArgThrowable ? lastArgThrowable : null;

@@ -1,23 +1,19 @@
 package com.github.kjetilv.uplift.flogs;
 
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public abstract class AbstractLogEntryFormatter extends AbstractFormatter<LogEntry> {
-    public static final String THREAD_ICON = "🧵 ";
-
     @SuppressWarnings("DuplicatedCode")
     @Override
     final String loggableLine(LogEntry entry) {
         var sb = new StringBuilder();
-        var dateTime = entry.zuluTime();
+        var dateTime = entry.time();
         var formattedMessage = formatMessage(entry.msg(), entry.args(), entry.lastArgThrowable() ? 1 : 0);
-        var dateFormatted = dateTime.format(DateTimeFormatter.ISO_DATE_TIME);
         var level = entry.logLevel();
-        sb.append(dateFormatted)
-                .append(SPACES, 0, ISO_LENGTH - dateFormatted.length())
+        Timestamps.append(sb, dateTime)
+                .append(SPACES, 0, Math.max(0, ISO_LENGTH - sb.length()))
                 .append(' ')
                 .append(SPACES, 0, 5 - level.length());
         if (AWS_LAMBDA) {
@@ -31,17 +27,11 @@ public abstract class AbstractLogEntryFormatter extends AbstractFormatter<LogEnt
                     .append(": ")
                     .append(formattedMessage);
             appendContext(sb, entry.context());
-            sb.append(" ")
-                    .append(BOLD_ON)
-                    .append(THREAD_ICON)
-                    .append(BOLD_OFF)
-                    .append(ITAL_ON)
-                    .append(entry.threadName())
-                    .append(ITAL_OFF);
+            sb.append(" ").append(ITAL_ON).append(entry.threadName()).append(ITAL_OFF);
         } else {
             sb.append(level.name()).append(' ').append(name(entry)).append(" ").append(formattedMessage);
             appendContext(sb, entry.context());
-            sb.append(" ").append(THREAD_ICON).append(entry.threadName());
+            sb.append(" ").append(entry.threadName());
         }
         return sb.toString();
     }

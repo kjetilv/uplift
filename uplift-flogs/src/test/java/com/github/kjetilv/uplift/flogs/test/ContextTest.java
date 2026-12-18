@@ -129,13 +129,13 @@ class ContextTest {
         var context = new LinkedHashMap<String, String>();
         context.put("req", "r1");
         context.put("user", "u1");
-        assertThat(format(context)).contains("Name msg {req=r1, user=u1} 🧵");
+        assertThat(format(context)).endsWith("Name msg {req=r1, user=u1} t");
     }
 
     @Test
     void writesNothingForEmptyContext() {
-        assertThat(format(Map.of())).contains("Name msg 🧵");
-        assertThat(format(null)).contains("Name msg 🧵");
+        assertThat(format(Map.of())).endsWith("Name msg t");
+        assertThat(format(null)).endsWith("Name msg t");
     }
 
     @Test
@@ -144,7 +144,7 @@ class ContextTest {
         record.setLoggerName("jul.Logger");
         FlogsContext.where("req", "r1")
                 .run(() ->
-                        assertThat(new FjulFormatter.Default().format(record)).contains("jul {req=r1} 🧵"));
+                        assertThat(new FjulFormatter.Default().format(record)).contains("jul {req=r1} "));
     }
 
     private static String format(Map<String, String> context) {

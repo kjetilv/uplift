@@ -144,7 +144,7 @@ public final class Flogs {
     record Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
         Settings(LogLevel logLevel, Consumer<String> printer, InstantSource time, LogFormatter<LogEntry> formatter) {
             this.logLevel = logLevel != null ? logLevel : LogLevel.DEFAULT;
-            this.printer = printer != null ? printer : IO::println;
+            this.printer = printer != null ? printer : LinePrinter.stdout();
             this.time = time != null ? time : Instant::now;
             this.formatter = formatter != null ? formatter : LogFormatter.DEFAULT;
         }
