@@ -27,6 +27,7 @@ import com.github.kjetilv.uplift.json.io.ReadException;
 /// All methods read the whole source before they return. They do not close a source given to them. A [Path] is
 /// opened and closed by the method. The lists and maps returned by `list`, `lists` and `maps` cannot be changed. They
 /// can contain nulls.
+@SuppressWarnings("UnusedReturnValue")
 public interface Csv {
 
     Csv INSTANCE = new Csv() {};

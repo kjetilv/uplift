@@ -58,6 +58,9 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
 
     @Override
     public Callbacks objectEnded() {
+        // Without this, a caller that reuses these callbacks for the next object, without line(), would get that
+        // object handed to the nested callbacks of the last field, and lose it
+        currentField = null;
         onDone.accept(builder.get());
         return parent == null ? this : parent;
     }
