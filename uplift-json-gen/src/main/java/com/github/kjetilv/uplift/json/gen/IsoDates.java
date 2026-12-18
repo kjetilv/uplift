@@ -5,14 +5,14 @@ import module java.base;
 /// Fast parsing of the common ISO forms of dates and times. Each method gives the same results and the same
 /// exceptions as the `parse` method of its type: it reads the common forms directly, and gives any other text, and
 /// any value that does not exist, to that `parse` method.
-final class IsoDates {
+public final class IsoDates {
 
     /// Reads `yyyy-MM-dd` directly. Other text goes to [LocalDate#parse(CharSequence)].
     ///
     /// @param text Text
     /// @return Date
     /// @throws DateTimeParseException If the text is not a valid ISO date
-    static LocalDate localDate(String text) {
+    public static LocalDate localDate(String text) {
         try {
             var date = text.length() == DATE ? date(text) : null;
             if (date != null) {
@@ -30,7 +30,7 @@ final class IsoDates {
     /// @param text Text
     /// @return Date and time
     /// @throws DateTimeParseException If the text is not a valid ISO date and time
-    static LocalDateTime localDateTime(String text) {
+    public static LocalDateTime localDateTime(String text) {
         try {
             var dateTime = dateTime(text, text.length());
             if (dateTime != null) {
@@ -48,7 +48,7 @@ final class IsoDates {
     /// @param text Text
     /// @return Date and time with offset
     /// @throws DateTimeParseException If the text is not a valid ISO date and time with offset
-    static OffsetDateTime offsetDateTime(String text) {
+    public static OffsetDateTime offsetDateTime(String text) {
         try {
             var offsetDateTime = offsetDateTime(text, text.length());
             if (offsetDateTime != null) {
