@@ -1,0 +1,227 @@
+package com.github.kjetilv.uplift.json.test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import module java.base;
+
+import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.io.ReadException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/// [Csv] reads plain values with JSON types. Each case also reads from every source type, which must give the
+/// same result as the string.
+class CsvTest {
+
+    @TempDir
+    Path tempDir;
+
+    private static final Csv CSV = Csv.instance();
+
+    @Test
+    void listHasTypedValues() {
+        assertThat(list("abc,\"quoted\",,\"\",true,false,TRUE,null,42,-7,0,-0,3.25,-0.5,1e3,2.5E-2\n"))
+                .containsExactly(
+                        "abc",
+                        "quoted",
+                        null,
+                        "",
+                        true,
+                        false,
+                        "TRUE",
+                        "null",
+                        42L,
+                        -7L,
+                        0L,
+                        0L,
+                        new BigDecimal("3.25"),
+                        new BigDecimal("-0.5"),
+                        1000L,
+                        new BigDecimal("2.5E-2"));
+    }
+
+    @Test
+    void onlyJsonNumbersAreNumbers() {
+        assertThat(list("007,+5,1.,.5,-,1e,1e+,0x10,1_000,12 ,--1,01.5"))
+                .containsExactly("007", "+5", "1.", ".5", "-", "1e", "1e+", "0x10", "1_000", "12 ", "--1", "01.5");
+    }
+
+    @Test
+    void quotedValuesAreStrings() {
+        assertThat(list("\"42\",\"true\",\"a,b\",\"say \"\"hi\"\"\",\"two\nlines\""))
+                .containsExactly("42", "true", "a,b", "say \"hi\"", "two\nlines");
+    }
+
+    @Test
+    void largeNumbers() {
+        assertThat(list("9223372036854775807,-9223372036854775808,9223372036854775808,123456789012345678901.5"))
+                .containsExactly(
+                        Long.MAX_VALUE,
+                        Long.MIN_VALUE,
+                        new BigInteger("9223372036854775808"),
+                        new BigDecimal("123456789012345678901.5"));
+    }
+
+    @Test
+    void listOfNothingIsEmpty() {
+        assertThat(list("")).isEmpty();
+        assertThat(list("\n\r\n")).isEmpty();
+        assertThat(list("\uFEFF1,2")).containsExactly(1L, 2L);
+    }
+
+    @Test
+    void listOfMoreLinesFails() {
+        assertThatThrownBy(() -> CSV.list("1,2\n3,4\n"))
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("More than one line");
+    }
+
+    @Test
+    void listsHaveAllLines() {
+        assertThat(lists("a,1\r\n\nb,2,true\n\"c\"\n,\n"))
+                .containsExactly(
+                        Arrays.asList("a", 1L), Arrays.asList("b", 2L, true), List.of("c"), Arrays.asList(null, null));
+        assertThat(lists("")).isEmpty();
+    }
+
+    @Test
+    void mapsUseTheHeader() {
+        assertThat(maps("""
+            id,name,price,active
+            1,Arthur,12.50,true
+            2,,,false
+            3,"Ford, P.",7,
+            """))
+                .containsExactly(
+                        map("id", 1L, "name", "Arthur", "price", new BigDecimal("12.50"), "active", true),
+                        map("id", 2L, "name", null, "price", null, "active", false),
+                        map("id", 3L, "name", "Ford, P.", "price", 7L, "active", null));
+    }
+
+    @Test
+    void mapsKeepHeaderOrder() {
+        assertThat(maps("z,a,m\n1,2,3\n").getFirst().keySet()).containsExactly("z", "a", "m");
+    }
+
+    @Test
+    void headerNamesAreText() {
+        assertThat(maps("1,true,\"x\"\na,b,c\n")).containsExactly(map("1", "a", "true", "b", "x", "c"));
+    }
+
+    @Test
+    void mapsOfHeaderOnlyAreEmpty() {
+        assertThat(maps("a,b\n")).isEmpty();
+        assertThat(maps("")).isEmpty();
+    }
+
+    @Test
+    void mapsFailOnWrongCellCount() {
+        assertThatThrownBy(() -> CSV.maps("a,b\n1\n"))
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Too few cells in row");
+        assertThatThrownBy(() -> CSV.maps("a,b\n1,2,3\n"))
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Too many cells in row");
+    }
+
+    @Test
+    void mapsFailOnRepeatedColumnName() {
+        assertThatThrownBy(() -> CSV.maps("a,b,a\n1,2,3\n"))
+                .isInstanceOf(ReadException.class)
+                .hasMessageContaining("Repeated column name");
+    }
+
+    @Test
+    void resultsCannotBeChanged() {
+        assertThatThrownBy(() -> CSV.list("1,2").add(3L)).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> CSV.lists("1\n2").getFirst().add(3L))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> CSV.maps("a\n1").getFirst().put("b", 2L))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void longInputCrossesTheWindow() {
+        var line = "x".repeat(20_000) + ",\"" + "y\"\"".repeat(5_000) + "\"," + "1".repeat(30);
+        var values = list(line);
+        assertThat(values).hasSize(3);
+        assertThat(values.get(0)).isEqualTo("x".repeat(20_000));
+        assertThat(values.get(1)).isEqualTo("y\"".repeat(5_000));
+        assertThat(values.get(2)).isEqualTo(new BigInteger("1".repeat(30)));
+    }
+
+    @Test
+    void missingFileFails() {
+        var path = tempDir.resolve("missing.csv");
+        assertThatThrownBy(() -> CSV.lists(path))
+                .isInstanceOf(UncheckedIOException.class)
+                .hasMessageContaining(path.toString());
+    }
+
+    private List<Object> list(String csv) {
+        return sameFromAll(csv, CSV::list, CSV::list, CSV::list, CSV::list, CSV::list, CSV::list);
+    }
+
+    private List<List<Object>> lists(String csv) {
+        return sameFromAll(csv, CSV::lists, CSV::lists, CSV::lists, CSV::lists, CSV::lists, CSV::lists);
+    }
+
+    private List<Map<String, Object>> maps(String csv) {
+        return sameFromAll(csv, CSV::maps, CSV::maps, CSV::maps, CSV::maps, CSV::maps, CSV::maps);
+    }
+
+    /// Reads from each source type, and checks that all give the same result as the string
+    @SuppressWarnings("resource") // Arena.ofAuto() rejects close()
+    private <T> T sameFromAll(
+            String csv,
+            Function<String, T> string,
+            Function<byte[], T> bytes,
+            Function<InputStream, T> stream,
+            Function<ByteBuffer, T> buffer,
+            Function<MemorySegment, T> segment,
+            Function<Path, T> path) {
+        var data = csv.getBytes(StandardCharsets.UTF_8);
+        var expected = string.apply(csv);
+        assertThat(bytes.apply(data)).describedAs("bytes").isEqualTo(expected);
+        assertThat(stream.apply(new ByteArrayInputStream(data)))
+                .describedAs("stream")
+                .isEqualTo(expected);
+        assertThat(stream.apply(trickle(data)))
+                .describedAs("stream, 1 byte per read")
+                .isEqualTo(expected);
+        assertThat(buffer.apply(ByteBuffer.allocateDirect(data.length).put(data).flip()))
+                .describedAs("direct buffer")
+                .isEqualTo(expected);
+        assertThat(segment.apply(Arena.ofAuto()
+                        .allocate(Math.max(1, data.length))
+                        .asSlice(0, data.length)
+                        .copyFrom(MemorySegment.ofArray(data))))
+                .describedAs("segment")
+                .isEqualTo(expected);
+        try {
+            var file = Files.write(tempDir.resolve("data-" + System.nanoTime() + ".csv"), data);
+            assertThat(path.apply(file)).describedAs("file").isEqualTo(expected);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return expected;
+    }
+
+    private static Map<String, Object> map(Object... keysAndValues) {
+        var map = new LinkedHashMap<String, Object>();
+        for (var i = 0; i < keysAndValues.length; i += 2) {
+            map.put((String) keysAndValues[i], keysAndValues[i + 1]);
+        }
+        return map;
+    }
+
+    private static InputStream trickle(byte[] bytes) {
+        return new ByteArrayInputStream(bytes) {
+            @Override
+            public synchronized int read(byte[] b, int off, int len) {
+                return super.read(b, off, Math.min(len, 1));
+            }
+        };
+    }
+}

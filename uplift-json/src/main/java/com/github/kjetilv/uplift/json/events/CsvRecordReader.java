@@ -30,7 +30,8 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     ///
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
-    public static <T extends Record> CsvRecordReader<String, T> ofStringChunked(Function<Consumer<T>, Callbacks> callbacks) {
+    public static <T extends Record> CsvRecordReader<String, T> ofStringChunked(
+            Function<Consumer<T>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 
@@ -41,7 +42,8 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     /// @param callbacks Callbacks
     /// @param <T>       Type of record
     /// @return Reader for a stream. The reader does not close the stream
-    public static <T extends Record> CsvRecordReader<InputStream, T> ofStream(Function<Consumer<T>, Callbacks> callbacks) {
+    public static <T extends Record> CsvRecordReader<InputStream, T> ofStream(
+            Function<Consumer<T>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 

@@ -108,6 +108,48 @@ final class CsvLexer extends AbstractByteWindow {
         }
     }
 
+    /// Checks the cell against the JSON number grammar: an optional `-`, then `0` or digits that do not start
+    /// with `0`, then optionally a point with digits, then optionally an exponent. So `007`, `+5`, `1.` and `.5`
+    /// are not JSON numbers.
+    ///
+    /// @return true iff the cell is a JSON number
+    boolean jsonNumber() {
+        var bytes = lexemeBytes;
+        var to = lexemeOffset + lexemeLength;
+        var i = lexemeOffset < to && bytes[lexemeOffset] == '-' ? lexemeOffset + 1 : lexemeOffset;
+        if (i == to) {
+            return false;
+        }
+        if (bytes[i] == '0') {
+            i++;
+        } else {
+            var end = digits(bytes, i, to);
+            if (end == i) {
+                return false;
+            }
+            i = end;
+        }
+        if (i < to && bytes[i] == '.') {
+            var end = digits(bytes, i + 1, to);
+            if (end == i + 1) {
+                return false;
+            }
+            i = end;
+        }
+        if (i < to && (bytes[i] == 'e' || bytes[i] == 'E')) {
+            i++;
+            if (i < to && (bytes[i] == '+' || bytes[i] == '-')) {
+                i++;
+            }
+            var end = digits(bytes, i, to);
+            if (end == i) {
+                return false;
+            }
+            i = end;
+        }
+        return i == to;
+    }
+
     /// Reads an unquoted cell, up to the next comma, line end or end of input
     private void unquotedCell() {
         var start = pos;
