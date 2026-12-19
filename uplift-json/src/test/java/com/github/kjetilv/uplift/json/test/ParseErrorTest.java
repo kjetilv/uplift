@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
@@ -28,7 +28,7 @@ class ParseErrorTest {
                         "{\"a\": {\"b\": {\"c\": [1 2]}}}",
                         "{\"a\": {\"b\": {\"c\": \"\\u12\"}}}")
                 .forEach(json -> {
-                    var thrown = catchThrowable(() -> JSON.read(json));
+                    var thrown = catchThrowable(() -> JsonIos.strings().read(json));
                     assertThat(thrown).as(json).isInstanceOf(ReadException.class);
                     assertThat(((ReadException) thrown).position()).as(json).isNotNegative();
                     assertThat(thrown.getMessage()).as(json).contains("byte");
@@ -37,7 +37,7 @@ class ParseErrorTest {
 
     @Test
     void errorCarriesFieldPath() {
-        var thrown = catchThrowable(() -> JSON.read("{\"a\": {\"b\": {\"c\": [1, }}}}"));
+        var thrown = catchThrowable(() -> JsonIos.strings().read("{\"a\": {\"b\": {\"c\": [1, }}}}"));
 
         assertThat(thrown).isInstanceOf(ParseException.class);
         assertThat(((ReadException) thrown).fieldPath()).containsExactly("a", "b", "c");
@@ -48,20 +48,24 @@ class ParseErrorTest {
     @Test
     void contentAfterValueIsRejected() {
         List.of("1 2", "{} x", "truex", "[1]]", "\"a\" \"b\"", "null,")
-                .forEach(json -> assertThat(catchThrowable(() -> JSON.read(json)))
+                .forEach(json -> assertThat(
+                                catchThrowable(() -> JsonIos.strings().read(json)))
                         .as(json)
                         .isInstanceOf(ReadException.class));
-        assertThat(catchThrowable(() -> JSON.parse("{} {}", new DefaultJsonSession().callbacks(_ -> {}))))
+        assertThat(catchThrowable(() -> JsonIos.strings().parse("{} {}", new DefaultJsonSession().callbacks(_ -> {}))))
                 .isInstanceOf(ReadException.class);
     }
 
     @Test
     void streamSourceEndsCleanly() {
-        assertThat(JSON.read(new ByteArrayInputStream("{\"a\": [1, 2]}  ".getBytes(StandardCharsets.UTF_8))))
+        assertThat(JsonIos.ioStreams()
+                        .read(new ByteArrayInputStream("{\"a\": [1, 2]}  ".getBytes(StandardCharsets.UTF_8))))
                 .isEqualTo(Map.of("a", List.of(1L, 2L)));
-        assertThat(catchThrowable(() -> JSON.read(new ByteArrayInputStream("{} x".getBytes(StandardCharsets.UTF_8)))))
+        assertThat(catchThrowable(() ->
+                        JsonIos.ioStreams().read(new ByteArrayInputStream("{} x".getBytes(StandardCharsets.UTF_8)))))
                 .isInstanceOf(ReadException.class);
-        assertThat(catchThrowable(() -> JSON.read(new ByteArrayInputStream("\"abc".getBytes(StandardCharsets.UTF_8)))))
+        assertThat(catchThrowable(() ->
+                        JsonIos.ioStreams().read(new ByteArrayInputStream("\"abc".getBytes(StandardCharsets.UTF_8)))))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Unterminated");
     }
@@ -71,9 +75,10 @@ class ParseErrorTest {
         var input = new ByteArrayInputStream("{\"a\": 1}NEXT".getBytes(StandardCharsets.UTF_8));
         var reference = new AtomicReference<>();
 
-        JSON.parse(
-                new ChannelIntSource(Channels.newChannel(input), 8),
-                new DefaultJsonSession().callbacks(reference::set));
+        JsonIos.defaults()
+                .parse(
+                        new ChannelIntSource(Channels.newChannel(input), 8),
+                        new DefaultJsonSession().callbacks(reference::set));
 
         assertThat(reference).hasValue(Map.of("a", 1L));
         assertThat(input.readAllBytes()).asString(StandardCharsets.UTF_8).isEqualTo("NEXT");
@@ -83,39 +88,42 @@ class ParseErrorTest {
     void byteOrderMarkIsSkipped() {
         var withBom = new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, '{', '"', 'a', '"', ':', '1', '}'};
 
-        assertThat(JSON.read("\uFEFF{\"a\":1}")).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read(withBom)).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read(new ByteArrayInputStream(withBom))).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read(ByteBuffer.wrap(withBom))).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read(MemorySegment.ofArray(withBom))).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read("\uFEFF \"x\"")).isEqualTo("x");
+        assertThat(JsonIos.strings().read("\uFEFF{\"a\":1}")).isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.byteArrays().read(withBom)).isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.ioStreams().read(new ByteArrayInputStream(withBom))).isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.byteBuffers().read(ByteBuffer.wrap(withBom))).isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.memorySegments().read(MemorySegment.ofArray(withBom)))
+                .isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.strings().read("\uFEFF \"x\"")).isEqualTo("x");
     }
 
     @Test
     void byteOrderMarkElsewhereIsRejected() {
-        assertThat(catchThrowable(() -> JSON.read("[\uFEFF1]"))).isInstanceOf(ReadException.class);
-        assertThat(catchThrowable(() -> JSON.read(" \uFEFF{}"))).isInstanceOf(ReadException.class);
-        assertThat(catchThrowable(() -> JSON.read(new byte[] {(byte) 0xEF, (byte) 0xBB, '{', '}'})))
+        assertThat(catchThrowable(() -> JsonIos.strings().read("[\uFEFF1]"))).isInstanceOf(ReadException.class);
+        assertThat(catchThrowable(() -> JsonIos.strings().read(" \uFEFF{}"))).isInstanceOf(ReadException.class);
+        assertThat(catchThrowable(() -> JsonIos.byteArrays().read(new byte[] {(byte) 0xEF, (byte) 0xBB, '{', '}'})))
                 .isInstanceOf(ReadException.class);
     }
 
+    @SuppressWarnings("UnnecessaryUnicodeEscape")
     @Test
     void nonAsciiFirstByteIsNotEndOfInput() {
-        assertThat(catchThrowable(() -> JSON.read("\u00e6")))
+        assertThat(catchThrowable(() -> JsonIos.strings().read("\u00e6")))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Unrecognized character");
     }
 
     @Test
     void whitespaceAfterValueIsAccepted() {
-        assertThat(JSON.read(" {\"a\": 1} \n\t\r ")).isEqualTo(Map.of("a", 1L));
-        assertThat(JSON.read("true ")).isEqualTo(true);
+        assertThat(JsonIos.strings().read(" {\"a\": 1} \n\t\r ")).isEqualTo(Map.of("a", 1L));
+        assertThat(JsonIos.strings().read("true ")).isEqualTo(true);
     }
 
     @Test
     void nestingUpToLimitIsAccepted() {
-        assertThat(JSON.read("[".repeat(1000) + "]".repeat(1000))).isNotNull();
-        assertThat(JSON.read("{\"a\":".repeat(999) + "{}" + "}".repeat(999))).isNotNull();
+        assertThat(JsonIos.strings().read("[".repeat(1000) + "]".repeat(1000))).isNotNull();
+        assertThat(JsonIos.strings().read("{\"a\":".repeat(999) + "{}" + "}".repeat(999)))
+                .isNotNull();
     }
 
     @Test
@@ -126,7 +134,7 @@ class ParseErrorTest {
                         "[".repeat(100_000) + "]".repeat(100_000),
                         "[{\"a\":".repeat(50_000))
                 .forEach(json -> {
-                    var thrown = catchThrowable(() -> JSON.read(json));
+                    var thrown = catchThrowable(() -> JsonIos.strings().read(json));
                     assertThat(thrown).isInstanceOf(ReadException.class);
                     assertThat(thrown.getMessage()).contains("Nesting deeper than 1000");
                 });
@@ -135,10 +143,8 @@ class ParseErrorTest {
     @Test
     void positionIsNearTheError() {
         var json = "{\"a\": {\"b\": [1, 2, @]}}";
-        var thrown = (ReadException) catchThrowable(() -> JSON.read(json));
+        var thrown = (ReadException) catchThrowable(() -> JsonIos.strings().read(json));
 
         assertThat(thrown.position()).isBetween((long) json.indexOf('@') - 1, (long) json.indexOf('@') + 2);
     }
-
-    private static final Json JSON = Json.instance();
 }

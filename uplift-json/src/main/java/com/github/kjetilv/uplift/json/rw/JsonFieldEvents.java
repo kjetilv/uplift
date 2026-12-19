@@ -1,20 +1,22 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.JsonWrites;
+import com.github.kjetilv.uplift.json.io.Sink;
 
 /// Writes the fields of one JSON object to a [Sink]. Null values and empty arrays are not written.
 ///
 /// Not thread-safe. This class holds mutable state, since it is the inner loop of all object writes.
 @SuppressWarnings("DuplicatedCode")
-public final class DefaultFieldEvents implements FieldEvents {
+public final class JsonFieldEvents implements FieldEvents {
     private final Sink sink;
     /// Whether a field has been written, so the next one needs a comma
     private boolean started;
 
-    public DefaultFieldEvents(Sink sink) {
+    public JsonFieldEvents(Sink sink) {
         this.sink = Objects.requireNonNull(sink, "sink");
         this.sink.accept('{');
     }
@@ -71,7 +73,7 @@ public final class DefaultFieldEvents implements FieldEvents {
 
     @Override
     public FieldEvents boolArray(String field, List<Boolean> values) {
-        return writeArray(field, values, DefaultFieldEvents::bool);
+        return writeArray(field, values, JsonFieldEvents::bool);
     }
 
     @Override
@@ -191,31 +193,31 @@ public final class DefaultFieldEvents implements FieldEvents {
     }
 
     @Override
-    public <T extends Record> FieldEvents objectArray(String field, T[] values, ObjectWriter<T> writer) {
-        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
+    public <R extends Record> FieldEvents objectArray(String field, R[] values, ObjectWriter<R> writer) {
+        return writeArray(field, values, (sink, value) -> writer.write(value, new JsonFieldEvents(sink)));
     }
 
     @Override
     public FieldEvents map(String field, Map<?, ?> value, ObjectWriter<Map<?, ?>> writer) {
         if (!JsonWrites.writesNull(value)) {
             field(field);
-            writer.write(value, new DefaultFieldEvents(sink));
+            writer.write(value, new JsonFieldEvents(sink));
         }
         return this;
     }
 
     @Override
-    public <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer) {
+    public <R extends Record> FieldEvents object(String field, R value, ObjectWriter<R> writer) {
         if (value != null) {
             field(field);
-            writer.write(value, new DefaultFieldEvents(sink));
+            writer.write(value, new JsonFieldEvents(sink));
         }
         return this;
     }
 
     @Override
-    public <T extends Record> FieldEvents objectArray(String field, List<? extends T> values, ObjectWriter<T> writer) {
-        return writeArray(field, values, (sink, value) -> writer.write(value, new DefaultFieldEvents(sink)));
+    public <R extends Record> FieldEvents objectArray(String field, List<? extends R> values, ObjectWriter<R> writer) {
+        return writeArray(field, values, (sink, value) -> writer.write(value, new JsonFieldEvents(sink)));
     }
 
     @Override

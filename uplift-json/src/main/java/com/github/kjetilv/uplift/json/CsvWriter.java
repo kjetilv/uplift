@@ -9,13 +9,13 @@ import module java.base;
 ///
 /// Not thread-safe.
 ///
-/// @param <T> Type of record
-public interface CsvWriter<T extends Record> extends Consumer<T>, AutoCloseable {
+/// @param <R> Type of record
+public interface CsvWriter<R extends Record> extends Consumer<R>, AutoCloseable {
     /// Writes one row for each record
     ///
     /// @param records Records
     /// @return This
-    default CsvWriter<T> write(Iterable<? extends T> records) {
+    default CsvWriter<R> write(Iterable<? extends R> records) {
         records.forEach(this);
         return this;
     }
@@ -24,7 +24,7 @@ public interface CsvWriter<T extends Record> extends Consumer<T>, AutoCloseable 
     ///
     /// @param records Records
     /// @return This
-    default CsvWriter<T> write(Stream<? extends T> records) {
+    default CsvWriter<R> write(Stream<? extends R> records) {
         records.forEachOrdered(this);
         return this;
     }
@@ -33,7 +33,7 @@ public interface CsvWriter<T extends Record> extends Consumer<T>, AutoCloseable 
     ///
     /// @param record Record
     @Override
-    void accept(T record);
+    void accept(R record);
 
     @Override
     void close();

@@ -10,11 +10,11 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonReader;
-import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.gen.JsonRecordProcessor;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
+import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.rw.JsonWriter;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;

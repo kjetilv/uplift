@@ -5,8 +5,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.github.kjetilv.uplift.json.JsonReader;
-import com.github.kjetilv.uplift.json.JsonWriter;
+import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.rw.JsonWriter;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Measurement;

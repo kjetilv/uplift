@@ -3,8 +3,8 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.github.kjetilv.uplift.json.io.CsvFieldEvents;
 import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.CsvFieldEvents;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

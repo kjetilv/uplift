@@ -6,13 +6,14 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
+import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.ReadException;
-import com.github.kjetilv.uplift.json.rw.BytesSource;
 import org.junit.jupiter.api.Test;
 
 /// All byte sources must read the same documents to the same values, and fail on the same invalid documents.
@@ -22,13 +23,15 @@ class SourceEquivalenceTest {
     void sourcesAgreeOnDocuments() {
         documents().forEach(json -> {
             var bytes = json.getBytes(StandardCharsets.UTF_8);
-            var expected = JSON.read(bytes);
+            var expected = JsonIos.byteArrays().read(bytes);
             sources(bytes)
                     .forEach((name, source) -> assertThat(read(source.get()))
                             .as("%s: %s", name, json)
                             .isEqualTo(expected));
-            assertThat(JSON.read(json.toCharArray())).as("chars: %s", json).isEqualTo(expected);
-            assertThat(JSON.read(json)).as("string: %s", json).isEqualTo(expected);
+            assertThat(JsonIos.charArrays().read(json.toCharArray()))
+                    .as("chars: %s", json)
+                    .isEqualTo(expected);
+            assertThat(JsonIos.strings().read(json)).as("string: %s", json).isEqualTo(expected);
         });
     }
 
@@ -58,8 +61,8 @@ class SourceEquivalenceTest {
         var direct = ByteBuffer.allocateDirect(10).put("xx[1, 2]yy".getBytes(StandardCharsets.UTF_8));
         direct.position(2).limit(8);
 
-        assertThat(JSON.read(buffer)).isEqualTo(List.of(1L, 2L));
-        assertThat(JSON.read(direct)).isEqualTo(List.of(1L, 2L));
+        assertThat(JsonIos.byteBuffers().read(buffer)).isEqualTo(List.of(1L, 2L));
+        assertThat(JsonIos.byteBuffers().read(direct)).isEqualTo(List.of(1L, 2L));
         assertThat(buffer.position()).isEqualTo(2);
         assertThat(direct.position()).isEqualTo(2);
     }
@@ -69,11 +72,12 @@ class SourceEquivalenceTest {
         var segment = MemorySegment.ofArray("xx{\"a\": \"b\"}yy".getBytes(StandardCharsets.UTF_8))
                 .asSlice(2, 10);
 
-        assertThat(JSON.read(segment)).isEqualTo(Map.of("a", "b"));
+        assertThat(JsonIos.memorySegments().read(segment)).isEqualTo(Map.of("a", "b"));
     }
 
-    private static final Json JSON = Json.instance();
+    private static final Json JSON = Json.INSTANCE;
 
+    @SuppressWarnings("UnnecessaryUnicodeEscape")
     private static List<String> documents() {
         var random = new Random(7);
         var generated = IntStream.range(0, 200).mapToObj(_ -> JSON.write(randomValue(random, 4)));
@@ -88,6 +92,7 @@ class SourceEquivalenceTest {
         return Stream.concat(handWritten, generated).toList();
     }
 
+    @SuppressWarnings("resource")
     private static Map<String, Supplier<BytesSource>> sources(byte[] bytes) {
         var sources = new LinkedHashMap<String, Supplier<BytesSource>>();
         sources.put("array", () -> new ByteArrayIntsBytesSource(bytes));
@@ -115,7 +120,7 @@ class SourceEquivalenceTest {
     }
 
     private static Object read(BytesSource source) {
-        return JSON.read(source);
+        return JsonIos.defaults().read(source);
     }
 
     /// @return Stream that returns at most `chunk` bytes per read
@@ -150,6 +155,7 @@ class SourceEquivalenceTest {
         };
     }
 
+    @SuppressWarnings("UnnecessaryUnicodeEscape")
     private static String randomString(Random random) {
         var alphabet = "ab\"\\/\n\t\r\b\f\u0001\u001f \u00e6\u00f8\u20ac\uD83D\uDE00{}[],:0";
         return random.ints(random.nextInt(30), 0, alphabet.length())

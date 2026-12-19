@@ -7,8 +7,9 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// Numbers are formatted in one place, so untyped writes and field writes agree. Decimals use exponent
@@ -26,7 +27,7 @@ class NumberWriteTest {
 
     @Test
     void decimalsReadFromJsonStayCompact() {
-        var written = Json.instance().write(Json.instance().read("{\"a\":1e100000}"));
+        var written = Json.INSTANCE.write(JsonIos.strings().read("{\"a\":1e100000}"));
         assertThat(written).isEqualTo("{\"a\":1E+100000}");
     }
 
@@ -72,7 +73,7 @@ class NumberWriteTest {
     }
 
     private static String untyped(Number number) {
-        var written = Json.instance().write(List.of(number));
+        var written = Json.INSTANCE.write(List.of(number));
         return written.substring(1, written.length() - 1);
     }
 
@@ -83,7 +84,7 @@ class NumberWriteTest {
 
     private static String write(Consumer<FieldEvents> writer) {
         var sb = new StringBuilder();
-        var events = new DefaultFieldEvents(Sink.string(sb));
+        var events = new JsonFieldEvents(Sink.string(sb));
         writer.accept(events);
         events.done();
         return sb.toString();

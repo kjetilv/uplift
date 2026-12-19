@@ -11,8 +11,8 @@ import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 /// equal values between reads still gives the shared instances.
 ///
 /// @param jsonSession Session that builds the values
-/// @param wrap        True if lines are wrapped so that they cannot be changed
-record CsvImpl(JsonSession jsonSession, boolean wrap) implements Csv {
+/// @param immutable        True if lines are wrapped so that they cannot be changed
+record CsvImpl(JsonSession jsonSession, boolean immutable) implements Csv {
 
     CsvImpl() {
         this(null);
@@ -122,8 +122,8 @@ record CsvImpl(JsonSession jsonSession, boolean wrap) implements Csv {
 
     private Object line(Object value) {
         return switch (value) {
-            case List<?> list -> wrap ? Collections.unmodifiableList(list) : list;
-            case Map<?, ?> map -> wrap ? Collections.unmodifiableMap(map) : map;
+            case List<?> list -> immutable ? Collections.unmodifiableList(list) : list;
+            case Map<?, ?> map -> immutable ? Collections.unmodifiableMap(map) : map;
             case null, default -> throw new IllegalStateException("Not a line: " + value);
         };
     }

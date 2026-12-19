@@ -2,17 +2,15 @@ package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonReader;
+final class PathReader<R extends Record> implements JsonReader<Path, R> {
+    private final LongFunction<JsonReader<ReadableByteChannel, R>> reader;
 
-final class PathReader<T extends Record> implements JsonReader<Path, T> {
-    private final LongFunction<JsonReader<ReadableByteChannel, T>> reader;
-
-    PathReader(LongFunction<JsonReader<ReadableByteChannel, T>> reader) {
+    PathReader(LongFunction<JsonReader<ReadableByteChannel, R>> reader) {
         this.reader = reader;
     }
 
     @Override
-    public T read(Path source) {
+    public R read(Path source) {
         long size;
         try {
             size = Files.size(source);
@@ -30,7 +28,7 @@ final class PathReader<T extends Record> implements JsonReader<Path, T> {
     }
 
     @Override
-    public void read(Path source, Consumer<T> set) {
+    public void read(Path source, Consumer<R> set) {
         set.accept(read(source));
     }
 }

@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.flambda.Flambda;
 import com.github.kjetilv.uplift.flambda.FlambdaSettings;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.synchttp.CorsSettings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,7 +85,7 @@ class RuntimeApiTest {
 
     @SuppressWarnings("unchecked")
     static Map<String, Object> json(String json) {
-        return (Map<String, Object>) Json.instance().read(json);
+        return (Map<String, Object>) JsonIos.strings().read(json);
     }
 
     static void pause(long millis) {

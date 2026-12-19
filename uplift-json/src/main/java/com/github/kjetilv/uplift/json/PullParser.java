@@ -1,5 +1,5 @@
 package com.github.kjetilv.uplift.json;
 
-interface PullParser {
+public interface PullParser {
     Callbacks pull(Tokens tokens, Callbacks callbacks);
 }

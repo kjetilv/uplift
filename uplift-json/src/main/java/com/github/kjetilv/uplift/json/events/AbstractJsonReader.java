@@ -3,29 +3,31 @@ package com.github.kjetilv.uplift.json.events;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonReader;
+import com.github.kjetilv.uplift.json.JsonIo;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.rw.BytesSource;
+import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.JsonReader;
 
-abstract class AbstractJsonReader<S, T extends Record> implements JsonReader<S, T> {
-    private final Function<Consumer<T>, Callbacks> callbacksInitializer;
-    private final Json instance;
+abstract class AbstractJsonReader<S, R extends Record> implements JsonReader<S, R> {
+    private final Function<Consumer<R>, Callbacks> callbacksInitializer;
+    private final JsonIo<BytesSource, Sink> instance;
 
-    protected AbstractJsonReader(Function<Consumer<T>, Callbacks> callbacksInitializer, JsonSession jsonSession) {
+    protected AbstractJsonReader(Function<Consumer<R>, Callbacks> callbacksInitializer, JsonSession jsonSession) {
         this.callbacksInitializer = Objects.requireNonNull(callbacksInitializer, "callbacks");
-        this.instance = jsonSession == null ? Json.instance() : Json.instance(jsonSession);
+        this.instance = JsonIos.defaults(jsonSession);
     }
 
     @Override
-    public final T read(S source) {
-        var reference = new AtomicReference<T>();
+    public final R read(S source) {
+        var reference = new AtomicReference<R>();
         read(source, reference::set);
         return reference.get();
     }
 
     @Override
-    public final void read(S source, Consumer<T> setter) {
+    public final void read(S source, Consumer<R> setter) {
         instance.parse(input(source), callbacksInitializer.apply(setter));
     }
 

@@ -8,10 +8,10 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-public final class ChannelJsonWriter<T extends Record> extends AbstractJsonWriter<Void, T, WritableByteChannel> {
+public final class ChannelJsonWriter<R extends Record> extends AbstractJsonWriter<Void, R, WritableByteChannel> {
     private final Charset charset;
 
-    public ChannelJsonWriter(ObjectWriter<T> objectWriter, Charset charset) {
+    public ChannelJsonWriter(ObjectWriter<R> objectWriter, Charset charset) {
         super(objectWriter);
         this.charset = charset == null ? UTF_8 : charset;
     }

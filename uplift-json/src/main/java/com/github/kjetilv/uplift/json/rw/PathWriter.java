@@ -5,32 +5,30 @@ import static java.nio.file.StandardOpenOption.WRITE;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonWriter;
-
-final class PathWriter<T extends Record> implements JsonWriter<Path, T, Path> {
+final class PathWriter<R extends Record> implements JsonWriter<Path, R, Path> {
     private final Path path;
-    private final JsonWriter<?, T, WritableByteChannel> writer;
+    private final JsonWriter<?, R, WritableByteChannel> writer;
     private final OpenOption[] openOptions;
 
-    PathWriter(JsonWriter<?, T, WritableByteChannel> writer, Path path, OpenOption... openOptions) {
+    PathWriter(JsonWriter<?, R, WritableByteChannel> writer, Path path, OpenOption... openOptions) {
         this.path = path == null ? tmp() : path;
         this.writer = writer;
         this.openOptions = openOptions;
     }
 
     @Override
-    public Path write(T t) {
-        return doWrite(t, path, WRITE);
+    public Path write(R r) {
+        return doWrite(r, path, WRITE);
     }
 
     @Override
-    public Path write(T t, Path out) {
-        return doWrite(t, out, WRITE, CREATE_NEW);
+    public Path write(R r, Path out) {
+        return doWrite(r, out, WRITE, CREATE_NEW);
     }
 
-    private Path doWrite(T t, Path out, OpenOption... defaults) {
+    private Path doWrite(R r, Path out, OpenOption... defaults) {
         try (var channel = Files.newByteChannel(out, resolveOptions(defaults))) {
-            writer.write(t, channel);
+            writer.write(r, channel);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

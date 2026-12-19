@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonWriter;
+import com.github.kjetilv.uplift.json.rw.JsonWriter;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;

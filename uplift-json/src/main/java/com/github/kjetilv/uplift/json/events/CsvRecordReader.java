@@ -6,21 +6,21 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
+import com.github.kjetilv.uplift.json.rw.JsonReader;
 
 /// Reads CSV with a header row, see [CsvTokens]. Each data row gets new callbacks, and so a new builder.
 ///
 /// @param <S> Type of source
-/// @param <T> Type of record
-public final class CsvRecordReader<S, T extends Record> implements JsonReader<S, T> {
+/// @param <R> Type of record
+public final class CsvRecordReader<S, R extends Record> implements JsonReader<S, R> {
     /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
     ///
     /// @param callbacks Callbacks
-    /// @param <T>       Type of record
-    public static <T extends Record> CsvRecordReader<String, T> ofString(Function<Consumer<T>, Callbacks> callbacks) {
+    /// @param <R>       Type of record
+    public static <R extends Record> CsvRecordReader<String, R> ofString(Function<Consumer<R>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(source.getBytes(UTF_8), cb)));
     }
 
@@ -29,30 +29,30 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     /// in `CsvReadBenchmark` with ASCII data and long cells.
     ///
     /// @param callbacks Callbacks
-    /// @param <T>       Type of record
-    public static <T extends Record> CsvRecordReader<String, T> ofStringChunked(
-            Function<Consumer<T>, Callbacks> callbacks) {
+    /// @param <R>       Type of record
+    public static <R extends Record> CsvRecordReader<String, R> ofStringChunked(
+            Function<Consumer<R>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 
-    public static <T extends Record> CsvRecordReader<byte[], T> ofBytes(Function<Consumer<T>, Callbacks> callbacks) {
+    public static <R extends Record> CsvRecordReader<byte[], R> ofBytes(Function<Consumer<R>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct(CsvTokens::of));
     }
 
     /// @param callbacks Callbacks
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Reader for a stream. The reader does not close the stream
-    public static <T extends Record> CsvRecordReader<InputStream, T> ofStream(
-            Function<Consumer<T>, Callbacks> callbacks) {
+    public static <R extends Record> CsvRecordReader<InputStream, R> ofStream(
+            Function<Consumer<R>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
     }
 
     /// @param callbacks Callbacks
     /// @param length    Number of bytes to read. The reader never reads past this
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Reader for a channel. The reader does not close the channel
-    public static <T extends Record> CsvRecordReader<ReadableByteChannel, T> ofChannel(
-            Function<Consumer<T>, Callbacks> callbacks, long length) {
+    public static <R extends Record> CsvRecordReader<ReadableByteChannel, R> ofChannel(
+            Function<Consumer<R>, Callbacks> callbacks, long length) {
         if (length < 0) {
             throw new IllegalArgumentException("length must be >= 0: " + length);
         }
@@ -60,9 +60,9 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     }
 
     /// @param callbacks Callbacks
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Reader for a file. The reader opens and closes the file
-    public static <T extends Record> CsvRecordReader<Path, T> ofFile(Function<Consumer<T>, Callbacks> callbacks) {
+    public static <R extends Record> CsvRecordReader<Path, R> ofFile(Function<Consumer<R>, Callbacks> callbacks) {
         return new CsvRecordReader<>(callbacks, (path, cb, rows) -> {
             try (var channel = Files.newByteChannel(path)) {
                 rows.accept(CsvTokens.of(ByteInput.of(channel, channel.size()), cb));
@@ -83,10 +83,10 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     ///
     /// @param callbacks Callbacks
     /// @param path      File
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Stream of records, one per data row
     /// @throws UncheckedIOException If the file cannot be opened
-    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, Path path) {
+    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, Path path) {
         Objects.requireNonNull(callbacks, "callbacks");
         SeekableByteChannel channel;
         try {
@@ -108,9 +108,9 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     ///
     /// @param callbacks Callbacks
     /// @param source    Input stream
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Stream of records, one per data row
-    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, InputStream source) {
+    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, InputStream source) {
         return stream(callbacks, ByteInput.of(source));
     }
 
@@ -120,10 +120,10 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     /// @param callbacks Callbacks
     /// @param source    Channel
     /// @param length    Number of bytes to read. The stream never reads past this
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Stream of records, one per data row
-    public static <T extends Record> Stream<T> stream(
-            Function<Consumer<T>, Callbacks> callbacks, ReadableByteChannel source, long length) {
+    public static <R extends Record> Stream<R> stream(
+            Function<Consumer<R>, Callbacks> callbacks, ReadableByteChannel source, long length) {
         return stream(callbacks, ByteInput.of(source, length));
     }
 
@@ -132,17 +132,17 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     ///
     /// @param callbacks Callbacks
     /// @param source    UTF-8 bytes
-    /// @param <T>       Type of record
+    /// @param <R>       Type of record
     /// @return Stream of records, one per data row
-    public static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, byte[] source) {
+    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, byte[] source) {
         Objects.requireNonNull(callbacks, "callbacks");
         return rows(CsvTokens.of(source, callbacks.apply(_ -> {})), callbacks);
     }
 
-    private final Function<Consumer<T>, Callbacks> callbacksInitializer;
+    private final Function<Consumer<R>, Callbacks> callbacksInitializer;
     private final Opener<S> opener;
 
-    private CsvRecordReader(Function<Consumer<T>, Callbacks> callbacksInitializer, Opener<S> opener) {
+    private CsvRecordReader(Function<Consumer<R>, Callbacks> callbacksInitializer, Opener<S> opener) {
         this.callbacksInitializer = Objects.requireNonNull(callbacksInitializer, "callbacksInitializer");
         this.opener = Objects.requireNonNull(opener, "opener");
     }
@@ -150,8 +150,8 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     /// @return The record of the only data row, or null if there are no data rows
     /// @throws IllegalStateException If there is more than one data row. Use [#read(Object, Consumer)]
     @Override
-    public T read(S source) {
-        var reference = new AtomicReference<T>();
+    public R read(S source) {
+        var reference = new AtomicReference<R>();
         read(source, row -> {
             if (reference.getAndSet(row) != null) {
                 throw new IllegalStateException("More than one row, use read(source, consumer)");
@@ -161,20 +161,20 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     }
 
     @Override
-    public void read(S source, Consumer<T> set) {
+    public void read(S source, Consumer<R> set) {
         opener.open(source, callbacksInitializer.apply(set), tokens -> {
             while (!tokens.done()) {
-                Json.instance().parse(tokens, callbacksInitializer.apply(set));
+                Json.INSTANCE.parse(tokens, callbacksInitializer.apply(set));
             }
         });
     }
 
-    private static <T extends Record> Stream<T> stream(Function<Consumer<T>, Callbacks> callbacks, ByteInput input) {
+    private static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, ByteInput input) {
         Objects.requireNonNull(callbacks, "callbacks");
         return rows(CsvTokens.of(input, callbacks.apply(_ -> {})), callbacks);
     }
 
-    private static <T extends Record> Stream<T> rows(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
+    private static <R extends Record> Stream<R> rows(Tokens tokens, Function<Consumer<R>, Callbacks> callbacks) {
         return StreamSupport.stream(new Rows<>(tokens, callbacks), false);
     }
 
@@ -203,22 +203,22 @@ public final class CsvRecordReader<S, T extends Record> implements JsonReader<S,
     }
 
     /// Reads one data row for each [#tryAdvance(Consumer)]. Each row gets new callbacks, and so a new builder.
-    private static final class Rows<T extends Record> extends Spliterators.AbstractSpliterator<T> {
+    private static final class Rows<R extends Record> extends Spliterators.AbstractSpliterator<R> {
         private final Tokens tokens;
-        private final Function<Consumer<T>, Callbacks> callbacks;
+        private final Function<Consumer<R>, Callbacks> callbacks;
 
-        private Rows(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
+        private Rows(Tokens tokens, Function<Consumer<R>, Callbacks> callbacks) {
             super(Long.MAX_VALUE, ORDERED | NONNULL);
             this.tokens = tokens;
             this.callbacks = callbacks;
         }
 
         @Override
-        public boolean tryAdvance(Consumer<? super T> action) {
+        public boolean tryAdvance(Consumer<? super R> action) {
             if (tokens.done()) {
                 return false;
             }
-            Json.instance().parse(tokens, callbacks.apply(action::accept));
+            Json.INSTANCE.parse(tokens, callbacks.apply(action::accept));
             return true;
         }
     }

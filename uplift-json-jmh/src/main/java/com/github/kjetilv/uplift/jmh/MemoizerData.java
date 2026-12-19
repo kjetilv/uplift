@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 
 /// Reads lines of the bundled JSON Lines data set into maps
 final class MemoizerData {
@@ -14,7 +14,7 @@ final class MemoizerData {
                 "resource");
         try (var reader =
                 new BufferedReader(new InputStreamReader(new GZIPInputStream(resource), StandardCharsets.UTF_8))) {
-            var json = Json.instance();
+            var json = JsonIos.strings();
             return reader.lines()
                     .limit(lines)
                     .<Map<?, ?>>map(line -> (Map<?, ?>) json.read(line))

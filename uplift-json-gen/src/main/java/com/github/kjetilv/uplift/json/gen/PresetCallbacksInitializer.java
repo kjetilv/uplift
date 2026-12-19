@@ -11,7 +11,7 @@ import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
 
 @SuppressWarnings({"SameParameterValue", "unused"})
-public final class PresetCallbacksInitializer<B extends Supplier<T>, T extends Record> {
+public final class PresetCallbacksInitializer<B extends Supplier<R>, R extends Record> {
     private final Class<?> host;
     private Map<Token.Field, BiConsumer<B, ? extends Number>> numbers = new LinkedHashMap<>();
     private Map<Token.Field, BiConsumer<B, String>> strings = new LinkedHashMap<>();

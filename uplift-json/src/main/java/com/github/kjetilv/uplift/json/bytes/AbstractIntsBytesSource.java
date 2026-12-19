@@ -4,8 +4,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.ReadException;
-import com.github.kjetilv.uplift.json.rw.BytesSource;
 import com.github.kjetilv.uplift.util.Bytes;
 
 /// JSON lexer over a window of bytes, see [AbstractByteWindow].

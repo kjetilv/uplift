@@ -5,12 +5,12 @@ import module java.base;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-public final class BytesJsonWriter<T extends Record, O extends OutputStream> extends AbstractJsonWriter<byte[], T, O> {
-    public BytesJsonWriter(ObjectWriter<T> objectWriter, O outputStream) {
+public final class BytesJsonWriter<R extends Record, O extends OutputStream> extends AbstractJsonWriter<byte[], R, O> {
+    public BytesJsonWriter(ObjectWriter<R> objectWriter, O outputStream) {
         super(objectWriter, () -> outputStream);
     }
 
-    public BytesJsonWriter(ObjectWriter<T> objectWriter, Supplier<O> builder) {
+    public BytesJsonWriter(ObjectWriter<R> objectWriter, Supplier<O> builder) {
         super(objectWriter, builder);
     }
 

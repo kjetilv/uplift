@@ -51,13 +51,13 @@ public interface FieldEvents {
 
     FieldEvents stringArray(String field, List<String> values);
 
-    <T extends Record> FieldEvents objectArray(String field, T[] values, ObjectWriter<T> writer);
+    <R extends Record> FieldEvents objectArray(String field, R[] values, ObjectWriter<R> writer);
 
     FieldEvents map(String field, Map<?, ?> value, ObjectWriter<Map<?, ?>> writer);
 
-    <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer);
+    <R extends Record> FieldEvents object(String field, R value, ObjectWriter<R> writer);
 
-    <T extends Record> FieldEvents objectArray(String field, List<? extends T> values, ObjectWriter<T> writer);
+    <R extends Record> FieldEvents objectArray(String field, List<? extends R> values, ObjectWriter<R> writer);
 
     <T> FieldEvents string(String field, T value, Function<T, String> toString);
 

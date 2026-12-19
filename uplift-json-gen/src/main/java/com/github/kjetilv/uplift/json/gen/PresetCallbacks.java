@@ -8,11 +8,11 @@ import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
 
-public final class PresetCallbacks<B extends Supplier<T>, T extends Record> implements Callbacks {
+public final class PresetCallbacks<B extends Supplier<R>, R extends Record> implements Callbacks {
     private final Supplier<B> builders;
     private final B builder;
     private final Callbacks parent;
-    private final Consumer<T> onDone;
+    private final Consumer<R> onDone;
     private final TokenResolver tokenResolver;
     private final Map<Token.Field, BiConsumer<B, ? extends Number>> numbers;
     private final Map<Token.Field, BiConsumer<B, String>> strings;
@@ -28,7 +28,7 @@ public final class PresetCallbacks<B extends Supplier<T>, T extends Record> impl
             Map<Token.Field, BiConsumer<B, String>> strings,
             Map<Token.Field, BiConsumer<B, Boolean>> booleans,
             Map<Token.Field, BiFunction<Callbacks, B, Callbacks>> objects,
-            Consumer<T> onDone,
+            Consumer<R> onDone,
             TokenResolver tokenResolver) {
         this.builders = builders;
         this.builder = builders.get();

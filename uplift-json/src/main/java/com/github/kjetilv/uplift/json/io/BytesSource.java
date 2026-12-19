@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.rw;
+package com.github.kjetilv.uplift.json.io;
 
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;

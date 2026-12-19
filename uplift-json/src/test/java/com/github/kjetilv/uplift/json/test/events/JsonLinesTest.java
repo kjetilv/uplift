@@ -3,13 +3,13 @@ package com.github.kjetilv.uplift.json.test.events;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import org.junit.jupiter.api.Test;
 
 public class JsonLinesTest {
     @Test
     void parse() {
-        var parse = (MyMultiCallbacks) Json.instance()
+        var parse = (MyMultiCallbacks) JsonIos.strings()
                 .parseMulti(
                         // language=jsonl
                         """

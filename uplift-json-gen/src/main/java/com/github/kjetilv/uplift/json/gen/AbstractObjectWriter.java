@@ -7,9 +7,9 @@ import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 
 @SuppressWarnings({"MethodMayBeStatic", "unused"})
-public abstract class AbstractObjectWriter<T extends Record> implements ObjectWriter<T> {
+public abstract class AbstractObjectWriter<R extends Record> implements ObjectWriter<R> {
     @Override
-    public final FieldEvents write(T object, FieldEvents events) {
+    public final FieldEvents write(R object, FieldEvents events) {
         try {
             return doWrite(object, events);
         } finally {
@@ -74,7 +74,7 @@ public abstract class AbstractObjectWriter<T extends Record> implements ObjectWr
         return value.toString();
     }
 
-    protected abstract FieldEvents doWrite(T object, FieldEvents events);
+    protected abstract FieldEvents doWrite(R object, FieldEvents events);
 
     private static final Pattern QUOTE = Pattern.compile("\"");
 }

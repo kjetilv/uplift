@@ -9,7 +9,7 @@ import com.github.kjetilv.uplift.edamame.LeafHasher;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K256;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
@@ -101,7 +101,7 @@ class CollisionTest {
 
     private static Object parse(JsonSession session, String json) {
         var reference = new AtomicReference<>();
-        Json.instance().parse(json, session.callbacks(reference::set));
+        JsonIos.strings().parse(json, session.callbacks(reference::set));
         return reference.get();
     }
 }

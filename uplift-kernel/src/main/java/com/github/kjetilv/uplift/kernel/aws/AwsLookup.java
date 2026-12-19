@@ -4,8 +4,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.util.Maps;
 
-final class AwsLookup {
-    static Optional<AwsAuth> get(String profile) {
+public final class AwsLookup {
+    public static Optional<AwsAuth> get(String profile) {
         var credentials =
                 Path.of(System.getProperty("user.home")).resolve(".aws").resolve("credentials");
         try (var lines = Files.lines(credentials)

@@ -11,9 +11,9 @@ import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
-import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// The buffered and chunked channel sinks must write all output for any buffer size, including writes larger
@@ -24,7 +24,7 @@ class ByteChannelSinksTest {
         BUFFER_SIZES.forEach(bufferSize -> VALUES.forEach(value -> assertThat(new String(
                         write(value, channel -> new BufferedByteChannelSink(channel, null, bufferSize)), UTF_8))
                 .describedAs("Buffer size %d", bufferSize)
-                .isEqualTo(Json.instance().write(value))));
+                .isEqualTo(Json.INSTANCE.write(value))));
     }
 
     @Test
@@ -33,7 +33,7 @@ class ByteChannelSinksTest {
             var chunked = write(value, channel -> new ChunkedTransferByteChannelSink(channel, null, bufferSize));
             assertThat(dechunk(chunked, bufferSize))
                     .describedAs("Buffer size %d", bufferSize)
-                    .isEqualTo(Json.instance().write(value));
+                    .isEqualTo(Json.INSTANCE.write(value));
         }));
     }
 
@@ -120,7 +120,7 @@ class ByteChannelSinksTest {
             FIELD_NAMES.stream().map(String::new).toList();
 
     private static void fields(Sink sink) {
-        FieldEvents events = new DefaultFieldEvents(sink);
+        FieldEvents events = new JsonFieldEvents(sink);
         for (var i = 0; i < FIELD_NAMES.size(); i++) {
             events.string(FIELD_NAMES.get(i), "v")
                     .number(FIELD_NAME_COPIES.get(i), i)

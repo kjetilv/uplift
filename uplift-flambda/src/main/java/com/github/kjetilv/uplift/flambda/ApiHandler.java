@@ -108,7 +108,7 @@ record ApiHandler(FlambdaSettings settings, FlambdaState flambdaState) implement
     }
 
     private static void gatewayError(HttpResponseCallback callback, int status, String message) {
-        var bytes = Json.instance().write(Map.of("message", message)).getBytes(UTF_8);
+        var bytes = Json.INSTANCE.write(Map.of("message", message)).getBytes(UTF_8);
         callback.status(status)
                 .contentType("application/json")
                 .contentLength(bytes.length)

@@ -1,9 +1,10 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.Sink;
 
 /// Writes the fields of one record as one CSV row to a [Sink], see RFC 4180. One instance writes all rows of a
 /// document, since [#done()] ends the row and starts the next one.
@@ -141,7 +142,7 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
-    public <T extends Record> FieldEvents objectArray(String field, T[] values, ObjectWriter<T> writer) {
+    public <R extends Record> FieldEvents objectArray(String field, R[] values, ObjectWriter<R> writer) {
         throw unsupported(field, "an array");
     }
 
@@ -153,7 +154,7 @@ public final class CsvFieldEvents implements FieldEvents {
     /// Writes the fields of the nested value as cells in the same row. A null value, and the header row, give
     /// one cell for each field.
     @Override
-    public <T extends Record> FieldEvents object(String field, T value, ObjectWriter<T> writer) {
+    public <R extends Record> FieldEvents object(String field, R value, ObjectWriter<R> writer) {
         depth++;
         try {
             if (header || value == null) {
@@ -168,7 +169,7 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     @Override
-    public <T extends Record> FieldEvents objectArray(String field, List<? extends T> values, ObjectWriter<T> writer) {
+    public <R extends Record> FieldEvents objectArray(String field, List<? extends R> values, ObjectWriter<R> writer) {
         throw unsupported(field, "a list");
     }
 
@@ -243,7 +244,7 @@ public final class CsvFieldEvents implements FieldEvents {
         sink.acceptCsv(value);
     }
 
-    private static UnsupportedOperationException unsupported(String field, String kind) {
-        return new UnsupportedOperationException("CSV has no form for `" + field + "`, it is " + kind);
+    private UnsupportedOperationException unsupported(String field, String kind) {
+        return new UnsupportedOperationException(this + " has no form for `" + field + "`, it is " + kind);
     }
 }

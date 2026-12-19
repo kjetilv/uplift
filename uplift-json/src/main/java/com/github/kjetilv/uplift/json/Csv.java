@@ -35,6 +35,8 @@ public interface Csv {
 
     Csv INSTANCE = new CsvImpl();
 
+    PullParser PULL_PARSER = new DefaultPullParser();
+
     static Csv instance() {
         return INSTANCE;
     }
@@ -49,23 +51,23 @@ public interface Csv {
     }
 
     default Callbacks parse(byte[] source, Callbacks callbacks) {
-        return one(CsvTokens.arrays(Objects.requireNonNull(source, "source")), callbacks);
+        return singleLine(CsvTokens.arrays(Objects.requireNonNull(source, "source")), callbacks);
     }
 
     default Callbacks parse(InputStream source, Callbacks callbacks) {
-        return one(CsvTokens.arrays(ByteInput.of(source)), callbacks);
+        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
     }
 
     default Callbacks parse(ByteBuffer source, Callbacks callbacks) {
-        return one(CsvTokens.arrays(ByteInput.of(source)), callbacks);
+        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
     }
 
     default Callbacks parse(MemorySegment source, Callbacks callbacks) {
-        return one(CsvTokens.arrays(ByteInput.of(source)), callbacks);
+        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
     }
 
     default Callbacks parse(Path source, Callbacks callbacks) {
-        return read(source, input -> one(CsvTokens.arrays(input), callbacks));
+        return read(source, input -> singleLine(CsvTokens.arrays(input), callbacks));
     }
 
     default Callbacks parseMulti(String source, Callbacks callbacks) {
@@ -156,22 +158,26 @@ public interface Csv {
     ///
     /// @return The callbacks after the line, or the given callbacks if there is no line
     /// @throws ReadException If there is more than one line
-    private static Callbacks one(Tokens tokens, Callbacks callbacks) {
+    private static Callbacks singleLine(Tokens tokens, Callbacks callbacks) {
         if (tokens.done()) {
             return callbacks;
         }
-        var walker = Json.instance().parse(tokens, callbacks);
+        var walker = parse(tokens, callbacks);
         if (!tokens.done()) {
             throw new ReadException("More than one line", null, tokens.position());
         }
         return walker;
     }
 
-    /// Parses each line, and calls [Callbacks#line()] between lines, as [Json#parseMulti(String, Callbacks)] does
+    private static Callbacks parse(Tokens tokens, Callbacks callbacks) {
+        return PULL_PARSER.pull(tokens, callbacks);
+    }
+
+    /// Parses each line, and calls [Callbacks#line()] between lines, as [JsonIo#parseMulti(Object, Callbacks)] does
     private static Callbacks all(Tokens tokens, Callbacks callbacks) {
         var walker = callbacks;
         while (!tokens.done()) {
-            walker = Json.instance().parse(tokens, walker);
+            walker = parse(tokens, walker);
             if (!tokens.done()) {
                 walker = walker.line();
             }

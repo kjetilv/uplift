@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
@@ -58,7 +58,7 @@ class SessionUseTest {
         var session = MemoizingJsonSessions.create256();
         var values = new ArrayList<>();
 
-        Json.instance().parseMulti(MULTI, session.callbacks(values::add));
+        JsonIos.strings().parseMulti(MULTI, session.callbacks(values::add));
 
         assertMultiValues(values);
     }
@@ -68,7 +68,7 @@ class SessionUseTest {
         var session = MemoizingJsonSessions.create256();
         var values = new ArrayList<>();
 
-        Json.instance().parseMulti(new ByteArrayInputStream(MULTI.getBytes(UTF_8)), session.callbacks(values::add));
+        JsonIos.ioStreams().parseMulti(new ByteArrayInputStream(MULTI.getBytes(UTF_8)), session.callbacks(values::add));
 
         assertMultiValues(values);
     }
@@ -133,7 +133,7 @@ class SessionUseTest {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> parse(JsonSession session, String json) {
         var reference = new AtomicReference<>();
-        Json.instance().parse(json, session.callbacks(reference::set));
+        JsonIos.strings().parse(json, session.callbacks(reference::set));
         return (Map<String, Object>) reference.get();
     }
 }

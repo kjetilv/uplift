@@ -3,9 +3,9 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
-import com.github.kjetilv.uplift.json.rw.BytesSource;
+import com.github.kjetilv.uplift.json.io.BytesSource;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -25,7 +25,7 @@ public class JsonEventCallbacksTest {
                 """;
 
         BytesSource bytesSource = new ByteArrayIntsBytesSource(source.getBytes());
-        var myCallbacks = Json.instance().parse(bytesSource, callbacks());
+        var myCallbacks = JsonIos.defaults().parse(bytesSource, callbacks());
         assertThat(((MyCallbacks) myCallbacks).getStuff()).containsExactlyElementsOf(lines("""
             objectStarted
               field:els arrayStarted
@@ -68,7 +68,7 @@ public class JsonEventCallbacksTest {
                 }
                 """;
         BytesSource bytesSource = new ByteArrayIntsBytesSource(json.getBytes());
-        var myCallbacks = (MyCallbacks) Json.instance().parse(bytesSource, callbacks());
+        var myCallbacks = (MyCallbacks) JsonIos.defaults().parse(bytesSource, callbacks());
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
             objectStarted
               field:foo str:bar
@@ -94,7 +94,7 @@ public class JsonEventCallbacksTest {
                 }
                 """;
         BytesSource bytesSource = new ByteArrayIntsBytesSource(json.getBytes());
-        var myCallbacks = (MyCallbacks) Json.instance().parse(bytesSource, callbacks());
+        var myCallbacks = (MyCallbacks) JsonIos.defaults().parse(bytesSource, callbacks());
         assertThat(myCallbacks.getStuff()).containsExactlyElementsOf(lines("""
             objectStarted
               field:foo str:bar
@@ -121,7 +121,7 @@ public class JsonEventCallbacksTest {
                 }
                 """;
         BytesSource bytesSource = new ByteArrayIntsBytesSource(json.getBytes());
-        Json.instance().parse(bytesSource, callbacks);
+        JsonIos.defaults().parse(bytesSource, callbacks);
     }
 
     private static final Pattern WS = Pattern.compile("\\s+");

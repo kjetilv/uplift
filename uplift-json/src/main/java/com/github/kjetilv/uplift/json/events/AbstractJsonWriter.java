@@ -2,45 +2,45 @@ package com.github.kjetilv.uplift.json.events;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
+import com.github.kjetilv.uplift.json.rw.JsonWriter;
 
-abstract class AbstractJsonWriter<S, T extends Record, O> implements JsonWriter<S, T, O> {
-    private final ObjectWriter<T> objectWriter;
+abstract class AbstractJsonWriter<S, R extends Record, O> implements JsonWriter<S, R, O> {
+    private final ObjectWriter<R> objectWriter;
     private final Supplier<O> builder;
 
-    AbstractJsonWriter(ObjectWriter<T> objectWriter) {
+    AbstractJsonWriter(ObjectWriter<R> objectWriter) {
         this(objectWriter, null);
     }
 
-    AbstractJsonWriter(ObjectWriter<T> objectWriter, Supplier<O> builder) {
+    AbstractJsonWriter(ObjectWriter<R> objectWriter, Supplier<O> builder) {
         this.objectWriter = Objects.requireNonNull(objectWriter, "objectWriter");
         this.builder = builder;
     }
 
     @Override
-    public final O write(T t) {
+    public final O write(R r) {
         if (builder == null) {
             throw new IllegalStateException(this + " requires an output");
         }
         var out = builder.get();
-        write(t, out);
+        write(r, out);
         return out;
     }
 
     @Override
-    public final O write(T t, O out) {
+    public final O write(R r, O out) {
         try (var output = output(out)) {
-            write(t, output);
+            write(r, output);
         }
         return out;
     }
 
     protected abstract Sink output(O out);
 
-    private void write(T t, Sink sink) {
-        objectWriter.write(t, new DefaultFieldEvents(sink));
+    private void write(R r, Sink sink) {
+        objectWriter.write(r, new JsonFieldEvents(sink));
     }
 }

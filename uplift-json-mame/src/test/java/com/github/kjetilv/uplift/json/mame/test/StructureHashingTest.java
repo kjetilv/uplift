@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
@@ -112,7 +112,7 @@ class StructureHashingTest {
 
     private static Object parse(JsonSession session, String json) {
         var reference = new AtomicReference<>();
-        Json.instance().parse(json, session.callbacks(reference::set));
+        JsonIos.strings().parse(json, session.callbacks(reference::set));
         return reference.get();
     }
 }

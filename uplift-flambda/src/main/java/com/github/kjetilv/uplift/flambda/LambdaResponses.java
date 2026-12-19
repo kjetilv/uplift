@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.flambda;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.lambda.ResponseIn;
 import com.github.kjetilv.uplift.lambda.ResponseInRW;
 
@@ -16,7 +16,7 @@ final class LambdaResponses {
     static Outcome response(byte[] bytes) {
         Object json;
         try {
-            json = Json.instance().read(bytes);
+            json = JsonIos.byteArrays().read(bytes);
         } catch (Exception e) {
             return new Outcome.Malformed("Response is not JSON: " + e.getMessage());
         }
@@ -45,7 +45,7 @@ final class LambdaResponses {
     static Outcome error(byte[] bytes, String errorType) {
         Map<?, ?> error;
         try {
-            error = bytes.length > 0 && Json.instance().read(bytes) instanceof Map<?, ?> map ? map : Map.of();
+            error = bytes.length > 0 && JsonIos.byteArrays().read(bytes) instanceof Map<?, ?> map ? map : Map.of();
         } catch (Exception e) {
             error = Map.of();
         }

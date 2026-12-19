@@ -2,12 +2,13 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIo;
+import com.github.kjetilv.uplift.json.JsonIos;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/// JSON Lines with generated callbacks, through [Json#parseMulti(String, com.github.kjetilv.uplift.json.Callbacks)].
+/// JSON Lines with generated callbacks, through [JsonIo#parseMulti(Object, com.github.kjetilv.uplift.json.Callbacks)].
 /// Each line must get a new builder, through [com.github.kjetilv.uplift.json.Callbacks#line()], so that a field that
 /// is missing or null in one line does not keep the value from the line before.
 class JsonLinesTest {
@@ -42,14 +43,15 @@ class JsonLinesTest {
     void reusedCallbacksDoNotLoseTheNextObject() {
         var rows = new ArrayList<CsvJsonRow>();
         var callbacks = CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add);
-        Json.instance().parse("{\"id\": 1, \"code\": \"abc\", \"active\": true}", callbacks);
-        Json.instance().parse("{\"id\": 2, \"code\": \"def\", \"active\": false}", callbacks);
+        JsonIos.strings().parse("{\"id\": 1, \"code\": \"abc\", \"active\": true}", callbacks);
+        JsonIos.strings().parse("{\"id\": 2, \"code\": \"def\", \"active\": false}", callbacks);
         assertThat(rows).containsExactly(new CsvJsonRow(1, "abc", true), new CsvJsonRow(2, "def", false));
     }
 
     private static List<CsvJsonRow> parse(String jsonLines) {
         var rows = new ArrayList<CsvJsonRow>();
-        Json.instance().parseMulti(jsonLines, CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add));
+        JsonIos.strings()
+                .parseMulti(jsonLines, CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add));
         return List.copyOf(rows);
     }
 }

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
@@ -48,19 +49,19 @@ class StringEscapeTest {
 
     @Test
     void rejectsMalformedUnicodeEscapes() {
-        assertThatThrownBy(() -> JSON.read("\"\\u12G4\"")).isInstanceOf(ReadException.class);
-        assertThatThrownBy(() -> JSON.read("\"\\u12\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> JsonIos.strings().read("\"\\u12G4\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> JsonIos.strings().read("\"\\u12\"")).isInstanceOf(ReadException.class);
     }
 
     @Test
     void rejectsRawControlCharacters() {
-        assertThatThrownBy(() -> JSON.read("\"a\tb\"")).isInstanceOf(ReadException.class);
-        assertThatThrownBy(() -> JSON.read("{\"a\nb\": 1}")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> JsonIos.strings().read("\"a\tb\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> JsonIos.strings().read("{\"a\nb\": 1}")).isInstanceOf(ReadException.class);
     }
 
     @Test
     void rejectsUnterminatedString() {
-        assertThatThrownBy(() -> JSON.read("\"abc"))
+        assertThatThrownBy(() -> JsonIos.strings().read("\"abc"))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Unterminated");
     }
@@ -77,7 +78,7 @@ class StringEscapeTest {
         var written = JSON.write(Map.of("a", value));
 
         assertThat(written).isEqualTo("{\"a\":\"x\\ny\\t\\u0001\\\"\\\\\\b\\f\\r\"}");
-        assertThat(JSON.read(written)).isEqualTo(Map.of("a", value));
+        assertThat(JsonIos.strings().read(written)).isEqualTo(Map.of("a", value));
     }
 
     @Test
@@ -86,7 +87,7 @@ class StringEscapeTest {
         var written = JSON.write(Map.of(key, 1L));
 
         assertThat(written).isEqualTo("{\"k\\\"\\n\\\\\":1}");
-        assertThat(JSON.read(written)).isEqualTo(Map.of(key, 1L));
+        assertThat(JsonIos.strings().read(written)).isEqualTo(Map.of(key, 1L));
     }
 
     @Test
@@ -99,16 +100,16 @@ class StringEscapeTest {
         assertThat(readAll(written)).isEqualTo(List.of(value));
     }
 
-    private static final Json JSON = Json.instance();
+    private static final Json JSON = Json.INSTANCE;
 
     /// Reads through all byte source kinds, and checks that they agree.
     private static Object readAll(String json) {
         var bytes = json.getBytes(StandardCharsets.UTF_8);
-        var fromString = JSON.read(json);
-        assertThat(JSON.read(bytes)).isEqualTo(fromString);
-        assertThat(JSON.read(new ByteArrayInputStream(bytes))).isEqualTo(fromString);
-        assertThat(JSON.read(ByteBuffer.wrap(bytes))).isEqualTo(fromString);
-        assertThat(JSON.read(MemorySegment.ofArray(bytes))).isEqualTo(fromString);
+        var fromString = JsonIos.strings().read(json);
+        assertThat(JsonIos.byteArrays().read(bytes)).isEqualTo(fromString);
+        assertThat(JsonIos.ioStreams().read(new ByteArrayInputStream(bytes))).isEqualTo(fromString);
+        assertThat(JsonIos.byteBuffers().read(ByteBuffer.wrap(bytes))).isEqualTo(fromString);
+        assertThat(JsonIos.memorySegments().read(MemorySegment.ofArray(bytes))).isEqualTo(fromString);
         return fromString;
     }
 }

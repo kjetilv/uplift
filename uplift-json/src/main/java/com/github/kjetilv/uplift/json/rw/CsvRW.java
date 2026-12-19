@@ -4,7 +4,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvWriter;
-import com.github.kjetilv.uplift.json.JsonReader;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.events.CsvRecordReader;
 import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
@@ -18,38 +17,38 @@ import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
 /// one data row.
 ///
 /// The writers write a header row and one row per record, see [CsvWriter] and
-/// [com.github.kjetilv.uplift.json.io.CsvFieldEvents]. The output can be read back with the readers.
+/// [CsvFieldEvents]. The output can be read back with the readers.
 ///
-/// @param <T> Type of record
-public interface CsvRW<T extends Record> {
+/// @param <R> Type of record
+public interface CsvRW<R extends Record> {
     /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
-    default JsonReader<String, T> csvReader() {
+    default JsonReader<String, R> csvReader() {
         return CsvRecordReader.ofString(callbacks());
     }
 
     /// Encodes the string to UTF-8 one window at a time, so the whole document is never copied. This allocates
     /// less than [#csvReader()] for a long string, but it is slower.
-    default JsonReader<String, T> csvChunkedReader() {
+    default JsonReader<String, R> csvChunkedReader() {
         return CsvRecordReader.ofStringChunked(callbacks());
     }
 
-    default JsonReader<byte[], T> csvBytesReader() {
+    default JsonReader<byte[], R> csvBytesReader() {
         return CsvRecordReader.ofBytes(callbacks());
     }
 
     /// @return Reader for a stream. The reader does not close the stream
-    default JsonReader<InputStream, T> csvStreamReader() {
+    default JsonReader<InputStream, R> csvStreamReader() {
         return CsvRecordReader.ofStream(callbacks());
     }
 
     /// @param length Number of bytes to read. The reader never reads past this
     /// @return Reader for a channel. The reader does not close the channel
-    default JsonReader<ReadableByteChannel, T> csvChannelReader(long length) {
+    default JsonReader<ReadableByteChannel, R> csvChannelReader(long length) {
         return CsvRecordReader.ofChannel(callbacks(), length);
     }
 
     /// @return Reader for a file. The reader opens and closes the file
-    default JsonReader<Path, T> csvFileReader() {
+    default JsonReader<Path, R> csvFileReader() {
         return CsvRecordReader.ofFile(callbacks());
     }
 
@@ -70,51 +69,51 @@ public interface CsvRW<T extends Record> {
     /// @param path File
     /// @return Stream of records
     /// @throws UncheckedIOException If the file cannot be opened
-    default Stream<T> csvStream(Path path) {
+    default Stream<R> csvStream(Path path) {
         return CsvRecordReader.stream(callbacks(), path);
     }
 
     /// @param source Input stream. Closing the returned stream does not close it
     /// @return Stream of records
-    default Stream<T> csvStream(InputStream source) {
+    default Stream<R> csvStream(InputStream source) {
         return CsvRecordReader.stream(callbacks(), source);
     }
 
     /// @param source Channel. Closing the returned stream does not close it
     /// @param length Number of bytes to read. The stream never reads past this
     /// @return Stream of records
-    default Stream<T> csvStream(ReadableByteChannel source, long length) {
+    default Stream<R> csvStream(ReadableByteChannel source, long length) {
         return CsvRecordReader.stream(callbacks(), source, length);
     }
 
     /// @param source UTF-8 bytes, scanned in place. Do not change them while the stream is in use
     /// @return Stream of records
-    default Stream<T> csvStream(byte[] source) {
+    default Stream<R> csvStream(byte[] source) {
         return CsvRecordReader.stream(callbacks(), source);
     }
 
     /// @param out Output. The writer appends to it
     /// @return Writer
-    default CsvWriter<T> csvWriter(StringBuilder out) {
+    default CsvWriter<R> csvWriter(StringBuilder out) {
         return CsvRecordWriter.of(objectWriter(), out);
     }
 
     /// @param out Output. Closing the writer flushes to it, and does not close it
     /// @return Writer
-    default CsvWriter<T> csvWriter(OutputStream out) {
+    default CsvWriter<R> csvWriter(OutputStream out) {
         return CsvRecordWriter.of(objectWriter(), out);
     }
 
     /// @param out Output. Closing the writer flushes to it, and does not close it
     /// @return Writer
-    default CsvWriter<T> csvWriter(WritableByteChannel out) {
+    default CsvWriter<R> csvWriter(WritableByteChannel out) {
         return CsvRecordWriter.of(objectWriter(), out);
     }
 
     /// @param path    File. Closing the writer closes it
     /// @param options Options for opening the file. With none, the file is created, or truncated if it exists
     /// @return Writer
-    default CsvWriter<T> csvWriter(Path path, OpenOption... options) {
+    default CsvWriter<R> csvWriter(Path path, OpenOption... options) {
         return CsvRecordWriter.of(objectWriter(), path, options);
     }
 
@@ -124,7 +123,7 @@ public interface CsvRW<T extends Record> {
     ///
     /// @param records Records
     /// @return CSV with a header row and one row per record. Empty if there are no records
-    default String csvString(Iterable<? extends T> records) {
+    default String csvString(Iterable<? extends R> records) {
         var out = new StringBuilder(1024);
         try (var writer = csvWriter(out)) {
             var iterator = records.iterator();
@@ -143,8 +142,8 @@ public interface CsvRW<T extends Record> {
     // Implementor responsibilities
 
     /// @return Factory for callbacks that build one record, and give it to the consumer
-    Function<Consumer<T>, Callbacks> callbacks();
+    Function<Consumer<R>, Callbacks> callbacks();
 
     /// @return Writer that gives the fields of one record as events
-    ObjectWriter<T> objectWriter();
+    ObjectWriter<R> objectWriter();
 }

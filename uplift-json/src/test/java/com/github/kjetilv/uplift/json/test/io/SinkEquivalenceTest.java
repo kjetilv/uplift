@@ -7,9 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
-import com.github.kjetilv.uplift.json.io.DefaultFieldEvents;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// The stream sink encodes directly into a buffer. Its output must equal the string sink's output, encoded
@@ -45,7 +45,7 @@ class SinkEquivalenceTest {
                 .toList();
         var copies = names.stream().map(String::new).toList();
         Consumer<Sink> writer = sink -> {
-            FieldEvents events = new DefaultFieldEvents(sink);
+            FieldEvents events = new JsonFieldEvents(sink);
             for (var i = 0; i < names.size(); i++) {
                 events.string(names.get(i), "v").string(copies.get(i), "w").string(names.get(i), "v");
             }
@@ -90,7 +90,7 @@ class SinkEquivalenceTest {
     }
 
     private static void fields(Sink sink, Object value) {
-        FieldEvents events = new DefaultFieldEvents(sink);
+        FieldEvents events = new JsonFieldEvents(sink);
         switch (value) {
             case String string -> events.string(string, string).string("k", string);
             case Number number -> events.number("n", number).numberArray("ns", List.of(number, number));
