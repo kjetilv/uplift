@@ -5,9 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
-import com.github.kjetilv.uplift.json.StringJsonIo;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -104,7 +102,6 @@ class JsonSessionTest {
     void testListsSession() {
         var reference = new AtomicReference<>();
         var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
-        var json = Json.instance(jsonSession);
 
         var string =
                 // language=json
@@ -115,7 +112,7 @@ class JsonSessionTest {
                 ]
                 """;
         var callbacks = jsonSession.callbacks(reference::set);
-        var jsonIo = new StringJsonIo(jsonSession);
+        var jsonIo = JsonIos.strings(jsonSession);
         jsonIo.parse(string, callbacks);
 
         var sharedSessionList = jsonIo.array(string);
@@ -190,7 +187,7 @@ class JsonSessionTest {
                 }
                 """;
         JsonIos.strings().parse(json, jsonSession.callbacks(reference::set));
-        var sharedSessionMap = new StringJsonIo(jsonSession).map(json);
+        var sharedSessionMap = JsonIos.strings(jsonSession).map(json);
         assertThat(reference)
                 .hasValueSatisfying(value -> assertThat(value)
                         .asInstanceOf(InstanceOfAssertFactories.MAP)

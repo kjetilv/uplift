@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
@@ -64,6 +63,4 @@ class NumberGrammarTest {
         assertThat(JsonIos.strings().read(number)).isEqualTo(new BigDecimal(number));
         assertThat(JsonIos.strings().read("[" + number + "]")).isEqualTo(List.of(new BigDecimal(number)));
     }
-
-    private static final Json JSON = Json.INSTANCE;
 }

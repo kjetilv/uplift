@@ -24,7 +24,7 @@ class ByteChannelSinksTest {
         BUFFER_SIZES.forEach(bufferSize -> VALUES.forEach(value -> assertThat(new String(
                         write(value, channel -> new BufferedByteChannelSink(channel, null, bufferSize)), UTF_8))
                 .describedAs("Buffer size %d", bufferSize)
-                .isEqualTo(Json.INSTANCE.write(value))));
+                .isEqualTo(Json.write(value))));
     }
 
     @Test
@@ -33,7 +33,7 @@ class ByteChannelSinksTest {
             var chunked = write(value, channel -> new ChunkedTransferByteChannelSink(channel, null, bufferSize));
             assertThat(dechunk(chunked, bufferSize))
                     .describedAs("Buffer size %d", bufferSize)
-                    .isEqualTo(Json.INSTANCE.write(value));
+                    .isEqualTo(Json.write(value));
         }));
     }
 

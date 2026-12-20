@@ -5,12 +5,12 @@ import module java.base;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.BytesSource;
 
-public final class CharJsonIo extends AbstractJsonIo<char[], char[]> {
-    public CharJsonIo() {
+final class CharJsonIo extends AbstractJsonIo<char[], char[]> {
+    CharJsonIo() {
         this(null);
     }
 
-    public CharJsonIo(JsonSession jsonSession) {
+    CharJsonIo(JsonSession jsonSession) {
         super(jsonSession);
     }
 

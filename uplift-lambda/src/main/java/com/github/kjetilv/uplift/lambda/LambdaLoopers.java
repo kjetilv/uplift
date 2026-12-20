@@ -35,7 +35,7 @@ public final class LambdaLoopers {
                     .uri()
                     .resolve("/2018-06-01/runtime/invocation/" + invocation.id() + "/response");
             var result = invocation.toResult();
-            var jsonResult = Json.INSTANCE.write(result);
+            var jsonResult = Json.write(result);
             return HttpRequest.newBuilder()
                     .uri(uri)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonResult))

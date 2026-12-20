@@ -6,6 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
@@ -16,6 +17,7 @@ import com.github.kjetilv.uplift.json.rw.JsonReader;
 /// @param <S> Type of source
 /// @param <R> Type of record
 public final class CsvRecordReader<S, R extends Record> implements JsonReader<S, R> {
+
     /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
     ///
     /// @param callbacks Callbacks
@@ -139,6 +141,11 @@ public final class CsvRecordReader<S, R extends Record> implements JsonReader<S,
         return rows(CsvTokens.of(source, callbacks.apply(_ -> {})), callbacks);
     }
 
+    /// Parses one value from the tokens. Tokens after the value are not read.
+    public static Callbacks parse(Tokens tokens, Callbacks callbacks) {
+        return PULL_PARSER.pull(tokens, callbacks);
+    }
+
     private final Function<Consumer<R>, Callbacks> callbacksInitializer;
     private final Opener<S> opener;
 
@@ -164,10 +171,12 @@ public final class CsvRecordReader<S, R extends Record> implements JsonReader<S,
     public void read(S source, Consumer<R> set) {
         opener.open(source, callbacksInitializer.apply(set), tokens -> {
             while (!tokens.done()) {
-                Json.INSTANCE.parse(tokens, callbacksInitializer.apply(set));
+                parse(tokens, callbacksInitializer.apply(set));
             }
         });
     }
+
+    private static final PullParser PULL_PARSER = Json.pullParser();
 
     private static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, ByteInput input) {
         Objects.requireNonNull(callbacks, "callbacks");
@@ -218,7 +227,7 @@ public final class CsvRecordReader<S, R extends Record> implements JsonReader<S,
             if (tokens.done()) {
                 return false;
             }
-            Json.INSTANCE.parse(tokens, callbacks.apply(action::accept));
+            parse(tokens, callbacks.apply(action::accept));
             return true;
         }
     }

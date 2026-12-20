@@ -6,7 +6,7 @@ import com.github.kjetilv.uplift.json.JsonIos;
 final class JsonDings {
     public static String write(Object json) {
         try {
-            return Json.INSTANCE.write(json);
+            return Json.write(json);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to write: " + json, e);
         }

@@ -89,19 +89,21 @@ public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink,
     /// @param value Value, written as [Double#toString(double)] does
     /// @throws IllegalArgumentException If the value is NaN or infinite, which JSON cannot represent
     default void accept(double value) {
-        if (!Double.isFinite(value)) {
+        if (Double.isFinite(value)) {
+            accept(Double.toString(value));
+        } else {
             throw new IllegalArgumentException("Not a JSON number: " + value);
         }
-        accept(Double.toString(value));
     }
 
     /// @param value Value, written as [Float#toString(float)] does
     /// @throws IllegalArgumentException If the value is NaN or infinite, which JSON cannot represent
     default void accept(float value) {
-        if (!Float.isFinite(value)) {
+        if (Float.isFinite(value)) {
+            accept(Float.toString(value));
+        } else {
             throw new IllegalArgumentException("Not a JSON number: " + value);
         }
-        accept(Float.toString(value));
     }
 
     /// @param c A character

@@ -27,13 +27,13 @@ class NumberWriteTest {
 
     @Test
     void decimalsReadFromJsonStayCompact() {
-        var written = Json.INSTANCE.write(JsonIos.strings().read("{\"a\":1e100000}"));
+        var written = Json.write(JsonIos.strings().read("{\"a\":1e100000}"));
         assertThat(written).isEqualTo("{\"a\":1E+100000}");
     }
 
     @Test
     void otherNumbersAreUnchanged() {
-        Stream.<Number>of(
+        Stream.of(
                         Long.MIN_VALUE,
                         Integer.MAX_VALUE,
                         (short) -7,
@@ -59,6 +59,7 @@ class NumberWriteTest {
                 .forEach(number -> {
                     assertThatThrownBy(() -> untyped(number))
                             .describedAs("Untyped %s", number)
+                            .rootCause()
                             .isInstanceOf(IllegalArgumentException.class)
                             .hasMessageContaining("Not a JSON number");
                     assertThatThrownBy(() -> field(number))
@@ -73,7 +74,7 @@ class NumberWriteTest {
     }
 
     private static String untyped(Number number) {
-        var written = Json.INSTANCE.write(List.of(number));
+        var written = Json.write(List.of(number));
         return written.substring(1, written.length() - 1);
     }
 

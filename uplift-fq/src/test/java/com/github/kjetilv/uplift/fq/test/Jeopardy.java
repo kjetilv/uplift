@@ -16,10 +16,8 @@ import com.github.kjetilv.uplift.fq.flows.Name;
 import com.github.kjetilv.uplift.fq.paths.AccessProviders;
 import com.github.kjetilv.uplift.fq.paths.Dimensions;
 import com.github.kjetilv.uplift.fq.paths.PathFqs;
-import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
-import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
 public class Jeopardy {
@@ -33,15 +31,12 @@ public class Jeopardy {
             throw new IllegalStateException("Failed", e);
         }
 
-        var jsonSessions = MemoizingJsonSessions.create(HashKind.K256);
-        var json = Json.instance(jsonSessions);
-
         var dimensions = new Dimensions(2, 4, 6);
 
         var fqs = PathFqs.create(
                 workDir,
                 JsonIos.byteBuffers()::map,
-                value -> ByteBuffer.wrap(json.write(value).getBytes()),
+                value -> ByteBuffer.wrap(Json.write(value).getBytes()),
                 AccessProviders.channelBuffers(),
                 dimensions);
         //        PathFqs.create(

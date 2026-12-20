@@ -34,8 +34,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("CatchMayIgnoreException")
 class JsonTest {
-    public static final Json JSON = Json.INSTANCE;
 
     static void assertFailedParse(String bytesSource, Consumer<? super Exception> failer) {
         try {
@@ -134,7 +134,7 @@ class JsonTest {
         assertThat(read).asInstanceOf(MAP).containsEntry("question", """
             'The 1996 musical "Play On!" gets its title from the first line of this Shakespeare play, on which it is based'\
             """).containsEntry("answer", """
-                \\"Twelfth Night\\\"\
+                \\"Twelfth Night\\"\
                 """);
     }
 
@@ -158,7 +158,7 @@ class JsonTest {
     @Disabled
     void failOnObjects() {
         try {
-            fail("Should not accept " + JSON.write(Stream.empty()));
+            fail("Should not accept " + Json.write(Stream.empty()));
         } catch (IllegalArgumentException e) {
             assertThat(e.getMessage()).contains("Bad object");
         }
@@ -579,9 +579,9 @@ class JsonTest {
             {"uri":"https://www.vg.no","url":"https://www.db.no","whatever":"ENUM","oops":null}
             """.trim();
         var parsed = JsonIos.strings().map(bytesSource);
-        var expected = JSON.write(parsed);
+        var expected = Json.write(parsed);
         assertThat(expected).isEqualTo(bytesSource.replace(",\"oops\":null", ""));
-        var actual = JSON.write(written);
+        var actual = Json.write(written);
         assertThat(actual).isEqualTo(expected);
     }
 
@@ -668,7 +668,7 @@ class JsonTest {
             // language=json
             String bytesSource) {
         var json = JsonIos.strings().read(bytesSource);
-        var source2 = JSON.write(json);
+        var source2 = Json.write(json);
         var bytes = bytesSource.getBytes(StandardCharsets.UTF_8);
         var json2 = JsonIos.ioStreams().read(new ByteArrayInputStream(bytes));
         assertEquals(withoutNulls(json), JsonIos.strings().read(source2));
@@ -681,7 +681,7 @@ class JsonTest {
     private static Object withoutNulls(Object value) {
         return switch (value) {
             case Map<?, ?> map -> {
-                var kept = new LinkedHashMap<Object, Object>();
+                var kept = new LinkedHashMap<>();
                 map.forEach((key, entry) -> {
                     var cleaned = withoutNulls(entry);
                     if (cleaned != null) {

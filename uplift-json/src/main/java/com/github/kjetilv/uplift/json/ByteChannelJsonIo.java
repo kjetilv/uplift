@@ -5,25 +5,25 @@ import module java.base;
 import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-public final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel, WritableByteChannel> {
+final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel, WritableByteChannel> {
     private final Charset encoding;
 
-    public ByteChannelJsonIo() {
+    ByteChannelJsonIo() {
         this(null, null);
     }
 
-    public ByteChannelJsonIo(JsonSession jsonSession, Charset encoding) {
+    ByteChannelJsonIo(JsonSession jsonSession, Charset encoding) {
         super(jsonSession);
         this.encoding = encoding;
     }
 
     @Override
-    protected BytesSource bytesSource(ReadableByteChannel channel) {
-        return unsupported();
+    protected Sink bytesSink(WritableByteChannel channel) {
+        return Sink.channel(channel, encoding);
     }
 
     @Override
-    protected Sink bytesSink(WritableByteChannel channel) {
-        return Sink.channel(channel, encoding);
+    protected BytesSource bytesSource(ReadableByteChannel channel) {
+        return unsupported();
     }
 }

@@ -6,7 +6,7 @@ import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, MemorySegment> {
+final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, MemorySegment> {
 
     MemorySegmentJsonIo() {
         this(null);
@@ -17,12 +17,12 @@ public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, Mem
     }
 
     @Override
-    protected BytesSource bytesSource(MemorySegment inputStream) {
-        return new MemorySegmentIntsBytesSource(inputStream);
+    protected Sink bytesSink(MemorySegment memorySegment) {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    protected Sink bytesSink(MemorySegment memorySegment) {
-        throw new UnsupportedOperationException();
+    protected BytesSource bytesSource(MemorySegment inputStream) {
+        return new MemorySegmentIntsBytesSource(inputStream);
     }
 }

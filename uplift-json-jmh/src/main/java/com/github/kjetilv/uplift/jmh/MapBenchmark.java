@@ -31,15 +31,12 @@ import tools.jackson.databind.ObjectMapper;
 public class MapBenchmark {
     @Param("1000")
     public int lines;
-
-    private Json json;
     private ObjectMapper objectMapper;
     private List<byte[]> data;
     private List<Object> maps;
 
     @Setup
     public void setup() {
-        this.json = Json.INSTANCE;
         this.objectMapper = BenchmarkData.mapObjectMapper();
         this.data = BenchmarkData.lines(BenchmarkData.ISO_LINES, lines);
         this.maps = BenchmarkData.nonNull(
@@ -75,7 +72,7 @@ public class MapBenchmark {
     @Benchmark
     public void upliftWrite(Blackhole blackhole) {
         for (var map : maps) {
-            blackhole.consume(json.write(map).getBytes(StandardCharsets.UTF_8));
+            blackhole.consume(Json.write(map).getBytes(StandardCharsets.UTF_8));
         }
     }
 

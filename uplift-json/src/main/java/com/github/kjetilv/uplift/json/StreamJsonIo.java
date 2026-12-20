@@ -6,7 +6,7 @@ import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.Sink;
 
-public final class StreamJsonIo extends AbstractJsonIo<InputStream, OutputStream> {
+final class StreamJsonIo extends AbstractJsonIo<InputStream, OutputStream> {
 
     StreamJsonIo() {
         this(null);

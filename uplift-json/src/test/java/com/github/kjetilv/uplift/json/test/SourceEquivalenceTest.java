@@ -75,12 +75,10 @@ class SourceEquivalenceTest {
         assertThat(JsonIos.memorySegments().read(segment)).isEqualTo(Map.of("a", "b"));
     }
 
-    private static final Json JSON = Json.INSTANCE;
-
     @SuppressWarnings("UnnecessaryUnicodeEscape")
     private static List<String> documents() {
         var random = new Random(7);
-        var generated = IntStream.range(0, 200).mapToObj(_ -> JSON.write(randomValue(random, 4)));
+        var generated = IntStream.range(0, 200).mapToObj(_ -> Json.write(randomValue(random, 4)));
         var handWritten = Stream.of(
                 "\"\\\" \\\\ \\/ \\b \\f \\n \\r \\t \\u0041 \\u00e6 \\u20AC \\uD83D\\uDE00 \\uD83Dx \\x\"",
                 "{\"a\\\"b\": 1, \"c\\nd\": [true, false, null], \"\\u0041\": {}}",

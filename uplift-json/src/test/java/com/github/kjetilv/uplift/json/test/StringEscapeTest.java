@@ -75,7 +75,7 @@ class StringEscapeTest {
     @Test
     void writesEscapedValues() {
         var value = "x\ny\t\u0001\"\\\b\f\r";
-        var written = JSON.write(Map.of("a", value));
+        var written = Json.write(Map.of("a", value));
 
         assertThat(written).isEqualTo("{\"a\":\"x\\ny\\t\\u0001\\\"\\\\\\b\\f\\r\"}");
         assertThat(JsonIos.strings().read(written)).isEqualTo(Map.of("a", value));
@@ -84,7 +84,7 @@ class StringEscapeTest {
     @Test
     void writesEscapedKeys() {
         var key = "k\"\n\\";
-        var written = JSON.write(Map.of(key, 1L));
+        var written = Json.write(Map.of(key, 1L));
 
         assertThat(written).isEqualTo("{\"k\\\"\\n\\\\\":1}");
         assertThat(JsonIos.strings().read(written)).isEqualTo(Map.of(key, 1L));
@@ -94,13 +94,11 @@ class StringEscapeTest {
     void roundTripsAllControlCharacters() {
         var value = IntStream.range(0, 0x20).mapToObj(Character::toString).collect(Collectors.joining())
                 + "\u007f\u00e6\uD83D\uDE00";
-        var written = JSON.write(List.of(value));
+        var written = Json.write(List.of(value));
 
         assertThat(written.chars().filter(c -> c < 0x20)).isEmpty();
         assertThat(readAll(written)).isEqualTo(List.of(value));
     }
-
-    private static final Json JSON = Json.INSTANCE;
 
     /// Reads through all byte source kinds, and checks that they agree.
     private static Object readAll(String json) {

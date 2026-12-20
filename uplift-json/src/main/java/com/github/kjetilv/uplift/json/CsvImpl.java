@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 
-/// Implements the value methods of [Csv] with the callbacks of a [JsonSession], as [JsonImpl] does.
+/// Implements the value methods of [Csv] with the callbacks of a [JsonSession], as [Json] does.
 ///
 /// The default session builds new, mutable lists and maps, so their lines are wrapped so that they cannot be changed.
 /// Lines from another session are returned as the session gives them, as [Json] does, so that a session that shares
