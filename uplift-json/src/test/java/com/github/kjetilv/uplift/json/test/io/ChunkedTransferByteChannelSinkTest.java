@@ -4,7 +4,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
-import com.github.kjetilv.uplift.json.io.JsonWrites;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.channels.Channels;
@@ -20,7 +19,7 @@ class ChunkedTransferByteChannelSinkTest {
         lhm.put("foo", "bar");
         try (var channel = Channels.newChannel(out)) {
             var sink = new ChunkedTransferByteChannelSink(channel, UTF_8, 20);
-            JsonWrites.write(sink, lhm);
+            sink.write(lhm);
             sink.close();
         }
 

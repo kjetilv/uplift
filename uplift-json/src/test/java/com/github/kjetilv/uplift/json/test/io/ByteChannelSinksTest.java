@@ -12,7 +12,6 @@ import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
-import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
@@ -156,11 +155,11 @@ class ByteChannelSinksTest {
         return map;
     }
 
-    private static byte[] write(Object value, Function<WritableByteChannel, Sink> sink) {
+    private static byte[] write(Object value, Function<WritableByteChannel, Sink> toSink) {
         var out = new ByteArrayOutputStream();
         try (var channel = Channels.newChannel(out);
-                var s = sink.apply(channel)) {
-            JsonWrites.write(s, value);
+                var sink = toSink.apply(channel)) {
+            sink.write(value);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

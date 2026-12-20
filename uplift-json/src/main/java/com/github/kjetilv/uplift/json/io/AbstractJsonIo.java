@@ -33,8 +33,8 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
 
     @Override
     public void write(Object object, O outputStream) {
-        try (var stream = bytesSink(outputStream)) {
-            JsonWrites.write(stream, object);
+        try (var sink = bytesSink(outputStream)) {
+            sink.write(object);
         }
     }
 

@@ -50,8 +50,7 @@ class JsonLinesTest {
 
     private static List<CsvJsonRow> parse(String jsonLines) {
         var rows = new ArrayList<CsvJsonRow>();
-        Io.strings()
-                .parseMulti(jsonLines, CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add));
+        Io.strings().parseMulti(jsonLines, CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add));
         return List.copyOf(rows);
     }
 }

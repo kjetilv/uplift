@@ -2,6 +2,8 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.io.JsonStrings;
+
 @SuppressWarnings("unused") // Used from generated code
 public interface FieldEvents {
     default FieldEvents stringArray(String field, char[] values) {
@@ -73,7 +75,7 @@ public interface FieldEvents {
 
     /// Writes a value of any type that [com.github.kjetilv.uplift.json.io.JsonWrites] supports, such as
     /// lists, maps and optionals. Values that
-    /// [count as null][com.github.kjetilv.uplift.json.io.JsonWrites#writesNull(Object)] are left out, as
+    /// [count as null][JsonStrings#writesNull(Object)] are left out, as
     /// nulls are by the other methods.
     ///
     /// @param field Field name

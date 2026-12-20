@@ -36,6 +36,21 @@ public final class JsonStrings {
         return c < ASCII.length ? ASCII[c] : String.valueOf(c);
     }
 
+    /// Whether a value counts as JSON null: null, an empty optional, or a map with no entries other than
+    /// ones that count as null. Map entries with such values are left out, and such maps are written as
+    /// `null`. In lists, they are written as `null`, to keep the indexes of the other elements.
+    ///
+    /// @param value Value
+    /// @return True if the value counts as null
+    public static boolean writesNull(Object value) {
+        return switch (value) {
+            case null -> true;
+            case Optional<?> optional -> optional.isEmpty() || writesNull(optional.get());
+            case Map<?, ?> map -> noValues(map);
+            default -> false;
+        };
+    }
+
     static boolean needsEscape(char c) {
         return c < 0x20 || c == '"' || c == '\\';
     }
@@ -138,5 +153,14 @@ public final class JsonStrings {
             }
         }
         return escaped.append(value, start, length);
+    }
+
+    private static boolean noValues(Map<?, ?> map) {
+        for (var value : map.values()) {
+            if (!writesNull(value)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

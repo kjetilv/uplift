@@ -9,7 +9,6 @@ import com.github.kjetilv.uplift.json.io.ByteBufferJsonIo;
 import com.github.kjetilv.uplift.json.io.ByteChannelJsonIo;
 import com.github.kjetilv.uplift.json.io.BytesSourceJsonIo;
 import com.github.kjetilv.uplift.json.io.CharJsonIo;
-import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.io.MemorySegmentJsonIo;
 import com.github.kjetilv.uplift.json.io.StreamJsonIo;
 import com.github.kjetilv.uplift.json.io.StringJsonIo;
@@ -20,7 +19,7 @@ public final class Json {
     public static String write(Object object) {
         try (var baos = new ByteArrayOutputStream()) {
             try (var stream = Sink.stream(baos)) {
-                JsonWrites.write(stream, object);
+                stream.write(object);
             }
             return baos.toString(UTF_8);
         } catch (Exception e) {

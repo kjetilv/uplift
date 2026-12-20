@@ -8,7 +8,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.io.JsonWrites;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
@@ -18,10 +17,9 @@ class SinkEquivalenceTest {
     @Test
     void writesSameAsStringSink() {
         values().forEach(value -> {
-            var expected = toString(sink -> JsonWrites.write(sink, value));
-            assertThat(toBytes(UTF_8, sink -> JsonWrites.write(sink, value))).isEqualTo(expected.getBytes(UTF_8));
-            assertThat(toBytes(ISO_8859_1, sink -> JsonWrites.write(sink, value)))
-                    .isEqualTo(expected.getBytes(ISO_8859_1));
+            var expected = toString(sink -> sink.write(value));
+            assertThat(toBytes(UTF_8, sink -> sink.write(value))).isEqualTo(expected.getBytes(UTF_8));
+            assertThat(toBytes(ISO_8859_1, sink -> sink.write(value))).isEqualTo(expected.getBytes(ISO_8859_1));
         });
     }
 

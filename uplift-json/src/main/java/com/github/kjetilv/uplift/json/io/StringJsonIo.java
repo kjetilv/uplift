@@ -24,6 +24,6 @@ public final class StringJsonIo extends AbstractJsonIo<String, StringBuilder> {
 
     @Override
     protected BytesSource bytesSource(String string) {
-        return new InputStreamIntsBytesSource(new ByteArrayInputStream(string.getBytes(StandardCharsets.UTF_8)));
+        return new InputStreamIntsBytesSource(string. new ByteArrayInputStream(string.getBytes(StandardCharsets.UTF_8)));
     }
 }

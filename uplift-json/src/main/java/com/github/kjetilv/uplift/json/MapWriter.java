@@ -2,11 +2,13 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.io.JsonStrings;
+
 /// Writes a map as a JSON object. Strings, numbers, booleans and maps are written through the matching
 /// [FieldEvents] methods. Other values are written by [FieldEvents#value(String, Object)].
 ///
 /// Entries with values that
-/// [count as null][com.github.kjetilv.uplift.json.io.JsonWrites#writesNull(Object)] are left out.
+/// [count as null][JsonStrings#writesNull(Object)] are left out.
 public final class MapWriter implements ObjectWriter<Map<?, ?>> {
     @Override
     public FieldEvents write(Map<?, ?> object, FieldEvents calls) {

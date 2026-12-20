@@ -5,9 +5,11 @@ import static com.github.kjetilv.uplift.json.io.Canonical.TRUE;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.json.io.AbstractBufferedSink;
 import com.github.kjetilv.uplift.json.io.AbstractEncodingSink;
 import com.github.kjetilv.uplift.json.io.ByteChannelSink;
+import com.github.kjetilv.uplift.json.io.Canonical;
 import com.github.kjetilv.uplift.json.io.JsonStrings;
 import com.github.kjetilv.uplift.json.io.StreamSink;
 import com.github.kjetilv.uplift.json.io.StringSink;
@@ -55,6 +57,30 @@ public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink,
                 || value.indexOf('"') >= 0
                 || value.indexOf('\n') >= 0
                 || value.indexOf('\r') >= 0;
+    }
+
+    default Sink write(Object object) {
+        switch (object) {
+            case null -> writeNull(this);
+            case String s -> writeString(this, s);
+            case Boolean b -> writeBool(this, b);
+            case Number n -> accept(n);
+            case Optional<?> o -> o.ifPresentOrElse(this::write, () -> writeNull(this));
+            case URI uri -> writeString(this, uri.toASCIIString());
+            case URL url -> writeString(this, url.toExternalForm());
+            case Hash<?> hash -> writeString(this, hash.digest());
+            case UUID uuid -> writeString(this, uuid.toString());
+            case Instant instant -> accept(instant.toEpochMilli());
+            case Duration duration -> writeString(this, duration.toString());
+            case Map<?, ?> map -> writeObject(this, map);
+            case List<?> list -> writeList(this, list);
+            case Set<?> set -> writeSet(this, set);
+            case Collection<?> coll -> writeCollection(this, coll);
+            case Iterable<?> it -> writeIterable(this, it);
+            case Stream<?> str -> writeList(this, str.toList());
+            default -> writeString(this, object.toString());
+        }
+        return this;
     }
 
     default void accept(Object obj) {
@@ -164,6 +190,93 @@ public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink,
     void accept(String string);
 
     long length();
+
+    private static void writeString(Sink sink, String value) {
+        sink.accept('"');
+        sink.acceptEscaped(value);
+        sink.accept('"');
+    }
+
+    private static void writeNull(Sink sink) {
+        sink.accept(Canonical.NULL);
+    }
+
+    private static void writeBool(Sink sink, Boolean bool) {
+        sink.accept(bool ? TRUE : FALSE);
+    }
+
+    /// Writes the entries that do not [count as null][JsonStrings#writesNull(Object)]. With no such entries, the map
+    /// itself is written as `null`.
+    private static void writeObject(Sink sink, Map<?, ?> map) {
+        var first = true;
+        for (var entry : map.entrySet()) {
+            var value = entry.getValue();
+            if (JsonStrings.writesNull(value)) {
+                continue;
+            }
+            sink.accept(first ? '{' : ',');
+            first = false;
+            sink.accept('"');
+            sink.acceptEscaped(String.valueOf(entry.getKey()));
+            sink.accept("\":");
+            sink.write(value);
+        }
+        if (first) {
+            writeNull(sink);
+        } else {
+            sink.accept('}');
+        }
+    }
+
+    private static void writeIterable(Sink sink, Iterable<?> iterable) {
+        var iterator = iterable.iterator();
+        if (iterator.hasNext()) {
+            writeNonEmptyArray(sink, iterator);
+        } else {
+            sink.accept("[]");
+        }
+    }
+
+    private static void writeList(Sink sink, List<?> list) {
+        var iterator = list.iterator();
+        if (iterator.hasNext()) {
+            writeNonEmptyArray(sink, iterator);
+        } else {
+            sink.accept("[]");
+        }
+    }
+
+    private static void writeSet(Sink sink, Set<?> list) {
+        var iterator = list.iterator();
+        if (iterator.hasNext()) {
+            writeNonEmptyArray(sink, iterator);
+        } else {
+            sink.accept("[]");
+        }
+    }
+
+    private static void writeCollection(Sink sink, Collection<?> collection) {
+        var iterator = collection.iterator();
+        if (iterator.hasNext()) {
+            writeNonEmptyArray(sink, iterator);
+        } else {
+            sink.accept("[]");
+        }
+    }
+
+    private static void writeNonEmptyArray(Sink sink, Iterator<?> iterator) {
+        sink.accept('[');
+        var first = true;
+        while (iterator.hasNext()) {
+            if (first) {
+                first = false;
+            } else {
+                sink.accept(',');
+            }
+            sink.write(iterator.next());
+        }
+        sink.accept(']');
+    }
 
     @FunctionalInterface
     interface Mark {
