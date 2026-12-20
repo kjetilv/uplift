@@ -5,7 +5,8 @@ import module java.base;
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
+import com.github.kjetilv.uplift.json.bytes.ByteInput;
+import com.github.kjetilv.uplift.json.bytes.ByteInputBytesSource;
 
 public final class StringJsonIo extends AbstractJsonIo<String, StringBuilder> {
 
@@ -24,6 +25,6 @@ public final class StringJsonIo extends AbstractJsonIo<String, StringBuilder> {
 
     @Override
     protected BytesSource bytesSource(String string) {
-        return new InputStreamIntsBytesSource(string. new ByteArrayInputStream(string.getBytes(StandardCharsets.UTF_8)));
+        return new ByteInputBytesSource(ByteInput.of(string));
     }
 }
