@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.BytesSource;
 
 /// Source over a memory segment, copied in chunks. Use [#of(MemorySegment)] to scan a heap segment over a byte
 /// array in place.

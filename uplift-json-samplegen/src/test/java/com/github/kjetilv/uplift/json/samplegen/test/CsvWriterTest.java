@@ -3,8 +3,6 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.github.kjetilv.uplift.json.io.Sink;
-import com.github.kjetilv.uplift.json.rw.CsvFieldEvents;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -171,17 +169,6 @@ class CsvWriterTest {
         var rows = new ArrayList<CsvSingle>();
         rw.csvReader().read(csv, rows::add);
         assertThat(rows).containsExactly(new CsvSingle("a"), new CsvSingle(""));
-    }
-
-    @Test
-    void nestedValuesAreRejected() {
-        var events = new CsvFieldEvents(Sink.string(new StringBuilder()));
-        assertThatThrownBy(() -> events.numberArray("values", new int[] {1}))
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessageContaining("has no form for `values`, it is an array");
-        assertThatThrownBy(() -> events.stringArray("names", List.of("a")))
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessageContaining("has no form for `names`, it is a list");
     }
 
     private static final CsvRW<CsvWriteRow> RW = CsvWriteRowRW.INSTANCE;

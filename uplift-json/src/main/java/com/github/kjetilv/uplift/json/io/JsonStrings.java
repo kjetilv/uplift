@@ -32,7 +32,7 @@ public final class JsonStrings {
 
     /// @param c A character
     /// @return The character as a string, shared for ASCII
-    static String string(char c) {
+    public static String string(char c) {
         return c < ASCII.length ? ASCII[c] : String.valueOf(c);
     }
 

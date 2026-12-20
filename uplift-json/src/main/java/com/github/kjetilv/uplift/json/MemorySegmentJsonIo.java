@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
-import com.github.kjetilv.uplift.json.io.BytesSource;
 
 final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, MemorySegment> {
 

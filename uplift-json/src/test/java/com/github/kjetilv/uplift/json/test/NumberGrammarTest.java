@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonIos;
-import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Numbers must follow the JSON grammar: `-? (0 | [1-9][0-9]*) (.[0-9]+)? ([eE][+-]?[0-9]+)?`

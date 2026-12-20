@@ -4,7 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.ReadException;
 
 /// CSV lexer over a window of bytes, see [AbstractByteWindow]. Reads one cell at a time, and tells if the cell
 /// ended its row. See [CsvTokens] for the format.

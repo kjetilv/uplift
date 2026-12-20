@@ -2,9 +2,6 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.BytesSource;
-import com.github.kjetilv.uplift.json.io.Sink;
-
 public final class JsonIos {
     public static JsonIo<InputStream, OutputStream> ioStreams() {
         return ioStreams(null);

@@ -5,15 +5,15 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 import com.github.kjetilv.uplift.json.bytes.InputStreamIntsBytesSource;
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
-import com.github.kjetilv.uplift.json.io.BytesSource;
-import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// All byte sources must read the same documents to the same values, and fail on the same invalid documents.

@@ -4,10 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.bytes.JsonTokens;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
-import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.JsonWrites;
-import com.github.kjetilv.uplift.json.io.ReadException;
-import com.github.kjetilv.uplift.json.io.Sink;
 
 abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         permits ByteBufferJsonIo,

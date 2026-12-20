@@ -5,12 +5,12 @@ import module java.base;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
 
-public class ChunkedChannelWriter<R extends Record> implements JsonWriter<Void, R, WritableByteChannel> {
+final class ChunkedChannelWriter<R extends Record> implements JsonWriter<Void, R, WritableByteChannel> {
     private final Charset charset;
     private final int bufferSize;
     private final ObjectWriter<R> objectWriter;
 
-    public ChunkedChannelWriter(Charset charset, int bufferSize, ObjectWriter<R> objectWriter) {
+    ChunkedChannelWriter(Charset charset, int bufferSize, ObjectWriter<R> objectWriter) {
         this.charset = charset;
         this.bufferSize = bufferSize;
         this.objectWriter = objectWriter;

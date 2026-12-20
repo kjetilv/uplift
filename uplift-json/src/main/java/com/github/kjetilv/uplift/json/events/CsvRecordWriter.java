@@ -9,8 +9,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
-import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.rw.CsvFieldEvents;
 
 /// Writes records as CSV rows with the generated [ObjectWriter] and [CsvFieldEvents], in UTF-8.

@@ -7,8 +7,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
-import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Strings are scanned several bytes at a time. Special bytes, and bytes next to the special range, must be

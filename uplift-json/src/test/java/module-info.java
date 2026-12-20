@@ -12,6 +12,8 @@ module uplift.json.test {
             org.junit.platform.commons;
     opens com.github.kjetilv.uplift.json.test.io to
             org.junit.platform.commons;
+    opens com.github.kjetilv.uplift.json.test.rw to
+            org.junit.platform.commons;
     opens com.github.kjetilv.uplift.json.test.events to
             org.junit.platform.commons;
 }

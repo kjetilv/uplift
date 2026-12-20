@@ -2,10 +2,10 @@ package com.github.kjetilv.uplift.json.events;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
-import com.github.kjetilv.uplift.json.io.BytesSource;
 
 public final class ChannelJsonReader<R extends Record> extends AbstractJsonReader<ReadableByteChannel, R> {
     private final long length;

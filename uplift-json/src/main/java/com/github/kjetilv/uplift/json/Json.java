@@ -5,7 +5,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.io.JsonWrites;
-import com.github.kjetilv.uplift.json.io.Sink;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public interface Json {

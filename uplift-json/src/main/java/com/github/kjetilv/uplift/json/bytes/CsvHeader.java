@@ -5,10 +5,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.TokenType;
-import com.github.kjetilv.uplift.json.io.ReadException;
 
 /// The header of a CSV document: the field and value type of each column, and the nested values they are in.
 /// Also reads the cells of the data rows. See [CsvTokens] for the format.

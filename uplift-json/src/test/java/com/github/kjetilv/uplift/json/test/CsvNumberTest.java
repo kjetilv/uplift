@@ -6,13 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
-import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Number cells must give the same type, value and scale as [BigDecimal#BigDecimal(String)], with or without

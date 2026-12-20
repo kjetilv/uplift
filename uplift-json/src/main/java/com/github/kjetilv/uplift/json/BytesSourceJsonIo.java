@@ -2,9 +2,6 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.BytesSource;
-import com.github.kjetilv.uplift.json.io.Sink;
-
 final class BytesSourceJsonIo extends AbstractJsonIo<BytesSource, Sink> {
 
     BytesSourceJsonIo() {

@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.json.events;
 
 import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.Sink;
 
 public final class StringJsonWriter<R extends Record> extends AbstractJsonWriter<String, R, StringBuilder> {
     public StringJsonWriter(ObjectWriter<R> objectWriter) {

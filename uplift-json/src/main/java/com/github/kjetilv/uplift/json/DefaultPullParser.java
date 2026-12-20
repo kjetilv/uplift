@@ -10,8 +10,6 @@ import static com.github.kjetilv.uplift.json.TokenType.NUMBER;
 import static com.github.kjetilv.uplift.json.TokenType.STRING;
 import static com.github.kjetilv.uplift.json.TokenType.valueTokens;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
-
 final class DefaultPullParser implements PullParser {
     @Override
     public Callbacks pull(Tokens tokens, Callbacks callbacks) {

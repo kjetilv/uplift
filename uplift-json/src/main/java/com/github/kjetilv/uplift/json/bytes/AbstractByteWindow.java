@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.ReadException;
 
 /// Window over input bytes, and storage for the current lexeme. Does not depend on the format of the input.
 /// Lexers for a format extend this class.

@@ -6,7 +6,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
-import com.github.kjetilv.uplift.json.io.ReadException;
 
 /// Reads CSV with the [CsvTokens] token stream and the same [Callbacks] as [Json].
 ///

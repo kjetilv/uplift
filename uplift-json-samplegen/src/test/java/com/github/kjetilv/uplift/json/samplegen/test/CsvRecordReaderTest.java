@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
 import com.github.kjetilv.uplift.json.rw.JsonReader;

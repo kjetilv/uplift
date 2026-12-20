@@ -3,6 +3,7 @@ package com.github.kjetilv.uplift.json.io;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.json.Sink;
 
 public final class JsonWrites {
     @SuppressWarnings("ChainOfInstanceofChecks")

@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json.bytes;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.BytesSource;
 
 /// Source over the remaining bytes of a buffer, from its position to its limit. The buffer's position is not
 /// changed. A buffer backed by an array is scanned in place.

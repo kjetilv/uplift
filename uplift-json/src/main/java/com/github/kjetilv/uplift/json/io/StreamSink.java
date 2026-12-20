@@ -14,7 +14,7 @@ import module java.base;
 /// Other charsets are encoded with [String#getBytes(Charset)].
 ///
 /// Not thread-safe. This class holds mutable state, since it is the inner loop of all stream writes.
-final class StreamSink extends AbstractEncodingSink {
+public final class StreamSink extends AbstractEncodingSink {
     private final OutputStream outputStream;
     private final boolean utf8;
     private final byte[] buffer;
@@ -24,7 +24,7 @@ final class StreamSink extends AbstractEncodingSink {
     private CharsetEncoder encoder;
     private char[] chars;
 
-    StreamSink(OutputStream outputStream, Charset charset) {
+    public StreamSink(OutputStream outputStream, Charset charset) {
         super(charset);
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream");
         this.utf8 = utf8();

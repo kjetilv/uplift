@@ -4,10 +4,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
-import com.github.kjetilv.uplift.json.io.BytesSource;
 
 public final class StringJsonReader<R extends Record> extends AbstractJsonReader<String, R> {
     public StringJsonReader(Function<Consumer<R>, Callbacks> callbacksInitializer) {

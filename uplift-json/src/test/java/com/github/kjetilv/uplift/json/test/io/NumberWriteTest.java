@@ -8,7 +8,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
-import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 

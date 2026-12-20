@@ -2,10 +2,10 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
-import com.github.kjetilv.uplift.json.io.BytesSource;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;

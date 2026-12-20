@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIos;
-import com.github.kjetilv.uplift.json.io.ReadException;
+import com.github.kjetilv.uplift.json.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Escape sequences in strings and field names, when reading and writing.

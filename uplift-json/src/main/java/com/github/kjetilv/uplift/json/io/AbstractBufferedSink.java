@@ -4,7 +4,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-abstract sealed class AbstractBufferedSink implements Sink
+import com.github.kjetilv.uplift.json.Sink;
+
+public abstract sealed class AbstractBufferedSink implements Sink
         permits BufferedByteChannelSink, ChunkedTransferByteChannelSink {
     public static final int DEFAULT_BUFFER_SIZE = 8192;
     private final Charset charset;

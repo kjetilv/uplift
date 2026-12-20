@@ -7,9 +7,9 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.ParseException;
+import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
-import com.github.kjetilv.uplift.json.io.ReadException;
 import org.junit.jupiter.api.Test;
 
 /// Invalid input always fails with a [ReadException], not wrapped, with the position in the input.

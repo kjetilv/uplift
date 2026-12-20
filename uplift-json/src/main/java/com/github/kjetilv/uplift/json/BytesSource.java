@@ -1,7 +1,5 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json;
 
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.util.Bytes;
 
 public interface BytesSource {

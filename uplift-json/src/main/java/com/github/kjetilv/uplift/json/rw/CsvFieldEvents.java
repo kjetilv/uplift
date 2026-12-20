@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.Sink;
 
 /// Writes the fields of one record as one CSV row to a [Sink], see RFC 4180. One instance writes all rows of a
 /// document, since [#done()] ends the row and starts the next one.

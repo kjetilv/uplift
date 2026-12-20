@@ -1,9 +1,16 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json;
 
 import static com.github.kjetilv.uplift.json.io.Canonical.FALSE;
 import static com.github.kjetilv.uplift.json.io.Canonical.TRUE;
 
 import module java.base;
+
+import com.github.kjetilv.uplift.json.io.AbstractBufferedSink;
+import com.github.kjetilv.uplift.json.io.AbstractEncodingSink;
+import com.github.kjetilv.uplift.json.io.ByteChannelSink;
+import com.github.kjetilv.uplift.json.io.JsonStrings;
+import com.github.kjetilv.uplift.json.io.StreamSink;
+import com.github.kjetilv.uplift.json.io.StringSink;
 
 public sealed interface Sink extends AutoCloseable permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
     Pattern QUOTE = Pattern.compile("\"");
