@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -17,7 +17,7 @@ class JsonSessionTest {
     void testLists() {
         var reference = new AtomicReference<>();
         var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -35,7 +35,7 @@ class JsonSessionTest {
         var foobar = (Map<String, Object>) objects.getFirst();
 
         var reference2 = new AtomicReference<>();
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -58,7 +58,7 @@ class JsonSessionTest {
     void preservesNullValues() {
         var reference = new AtomicReference<>();
         var jsonSession = MemoizingJsonSessions.create(HashKind.K256, MemoizingSettings.DEFAULT);
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -77,7 +77,7 @@ class JsonSessionTest {
             var called = new AtomicBoolean();
             var reference = new AtomicReference<>("not set");
             var jsonSession = MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(preserveNulls, false));
-            JsonIos.strings().parse("null", jsonSession.callbacks(value -> {
+            Io.strings().parse("null", jsonSession.callbacks(value -> {
                 called.set(true);
                 reference.set((String) value);
             }));
@@ -90,11 +90,11 @@ class JsonSessionTest {
     void passesOnRootScalars() {
         var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
         var reference = new AtomicReference<>();
-        JsonIos.strings().parse("42", jsonSession.callbacks(reference::set));
+        Io.strings().parse("42", jsonSession.callbacks(reference::set));
         assertThat(reference).hasValue(42L);
-        JsonIos.strings().parse("\"s\"", jsonSession.callbacks(reference::set));
+        Io.strings().parse("\"s\"", jsonSession.callbacks(reference::set));
         assertThat(reference).hasValue("s");
-        JsonIos.strings().parse("true", jsonSession.callbacks(reference::set));
+        Io.strings().parse("true", jsonSession.callbacks(reference::set));
         assertThat(reference).hasValue(true);
     }
 
@@ -112,7 +112,7 @@ class JsonSessionTest {
                 ]
                 """;
         var callbacks = jsonSession.callbacks(reference::set);
-        var jsonIo = JsonIos.strings(jsonSession);
+        var jsonIo = Io.strings(jsonSession);
         jsonIo.parse(string, callbacks);
 
         var sharedSessionList = jsonIo.array(string);
@@ -127,7 +127,7 @@ class JsonSessionTest {
     void testMaps() {
         var reference = new AtomicReference<>();
         var jsonSession = MemoizingJsonSessions.create(HashKind.K256);
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -144,7 +144,7 @@ class JsonSessionTest {
         var foobar = ((Map<String, Object>) reference.get()).get("zip");
 
         var reference2 = new AtomicReference<>();
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -162,7 +162,7 @@ class JsonSessionTest {
                         }));
 
         var reference3 = new AtomicReference<>();
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -186,8 +186,8 @@ class JsonSessionTest {
                   "zot": { "foo": "bar" }
                 }
                 """;
-        JsonIos.strings().parse(json, jsonSession.callbacks(reference::set));
-        var sharedSessionMap = JsonIos.strings(jsonSession).map(json);
+        Io.strings().parse(json, jsonSession.callbacks(reference::set));
+        var sharedSessionMap = Io.strings(jsonSession).map(json);
         assertThat(reference)
                 .hasValueSatisfying(value -> assertThat(value)
                         .asInstanceOf(InstanceOfAssertFactories.MAP)

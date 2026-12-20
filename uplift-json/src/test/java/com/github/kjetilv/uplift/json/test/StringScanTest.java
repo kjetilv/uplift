@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 import org.junit.jupiter.api.Test;
@@ -23,9 +23,7 @@ class StringScanTest {
                     var json = "{\"" + padding + sample.encoded() + "\":\"" + padding + sample.encoded() + padding
                             + " \u007f\"}";
                     var bytes = json.getBytes(UTF_8);
-                    Stream.of(
-                                    JsonIos.byteArrays().read(bytes),
-                                    JsonIos.ioStreams().read(new TrickleInputStream(bytes)))
+                    Stream.of(Io.byteArrays().read(bytes), Io.streams().read(new TrickleInputStream(bytes)))
                             .forEach(read -> assertThat(read)
                                     .describedAs("Offset %d, sample %s", offset, sample.encoded())
                                     .isEqualTo(Map.of(padding + sample.decoded(), expected)));
@@ -36,7 +34,7 @@ class StringScanTest {
     void rejectsControlCharactersAtEveryOffset() {
         IntStream.rangeClosed(0, 17).forEach(offset -> {
             var bytes = ("\"" + "a".repeat(offset) + "\u001f\"").getBytes(UTF_8);
-            assertThatThrownBy(() -> JsonIos.byteArrays().read(bytes))
+            assertThatThrownBy(() -> Io.byteArrays().read(bytes))
                     .describedAs("Offset %d", offset)
                     .isInstanceOf(ReadException.class)
                     .hasMessageContaining("Unescaped control character");
@@ -49,7 +47,7 @@ class StringScanTest {
             var content = "\"" + "a".repeat(length);
             var bytes = (content + "bb\"" + "a".repeat(16)).getBytes(UTF_8);
             var source = new ByteArrayIntsBytesSource(bytes, 0, content.length());
-            assertThatThrownBy(() -> JsonIos.defaults().read(source))
+            assertThatThrownBy(() -> Io.defaults().read(source))
                     .describedAs("Length %d", length)
                     .isInstanceOf(ReadException.class)
                     .hasMessageContaining("Unterminated string");

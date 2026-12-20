@@ -1,15 +1,17 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.BytesSource;
+import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 
-final class CharJsonIo extends AbstractJsonIo<char[], char[]> {
-    CharJsonIo() {
+public final class CharJsonIo extends AbstractJsonIo<char[], char[]> {
+    public CharJsonIo() {
         this(null);
     }
 
-    CharJsonIo(JsonSession jsonSession) {
+    public CharJsonIo(JsonSession jsonSession) {
         super(jsonSession);
     }
 

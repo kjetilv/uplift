@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -285,7 +285,7 @@ public class JsonEventCallbacksTest {
     @Test
     void parseMap() {
         var callbacks = (MyCallbacks) callbacks();
-        JsonIos.strings()
+        Io.strings()
                 .parse(
                         // language=json
                         """
@@ -320,6 +320,6 @@ public class JsonEventCallbacksTest {
     }
 
     private static MyCallbacks parse(String source) {
-        return (MyCallbacks) JsonIos.strings().parse(source, callbacks());
+        return (MyCallbacks) Io.strings().parse(source, callbacks());
     }
 }

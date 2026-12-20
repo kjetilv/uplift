@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.rw.JsonReader;
 import com.github.kjetilv.uplift.json.rw.JsonWriter;
@@ -85,7 +85,7 @@ public class JsonRecordTest {
     void mapToUser() {
         var uuid = UUID.randomUUID();
 
-        var userMap = JsonIos.strings().map(JSON_USER.formatted(uuid));
+        var userMap = Io.strings().map(JSON_USER.formatted(uuid));
         var user = Users.INSTANCE.read(userMap, User.class);
         assertThat(user).isEqualTo(expectedUser(uuid));
     }

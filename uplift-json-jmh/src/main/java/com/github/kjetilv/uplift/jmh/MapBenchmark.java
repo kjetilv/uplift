@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonIos;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -41,7 +40,7 @@ public class MapBenchmark {
         this.objectMapper = BenchmarkData.mapObjectMapper();
         this.data = BenchmarkData.lines(BenchmarkData.ISO_LINES, lines);
         this.maps = BenchmarkData.nonNull(
-                data.stream().map(JsonIos.byteArrays()::read).toList(), "uplift reads");
+                data.stream().map(Json.Io.byteArrays()::read).toList(), "uplift reads");
         BenchmarkData.nonNull(
                 data.stream()
                         .map(line -> objectMapper.readValue(line, Map.class))
@@ -52,7 +51,7 @@ public class MapBenchmark {
     @Benchmark
     public void upliftRead(Blackhole blackhole) {
         for (var line : data) {
-            blackhole.consume(JsonIos.byteArrays().read(line));
+            blackhole.consume(Json.Io.byteArrays().read(line));
         }
     }
 

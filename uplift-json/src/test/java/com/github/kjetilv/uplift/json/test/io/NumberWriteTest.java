@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class NumberWriteTest {
 
     @Test
     void decimalsReadFromJsonStayCompact() {
-        var written = Json.write(JsonIos.strings().read("{\"a\":1e100000}"));
+        var written = Json.write(Io.strings().read("{\"a\":1e100000}"));
         assertThat(written).isEqualTo("{\"a\":1E+100000}");
     }
 

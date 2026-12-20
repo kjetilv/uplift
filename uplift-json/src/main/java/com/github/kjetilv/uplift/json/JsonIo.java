@@ -1,5 +1,6 @@
 package com.github.kjetilv.uplift.json;
 
+import com.github.kjetilv.uplift.json.io.AbstractJsonIo;
 import java.util.List;
 import java.util.Map;
 

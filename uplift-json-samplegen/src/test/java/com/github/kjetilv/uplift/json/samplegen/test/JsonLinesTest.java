@@ -2,8 +2,8 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.JsonIo;
-import com.github.kjetilv.uplift.json.JsonIos;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -43,14 +43,14 @@ class JsonLinesTest {
     void reusedCallbacksDoNotLoseTheNextObject() {
         var rows = new ArrayList<CsvJsonRow>();
         var callbacks = CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add);
-        JsonIos.strings().parse("{\"id\": 1, \"code\": \"abc\", \"active\": true}", callbacks);
-        JsonIos.strings().parse("{\"id\": 2, \"code\": \"def\", \"active\": false}", callbacks);
+        Io.strings().parse("{\"id\": 1, \"code\": \"abc\", \"active\": true}", callbacks);
+        Io.strings().parse("{\"id\": 2, \"code\": \"def\", \"active\": false}", callbacks);
         assertThat(rows).containsExactly(new CsvJsonRow(1, "abc", true), new CsvJsonRow(2, "def", false));
     }
 
     private static List<CsvJsonRow> parse(String jsonLines) {
         var rows = new ArrayList<CsvJsonRow>();
-        JsonIos.strings()
+        Io.strings()
                 .parseMulti(jsonLines, CsvJsonRowRW.INSTANCE.callbacks().apply(rows::add));
         return List.copyOf(rows);
     }

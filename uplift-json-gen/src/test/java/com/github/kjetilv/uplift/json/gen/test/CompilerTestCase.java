@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,9 +69,9 @@ public class CompilerTestCase {
                     .describedAs("Compilation failed:\n%s", session.compileError())
                     .isFalse();
             var written = session.write(session.read(json));
-            assertThat(JsonIos.strings().read(written))
+            assertThat(Io.strings().read(written))
                     .describedAs("Written from %s: %s", json, written)
-                    .isEqualTo(JsonIos.strings().read(expected));
+                    .isEqualTo(Io.strings().read(expected));
         }
     }
 
@@ -88,9 +88,9 @@ public class CompilerTestCase {
                     .isFalse();
             for (var json : jsons) {
                 var written = session.write(session.read(json));
-                assertThat(JsonIos.strings().read(written))
+                assertThat(Io.strings().read(written))
                         .describedAs("Written from %s: %s", json, written)
-                        .isEqualTo(JsonIos.strings().read(json));
+                        .isEqualTo(Io.strings().read(json));
             }
         }
     }

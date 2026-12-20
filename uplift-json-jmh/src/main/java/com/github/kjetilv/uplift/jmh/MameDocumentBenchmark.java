@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.jmh;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -40,7 +40,7 @@ public class MameDocumentBenchmark {
     public Object parse() {
         var in = new ByteArrayInputStream(document);
         return switch (mode) {
-            case "plain" -> JsonIos.ioStreams().read(in);
+            case "plain" -> Json.Io.streams().read(in);
             case "K128" -> parse(MemoizingJsonSessions.create(HashKind.K128), in);
             case "K256" -> parse(MemoizingJsonSessions.create(HashKind.K256), in);
             default -> throw new IllegalArgumentException("Unknown mode: " + mode);
@@ -51,7 +51,7 @@ public class MameDocumentBenchmark {
 
     private static Object parse(com.github.kjetilv.uplift.json.JsonSession session, InputStream in) {
         var reference = new AtomicReference<>();
-        JsonIos.ioStreams().parse(in, session.callbacks(reference::set));
+        Json.Io.streams().parse(in, session.callbacks(reference::set));
         return reference.get();
     }
 }

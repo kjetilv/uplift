@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.json.match.test;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 
 final class JsonDings {
     public static String write(Object json) {
@@ -14,7 +14,7 @@ final class JsonDings {
 
     static Object json(String content) {
         try {
-            return JsonIos.strings().read(content);
+            return Io.strings().read(content);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to parse: " + content, e);
         }
@@ -22,7 +22,7 @@ final class JsonDings {
 
     static Object jsonObject(String content) {
         try {
-            return JsonIos.strings().read(content);
+            return Io.strings().read(content);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to parse: " + content, e);
         }
@@ -30,7 +30,7 @@ final class JsonDings {
 
     static Object map(String content) {
         try {
-            return JsonIos.strings().read(content);
+            return Io.strings().read(content);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to parse: " + content, e);
         }

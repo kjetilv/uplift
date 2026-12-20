@@ -1,12 +1,21 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.BytesSource;
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.DefaultPullParser;
+import com.github.kjetilv.uplift.json.JsonIo;
+import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.PullParser;
+import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.bytes.JsonTokens;
 import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
-import com.github.kjetilv.uplift.json.io.JsonWrites;
 
-abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
+public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         permits ByteBufferJsonIo,
                 ByteChannelJsonIo,
                 ByteArrayJsonIo,

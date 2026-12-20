@@ -5,8 +5,8 @@ import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.JsonIo;
-import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 
 /// Parses JSON files, or JSONL files, with one caching session, and prints memory use before and after.
@@ -21,9 +21,9 @@ public final class MameMemoryRun {
         var goStart = Instant.now();
         var callbacks = new AtomicReference<>(MemoizingJsonSessions.create(K128).callbacks(list::add));
         if (Arrays.stream(args).anyMatch(arg -> arg.endsWith(".jsonl"))) {
-            lines(args).forEach(line -> JsonIos.strings().parse(line, callbacks.get()));
+            lines(args).forEach(line -> Io.strings().parse(line, callbacks.get()));
         } else {
-            Arrays.stream(args).forEach(arg -> parse(JsonIos.ioStreams(), Path.of(arg), callbacks.get()));
+            Arrays.stream(args).forEach(arg -> parse(Io.streams(), Path.of(arg), callbacks.get()));
         }
         var putTime = Duration.between(goStart, Instant.now()).toMillis();
         IO.println("After put (" + putTime + "ms): " + Mem.create());

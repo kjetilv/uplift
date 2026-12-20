@@ -17,7 +17,7 @@ import com.github.kjetilv.uplift.fq.paths.AccessProviders;
 import com.github.kjetilv.uplift.fq.paths.Dimensions;
 import com.github.kjetilv.uplift.fq.paths.PathFqs;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.JsonIos;
+import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
 public class Jeopardy {
@@ -35,7 +35,7 @@ public class Jeopardy {
 
         var fqs = PathFqs.create(
                 workDir,
-                JsonIos.byteBuffers()::map,
+                Io.byteBuffers()::map,
                 value -> ByteBuffer.wrap(Json.write(value).getBytes()),
                 AccessProviders.channelBuffers(),
                 dimensions);

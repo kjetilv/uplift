@@ -4,8 +4,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.JsonIo;
-import com.github.kjetilv.uplift.json.JsonIos;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.rw.JsonReader;
@@ -16,7 +16,7 @@ abstract class AbstractJsonReader<S, R extends Record> implements JsonReader<S, 
 
     protected AbstractJsonReader(Function<Consumer<R>, Callbacks> callbacksInitializer, JsonSession jsonSession) {
         this.callbacksInitializer = Objects.requireNonNull(callbacksInitializer, "callbacks");
-        this.instance = JsonIos.defaults(jsonSession);
+        this.instance = Json.Io.defaults(jsonSession);
     }
 
     @Override
