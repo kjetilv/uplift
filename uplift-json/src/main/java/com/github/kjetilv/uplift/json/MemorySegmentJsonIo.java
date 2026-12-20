@@ -4,7 +4,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 import com.github.kjetilv.uplift.json.io.BytesSource;
-import com.github.kjetilv.uplift.json.io.Sink;
 
 final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, MemorySegment> {
 
@@ -14,11 +13,6 @@ final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, MemorySegm
 
     MemorySegmentJsonIo(JsonSession jsonSession) {
         super(jsonSession);
-    }
-
-    @Override
-    protected Sink bytesSink(MemorySegment memorySegment) {
-        throw new UnsupportedOperationException();
     }
 
     @Override

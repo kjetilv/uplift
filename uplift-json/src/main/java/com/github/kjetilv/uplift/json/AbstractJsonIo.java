@@ -66,15 +66,13 @@ abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         return ref.get();
     }
 
-    protected <T> T unsupported() {
-        throw new UnsupportedOperationException(this + " does not support writes");
-    }
-
     protected Sink bytesSink(O o) {
         throw new UnsupportedOperationException(this + " does not support write");
     }
 
-    protected abstract BytesSource bytesSource(I i);
+    protected BytesSource bytesSource(I i) {
+        throw new UnsupportedOperationException(this + " does not support read");
+    }
 
     private static final PullParser JSON_PULL_PARSER = new DefaultPullParser();
 

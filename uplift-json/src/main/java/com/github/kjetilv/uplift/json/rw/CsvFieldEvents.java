@@ -247,4 +247,11 @@ public final class CsvFieldEvents implements FieldEvents {
     private UnsupportedOperationException unsupported(String field, String kind) {
         return new UnsupportedOperationException(this + " has no form for `" + field + "`, it is " + kind);
     }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "[" + sink
+                + " header=" + header + " started=" + started + " depth=" + depth
+                + "]";
+    }
 }

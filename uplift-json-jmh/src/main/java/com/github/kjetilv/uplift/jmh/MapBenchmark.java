@@ -31,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 public class MapBenchmark {
     @Param("1000")
     public int lines;
+
     private ObjectMapper objectMapper;
     private List<byte[]> data;
     private List<Object> maps;

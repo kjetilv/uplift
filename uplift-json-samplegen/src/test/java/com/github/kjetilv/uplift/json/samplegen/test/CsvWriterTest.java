@@ -178,10 +178,10 @@ class CsvWriterTest {
         var events = new CsvFieldEvents(Sink.string(new StringBuilder()));
         assertThatThrownBy(() -> events.numberArray("values", new int[] {1}))
                 .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessage("CSV has no form for `values`, it is an array");
+                .hasMessageContaining("has no form for `values`, it is an array");
         assertThatThrownBy(() -> events.stringArray("names", List.of("a")))
                 .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessage("CSV has no form for `names`, it is a list");
+                .hasMessageContaining("has no form for `names`, it is a list");
     }
 
     private static final CsvRW<CsvWriteRow> RW = CsvWriteRowRW.INSTANCE;

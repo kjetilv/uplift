@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public sealed interface JsonIo<I, O> permits AbstractJsonIo {
+
     default void write(Object object, O out) {
         throw new UnsupportedOperationException(this + " does not support write");
     }

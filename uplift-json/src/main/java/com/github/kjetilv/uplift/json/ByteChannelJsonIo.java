@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.Sink;
 
 final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel, WritableByteChannel> {
@@ -20,10 +19,5 @@ final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel, Writab
     @Override
     protected Sink bytesSink(WritableByteChannel channel) {
         return Sink.channel(channel, encoding);
-    }
-
-    @Override
-    protected BytesSource bytesSource(ReadableByteChannel channel) {
-        return unsupported();
     }
 }
