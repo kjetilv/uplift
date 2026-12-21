@@ -1,11 +1,11 @@
 package com.github.kjetilv.uplift.json.match.test;
 
+import static com.github.kjetilv.uplift.json.match.Structures.*;
+import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
-import com.github.kjetilv.uplift.json.match.StructureDiffer;
 import com.github.kjetilv.uplift.json.match.StructureExtractor;
-import com.github.kjetilv.uplift.json.match.StructureMatcher;
-import com.github.kjetilv.uplift.json.match.Structures;
 import org.junit.jupiter.api.Test;
 
 public class JsonExtractorTest {
@@ -38,10 +38,9 @@ public class JsonExtractorTest {
                 }
                 """);
 
-        var structureMatcher = matcher(main);
-        var extractor = extractor(main);
-        var matcher = structureMatcher;
-        var differ = differ(main);
+        var structureMatcher = matcher(main, MAPS, EXACT);
+        var extractor = extractor(main, MAPS);
+        var differ = differ(main, MAPS);
 
         var mask = JsonDings.json(
                 // language=json
@@ -66,10 +65,34 @@ public class JsonExtractorTest {
                   "qos": 1.5
                 }
                 """);
+
+        var singleMask = JsonDings.json(
+                // language=json
+                """
+                {
+                  "foo": {
+                     "bar": {
+                       "zot": null
+                     }
+                  }
+                }
+                """);
         var extract = extractor.extract(mask);
+        var singleExtract = extractor.extract(singleMask);
+
+        assertThat(singleExtract).hasValueSatisfying(e -> {
+            assertThat(e).asInstanceOf(MAP).hasEntrySatisfying("foo", fooValue -> {
+                assertThat(fooValue).asInstanceOf(MAP).hasEntrySatisfying("bar", barValue -> {
+                    assertThat(barValue).asInstanceOf(MAP).hasEntrySatisfying("zot", zotValue -> {
+                        assertThat(zotValue).isEqualTo(42L);
+                    });
+                });
+            });
+        });
+
         assertThat(extract).hasValueSatisfying(subset -> {
-            assertThat(matcher.contains(subset)).isTrue();
-            var match = matcher(subset).match(mask);
+            assertThat(structureMatcher.contains(subset)).isTrue();
+            var match = matcher(subset, MAPS, EXACT).match(mask);
             IO.println("\nPathways\n");
             match.pathways().stream().flatMap(probe -> probe.lines("", "  ")).forEach(IO::println);
             IO.println("\nStructure\n");
@@ -88,17 +111,5 @@ public class JsonExtractorTest {
         subdiff.forEach((jsonNodePointer, jsonNodeDiff) -> IO.println(jsonNodePointer + " -> " + jsonNodeDiff));
 
         assertThat(differ.diff(mask)).hasValueSatisfying(IO::println);
-    }
-
-    private static StructureDiffer<Object> differ(Object main) {
-        return Structures.differ(main, Structures.MAPS);
-    }
-
-    private static StructureExtractor<Object> extractor(Object main) {
-        return Structures.extractor(main, Structures.MAPS);
-    }
-
-    private static StructureMatcher<Object> matcher(Object main) {
-        return Structures.matcher(main, Structures.MAPS, Structures.ArrayStrategy.EXACT);
     }
 }

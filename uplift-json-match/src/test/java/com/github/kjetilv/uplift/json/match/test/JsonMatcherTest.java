@@ -311,18 +311,22 @@ class JsonMatcherTest {
                           }
                         }
                         """));
-        assertNotPart(subsetMatcher1, JsonDings.json("""
-            {
-              "foo": {
-                "bar": 4,
-                "zot": {
-                  "zips": [
-                    { "argh": [null]}
-                  ]
-                }
-              }
-            }
-            """));
+        assertNotPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [null]}
+                              ]
+                            }
+                          }
+                        }
+                        """));
     }
 
     @Test
@@ -397,38 +401,50 @@ class JsonMatcherTest {
                           }
                         }
                         """));
-        assertNotPart(subsetMatcher1, JsonDings.json("""
-            {
-              "foo": {
-                "bar": 4,
-                "zot": {
-                }
-              },
-              "arr2": [ true, "ouch" ]
-            }
-            """));
-        assertNotPart(subsetMatcher2, JsonDings.map("""
-            {
-              "foo": {
-                "bar": 4,
-                "zot": {
-                  "zips": [
-                    { "argh": [7, 8] }
-                  ]
-                }
-              }
-            }
-            """));
-        assertNotPart(subsetMatcher2, JsonDings.map("""
-            {
-              "foo": {
-                "bar": 4,
-                "zot": {
-                }
-              },
-              "arr2": [ true, "ouch" ]
-            }
-            """));
+        assertNotPart(
+                subsetMatcher1,
+                JsonDings.json(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                            }
+                          },
+                          "arr2": [ true, "ouch" ]
+                        }
+                        """));
+        assertNotPart(
+                subsetMatcher2,
+                JsonDings.map(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                              "zips": [
+                                { "argh": [7, 8] }
+                              ]
+                            }
+                          }
+                        }
+                        """));
+        assertNotPart(
+                subsetMatcher2,
+                JsonDings.map(
+                        // language=json
+                        """
+                        {
+                          "foo": {
+                            "bar": 4,
+                            "zot": {
+                            }
+                          },
+                          "arr2": [ true, "ouch" ]
+                        }
+                        """));
     }
 
     @Test
@@ -568,49 +584,63 @@ class JsonMatcherTest {
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 0, 1, 2, 3 ] }
+                        {
+                            "foo": [ 0, 1, 2, 3 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 1, 3, 2 ] }
+                        {
+                            "foo": [ 1, 3, 2 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 4 ] }
+                        {
+                            "foo": [ 1, 2, 4 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 3, 4 ] }
+                        {
+                            "foo": [ 1, 2, 3, 4 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 0, 1, 2, 3, 4 ] }
+                        {
+                            "foo": [ 0, 1, 2, 3, 4 ]
+                        }
                         """));
         assertPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 3 ] }
+                        {
+                            "foo": [ 1, 2, 3 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.json(
                         // language=json
                         """
-                        { "foo": [ 1, 2 ] }
+                        {
+                            "foo": [ 1, 2 ]
+                        }
                         """));
     }
 
@@ -620,49 +650,63 @@ class JsonMatcherTest {
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 0, 1, 2, 3 ] }
+                        {
+                            "foo": [ 0, 1, 2, 3 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 1, 3, 2 ] }
+                        {
+                            "foo": [ 1, 3, 2 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 4 ] }
+                        {
+                            "foo": [ 1, 2, 4 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 3, 4 ] }
+                        {
+                            "foo": [ 1, 2, 3, 4 ]
+                        }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 0, 1, 2, 3, 4 ] }
+                        {
+                            "foo": [ 0, 1, 2, 3, 4 ]
+                         }
                         """));
         assertPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 1, 2, 3 ] }
+                        {
+                            "foo": [ 1, 2, 3 ]
+                         }
                         """));
         assertNotPart(
                 matcher,
                 JsonDings.map(
                         // language=json
                         """
-                        { "foo": [ 1, 2 ] }
+                        {
+                           "foo": [ 1, 2 ]
+                         }
                         """));
     }
 
