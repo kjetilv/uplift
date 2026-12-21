@@ -6,7 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
 
 /// Reads JSON from a char array, and writes JSON into a char buffer.
@@ -28,7 +28,7 @@ public final class CharJsonIo extends AbstractJsonIo<char[], CharBuffer> {
     public long write(Object object, CharBuffer charBuffer) {
         Objects.requireNonNull(charBuffer, "charBuffer");
         var stringBuilder = new StringBuilder();
-        try (var sink = Sink.string(stringBuilder)) {
+        try (var sink = Sinks.string(stringBuilder)) {
             sink.write(object);
         }
         var length = stringBuilder.length();

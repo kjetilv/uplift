@@ -2,9 +2,7 @@ package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Sink;
-
-public abstract sealed class AbstractEncodingSink implements Sink permits ByteChannelSink, StreamSink {
+public abstract sealed class AbstractEncodingSink extends AbstractSink permits ByteChannelSink, StreamSink {
     private final Charset charset;
     private final boolean utf8;
 

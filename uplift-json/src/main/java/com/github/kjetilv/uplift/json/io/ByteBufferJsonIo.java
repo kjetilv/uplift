@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteBufferIntsBytesSource;
 
 /// Reads JSON from a byte buffer, and writes JSON into a byte buffer.
@@ -42,7 +43,7 @@ public final class ByteBufferJsonIo extends AbstractJsonIo<ByteBuffer, ByteBuffe
 
     @Override
     protected Sink bytesSink(ByteBuffer byteBuffer) {
-        return Sink.stream(new ByteBufferOutputStream(byteBuffer), charset);
+        return Sinks.stream(new ByteBufferOutputStream(byteBuffer), charset);
     }
 
     @Override

@@ -16,7 +16,7 @@ public final class Json {
 
     public static String write(Object object) {
         var stringBuilder = new StringBuilder();
-        try (var stream = Sink.string(stringBuilder)) {
+        try (var stream = Sinks.string(stringBuilder)) {
             stream.write(object);
         }
         return stringBuilder.toString();

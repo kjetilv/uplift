@@ -9,6 +9,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
@@ -130,7 +131,7 @@ class ByteChannelSinksTest {
 
     private static String fieldsToString() {
         var sb = new StringBuilder();
-        try (var sink = Sink.string(sb)) {
+        try (var sink = Sinks.string(sb)) {
             fields(sink);
         }
         return sb.toString();

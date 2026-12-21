@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 
 /// Reads CSV from a byte buffer, and writes CSV into a byte buffer.
@@ -30,7 +31,7 @@ public final class ByteBufferCsvIo extends AbstractCsvIo<ByteBuffer, ByteBuffer>
     @Override
     protected long sink(ByteBuffer byteBuffer, ToLongFunction<Sink> write) {
         var start = byteBuffer.position();
-        try (var sink = Sink.stream(new ByteBufferOutputStream(byteBuffer))) {
+        try (var sink = Sinks.stream(new ByteBufferOutputStream(byteBuffer))) {
             return write.applyAsLong(sink);
         } catch (RuntimeException e) {
             byteBuffer.position(start);

@@ -6,6 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 
 /// Reads CSV from a string, and appends CSV to a string builder. The whole string is copied to UTF-8 bytes before
 /// it is read.
@@ -27,7 +28,7 @@ public final class StringCsvIo extends AbstractCsvIo<String, StringBuilder> {
 
     @Override
     protected long sink(StringBuilder stringBuilder, ToLongFunction<Sink> write) {
-        try (var sink = Sink.string(stringBuilder)) {
+        try (var sink = Sinks.string(stringBuilder)) {
             return write.applyAsLong(sink);
         }
     }

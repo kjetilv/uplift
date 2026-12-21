@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 
 public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], ByteArrayOutputStream> {
@@ -26,7 +27,7 @@ public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], ByteArrayOutpu
 
     @Override
     protected Sink bytesSink(ByteArrayOutputStream out) {
-        return Sink.stream(out, charset);
+        return Sinks.stream(out, charset);
     }
 
     @Override

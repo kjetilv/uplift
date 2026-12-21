@@ -8,6 +8,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
@@ -102,7 +103,7 @@ class SinkEquivalenceTest {
 
     private static String toString(Consumer<Sink> writer) {
         var sb = new StringBuilder();
-        try (var sink = Sink.string(sb)) {
+        try (var sink = Sinks.string(sb)) {
             writer.accept(sink);
         }
         return sb.toString();
@@ -110,7 +111,7 @@ class SinkEquivalenceTest {
 
     private static byte[] toBytes(Charset charset, Consumer<Sink> writer) {
         var out = new ByteArrayOutputStream();
-        try (var sink = Sink.stream(out, charset)) {
+        try (var sink = Sinks.stream(out, charset)) {
             writer.accept(sink);
         }
         return out.toByteArray();

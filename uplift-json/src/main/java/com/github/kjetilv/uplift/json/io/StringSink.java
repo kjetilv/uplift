@@ -2,11 +2,13 @@ package com.github.kjetilv.uplift.json.io;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Sink;
+public final class StringSink extends AbstractSink {
 
-public record StringSink(StringBuilder sb) implements Sink {
-    public StringSink {
+    private final StringBuilder sb;
+
+    public StringSink(StringBuilder sb) {
         Objects.requireNonNull(sb, "sb");
+        this.sb = sb;
     }
 
     @Override
@@ -45,7 +47,7 @@ public record StringSink(StringBuilder sb) implements Sink {
     public void acceptCsv(String value) {
         if (value.isEmpty()) {
             sb.append("\"\"");
-        } else if (Sink.csvQuoted(value)) {
+        } else if (AbstractSink.csvQuoted(value)) {
             sb.append('"');
             var start = 0;
             for (var quote = value.indexOf('"'); quote >= 0; quote = value.indexOf('"', start)) {
@@ -68,5 +70,27 @@ public record StringSink(StringBuilder sb) implements Sink {
         return sb.length();
     }
 
+    public StringBuilder sb() {
+        return sb;
+    }
+
     private static final EncodedFields<String> FIELDS = new EncodedFields<>(Function.identity());
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(sb);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (StringSink) obj;
+        return Objects.equals(this.sb, that.sb);
+    }
+
+    @Override
+    public String toString() {
+        return "StringSink[sb=" + sb + ']';
+    }
 }

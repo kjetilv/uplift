@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.MemorySegmentIntsBytesSource;
 
 /// Reads JSON from a memory segment, and writes JSON into a memory segment.
@@ -33,7 +34,7 @@ public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, Mem
 
     @Override
     protected Sink bytesSink(MemorySegment memorySegment) {
-        return Sink.stream(new MemorySegmentOutputStream(memorySegment), charset);
+        return Sinks.stream(new MemorySegmentOutputStream(memorySegment), charset);
     }
 
     @Override

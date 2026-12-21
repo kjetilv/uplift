@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.events;
 
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 
 public final class StringJsonWriter<R extends Record> extends AbstractJsonWriter<String, R, StringBuilder> {
     public StringJsonWriter(ObjectWriter<R> objectWriter) {
@@ -10,7 +11,7 @@ public final class StringJsonWriter<R extends Record> extends AbstractJsonWriter
 
     @Override
     protected Sink output(StringBuilder out) {
-        return Sink.string(out);
+        return Sinks.string(out);
     }
 
     /// Start size of the output. The default of 16 chars makes a typical document grow the builder many

@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 
 /// Reads CSV from an input stream, in chunks, and writes CSV to an output stream. The streams are not closed.
@@ -24,7 +25,7 @@ public final class StreamCsvIo extends AbstractCsvIo<InputStream, OutputStream> 
 
     @Override
     protected long sink(OutputStream outputStream, ToLongFunction<Sink> write) {
-        try (var sink = Sink.stream(outputStream)) {
+        try (var sink = Sinks.stream(outputStream)) {
             return write.applyAsLong(sink);
         }
     }

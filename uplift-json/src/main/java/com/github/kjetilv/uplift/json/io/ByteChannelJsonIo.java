@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
 
 /// Reads JSON from a channel, and writes JSON to a channel.
@@ -31,7 +32,7 @@ public final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel,
 
     @Override
     protected Sink bytesSink(WritableByteChannel writableByteChannel) {
-        return Sink.channel(writableByteChannel, charset);
+        return Sinks.channel(writableByteChannel, charset);
     }
 
     @Override

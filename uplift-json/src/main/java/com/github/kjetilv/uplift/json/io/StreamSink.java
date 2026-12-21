@@ -109,7 +109,7 @@ public final class StreamSink extends AbstractEncodingSink {
             super.acceptCsv(value);
             return;
         }
-        CsvCells.write(this, value, this::writeUtf8);
+        AbstractSink.writeCsvCell(this, value, this::writeUtf8);
     }
 
     @Override

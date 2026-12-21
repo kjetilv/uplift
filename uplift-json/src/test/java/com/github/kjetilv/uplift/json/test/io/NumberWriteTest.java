@@ -8,7 +8,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
@@ -84,7 +84,7 @@ class NumberWriteTest {
 
     private static String write(Consumer<FieldEvents> writer) {
         var sb = new StringBuilder();
-        var events = new JsonFieldEvents(Sink.string(sb));
+        var events = new JsonFieldEvents(Sinks.string(sb));
         writer.accept(events);
         events.done();
         return sb.toString();

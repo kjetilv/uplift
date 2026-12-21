@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.bytes.ByteInput;
 
 /// Reads CSV from a memory segment, in chunks, and writes CSV into a memory segment.
@@ -28,7 +29,7 @@ public final class MemorySegmentCsvIo extends AbstractCsvIo<MemorySegment, Memor
 
     @Override
     protected long sink(MemorySegment memorySegment, ToLongFunction<Sink> write) {
-        try (var sink = Sink.stream(new MemorySegmentOutputStream(memorySegment))) {
+        try (var sink = Sinks.stream(new MemorySegmentOutputStream(memorySegment))) {
             return write.applyAsLong(sink);
         }
     }

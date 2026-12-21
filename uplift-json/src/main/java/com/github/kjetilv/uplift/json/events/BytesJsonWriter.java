@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.Sinks;
 
 public final class BytesJsonWriter<R extends Record, O extends OutputStream> extends AbstractJsonWriter<byte[], R, O> {
     public BytesJsonWriter(ObjectWriter<R> objectWriter, O outputStream) {
@@ -16,6 +17,6 @@ public final class BytesJsonWriter<R extends Record, O extends OutputStream> ext
 
     @Override
     protected Sink output(OutputStream out) {
-        return Sink.stream(out);
+        return Sinks.stream(out);
     }
 }
