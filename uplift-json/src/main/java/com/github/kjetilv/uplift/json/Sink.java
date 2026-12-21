@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.io.AbstractSink;
 
-/// Output for JSON and CSV text. [AbstractSink] implements it, and has the factories.
+/// Output for JSON and CSV text. Get an instance from [Sinks].
 public sealed interface Sink extends AutoCloseable permits AbstractSink {
 
     /// Writes the object as JSON

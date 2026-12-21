@@ -8,7 +8,7 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.json.Sink;
 
-/// Base of all [Sink]s, and factories for them. Implements every method of [Sink] on [#accept(String)] and
+/// Base of all [Sink]s. Implements every method of [Sink] on [#accept(String)] and
 /// [#length()]. Subclasses override methods to write without allocation.
 public abstract sealed class AbstractSink implements Sink
         permits AbstractBufferedSink, AbstractEncodingSink, StringSink {
