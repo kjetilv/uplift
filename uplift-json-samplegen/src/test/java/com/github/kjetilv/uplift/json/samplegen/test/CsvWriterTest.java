@@ -116,6 +116,7 @@ class CsvWriterTest {
         assertThat(stream.toString(StandardCharsets.UTF_8)).isEqualTo(CSV);
     }
 
+    @SuppressWarnings("resource")
     @Test
     void fileOptions() throws IOException {
         var file = tempDir.resolve("rows.csv");

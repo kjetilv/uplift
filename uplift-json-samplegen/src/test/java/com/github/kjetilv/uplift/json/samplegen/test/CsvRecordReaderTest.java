@@ -199,7 +199,7 @@ class CsvRecordReaderTest {
     }
 
     @Test
-    void csvStreamDoesNotCloseInputStream() throws IOException {
+    void csvStreamDoesNotCloseInputStream() {
         var closed = new boolean[1];
         var input = new ByteArrayInputStream("id,code,active\n1,a,true\n".getBytes(StandardCharsets.UTF_8)) {
             @Override

@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -18,7 +19,7 @@ import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 
-/// Reads CSV into maps with [Csv#maps(byte[])], with and without a memoizing [JsonSession].
+/// Reads CSV into maps with [CsvIo#maps(Object)] for byte arrays, with and without a memoizing [JsonSession].
 ///
 /// The CSV has [#ROWS] rows, picked at random from `distinct` different rows of the [CsvReadBenchmark] data, with
 /// 5 words for each description. So with 100 distinct rows, each row repeats about 100 times. With 10,000, about 63%
@@ -47,7 +48,7 @@ public class CsvMapsBenchmark {
 
     private byte[] bytes;
 
-    private Csv shared;
+    private CsvIo<byte[], ByteArrayOutputStream> shared;
 
     @Setup
     public void setup() {
@@ -57,8 +58,8 @@ public class CsvMapsBenchmark {
                 .mapToObj(_ -> pool.get(1 + random.nextInt(distinct)))
                 .collect(Collectors.joining("\n", pool.getFirst() + "\n", "\n"));
         bytes = csv.getBytes(StandardCharsets.UTF_8);
-        shared = Csv.instance(MemoizingJsonSessions.create(HashKind.K128));
-        var expected = Csv.instance().maps(bytes);
+        shared = Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K128));
+        var expected = Csv.Io.byteArrays().maps(bytes);
         if (expected.size() != ROWS) {
             throw new IllegalStateException("Expected " + ROWS + " rows, got " + expected.size());
         }
@@ -70,11 +71,11 @@ public class CsvMapsBenchmark {
     @Benchmark
     public List<Map<String, Object>> maps() {
         return switch (mode) {
-            case "plain" -> Csv.instance().maps(bytes);
+            case "plain" -> Csv.Io.byteArrays().maps(bytes);
             case "K128" ->
-                Csv.instance(MemoizingJsonSessions.create(HashKind.K128)).maps(bytes);
+                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K128)).maps(bytes);
             case "K256" ->
-                Csv.instance(MemoizingJsonSessions.create(HashKind.K256)).maps(bytes);
+                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K256)).maps(bytes);
             case "K128shared" -> shared.maps(bytes);
             default -> throw new IllegalArgumentException("Unknown mode: " + mode);
         };

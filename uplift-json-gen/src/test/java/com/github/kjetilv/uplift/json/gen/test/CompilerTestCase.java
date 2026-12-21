@@ -379,7 +379,6 @@ public class CompilerTestCase {
     }
 
     @SafeVarargs
-    @SuppressWarnings({"EmptyClass"})
     private static String withImports(String java, Class<? extends java.lang.annotation.Annotation>... annotations) {
         var annotationLines = Arrays.stream(annotations)
                 .map(annotation -> "@" + annotation.getName() + "\n")

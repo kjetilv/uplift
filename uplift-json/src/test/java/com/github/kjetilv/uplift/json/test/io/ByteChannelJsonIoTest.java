@@ -14,8 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ByteChannelJsonIoTest {
 
-    private static final Map<String, Object> VALUE = Map.of("a", 1L, "b", List.of("x", "y"));
-
     @Test
     void readsFromChannel() {
         assertThat(Io.channels().read(channel(Json.writeBytes(VALUE)))).isEqualTo(VALUE);
@@ -53,7 +51,7 @@ class ByteChannelJsonIoTest {
 
     @Test
     void parsesMultipleValues() {
-        var lines = new ArrayList<Object>();
+        var lines = new ArrayList<>();
         var bytes = "{\"a\":1}\n{\"a\":2}\n".getBytes(StandardCharsets.UTF_8);
 
         Io.channels().parseMulti(channel(bytes), collecting(lines));
@@ -70,13 +68,13 @@ class ByteChannelJsonIoTest {
     @Test
     void rejectsNonBlockingChannel() throws IOException {
         var pipe = Pipe.open();
-        try (var source = pipe.source();
-                var sink = pipe.sink()) {
+        try (var source = pipe.source()) {
             source.configureBlocking(false);
-
             assertThatThrownBy(() -> Io.channels().read(source)).isInstanceOf(IllegalArgumentException.class);
         }
     }
+
+    private static final Map<String, Object> VALUE = Map.of("a", 1L, "b", List.of("x", "y"));
 
     private static ReadableByteChannel channel(byte[] bytes) {
         return Channels.newChannel(new ByteArrayInputStream(bytes));

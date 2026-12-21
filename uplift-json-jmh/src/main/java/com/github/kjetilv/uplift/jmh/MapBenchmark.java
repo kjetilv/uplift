@@ -72,7 +72,7 @@ public class MapBenchmark {
     @Benchmark
     public void upliftWrite(Blackhole blackhole) {
         for (var map : maps) {
-            blackhole.consume(Json.write(map).getBytes(StandardCharsets.UTF_8));
+            blackhole.consume(Json.writeBytes(map));
         }
     }
 

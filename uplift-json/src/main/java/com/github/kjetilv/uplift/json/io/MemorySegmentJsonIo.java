@@ -40,27 +40,4 @@ public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, Mem
     protected BytesSource bytesSource(MemorySegment memorySegment) {
         return new MemorySegmentIntsBytesSource(memorySegment);
     }
-
-    /// Copies bytes into the segment, from offset 0. A copy that does not fit throws
-    /// [IndexOutOfBoundsException].
-    private static final class MemorySegmentOutputStream extends OutputStream {
-        private final MemorySegment memorySegment;
-        private long offset;
-
-        private MemorySegmentOutputStream(MemorySegment memorySegment) {
-            this.memorySegment = Objects.requireNonNull(memorySegment, "memorySegment");
-        }
-
-        @Override
-        public void write(int b) {
-            memorySegment.set(ValueLayout.JAVA_BYTE, offset, (byte) b);
-            offset++;
-        }
-
-        @Override
-        public void write(byte[] bytes, int from, int length) {
-            MemorySegment.copy(bytes, from, memorySegment, ValueLayout.JAVA_BYTE, offset, length);
-            offset += length;
-        }
-    }
 }

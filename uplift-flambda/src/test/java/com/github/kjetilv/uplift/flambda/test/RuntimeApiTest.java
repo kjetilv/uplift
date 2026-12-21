@@ -312,14 +312,17 @@ class RuntimeApiTest {
     }
 
     @Test
-    void binaryBodyIsBase64() throws Exception {
+    void binaryBodyIsBase64() {
         byte[] bytes = {(byte) 0xff, 0x00, (byte) 0xfe, 0x01};
         var apiCall = CompletableFuture.supplyAsync(
                 () -> {
-                    var head = "POST /bin HTTP/1.1\r\n"
-                            + "Host: a\r\n"
-                            + "Content-Type: application/octet-stream\r\n"
-                            + "Content-Length: 4\r\n\r\n";
+                    var head = """
+                        POST /bin HTTP/1.1\r
+                        Host: a\r
+                        Content-Type: application/octet-stream\r
+                        Content-Length: 4\r
+                        \r
+                        """;
                     var request = new ByteArrayOutputStream();
                     request.writeBytes(head.getBytes(UTF_8));
                     request.writeBytes(bytes);

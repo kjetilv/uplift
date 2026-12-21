@@ -7,6 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.Token;
@@ -14,14 +15,14 @@ import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/// [Csv] reads plain values with JSON types. Each case also reads from every source type, which must give the
+/// [Csv.Io] reads plain values with JSON types. Each case also reads from every source type, which must give the
 /// same result as the string.
 class CsvTest {
 
     @TempDir
     Path tempDir;
 
-    private static final Csv CSV = Csv.instance();
+    private static final CsvIo<String, StringBuilder> CSV = Csv.Io.strings();
 
     @Test
     void listHasTypedValues() {
@@ -158,7 +159,7 @@ class CsvTest {
     @Test
     void missingFileFails() {
         var path = tempDir.resolve("missing.csv");
-        assertThatThrownBy(() -> CSV.lists(path))
+        assertThatThrownBy(() -> Csv.Io.paths().lists(path))
                 .isInstanceOf(UncheckedIOException.class)
                 .hasMessageContaining(path.toString());
     }
@@ -213,7 +214,7 @@ class CsvTest {
             built.add(value);
             onDone.accept(value);
         });
-        var csv = Csv.instance(session);
+        var csv = Csv.Io.strings(session);
 
         var maps = csv.maps("a,b\n1,x\n2,y\n");
         assertThat(maps).containsExactly(Map.of("a", 1L, "b", "x"), Map.of("a", 2L, "b", "y"));
@@ -232,19 +233,45 @@ class CsvTest {
 
     @Test
     void nullSessionIsTheDefault() {
-        assertThat(Csv.instance(null)).isSameAs(Csv.instance());
+        assertThat(Csv.Io.strings(null)).isSameAs(Csv.Io.strings());
+        assertThat(Csv.Io.byteArrays(null)).isSameAs(Csv.Io.byteArrays());
+        assertThat(Csv.Io.streams(null)).isSameAs(Csv.Io.streams());
+        assertThat(Csv.Io.byteBuffers(null)).isSameAs(Csv.Io.byteBuffers());
+        assertThat(Csv.Io.memorySegments(null)).isSameAs(Csv.Io.memorySegments());
+        assertThat(Csv.Io.paths(null)).isSameAs(Csv.Io.paths());
     }
 
     private List<Object> list(String csv) {
-        return sameFromAll(csv, CSV::list, CSV::list, CSV::list, CSV::list, CSV::list, CSV::list);
+        return sameFromAll(
+                csv,
+                CSV::list,
+                Csv.Io.byteArrays()::list,
+                Csv.Io.streams()::list,
+                Csv.Io.byteBuffers()::list,
+                Csv.Io.memorySegments()::list,
+                Csv.Io.paths()::list);
     }
 
     private List<List<Object>> lists(String csv) {
-        return sameFromAll(csv, CSV::lists, CSV::lists, CSV::lists, CSV::lists, CSV::lists, CSV::lists);
+        return sameFromAll(
+                csv,
+                CSV::lists,
+                Csv.Io.byteArrays()::lists,
+                Csv.Io.streams()::lists,
+                Csv.Io.byteBuffers()::lists,
+                Csv.Io.memorySegments()::lists,
+                Csv.Io.paths()::lists);
     }
 
     private List<Map<String, Object>> maps(String csv) {
-        return sameFromAll(csv, CSV::maps, CSV::maps, CSV::maps, CSV::maps, CSV::maps, CSV::maps);
+        return sameFromAll(
+                csv,
+                CSV::maps,
+                Csv.Io.byteArrays()::maps,
+                Csv.Io.streams()::maps,
+                Csv.Io.byteBuffers()::maps,
+                Csv.Io.memorySegments()::maps,
+                Csv.Io.paths()::maps);
     }
 
     /// Reads from each source type, and checks that all give the same result as the string

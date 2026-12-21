@@ -20,6 +20,7 @@ import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.util.SafeFiles;
 
+@SuppressWarnings("MethodMayBeStatic") // static breaks JMH
 public class Jeopardy {
     void main() {
         var downloads = Path.of(System.getenv("HOME")).resolve("Downloads");

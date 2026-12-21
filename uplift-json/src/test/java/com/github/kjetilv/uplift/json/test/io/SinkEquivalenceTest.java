@@ -56,6 +56,7 @@ class SinkEquivalenceTest {
 
     /// Strings with every kind of char, placed at every offset around the buffer boundary, and at the offsets
     /// around the length limit for short strings
+    @SuppressWarnings("UnnecessaryUnicodeEscape")
     private static Stream<Object> values() {
         var samples = List.of(
                 "😀",
@@ -75,7 +76,7 @@ class SinkEquivalenceTest {
         var strings = IntStream.concat(IntStream.rangeClosed(0, 40), IntStream.rangeClosed(490, 530))
                 .boxed()
                 .flatMap(padding -> samples.stream().map(sample -> "a".repeat(padding) + sample + "b"));
-        var others = Stream.<Object>of(
+        var others = Stream.of(
                 Long.MIN_VALUE,
                 Long.MAX_VALUE,
                 0L,

@@ -7,7 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/// [Csv#parseRecords(String, com.github.kjetilv.uplift.json.Callbacks)] with generated callbacks, which have a
+/// [com.github.kjetilv.uplift.json.CsvIo#parseRecords(Object, com.github.kjetilv.uplift.json.Callbacks)] with
+/// generated callbacks, which have a
 /// [com.github.kjetilv.uplift.json.TokenResolver], so the columns get the types of the record fields
 class CsvParseRecordsTest {
 
@@ -46,7 +47,7 @@ class CsvParseRecordsTest {
 
     private static List<CsvRow> parse(String csv) {
         var rows = new ArrayList<CsvRow>();
-        Csv.instance().parseRecords(csv, CsvRowRW.INSTANCE.callbacks().apply(rows::add));
+        Csv.Io.strings().parseRecords(csv, CsvRowRW.INSTANCE.callbacks().apply(rows::add));
         return List.copyOf(rows);
     }
 }

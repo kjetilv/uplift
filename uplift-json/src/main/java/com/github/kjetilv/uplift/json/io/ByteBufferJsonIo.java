@@ -49,23 +49,4 @@ public final class ByteBufferJsonIo extends AbstractJsonIo<ByteBuffer, ByteBuffe
     protected BytesSource bytesSource(ByteBuffer byteBuffer) {
         return new ByteBufferIntsBytesSource(byteBuffer);
     }
-
-    /// Puts bytes into the buffer. A put that does not fit throws [BufferOverflowException].
-    private static final class ByteBufferOutputStream extends OutputStream {
-        private final ByteBuffer byteBuffer;
-
-        private ByteBufferOutputStream(ByteBuffer byteBuffer) {
-            this.byteBuffer = Objects.requireNonNull(byteBuffer, "byteBuffer");
-        }
-
-        @Override
-        public void write(int b) {
-            byteBuffer.put((byte) b);
-        }
-
-        @Override
-        public void write(byte[] bytes, int offset, int length) {
-            byteBuffer.put(bytes, offset, length);
-        }
-    }
 }
