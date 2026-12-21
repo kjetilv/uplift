@@ -6,19 +6,19 @@ import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
 
 public final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel, WritableByteChannel> {
-    private final Charset encoding;
+    private final Charset charset;
 
     public ByteChannelJsonIo() {
         this(null, null);
     }
 
-    public ByteChannelJsonIo(JsonSession jsonSession, Charset encoding) {
+    public ByteChannelJsonIo(JsonSession jsonSession, Charset charset) {
         super(jsonSession);
-        this.encoding = encoding;
+        this.charset = charset;
     }
 
     @Override
     protected Sink bytesSink(WritableByteChannel channel) {
-        return Sink.channel(channel, encoding);
+        return Sink.channel(channel, charset);
     }
 }

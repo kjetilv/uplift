@@ -59,7 +59,6 @@ class NumberWriteTest {
                 .forEach(number -> {
                     assertThatThrownBy(() -> untyped(number))
                             .describedAs("Untyped %s", number)
-                            .rootCause()
                             .isInstanceOf(IllegalArgumentException.class)
                             .hasMessageContaining("Not a JSON number");
                     assertThatThrownBy(() -> field(number))

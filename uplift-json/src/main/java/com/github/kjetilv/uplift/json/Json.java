@@ -1,7 +1,5 @@
 package com.github.kjetilv.uplift.json;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import module java.base;
 
 import com.github.kjetilv.uplift.json.io.ByteArrayJsonIo;
@@ -17,14 +15,11 @@ import com.github.kjetilv.uplift.json.io.StringJsonIo;
 public final class Json {
 
     public static String write(Object object) {
-        try (var baos = new ByteArrayOutputStream()) {
-            try (var stream = Sink.stream(baos)) {
-                stream.write(object);
-            }
-            return baos.toString(UTF_8);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Failed to write " + object, e);
+        var stringBuilder = new StringBuilder();
+        try (var stream = Sink.string(stringBuilder)) {
+            stream.write(object);
         }
+        return stringBuilder.toString();
     }
 
     public static PullParser pullParser() {
@@ -90,8 +85,17 @@ public final class Json {
             return jsonSession == null ? CHAR_ARRAYS : new CharJsonIo(jsonSession);
         }
 
-        public static JsonIo<ReadableByteChannel, WritableByteChannel> getChannels(JsonSession jsonSession) {
-            return jsonSession == null ? CHANNELS : new ByteChannelJsonIo(jsonSession, null);
+        public static JsonIo<ReadableByteChannel, WritableByteChannel> channels(JsonSession jsonSession) {
+            return channels(jsonSession, null);
+        }
+
+        public static JsonIo<ReadableByteChannel, WritableByteChannel> channels(Charset charset) {
+            return channels(null, charset);
+        }
+
+        public static JsonIo<ReadableByteChannel, WritableByteChannel> channels(
+                JsonSession jsonSession, Charset charset) {
+            return jsonSession == null ? CHANNELS : new ByteChannelJsonIo(jsonSession, charset);
         }
 
         private Io() {}

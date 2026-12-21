@@ -5,6 +5,10 @@ import java.util.Map;
 
 public interface CsvIo<I, O> {
 
+    default void write(Object object, O out) {
+        throw new UnsupportedOperationException(this + " does not support write");
+    }
+
     List<Object> list(I in);
 
     List<List<Object>> lists(I in);

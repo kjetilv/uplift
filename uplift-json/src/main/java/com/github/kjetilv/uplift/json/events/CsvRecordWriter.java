@@ -7,11 +7,11 @@ import static java.nio.file.StandardOpenOption.WRITE;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.CsvWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.rw.CsvFieldEvents;
+import com.github.kjetilv.uplift.json.rw.CsvWriter;
 
 /// Writes records as CSV rows with the generated [ObjectWriter] and [CsvFieldEvents], in UTF-8.
 ///
@@ -82,15 +82,12 @@ public final class CsvRecordWriter<R extends Record> implements CsvWriter<R> {
 
     @Override
     public void close() {
-        try {
-            sink.close();
-        } finally {
-            if (opened != null) {
-                try {
-                    opened.close();
-                } catch (IOException e) {
-                    throw new UncheckedIOException("Failed to close " + opened, e);
-                }
+        sink.close();
+        if (opened != null) {
+            try {
+                opened.close();
+            } catch (IOException e) {
+                throw new UncheckedIOException("Failed to close " + opened, e);
             }
         }
     }

@@ -3,7 +3,6 @@ package com.github.kjetilv.uplift.json.rw;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.CsvWriter;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.events.CsvRecordReader;
 import com.github.kjetilv.uplift.json.events.CsvRecordWriter;

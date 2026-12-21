@@ -1,10 +1,7 @@
 package com.github.kjetilv.uplift.json;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import module java.base;
 
-import com.github.kjetilv.uplift.json.bytes.ByteInput;
 import com.github.kjetilv.uplift.json.bytes.CsvTokens;
 
 /// Reads CSV with the [CsvTokens] token stream and the same [Callbacks] as [Json].
@@ -45,77 +42,41 @@ public interface Csv {
         return jsonSession == null ? INSTANCE : new CsvImpl(jsonSession);
     }
 
-    default Callbacks parse(String source, Callbacks callbacks) {
-        return parse(bytes(source), callbacks);
-    }
+    Callbacks parse(String source, Callbacks callbacks);
 
-    default Callbacks parse(byte[] source, Callbacks callbacks) {
-        return singleLine(CsvTokens.arrays(Objects.requireNonNull(source, "source")), callbacks);
-    }
+    Callbacks parse(byte[] source, Callbacks callbacks);
 
-    default Callbacks parse(InputStream source, Callbacks callbacks) {
-        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parse(InputStream source, Callbacks callbacks);
 
-    default Callbacks parse(ByteBuffer source, Callbacks callbacks) {
-        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parse(ByteBuffer source, Callbacks callbacks);
 
-    default Callbacks parse(MemorySegment source, Callbacks callbacks) {
-        return singleLine(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parse(MemorySegment source, Callbacks callbacks);
 
-    default Callbacks parse(Path source, Callbacks callbacks) {
-        return read(source, input -> singleLine(CsvTokens.arrays(input), callbacks));
-    }
+    Callbacks parse(Path source, Callbacks callbacks);
 
-    default Callbacks parseMulti(String source, Callbacks callbacks) {
-        return parseMulti(bytes(source), callbacks);
-    }
+    Callbacks parseMulti(String source, Callbacks callbacks);
 
-    default Callbacks parseMulti(byte[] source, Callbacks callbacks) {
-        return all(CsvTokens.arrays(Objects.requireNonNull(source, "source")), callbacks);
-    }
+    Callbacks parseMulti(byte[] source, Callbacks callbacks);
 
-    default Callbacks parseMulti(InputStream source, Callbacks callbacks) {
-        return all(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parseMulti(InputStream source, Callbacks callbacks);
 
-    default Callbacks parseMulti(ByteBuffer source, Callbacks callbacks) {
-        return all(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parseMulti(ByteBuffer source, Callbacks callbacks);
 
-    default Callbacks parseMulti(MemorySegment source, Callbacks callbacks) {
-        return all(CsvTokens.arrays(ByteInput.of(source)), callbacks);
-    }
+    Callbacks parseMulti(MemorySegment source, Callbacks callbacks);
 
-    default Callbacks parseMulti(Path source, Callbacks callbacks) {
-        return read(source, input -> all(CsvTokens.arrays(input), callbacks));
-    }
+    Callbacks parseMulti(Path source, Callbacks callbacks);
 
-    default Callbacks parseRecords(String source, Callbacks callbacks) {
-        return parseRecords(bytes(source), callbacks);
-    }
+    Callbacks parseRecords(String source, Callbacks callbacks);
 
-    default Callbacks parseRecords(byte[] source, Callbacks callbacks) {
-        return all(CsvTokens.of(Objects.requireNonNull(source, "source"), callbacks), callbacks);
-    }
+    Callbacks parseRecords(byte[] source, Callbacks callbacks);
 
-    default Callbacks parseRecords(InputStream source, Callbacks callbacks) {
-        return all(CsvTokens.of(ByteInput.of(source), callbacks), callbacks);
-    }
+    Callbacks parseRecords(InputStream source, Callbacks callbacks);
 
-    default Callbacks parseRecords(ByteBuffer source, Callbacks callbacks) {
-        return all(CsvTokens.of(ByteInput.of(source), callbacks), callbacks);
-    }
+    Callbacks parseRecords(ByteBuffer source, Callbacks callbacks);
 
-    default Callbacks parseRecords(MemorySegment source, Callbacks callbacks) {
-        return all(CsvTokens.of(ByteInput.of(source), callbacks), callbacks);
-    }
+    Callbacks parseRecords(MemorySegment source, Callbacks callbacks);
 
-    default Callbacks parseRecords(Path source, Callbacks callbacks) {
-        return read(source, input -> all(CsvTokens.of(input, callbacks), callbacks));
-    }
+    Callbacks parseRecords(Path source, Callbacks callbacks);
 
     List<Object> list(String source);
 
@@ -152,47 +113,4 @@ public interface Csv {
     List<Map<String, Object>> maps(MemorySegment source);
 
     List<Map<String, Object>> maps(Path source);
-
-    /// Parses the only line, if there is one
-    ///
-    /// @return The callbacks after the line, or the given callbacks if there is no line
-    /// @throws ReadException If there is more than one line
-    private static Callbacks singleLine(Tokens tokens, Callbacks callbacks) {
-        if (tokens.done()) {
-            return callbacks;
-        }
-        var walker = parse(tokens, callbacks);
-        if (!tokens.done()) {
-            throw new ReadException("More than one line", null, tokens.position());
-        }
-        return walker;
-    }
-
-    private static Callbacks parse(Tokens tokens, Callbacks callbacks) {
-        return PULL_PARSER.pull(tokens, callbacks);
-    }
-
-    /// Parses each line, and calls [Callbacks#line()] between lines, as [JsonIo#parseMulti(Object, Callbacks)] does
-    private static Callbacks all(Tokens tokens, Callbacks callbacks) {
-        var walker = callbacks;
-        while (!tokens.done()) {
-            walker = parse(tokens, walker);
-            if (!tokens.done()) {
-                walker = walker.line();
-            }
-        }
-        return walker;
-    }
-
-    private static byte[] bytes(String source) {
-        return Objects.requireNonNull(source, "source").getBytes(UTF_8);
-    }
-
-    private static <T> T read(Path path, Function<ByteInput, T> reader) {
-        try (var channel = FileChannel.open(Objects.requireNonNull(path, "path"), StandardOpenOption.READ)) {
-            return reader.apply(ByteInput.of(channel, channel.size()));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read " + path, e);
-        }
-    }
 }

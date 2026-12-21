@@ -32,8 +32,8 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     }
 
     @Override
-    public void write(Object object, O outputStream) {
-        try (var sink = bytesSink(outputStream)) {
+    public void write(Object object, O out) {
+        try (var sink = bytesSink(out)) {
             sink.write(object);
         }
     }
@@ -49,8 +49,8 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     }
 
     @Override
-    public Object read(I inputStream) {
-        return process(bytesSource(inputStream));
+    public Object read(I in) {
+        return process(bytesSource(in));
     }
 
     @Override
@@ -72,18 +72,22 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         return ref.get();
     }
 
-    protected Sink bytesSink(O o) {
+    protected Sink bytesSink(O out) {
         throw new UnsupportedOperationException(this + " does not support write");
     }
 
-    protected BytesSource bytesSource(I i) {
+    protected BytesSource bytesSource(I in) {
         throw new UnsupportedOperationException(this + " does not support read");
     }
 
     private static final PullParser JSON_PULL_PARSER = new DefaultPullParser();
 
-    /// Parses one value. Anything but whitespace after the value is an error; use
-    /// [#doParseMulti(BytesSource, Callbacks)] for several values.
+    /// Casts a parsed value to a map
+    ///
+    /// @param source Input that gave the value, used only in the error message
+    /// @param json   Parsed value. `null` means empty input
+    /// @return The value as a map, or an empty map if the value is `null`
+    /// @throws IllegalArgumentException If the value is not a JSON object
     @SuppressWarnings("unchecked")
     protected static Map<String, Object> asMap(Object source, Object json) {
         if (json == null) {

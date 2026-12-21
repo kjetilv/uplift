@@ -17,7 +17,7 @@ public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, Mem
     }
 
     @Override
-    protected BytesSource bytesSource(MemorySegment inputStream) {
-        return new MemorySegmentIntsBytesSource(inputStream);
+    protected BytesSource bytesSource(MemorySegment memorySegment) {
+        return new MemorySegmentIntsBytesSource(memorySegment);
     }
 }
