@@ -4,15 +4,29 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.bytes.ByteArrayIntsBytesSource;
 
-public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], byte[]> {
+public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], ByteArrayOutputStream> {
+
+    private final Charset charset;
+
     public ByteArrayJsonIo() {
-        this(null);
+        this(null, null);
     }
 
     public ByteArrayJsonIo(JsonSession jsonSession) {
+        this(jsonSession, null);
+    }
+
+    public ByteArrayJsonIo(JsonSession jsonSession, Charset charset) {
         super(jsonSession);
+        this.charset = charset;
+    }
+
+    @Override
+    protected Sink bytesSink(ByteArrayOutputStream out) {
+        return Sink.stream(out, charset);
     }
 
     @Override

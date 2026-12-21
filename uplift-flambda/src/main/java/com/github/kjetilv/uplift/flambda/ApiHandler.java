@@ -1,7 +1,5 @@
 package com.github.kjetilv.uplift.flambda;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
@@ -108,7 +106,7 @@ record ApiHandler(FlambdaSettings settings, FlambdaState flambdaState) implement
     }
 
     private static void gatewayError(HttpResponseCallback callback, int status, String message) {
-        var bytes = Json.write(Map.of("message", message)).getBytes(UTF_8);
+        var bytes = Json.writeBytes(Map.of("message", message));
         callback.status(status)
                 .contentType("application/json")
                 .contentLength(bytes.length)

@@ -141,7 +141,7 @@ record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) imple
     }
 
     private static void json(HttpResponseCallback callback, int status, Map<String, Object> map) {
-        var bytes = Json.write(map).getBytes(UTF_8);
+        var bytes = Json.writeBytes(map);
         callback.status(status)
                 .contentType("application/json")
                 .contentLength(bytes.length)

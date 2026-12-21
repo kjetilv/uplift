@@ -42,7 +42,7 @@ class JsonWritesNullTest {
 
     private static void assertWritten(Object value, String expected) {
         assertThat(Json.write(value)).isEqualTo(expected);
-        assertThat(new String(Json.write(value).getBytes(UTF_8), UTF_8)).isEqualTo(expected);
+        assertThat(new String(Json.writeBytes(value), UTF_8)).isEqualTo(expected);
     }
 
     private static Map<String, Object> map(Object... keysAndValues) {

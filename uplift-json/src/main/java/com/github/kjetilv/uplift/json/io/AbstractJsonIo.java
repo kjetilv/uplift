@@ -32,10 +32,13 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     }
 
     @Override
-    public void write(Object object, O out) {
-        try (var sink = bytesSink(out)) {
+    public long write(Object object, O out) {
+        var sink = bytesSink(out);
+        var start = sink.length();
+        try (sink) {
             sink.write(object);
         }
+        return sink.length() - start;
     }
 
     @Override

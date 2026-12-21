@@ -13,7 +13,7 @@ public abstract sealed class AbstractEncodingSink implements Sink permits ByteCh
         this.utf8 = this.charset.equals(StandardCharsets.UTF_8);
     }
 
-    boolean utf8() {
+    boolean isUtf8() {
         return utf8;
     }
 

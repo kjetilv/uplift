@@ -6,7 +6,12 @@ import java.util.Map;
 
 public sealed interface JsonIo<I, O> permits AbstractJsonIo {
 
-    void write(Object object, O out);
+    /// Writes the object as JSON
+    ///
+    /// @param object Object
+    /// @param out    Output
+    /// @return Length of the JSON: bytes for a byte output, chars for a char output
+    long write(Object object, O out);
 
     Map<String, Object> map(I in);
 

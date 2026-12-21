@@ -27,7 +27,7 @@ public final class StreamSink extends AbstractEncodingSink {
     public StreamSink(OutputStream outputStream, Charset charset) {
         super(charset);
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream");
-        this.utf8 = utf8();
+        this.utf8 = isUtf8();
         this.buffer = new byte[BUFFER_SIZE];
     }
 

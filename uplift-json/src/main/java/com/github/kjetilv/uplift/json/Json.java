@@ -22,6 +22,13 @@ public final class Json {
         return stringBuilder.toString();
     }
 
+    /// Writes the object as UTF-8 bytes, without a [String] in between
+    public static byte[] writeBytes(Object object) {
+        var out = new ByteArrayOutputStream();
+        Io.byteArrays().write(object, out);
+        return out.toByteArray();
+    }
+
     public static PullParser pullParser() {
         return new DefaultPullParser();
     }
@@ -38,19 +45,37 @@ public final class Json {
         }
 
         public static JsonIo<MemorySegment, MemorySegment> memorySegments() {
-            return memorySegments(null);
+            return memorySegments(null, null);
         }
 
         public static JsonIo<MemorySegment, MemorySegment> memorySegments(JsonSession jsonSession) {
-            return jsonSession == null ? MEMORY_SEGMENTS : new MemorySegmentJsonIo(jsonSession);
+            return memorySegments(jsonSession, null);
+        }
+
+        public static JsonIo<MemorySegment, MemorySegment> memorySegments(Charset charset) {
+            return memorySegments(null, charset);
+        }
+
+        public static JsonIo<MemorySegment, MemorySegment> memorySegments(JsonSession jsonSession, Charset charset) {
+            return jsonSession == null && charset == null
+                    ? MEMORY_SEGMENTS
+                    : new MemorySegmentJsonIo(jsonSession, charset);
         }
 
         public static JsonIo<ByteBuffer, ByteBuffer> byteBuffers() {
-            return byteBuffers(null);
+            return byteBuffers(null, null);
         }
 
         public static JsonIo<ByteBuffer, ByteBuffer> byteBuffers(JsonSession jsonSession) {
-            return jsonSession == null ? BYTE_BUFFERS : new ByteBufferJsonIo(jsonSession);
+            return byteBuffers(jsonSession, null);
+        }
+
+        public static JsonIo<ByteBuffer, ByteBuffer> byteBuffers(Charset charset) {
+            return byteBuffers(null, charset);
+        }
+
+        public static JsonIo<ByteBuffer, ByteBuffer> byteBuffers(JsonSession jsonSession, Charset charset) {
+            return jsonSession == null && charset == null ? BYTE_BUFFERS : new ByteBufferJsonIo(jsonSession, charset);
         }
 
         public static JsonIo<BytesSource, Sink> defaults() {
@@ -61,12 +86,20 @@ public final class Json {
             return jsonSession == null ? DEFAULT : new BytesSourceJsonIo(jsonSession);
         }
 
-        public static JsonIo<byte[], byte[]> byteArrays() {
-            return byteArrays(null);
+        public static JsonIo<byte[], ByteArrayOutputStream> byteArrays() {
+            return byteArrays(null, null);
         }
 
-        public static JsonIo<byte[], byte[]> byteArrays(JsonSession jsonSession) {
-            return jsonSession == null ? BYTE_ARRAYS : new ByteArrayJsonIo(jsonSession);
+        public static JsonIo<byte[], ByteArrayOutputStream> byteArrays(JsonSession jsonSession) {
+            return byteArrays(jsonSession, null);
+        }
+
+        public static JsonIo<byte[], ByteArrayOutputStream> byteArrays(Charset charset) {
+            return byteArrays(null, charset);
+        }
+
+        public static JsonIo<byte[], ByteArrayOutputStream> byteArrays(JsonSession jsonSession, Charset charset) {
+            return jsonSession == null && charset == null ? BYTE_ARRAYS : new ByteArrayJsonIo(jsonSession, charset);
         }
 
         public static JsonIo<String, StringBuilder> strings() {
@@ -77,12 +110,16 @@ public final class Json {
             return jsonSession == null ? STRINGS : new StringJsonIo(jsonSession);
         }
 
-        public static JsonIo<char[], char[]> charArrays() {
+        public static JsonIo<char[], CharBuffer> charArrays() {
             return charArrays(null);
         }
 
-        public static JsonIo<char[], char[]> charArrays(JsonSession jsonSession) {
+        public static JsonIo<char[], CharBuffer> charArrays(JsonSession jsonSession) {
             return jsonSession == null ? CHAR_ARRAYS : new CharJsonIo(jsonSession);
+        }
+
+        public static JsonIo<ReadableByteChannel, WritableByteChannel> channels() {
+            return channels(null, null);
         }
 
         public static JsonIo<ReadableByteChannel, WritableByteChannel> channels(JsonSession jsonSession) {
@@ -95,16 +132,16 @@ public final class Json {
 
         public static JsonIo<ReadableByteChannel, WritableByteChannel> channels(
                 JsonSession jsonSession, Charset charset) {
-            return jsonSession == null ? CHANNELS : new ByteChannelJsonIo(jsonSession, charset);
+            return jsonSession == null && charset == null ? CHANNELS : new ByteChannelJsonIo(jsonSession, charset);
         }
 
         private Io() {}
 
-        private static final JsonIo<char[], char[]> CHAR_ARRAYS = new CharJsonIo();
+        private static final JsonIo<char[], CharBuffer> CHAR_ARRAYS = new CharJsonIo();
         private static final JsonIo<BytesSource, Sink> DEFAULT = new BytesSourceJsonIo();
         private static final JsonIo<String, StringBuilder> STRINGS = new StringJsonIo();
         private static final JsonIo<ReadableByteChannel, WritableByteChannel> CHANNELS = new ByteChannelJsonIo();
-        private static final JsonIo<byte[], byte[]> BYTE_ARRAYS = new ByteArrayJsonIo();
+        private static final JsonIo<byte[], ByteArrayOutputStream> BYTE_ARRAYS = new ByteArrayJsonIo();
         private static final JsonIo<ByteBuffer, ByteBuffer> BYTE_BUFFERS = new ByteBufferJsonIo();
         private static final JsonIo<MemorySegment, MemorySegment> MEMORY_SEGMENTS = new MemorySegmentJsonIo();
         private static final JsonIo<InputStream, OutputStream> IO_STREAMS = new StreamJsonIo();

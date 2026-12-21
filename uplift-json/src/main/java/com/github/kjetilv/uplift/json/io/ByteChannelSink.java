@@ -20,7 +20,7 @@ public final class ByteChannelSink extends AbstractEncodingSink {
     /// Writes field names from a [shared cache][EncodedFields] when the charset is UTF-8
     @Override
     public void acceptField(String field) {
-        if (utf8()) {
+        if (isUtf8()) {
             write(EncodedFields.UTF_8_BYTES.get(field));
         } else {
             super.acceptField(field);

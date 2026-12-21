@@ -36,7 +36,7 @@ public class Jeopardy {
         var fqs = PathFqs.create(
                 workDir,
                 Io.byteBuffers()::map,
-                value -> ByteBuffer.wrap(Json.write(value).getBytes()),
+                value -> ByteBuffer.wrap(Json.writeBytes(value)),
                 AccessProviders.channelBuffers(),
                 dimensions);
         //        PathFqs.create(
