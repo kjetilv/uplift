@@ -14,9 +14,7 @@ public final class Canonicalizers {
     ///                           do share a hash, the second is silently replaced by the first.
     ///
     ///                           Only use this with [K256][com.github.kjetilv.uplift.hash.HashKind.K256]
-    ///                           hashes, or with trusted input.
-    // [K128][com.github.kjetilv.uplift.hash.HashKind.K128]
-
+    ///                           hashes, or with trusted input. [K128][com.github.kjetilv.uplift.hash.HashKind.K128]
     ///                           uses MD5, for which colliding inputs can be constructed on purpose.
     /// @return Canonicalizer
     public static <K, H extends HashKind<H>> Canonicalizer<K, H> canonicalizer(boolean assumeNoCollisions) {
