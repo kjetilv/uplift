@@ -4,7 +4,15 @@ import module java.base;
 
 public final class Sessions {
     public static Session session(String source, Path tempDirectory) {
-        return SessionsImpl.session(source, tempDirectory);
+        return SessionsImpl.session(source, List.of(), tempDirectory);
+    }
+
+    /// @param source Source with the record
+    /// @param otherSources Sources of other types, each with a package and one public type
+    /// @param tempDirectory Directory for sources and classes
+    /// @return Session for the record
+    public static Session session(String source, List<String> otherSources, Path tempDirectory) {
+        return SessionsImpl.session(source, otherSources, tempDirectory);
     }
 
     private Sessions() {}

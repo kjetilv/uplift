@@ -6,50 +6,55 @@ import module java.compiler;
 import javax.lang.model.type.TypeVariable;
 import javax.lang.model.type.WildcardType;
 
-/// Renders types as Java source. Type annotations are dropped, and declared types are fully qualified.
-final class SourceTypes extends SimpleTypeVisitor14<String, Void> {
-    static String render(TypeMirror type) {
-        return type.accept(INSTANCE, null);
+/// Renders types as [Code]. Type annotations are dropped, and declared types become type references.
+final class SourceTypes extends SimpleTypeVisitor14<Code, Void> {
+    private final Function<TypeElement, TypeRef> typeRefs;
+
+    /// @param typeRefs Reference for a declared type
+    SourceTypes(Function<TypeElement, TypeRef> typeRefs) {
+        this.typeRefs = Objects.requireNonNull(typeRefs, "typeRefs");
     }
 
-    private SourceTypes() {}
+    Code render(TypeMirror type) {
+        return type.accept(this, null);
+    }
 
     @Override
-    protected String defaultAction(TypeMirror type, Void unused) {
+    protected Code defaultAction(TypeMirror type, Void unused) {
         throw new IllegalArgumentException("Cannot render type of kind " + type.getKind() + ": " + type);
     }
 
     @Override
-    public String visitPrimitive(PrimitiveType type, Void unused) {
-        return type.getKind().name().toLowerCase(Locale.ROOT);
+    public Code visitPrimitive(PrimitiveType type, Void unused) {
+        return Code.text(type.getKind().name().toLowerCase(Locale.ROOT));
     }
 
     @Override
-    public String visitArray(ArrayType type, Void unused) {
-        return render(type.getComponentType()) + "[]";
+    public Code visitArray(ArrayType type, Void unused) {
+        return Code.format("%s[]", render(type.getComponentType()));
     }
 
     @Override
-    public String visitDeclared(DeclaredType type, Void unused) {
-        var name = ((QualifiedNameable) type.asElement()).getQualifiedName().toString();
+    public Code visitDeclared(DeclaredType type, Void unused) {
+        var name = Code.ref(typeRefs.apply((TypeElement) type.asElement()));
         var arguments = type.getTypeArguments();
         return arguments.isEmpty()
                 ? name
-                : name + arguments.stream().map(SourceTypes::render).collect(Collectors.joining(", ", "<", ">"));
+                : Code.format(
+                        "%s<%s>", name, arguments.stream().map(this::render).collect(Code.joining(", ")));
     }
 
     @Override
-    public String visitTypeVariable(TypeVariable type, Void unused) {
-        return type.asElement().getSimpleName().toString();
+    public Code visitTypeVariable(TypeVariable type, Void unused) {
+        return Code.text(type.asElement().getSimpleName().toString());
     }
 
     @Override
-    public String visitWildcard(WildcardType type, Void unused) {
+    public Code visitWildcard(WildcardType type, Void unused) {
         return Optional.ofNullable(type.getExtendsBound())
-                .map(bound -> "? extends " + render(bound))
-                .or(() -> Optional.ofNullable(type.getSuperBound()).map(bound -> "? super " + render(bound)))
-                .orElse("?");
+                .map(bound -> Code.format("? extends %s", render(bound)))
+                .or(() -> Optional.ofNullable(type.getSuperBound())
+                        .map(bound -> Code.format("? super %s", render(bound))))
+                .orElseGet(() -> Code.text("?"));
     }
-
-    private static final SourceTypes INSTANCE = new SourceTypes();
 }

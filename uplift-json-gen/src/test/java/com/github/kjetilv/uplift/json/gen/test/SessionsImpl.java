@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 final class SessionsImpl {
     private static final Logger log = getLogger("javac");
 
-    static Session session(String source, Path tempDirectory) {
+    static Session session(String source, List<String> otherSources, Path tempDirectory) {
         var compiler = ToolProvider.getSystemJavaCompiler();
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         var fileManager = compiler.getStandardFileManager(diagnostics, ROOT, UTF_8);
@@ -38,6 +38,10 @@ final class SessionsImpl {
         var fqName = derive(src);
         var file = fqName.replace('.', '/') + ".java";
         var sourceFile = writeSource(srcDir, file, src);
+        var otherSourceFiles = otherSources.stream()
+                .map(String::trim)
+                .map(other -> writeSource(srcDir, typeFile(other), other))
+                .toList();
 
         try {
             fileManager.setLocationFromPaths(CLASS_PATH, compileClasspath());
@@ -53,7 +57,9 @@ final class SessionsImpl {
 
         try (var compilerOut = new ByteArrayOutputStream();
                 var out = new PrintWriter(new OutputStreamWriter(compilerOut, UTF_8))) {
-            var units = fileManager.getJavaFileObjectsFromPaths(List.of(sourceFile));
+            var units = fileManager.getJavaFileObjectsFromPaths(
+                    Stream.concat(Stream.of(sourceFile), otherSourceFiles.stream())
+                            .toList());
             var task = compiler.getTask(
                     out,
                     fileManager,
@@ -145,6 +151,7 @@ final class SessionsImpl {
             sourceWalk.filter(Files::isRegularFile).forEach(sourcePath -> {
                 var target = srcOut.resolve(srcDir.relativize(sourcePath));
                 try {
+                    Files.createDirectories(target.getParent());
                     Files.copy(sourcePath, target, REPLACE_EXISTING);
                 } catch (Exception e) {
                     throw new IllegalStateException("Could not copy " + sourcePath + " to " + target, e);
@@ -163,6 +170,24 @@ final class SessionsImpl {
                 .orElseThrow(() -> new IllegalStateException("No record class could be parsed"));
         return packageName.map(pn -> "%s.%s".formatted(pn, className)).orElse(className);
     }
+
+    /// @param source Source with a package and one public type
+    /// @return Path of the source file
+    private static String typeFile(String source) {
+        var lines = source.lines().map(String::trim).filter(s -> !s.isEmpty()).toList();
+        var packageName = partName(lines, "package ", ';')
+                .orElseThrow(() -> new IllegalStateException("No package in " + source));
+        var typeName = lines.stream()
+                .map(PUBLIC_TYPE::matcher)
+                .filter(Matcher::lookingAt)
+                .map(matcher -> matcher.group(1))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No public type in " + source));
+        return packageName.replace('.', '/') + "/" + typeName + ".java";
+    }
+
+    private static final Pattern PUBLIC_TYPE =
+            Pattern.compile("public\\s+(?:final\\s+)?(?:class|interface|enum|record)\\s+(\\w+)");
 
     private static Optional<String> partName(List<String> lines, String prefix, char stop) {
         return lines.stream()

@@ -2,7 +2,6 @@ package com.github.kjetilv.uplift.json.gen;
 
 import static com.github.kjetilv.uplift.json.gen.RecordAttribute.Cardinality;
 import static com.github.kjetilv.uplift.json.gen.RecordAttribute.Kind;
-import static com.github.kjetilv.uplift.json.gen.SourceTypes.render;
 
 import module java.base;
 import module java.compiler;
@@ -19,6 +18,7 @@ final class GenUtils {
     private final TypeMirror listErasure;
     private final TypeMirror mapErasure;
     private final List<BaseTypeMirror> baseTypes;
+    private final SourceTypes sourceTypes;
 
     GenUtils(Types types, Elements elements) {
         this.types = Objects.requireNonNull(types, "types");
@@ -30,6 +30,7 @@ final class GenUtils {
                 .map(baseType -> new BaseTypeMirror(
                         baseType, typeElement(baseType.type()).asType()))
                 .toList();
+        this.sourceTypes = new SourceTypes(this::typeRef);
     }
 
     RecordAttribute attribute(RecordComponentElement element) {
@@ -57,15 +58,27 @@ final class GenUtils {
         throw new IllegalArgumentException("Not a declared type: " + type);
     }
 
+    /// @param typeElement A type
+    /// @return Reference to the type from generated code
+    TypeRef typeRef(TypeElement typeElement) {
+        return TypeRef.of(packageOf(typeElement), Names.nesting(typeElement));
+    }
+
     /// @param type A type
-    /// @return Source for the type, boxed if primitive
-    String boxedName(TypeMirror type) {
+    /// @return Code for the type
+    Code render(TypeMirror type) {
+        return sourceTypes.render(type);
+    }
+
+    /// @param type A type
+    /// @return Code for the type, boxed if primitive
+    Code boxedName(TypeMirror type) {
         return type instanceof PrimitiveType primitiveType
-                ? types.boxedClass(primitiveType).getQualifiedName().toString()
+                ? Code.ref(typeRef(types.boxedClass(primitiveType)))
                 : render(type);
     }
 
-    String boxedName(TypeKind primitiveKind) {
+    Code boxedName(TypeKind primitiveKind) {
         return boxedName(types.getPrimitiveType(primitiveKind));
     }
 

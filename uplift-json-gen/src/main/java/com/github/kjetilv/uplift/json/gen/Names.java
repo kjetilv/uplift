@@ -34,12 +34,14 @@ final class Names {
         return "\"" + string.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
-    private Names() {}
-
-    private static List<String> nesting(TypeElement typeElement) {
+    /// @param typeElement Type
+    /// @return Simple names from the outermost type to the type, such as `[Eagle, Nest]`
+    static List<String> nesting(TypeElement typeElement) {
         return Stream.iterate((Element) typeElement, TypeElement.class::isInstance, Element::getEnclosingElement)
                 .map(element -> element.getSimpleName().toString())
                 .toList()
                 .reversed();
     }
+
+    private Names() {}
 }

@@ -17,11 +17,13 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 """, "RowRW", CsvRecord.class);
 
         assertThat(rw)
-                .contains("implements com.github.kjetilv.uplift.json.rw.CsvRW<Row>")
-                .contains("public static final com.github.kjetilv.uplift.json.rw.CsvRW<Row> INSTANCE")
+                .contains("import com.github.kjetilv.uplift.json.rw.CsvRW;\n")
+                .contains("import java.util.function.Consumer;\n")
+                .contains("implements CsvRW<Row>")
+                .contains("public static final CsvRW<Row> INSTANCE")
                 .doesNotContain("JsonRW")
                 .contains("objectWriter")
-                .contains("callbacks(java.util.function.Consumer<Row> onDone)");
+                .contains("callbacks(Consumer<Row> onDone)");
     }
 
     @Test
@@ -33,8 +35,9 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 """, "RowRW", JsonRecord.class);
 
         assertThat(rw)
-                .contains("implements com.github.kjetilv.uplift.json.rw.JsonRW<Row>")
-                .contains("public static final com.github.kjetilv.uplift.json.rw.JsonRW<Row> INSTANCE")
+                .contains("import com.github.kjetilv.uplift.json.rw.JsonRW;\n")
+                .contains("implements JsonRW<Row>")
+                .contains("public static final JsonRW<Row> INSTANCE")
                 .doesNotContain("CsvRW");
     }
 
@@ -47,8 +50,7 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 """, "RowRW", JsonRecord.class, CsvRecord.class);
 
         assertThat(rw)
-                .contains("implements com.github.kjetilv.uplift.json.rw.JsonRW<Row>, "
-                        + "com.github.kjetilv.uplift.json.rw.CsvRW<Row>")
+                .contains("implements JsonRW<Row>, CsvRW<Row>")
                 .contains("public static final RowRW INSTANCE")
                 .contains("objectWriter");
     }
@@ -62,7 +64,7 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 }
                 """, "Rows");
 
-        assertThat(rw).contains("public final class Rows implements com.github.kjetilv.uplift.json.rw.CsvRW<Row>");
+        assertThat(rw).contains("public final class Rows implements CsvRW<Row>");
     }
 
     @Test

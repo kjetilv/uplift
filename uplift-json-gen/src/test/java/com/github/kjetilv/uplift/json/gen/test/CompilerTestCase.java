@@ -107,6 +107,40 @@ public class CompilerTestCase {
         return session;
     }
 
+    /// Compiles a record with `@JsonRecord`, together with types in other packages, and checks that the compilation
+    /// succeeded.
+    ///
+    /// @param java Java code
+    /// @param otherSources Sources of other types, each with a package and one public type
+    /// @return Session for reading and writing the record
+    protected Session compiledWith(String java, String... otherSources) {
+        var packageDeclaration = PACKAGE_DECLARATION.matcher(java);
+        var source = packageDeclaration.lookingAt()
+                ? packageDeclaration.group() + withImports(java.substring(packageDeclaration.end()))
+                : withImports(java);
+        session = Sessions.session(source.replace("TESTNAME", testName()), List.of(otherSources), tempDirectory);
+        assertThat(session.compilationFailed())
+                .describedAs("Compilation failed:\n%s", session.compileError())
+                .isFalse();
+        return session;
+    }
+
+    /// @param className Simple name of a class generated in the last compilation
+    /// @return Source of the class
+    protected String generatedSource(String className) {
+        return session.generatedFiles().stream()
+                .filter(path -> path.getFileName().toString().equals(className + ".java"))
+                .findFirst()
+                .map(path -> {
+                    try {
+                        return Files.readString(path);
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                })
+                .orElseThrow(() -> new AssertionError("No " + className + " in " + session.generatedFiles()));
+    }
+
     /// Verify that reading fails, with a message somewhere in the cause chain.
     ///
     /// @param java    Java code
@@ -202,17 +236,7 @@ public class CompilerTestCase {
         assertThat(session.compilationFailed())
                 .describedAs("Compilation failed:\n%s", session.compileError())
                 .isFalse();
-        return session.generatedFiles().stream()
-                .filter(path -> path.getFileName().toString().equals(rwClass + ".java"))
-                .findFirst()
-                .map(path -> {
-                    try {
-                        return Files.readString(path);
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                })
-                .orElseThrow(() -> new AssertionError("No " + rwClass + " in " + session.generatedFiles()));
+        return generatedSource(rwClass);
     }
 
     /// Verify roundtrip between CSV and JSON, with the record annotated with [JsonRecord] and [CsvRecord]. Each CSV
@@ -367,6 +391,7 @@ public class CompilerTestCase {
         }
     }
 
+    private static final Pattern PACKAGE_DECLARATION = Pattern.compile("\\s*package\\s+[^;]+;\\s*");
     private static final Pattern PARS = Pattern.compile("\\(\\)");
     private static final Comparator<Path> LONGEST_FIRST =
             Comparator.comparing(Path::getNameCount).reversed();

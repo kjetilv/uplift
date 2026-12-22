@@ -5,7 +5,6 @@ import static com.github.kjetilv.uplift.json.gen.Names.qualified;
 import static com.github.kjetilv.uplift.json.gen.Names.quoted;
 import static com.github.kjetilv.uplift.json.gen.Names.relativeName;
 import static com.github.kjetilv.uplift.json.gen.Names.upcased;
-import static com.github.kjetilv.uplift.json.gen.SourceTypes.render;
 
 import module java.base;
 import module java.compiler;
@@ -21,8 +20,9 @@ import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
 import javax.lang.model.type.TypeKind;
 
-/// Generates the sources for one record type. All types in generated code are fully qualified, so
-/// generated sources need no imports, and cannot conflict with user types.
+/// Generates the sources for one record type. Each source is built as [Code], with references to the types it uses.
+/// [Imports] resolves the references when the source is written: a type gets an import, or keeps its qualified name
+/// if its simple name conflicts with another type.
 final class Generator {
     private final TypeElement jsonRecord;
     private final PackageElement jsonRecordPackage;
@@ -65,53 +65,57 @@ final class Generator {
     /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
     /// `callbacks()` and `objectWriter()`. Both also have a default `callbacks(Consumer)`. The class always overrides
     /// it, because a class that implements both interfaces must choose one of the two defaults.
-    private String rwSource() {
+    private Code rwSource() {
         var interfaces = Stream.of(
-                        Optional.of(name(JsonRW.class)).filter(_ -> isJsonRoot()),
-                        Optional.of(name(CsvRW.class)).filter(_ -> isCsv()))
+                        Optional.of(JsonRW.class).filter(_ -> isJsonRoot()),
+                        Optional.of(CsvRW.class).filter(_ -> isCsv()))
                 .flatMap(Optional::stream)
-                .map(type -> type + "<" + recordName + ">")
+                .map(type -> Code.format("%s<%s>", type, recordName))
                 .toList();
-        var instanceType = interfaces.size() == 1 ? interfaces.getFirst() : factoryClass();
-        var callbacksMethod = """
+        var instanceType = interfaces.size() == 1 ? interfaces.getFirst() : Code.text(factoryClass());
+        var callbacksMethod =
+                Code.format("""
 
-                @Override
-                public %1$s callbacks(%2$s<%3$s> onDone) {
-                    return %4$s.create(onDone);
-                }
-            """.formatted(name(Callbacks.class), name(Consumer.class), recordName, callbacksClass());
-        var writerMethod = """
+                        @%5$s
+                        public %1$s callbacks(%2$s<%3$s> onDone) {
+                            return %4$s.create(onDone);
+                        }
+                    """, Callbacks.class, Consumer.class, recordName, callbacksClass(), Override.class);
+        var writerMethod = Code.format("""
 
-                @Override
+                @%4$s
                 public %1$s<%2$s> objectWriter() {
                     return new %3$s();
                 }
-            """.formatted(name(ObjectWriter.class), recordName, writerClass());
-        return header("Reading and writing")
-                + """
-                public final class %1$s implements %2$s {
+            """, ObjectWriter.class, recordName, writerClass(), Override.class);
+        return Code.concat(
+                header("Reading and writing"),
+                Code.format(
+                        """
+                        public final class %1$s implements %2$s {
 
-                    public static final %3$s INSTANCE = new %1$s();
+                            public static final %3$s INSTANCE = new %1$s();
 
-                    @Override
-                    public %4$s<%5$s<%6$s>, %7$s> callbacks() {
-                        return %8$s::create;
-                    }
-                %9$s%10$s
-                    private %1$s() {
-                    }
-                }
-                """.formatted(
-                                factoryClass(),
-                                String.join(", ", interfaces),
-                                instanceType,
-                                name(Function.class),
-                                name(Consumer.class),
-                                recordName,
-                                name(Callbacks.class),
-                                callbacksClass(),
-                                callbacksMethod,
-                                writerMethod);
+                            @%11$s
+                            public %4$s<%5$s<%6$s>, %7$s> callbacks() {
+                                return %8$s::create;
+                            }
+                        %9$s%10$s
+                            private %1$s() {
+                            }
+                        }
+                        """,
+                        factoryClass(),
+                        interfaces.stream().collect(Code.joining(", ")),
+                        instanceType,
+                        Function.class,
+                        Consumer.class,
+                        recordName,
+                        Callbacks.class,
+                        callbacksClass(),
+                        callbacksMethod,
+                        writerMethod,
+                        Override.class));
     }
 
     /// A CSV record has single values, and nested records with single values. The values of nested records are
@@ -171,146 +175,150 @@ final class Generator {
                 .toList();
     }
 
-    private String writerSource() {
+    private Code writerSource() {
         var calls = attributes.stream()
-                .map(attribute -> "\n            ." + writeCall(attribute))
-                .collect(Collectors.joining());
-        return header("Writer for")
-                + """
-                final class %1$s extends %2$s<%3$s> {
+                .map(attribute -> Code.format("\n            .%s", writeCall(attribute)))
+                .collect(Code.joining(""));
+        return Code.concat(
+                header("Writer for"),
+                Code.format(
+                        """
+                        final class %1$s extends %2$s<%3$s> {
 
-                    @Override
-                    protected %4$s doWrite(%3$s object, %4$s events) {
-                        return events%5$s;
-                    }
-                %6$s}
-                """.formatted(
-                                writerClass(),
-                                name(AbstractObjectWriter.class),
-                                recordName,
-                                name(FieldEvents.class),
-                                calls,
-                                writeNullMethod());
+                            @%7$s
+                            protected %4$s doWrite(%3$s object, %4$s events) {
+                                return events%5$s;
+                            }
+                        %6$s}
+                        """,
+                        writerClass(),
+                        AbstractObjectWriter.class,
+                        recordName,
+                        FieldEvents.class,
+                        calls,
+                        writeNullMethod(),
+                        Override.class));
     }
 
     /// Only records with single values can write a null object as fields, see [ObjectWriter#writeNull].
-    private String writeNullMethod() {
+    private Code writeNullMethod() {
         if (!attributes.stream()
                 .allMatch(attribute -> attribute.cardinality() == RecordAttribute.Cardinality.SINGLE
                         && attribute.kind() != RecordAttribute.Kind.MAP)) {
-            return "";
+            return Code.EMPTY;
         }
         var calls = attributes.stream()
-                .map(attribute -> "\n            ."
-                        + (attribute.kind() == RecordAttribute.Kind.RECORD
-                                ? "object(%s, null, new %s())"
-                                        .formatted(
-                                                quoted(attribute.jsonName()),
-                                                generatedClass(attribute.componentType(), "_Writer"))
-                                : "value(%s, null)".formatted(quoted(attribute.jsonName()))))
-                .collect(Collectors.joining());
-        return """
+                .map(attribute -> attribute.kind() == RecordAttribute.Kind.RECORD
+                        ? Code.format(
+                                "\n            .object(%s, null, new %s())",
+                                quoted(attribute.jsonName()), generatedClass(attribute.componentType(), "_Writer"))
+                        : Code.format("\n            .value(%s, null)", quoted(attribute.jsonName())))
+                .collect(Code.joining(""));
+        return Code.format("""
 
-                @Override
+                @%3$s
                 public %1$s writeNull(%1$s events) {
                     return events%2$s;
                 }
-            """.formatted(name(FieldEvents.class), calls);
+            """, FieldEvents.class, calls, Override.class);
     }
 
-    private String builderSource() {
-        var members = attributes.stream().map(this::builderMembers).collect(Collectors.joining());
+    private Code builderSource() {
+        var members = attributes.stream().map(this::builderMembers).collect(Code.joining(""));
         var arguments = attributes.stream()
-                .map(attribute -> "            " + constructorArgument(attribute))
-                .collect(Collectors.joining(",\n"));
+                .map(attribute -> Code.format("            %s", constructorArgument(attribute)))
+                .collect(Code.joining(",\n"));
         var converters = attributes.stream()
                 .filter(RecordAttribute::isPrimitiveArray)
                 .map(attribute -> attribute.componentType().getKind())
                 .distinct()
                 .map(this::converter)
-                .collect(Collectors.joining());
-        return header("Builder for")
-                + """
-                final class %1$s implements %2$s<%3$s> {
+                .collect(Code.joining(""));
+        return Code.concat(
+                header("Builder for"),
+                Code.format(
+                        """
+                        final class %1$s implements %2$s<%3$s> {
 
-                    static %1$s create() {
-                        return new %1$s();
-                    }
+                            static %1$s create() {
+                                return new %1$s();
+                            }
 
-                    private %1$s() {
-                    }
-                %4$s
-                    @Override
-                    public %3$s get() {
-                        return new %3$s(
-                %5$s
-                        );
-                    }
-                %6$s}
-                """.formatted(builderClass(), name(Supplier.class), recordName, members, arguments, converters);
+                            private %1$s() {
+                            }
+                        %4$s
+                            @%7$s
+                            public %3$s get() {
+                                return new %3$s(
+                        %5$s
+                                );
+                            }
+                        %6$s}
+                        """,
+                        builderClass(), Supplier.class, recordName, members, arguments, converters, Override.class));
     }
 
-    private String callbacksSource() {
-        var registrations =
-                attributes.stream().map(attribute -> "        PRESETS." + callbackRegistration(attribute) + ";");
+    private Code callbacksSource() {
+        var registrations = attributes.stream()
+                .map(attribute -> Code.format("        PRESETS.%s;", callbackRegistration(attribute)));
         var subs = attributes.stream()
                 .filter(RecordAttribute::isRecord)
                 .map(attribute -> generatedClass(attribute.componentType(), "_Callbacks"))
                 .distinct()
-                .map(callbacksClass -> "        PRESETS.sub(" + callbacksClass + ".PRESETS);");
-        var buildTokens = Stream.of("        PRESETS.buildTokens();").filter(_ -> isRoot());
+                .map(callbacksClass -> Code.format("        PRESETS.sub(%s.PRESETS);", callbacksClass));
+        var buildTokens = Stream.of(Code.text("        PRESETS.buildTokens();")).filter(_ -> isRoot());
         var initializers = Stream.of(registrations, subs, buildTokens)
                 .flatMap(Function.identity())
-                .collect(Collectors.joining("\n"));
-        return header("Callbacks for")
-                + """
-                final class %1$s {
+                .collect(Code.joining("\n"));
+        return Code.concat(
+                header("Callbacks for"),
+                Code.format(
+                        """
+                        final class %1$s {
 
-                    static %2$s<%3$s, %4$s> create(%5$s<%4$s> onDone) {
-                        return create(null, onDone);
-                    }
+                            static %2$s<%3$s, %4$s> create(%5$s<%4$s> onDone) {
+                                return create(null, onDone);
+                            }
 
-                    static %2$s<%3$s, %4$s> create(%6$s parent, %5$s<%4$s> onDone) {
-                        return new %2$s<>(
-                            %3$s::create,
-                            parent,
-                            PRESETS.getNumbers(),
-                            PRESETS.getStrings(),
-                            PRESETS.getBooleans(),
-                            PRESETS.getObjects(),
-                            onDone,
-                            PRESETS.getTokenResolver()
-                        );
-                    }
+                            static %2$s<%3$s, %4$s> create(%6$s parent, %5$s<%4$s> onDone) {
+                                return new %2$s<>(
+                                    %3$s::create,
+                                    parent,
+                                    PRESETS.getNumbers(),
+                                    PRESETS.getStrings(),
+                                    PRESETS.getBooleans(),
+                                    PRESETS.getObjects(),
+                                    onDone,
+                                    PRESETS.getTokenResolver()
+                                );
+                            }
 
-                    static final %7$s<%3$s, %4$s> PRESETS;
+                            static final %7$s<%3$s, %4$s> PRESETS;
 
-                    static {
-                        PRESETS = new %7$s<>(%8$s.class);
-                %9$s
-                    }
-                }
-                """.formatted(
-                                callbacksClass(),
-                                name(PresetCallbacks.class),
-                                builderClass(),
-                                recordName,
-                                name(Consumer.class),
-                                name(Callbacks.class),
-                                name(PresetCallbacksInitializer.class),
-                                jsonRecord.getQualifiedName(),
-                                initializers);
+                            static {
+                                PRESETS = new %7$s<>(%8$s.class);
+                        %9$s
+                            }
+                        }
+                        """,
+                        callbacksClass(),
+                        PresetCallbacks.class,
+                        builderClass(),
+                        recordName,
+                        Consumer.class,
+                        Callbacks.class,
+                        PresetCallbacksInitializer.class,
+                        utils.typeRef(jsonRecord),
+                        initializers));
     }
 
-    private String header(String description) {
-        var packageDeclaration =
-                jsonRecordPackage.isUnnamed() ? "" : "package " + jsonRecordPackage.getQualifiedName() + ";\n\n";
+    private Code header(String description) {
         var generatedBy = provenance == null
                 ? "Generated using uplift"
                 : "Generated at " + provenance.timestamp() + " by " + provenance.user() + " using uplift";
         var date = provenance == null ? "" : "\n    date = " + quoted(provenance.timestamp()) + ",";
-        return packageDeclaration
-                + """
+        return Code.format(
+                """
                 /// %1$s [%2$s]
                 ///
                 /// %3$s
@@ -318,93 +326,96 @@ final class Generator {
                     value = %5$s,%6$s
                     comments = %7$s
                 )
-                """.formatted(
-                                description,
-                                recordName,
-                                generatedBy,
-                                name(Generated.class),
-                                quoted(name(JsonRecordProcessor.class)),
-                                date,
-                                quoted(description + " " + recordName));
+                """,
+                description,
+                recordName,
+                generatedBy,
+                Generated.class,
+                quoted(JsonRecordProcessor.class.getCanonicalName()),
+                date,
+                quoted(description + " " + recordName));
     }
 
-    private String callbackRegistration(RecordAttribute attribute) {
+    private Code callbackRegistration(RecordAttribute attribute) {
         var jsonName = quoted(attribute.jsonName());
         return switch (attribute.kind()) {
             case VALUE ->
-                "on%s(%s, %s::%s)".formatted(attribute.callbackEvent(), jsonName, builderClass(), attribute.mutator());
+                Code.format(
+                        "on%s(%s, %s::%s)", attribute.callbackEvent(), jsonName, builderClass(), attribute.mutator());
             case ENUM ->
-                "onEnum(%s, %s::valueOf, %s::%s)"
-                        .formatted(jsonName, render(attribute.componentType()), builderClass(), attribute.mutator());
+                Code.format(
+                        "onEnum(%s, %s::valueOf, %s::%s)",
+                        jsonName, utils.render(attribute.componentType()), builderClass(), attribute.mutator());
             case RECORD ->
-                "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))"
-                        .formatted(
-                                jsonName, generatedClass(attribute.componentType(), "_Callbacks"), attribute.mutator());
+                Code.format(
+                        "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))",
+                        jsonName, generatedClass(attribute.componentType(), "_Callbacks"), attribute.mutator());
             case MAP ->
-                "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))"
-                        .formatted(jsonName, name(MapCallbacks.class), attribute.mutator());
+                Code.format(
+                        "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))",
+                        jsonName, MapCallbacks.class, attribute.mutator());
         };
     }
 
-    private String writeCall(RecordAttribute attribute) {
+    private Code writeCall(RecordAttribute attribute) {
         var writer = switch (attribute.kind()) {
-            case MAP -> ", new " + name(MapWriter.class) + "()";
-            case RECORD -> ", new " + generatedClass(attribute.componentType(), "_Writer") + "()";
-            case VALUE, ENUM -> attribute.requiresConversion() ? ", this::value" : "";
+            case MAP -> Code.format(", new %s()", MapWriter.class);
+            case RECORD -> Code.format(", new %s()", generatedClass(attribute.componentType(), "_Writer"));
+            case VALUE, ENUM -> Code.text(attribute.requiresConversion() ? ", this::value" : "");
         };
-        return "%s(%s, object.%s()%s)"
-                .formatted(attribute.fieldEvent(), quoted(attribute.jsonName()), attribute.javaName(), writer);
+        return Code.format(
+                "%s(%s, object.%s()%s)",
+                attribute.fieldEvent(), quoted(attribute.jsonName()), attribute.javaName(), writer);
     }
 
-    private String builderMembers(RecordAttribute attribute) {
+    private Code builderMembers(RecordAttribute attribute) {
         return switch (attribute.cardinality()) {
             case SINGLE ->
-                """
+                Code.format("""
 
-                    private %1$s %2$s;
+                        private %1$s %2$s;
 
-                    void %3$s(%1$s %2$s) {
-                        this.%2$s = %2$s;
-                    }
-                """.formatted(render(attribute.element().asType()), attribute.javaName(), attribute.setter());
-            case LIST, ARRAY ->
-                """
-
-                    private %1$s<%2$s> %3$s;
-
-                    void %4$s(%5$s %6$s) {
-                        if (this.%3$s == null) {
-                            this.%3$s = new %7$s<>();
+                        void %3$s(%1$s %2$s) {
+                            this.%2$s = %2$s;
                         }
-                        this.%3$s.add(%6$s);
-                    }
-                """.formatted(
-                                name(List.class),
-                                utils.boxedName(attribute.componentType()),
-                                attribute.javaName(),
-                                attribute.adder(),
-                                render(attribute.componentType()),
-                                attribute.singularName(),
-                                name(ArrayList.class));
+                    """, utils.render(attribute.element().asType()), attribute.javaName(), attribute.setter());
+            case LIST, ARRAY ->
+                Code.format(
+                        """
+
+                            private %1$s<%2$s> %3$s;
+
+                            void %4$s(%5$s %6$s) {
+                                if (this.%3$s == null) {
+                                    this.%3$s = new %7$s<>();
+                                }
+                                this.%3$s.add(%6$s);
+                            }
+                        """,
+                        List.class,
+                        utils.boxedName(attribute.componentType()),
+                        attribute.javaName(),
+                        attribute.adder(),
+                        utils.render(attribute.componentType()),
+                        attribute.singularName(),
+                        ArrayList.class);
         };
     }
 
-    private String converter(TypeKind primitiveKind) {
-        return """
+    private Code converter(TypeKind primitiveKind) {
+        return Code.format(
+                """
 
-                private static %1$s[] %2$s(%3$s<%4$s> list) {
-                    var result = new %1$s[list.size()];
-                    var i = 0;
-                    for (%4$s value : list) {
-                        result[i++] = value;
+                    private static %1$s[] %2$s(%3$s<%4$s> list) {
+                        var result = new %1$s[list.size()];
+                        var i = 0;
+                        for (%4$s value : list) {
+                            result[i++] = value;
+                        }
+                        return result;
                     }
-                    return result;
-                }
-            """.formatted(
-                        primitiveName(primitiveKind),
-                        converterName(primitiveKind),
-                        name(List.class),
-                        utils.boxedName(primitiveKind));
+                """,
+                primitiveName(primitiveKind), converterName(primitiveKind), List.class, utils.boxedName(primitiveKind));
     }
 
     /// @return true iff the record gets a reader and writer class, and its own token table
@@ -421,13 +432,37 @@ final class Generator {
         return jsonRecord.getAnnotation(CsvRecord.class) != null;
     }
 
-    private void write(String className, String source) {
+    /// Resolve the type references in the code, and write the source with package declaration and imports.
+    ///
+    /// @param className Simple name of the class that the code declares
+    /// @param code Code
+    private void write(String className, Code code) {
         var name = qualified(jsonRecordPackage, className);
+        var imports = Imports.resolve(
+                packageName(), reservedNames(className), code.refs().toList());
+        var packageDeclaration = jsonRecordPackage.isUnnamed() ? "" : "package " + packageName() + ";\n\n";
+        var importDeclarations = imports.lines().isEmpty() ? "" : String.join("\n", imports.lines()) + "\n\n";
         try (var writer = fileForName.apply(name).openWriter()) {
-            writer.write(source);
+            writer.write(packageDeclaration + importDeclarations + code.expand(imports::name));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to write " + name, e);
         }
+    }
+
+    private String packageName() {
+        return jsonRecordPackage.isUnnamed()
+                ? ""
+                : jsonRecordPackage.getQualifiedName().toString();
+    }
+
+    /// @param className Simple name of the class that a source file declares
+    /// @return Simple names that an import must not hide: the class, and the types in the package
+    private Set<String> reservedNames(String className) {
+        return Stream.concat(
+                        Stream.of(className),
+                        jsonRecordPackage.getEnclosedElements().stream()
+                                .map(element -> element.getSimpleName().toString()))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /// @return Name of the reader and writer class, from [JsonRecord#factoryClass()] or
@@ -466,23 +501,23 @@ final class Generator {
 
     /// @param recordType Another record type
     /// @param suffix Suffix of the generated class
-    /// @return Qualified name of a class generated for the other record type
-    private String generatedClass(TypeMirror recordType, String suffix) {
+    /// @return Reference to a class generated for the other record type
+    private TypeRef generatedClass(TypeMirror recordType, String suffix) {
         var typeElement = utils.typeElement(recordType);
-        return qualified(utils.packageOf(typeElement), flatName(typeElement) + suffix);
+        return TypeRef.of(utils.packageOf(typeElement), List.of(flatName(typeElement) + suffix));
     }
 
     private static final String DEFAULT_FACTORY_SUFFIX = "RW";
 
-    private static String constructorArgument(RecordAttribute attribute) {
+    private Code constructorArgument(RecordAttribute attribute) {
         var name = attribute.javaName();
         if (attribute.cardinality() != RecordAttribute.Cardinality.ARRAY) {
-            return name;
+            return Code.text(name);
         }
         var conversion = attribute.isPrimitiveArray()
-                ? converterName(attribute.componentType().getKind()) + "(" + name + ")"
-                : name + ".toArray(" + render(attribute.componentType()) + "[]::new)";
-        return name + " == null ? null : " + conversion;
+                ? Code.format("%s(%s)", converterName(attribute.componentType().getKind()), name)
+                : Code.format("%s.toArray(%s[]::new)", name, utils.render(attribute.componentType()));
+        return Code.format("%s == null ? null : %s", name, conversion);
     }
 
     /// @return What a component is, if it is not a single value
@@ -492,10 +527,6 @@ final class Generator {
             case ARRAY -> "an array";
             case SINGLE -> attribute.kind() == RecordAttribute.Kind.MAP ? "a map" : "a record";
         };
-    }
-
-    private static String name(Class<?> type) {
-        return type.getCanonicalName();
     }
 
     private static String primitiveName(TypeKind primitiveKind) {
