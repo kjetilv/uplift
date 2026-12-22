@@ -6,16 +6,16 @@ import module java.base;
 
 @SuppressWarnings("ALL")
 public sealed interface Token {
-    Token.BeginObject BEGIN_OBJECT = new BeginObject(TokenType.BEGIN_OBJECT);
-    Token.EndObject END_OBJECT = new EndObject(TokenType.END_OBJECT);
-    Token.BeginArray BEGIN_ARRAY = new BeginArray(TokenType.BEGIN_ARRAY);
-    Token.EndArray END_ARRAY = new EndArray(TokenType.END_ARRAY);
-    Token.Colon COLON = new Colon(TokenType.COLON);
-    Token.Comma COMMA = new Comma(TokenType.COMMA);
-    Token.True TRUE = new True(TokenType.BOOL);
-    Token.False FALSE = new False(TokenType.BOOL);
-    Token.Null NULL = new Null(TokenType.NULL);
-    Token.SkipField SKIP_FIELD = new SkipField();
+    BeginObject BEGIN_OBJECT = new BeginObject(TokenType.BEGIN_OBJECT);
+    EndObject END_OBJECT = new EndObject(TokenType.END_OBJECT);
+    BeginArray BEGIN_ARRAY = new BeginArray(TokenType.BEGIN_ARRAY);
+    EndArray END_ARRAY = new EndArray(TokenType.END_ARRAY);
+    Colon COLON = new Colon(TokenType.COLON);
+    Comma COMMA = new Comma(TokenType.COMMA);
+    True TRUE = new True(TokenType.BOOL);
+    False FALSE = new False(TokenType.BOOL);
+    Null NULL = new Null(TokenType.NULL);
+    SkipField SKIP_FIELD = new SkipField();
 
     default boolean isValue() {
         return tokenType().isValue();

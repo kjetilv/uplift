@@ -159,6 +159,42 @@ public class EdgeCasesCompilerTest extends CompilerTestCase {
     }
 
     @Test
+    void typedMapValuesAreRejected() {
+        verifyCompilationFails( // language=java
+                """
+                public record WithMap(Map<String, Integer> counts) {
+                }
+                """, "Unsupported map type java.util.Map<java.lang.String, java.lang.Integer> for counts");
+    }
+
+    @Test
+    void typedMapKeysAreRejected() {
+        verifyCompilationFails( // language=java
+                """
+                public record WithMap(Map<Object, Object> values) {
+                }
+                """, "Unsupported map type java.util.Map<java.lang.Object, java.lang.Object> for values");
+    }
+
+    @Test
+    void mapOfObjects() {
+        verifyJsonRoundTrip( // language=java
+                """
+                public record WithMap(Map<String, Object> values) {
+                }
+                """,
+                // language=json
+                """
+                {
+                    "values": {
+                      "count": 1,
+                      "name": "x"
+                    }
+                }
+                """);
+    }
+
+    @Test
     void twoPrimitiveArraysOfSameType() {
         verifyJsonRoundTrip( // language=java
                 """

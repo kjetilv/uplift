@@ -114,11 +114,23 @@ public class CompilerTestCase {
     /// @param otherSources Sources of other types, each with a package and one public type
     /// @return Session for reading and writing the record
     protected Session compiledWith(String java, String... otherSources) {
+        return compiledWithOptions(List.of(), java, otherSources);
+    }
+
+    /// Compiles a record with `@JsonRecord`, together with types in other packages, and checks that the compilation
+    /// succeeded.
+    ///
+    /// @param options Compiler options, such as `-Akey=value` for the processor
+    /// @param java Java code
+    /// @param otherSources Sources of other types, each with a package and one public type
+    /// @return Session for reading and writing the record
+    protected Session compiledWithOptions(List<String> options, String java, String... otherSources) {
         var packageDeclaration = PACKAGE_DECLARATION.matcher(java);
         var source = packageDeclaration.lookingAt()
                 ? packageDeclaration.group() + withImports(java.substring(packageDeclaration.end()))
                 : withImports(java);
-        session = Sessions.session(source.replace("TESTNAME", testName()), List.of(otherSources), tempDirectory);
+        session =
+                Sessions.session(source.replace("TESTNAME", testName()), List.of(otherSources), options, tempDirectory);
         assertThat(session.compilationFailed())
                 .describedAs("Compilation failed:\n%s", session.compileError())
                 .isFalse();
@@ -126,8 +138,14 @@ public class CompilerTestCase {
     }
 
     /// @param className Simple name of a class generated in the last compilation
-    /// @return Source of the class
+    /// @return Source of the class, with the decoration removed
     protected String generatedSource(String className) {
+        return undecorated(decoratedSource(className));
+    }
+
+    /// @param className Simple name of a class generated in the last compilation
+    /// @return Source of the class, as written
+    protected String decoratedSource(String className) {
         return session.generatedFiles().stream()
                 .filter(path -> path.getFileName().toString().equals(className + ".java"))
                 .findFirst()
@@ -398,6 +416,33 @@ public class CompilerTestCase {
     private static final boolean PRINT_GENERATED = Boolean.getBoolean("print-generated");
     /// Import statements at the start of the Java code. They must come before the annotations
     private static final Pattern IMPORTS = Pattern.compile("(\\s*import\\s+[^;]+;)+\\s*");
+
+    /// Canvas comments of a decorated source, see `Decoration`. Group 1 is a canvas comment before the code
+    private static final Pattern CANVAS = Pattern.compile("^(/\\* [^*/]* \\*/ )?(.*?)( /\\* [^*/]* \\*/)?$");
+
+    /// A canvas line with no code
+    private static final Pattern CANVAS_LINE = Pattern.compile("^/\\* [^*/]* \\*/$");
+
+    /// @param source Source, decorated or not
+    /// @return Source without canvas comments. Indentation is kept
+    protected static String undecorated(String source) {
+        return source.lines()
+                        .map(line -> {
+                            if (CANVAS_LINE.matcher(line).matches()) {
+                                return "";
+                            }
+                            var matcher = CANVAS.matcher(line);
+                            if (!matcher.matches()) {
+                                return line;
+                            }
+                            var indentation = Optional.ofNullable(matcher.group(1))
+                                    .map(left -> " ".repeat(left.length()))
+                                    .orElse("");
+                            return (indentation + matcher.group(2)).stripTrailing();
+                        })
+                        .collect(Collectors.joining("\n"))
+                + (source.endsWith("\n") ? "\n" : "");
+    }
 
     private static String withImports(String java) {
         return withImports(java, JsonRecord.class);

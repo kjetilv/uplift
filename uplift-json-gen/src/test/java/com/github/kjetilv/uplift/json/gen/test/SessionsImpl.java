@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 final class SessionsImpl {
     private static final Logger log = getLogger("javac");
 
-    static Session session(String source, List<String> otherSources, Path tempDirectory) {
+    static Session session(String source, List<String> otherSources, List<String> options, Path tempDirectory) {
         var compiler = ToolProvider.getSystemJavaCompiler();
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         var fileManager = compiler.getStandardFileManager(diagnostics, ROOT, UTF_8);
@@ -73,7 +73,7 @@ final class SessionsImpl {
                         }
                         log.warn(diagnosticString);
                     },
-                    null,
+                    options.isEmpty() ? null : options,
                     null,
                     units);
             task.setProcessors(List.of(new JsonRecordProcessor()));

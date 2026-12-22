@@ -27,6 +27,7 @@ final class Generator {
     private final TypeElement jsonRecord;
     private final PackageElement jsonRecordPackage;
     private final Provenance provenance;
+    private final boolean decorate;
     private final Function<String, JavaFileObject> fileForName;
     private final GenUtils utils;
     private final List<RecordAttribute> attributes;
@@ -36,11 +37,13 @@ final class Generator {
             TypeElement jsonRecord,
             PackageElement jsonRecordPackage,
             Provenance provenance,
+            boolean decorate,
             Function<String, JavaFileObject> fileForName,
             GenUtils utils) {
         this.jsonRecord = Objects.requireNonNull(jsonRecord, "jsonRecord");
         this.jsonRecordPackage = Objects.requireNonNull(jsonRecordPackage, "jsonRecordPackage");
         this.provenance = provenance;
+        this.decorate = decorate;
         this.fileForName = Objects.requireNonNull(fileForName, "fileForName");
         this.utils = Objects.requireNonNull(utils, "utils");
         this.attributes =
@@ -442,8 +445,9 @@ final class Generator {
                 packageName(), reservedNames(className), code.refs().toList());
         var packageDeclaration = jsonRecordPackage.isUnnamed() ? "" : "package " + packageName() + ";\n\n";
         var importDeclarations = imports.lines().isEmpty() ? "" : String.join("\n", imports.lines()) + "\n\n";
+        var source = Code.concat(Code.text(packageDeclaration), Code.text(importDeclarations), code);
         try (var writer = fileForName.apply(name).openWriter()) {
-            writer.write(packageDeclaration + importDeclarations + code.expand(imports::name));
+            writer.write((decorate ? source.decorated(Decoration.of(className)) : source).expand(imports::name));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to write " + name, e);
         }

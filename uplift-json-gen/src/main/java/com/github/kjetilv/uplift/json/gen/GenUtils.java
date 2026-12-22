@@ -17,6 +17,7 @@ final class GenUtils {
     private final TypeMirror iterableErasure;
     private final TypeMirror listErasure;
     private final TypeMirror mapErasure;
+    private final TypeMirror jsonMapType;
     private final List<BaseTypeMirror> baseTypes;
     private final SourceTypes sourceTypes;
 
@@ -26,6 +27,10 @@ final class GenUtils {
         this.iterableErasure = erasure(Iterable.class);
         this.listErasure = erasure(List.class);
         this.mapErasure = erasure(Map.class);
+        this.jsonMapType = types.getDeclaredType(
+                typeElement(Map.class),
+                typeElement(String.class).asType(),
+                typeElement(Object.class).asType());
         this.baseTypes = Arrays.stream(BaseType.values())
                 .map(baseType -> new BaseTypeMirror(
                         baseType, typeElement(baseType.type()).asType()))
@@ -88,6 +93,13 @@ final class GenUtils {
         var kind = baseType.isPresent() ? Kind.VALUE : kind(element, componentType);
         if (kind == Kind.MAP && cardinality != Cardinality.SINGLE) {
             throw new GenException(element, "Lists and arrays of maps are not supported: " + element.getSimpleName());
+        }
+        if (kind == Kind.MAP && !types.isAssignable(jsonMapType, componentType)) {
+            throw new GenException(
+                    element,
+                    "Unsupported map type " + render(componentType) + " for " + element.getSimpleName()
+                            + ": a map is read with JSON values, so it must accept java.util.Map<java.lang.String, "
+                            + "java.lang.Object>, such as Map<String, Object> or Map<String, ?>");
         }
         return new RecordAttribute(element, kind, cardinality, componentType, baseType.orElse(null));
     }

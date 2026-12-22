@@ -6,11 +6,17 @@ import module java.base;
 /// name or a qualified name, see [Imports].
 ///
 /// @param parts Text and type references, in order
-record Code(List<Part> parts) {
+/// @param decoration If not null, the expanded text is laid over this canvas. Code that is part of other code is not
+///     decorated, only the code that is expanded
+record Code(List<Part> parts, Decoration decoration) {
     static final Code EMPTY = new Code(List.of());
 
     Code {
         parts = List.copyOf(Objects.requireNonNull(parts, "parts"));
+    }
+
+    Code(List<Part> parts) {
+        this(parts, null);
     }
 
     static Code text(String text) {
@@ -67,20 +73,32 @@ record Code(List<Part> parts) {
                         .mapToObj(i -> i == 0 ? codes.getFirst() : concat(text(separator), codes.get(i)))));
     }
 
+    /// @param decoration Decoration
+    /// @return The same code, decorated when expanded
+    Code decorated(Decoration decoration) {
+        return new Code(parts, Objects.requireNonNull(decoration, "decoration"));
+    }
+
+    /// @return True if the expanded text is decorated
+    boolean decorate() {
+        return decoration != null;
+    }
+
     /// @return All type references, in order, with duplicates
     Stream<TypeRef> refs() {
         return parts.stream().flatMap(part -> part instanceof Ref(var type) ? Stream.of(type) : Stream.empty());
     }
 
     /// @param names Name of each type reference
-    /// @return Source text
+    /// @return Source text, decorated if [#decorate()]
     String expand(Function<TypeRef, String> names) {
-        return parts.stream()
+        var text = parts.stream()
                 .map(part -> switch (part) {
-                    case Text(var text) -> text;
+                    case Text(var partText) -> partText;
                     case Ref(var type) -> names.apply(type);
                 })
                 .collect(Collectors.joining());
+        return decorate() ? decoration.overlay(text) : text;
     }
 
     sealed interface Part permits Text, Ref {}

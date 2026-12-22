@@ -21,10 +21,14 @@ import javax.tools.JavaFileObject;
 /// Generates readers and writers for records annotated with [JsonRecord] or [CsvRecord], and for records nested
 /// in them.
 @SupportedAnnotationTypes("com.github.kjetilv.uplift.json.anno.*")
-@SupportedOptions(JsonRecordProcessor.REPRODUCIBLE)
+@SupportedOptions({JsonRecordProcessor.REPRODUCIBLE, JsonRecordProcessor.DECORATE})
 public final class JsonRecordProcessor extends AbstractProcessor {
-    /// Processor option. If `true`, generated sources carry no timestamp and no user name.
+    /// Processor option. If `true`, the default, generated sources carry no timestamp and no user name. Set to `false`
+    /// to write them.
     public static final String REPRODUCIBLE = "uplift.json.gen.reproducible";
+    /// Processor option. If `true`, the default, generated sources are laid over a canvas of comments, to discourage
+    /// editing. Set to `false` for plain sources.
+    public static final String DECORATE = "uplift.json.gen.decorate";
     private GenUtils genUtils;
 
     @Override
@@ -77,6 +81,7 @@ public final class JsonRecordProcessor extends AbstractProcessor {
                             jsonRecord,
                             genUtils.packageOf(jsonRecord),
                             provenance,
+                            decorate(),
                             name -> sourceFile(name, jsonRecord),
                             genUtils)
                     .write();
@@ -99,8 +104,18 @@ public final class JsonRecordProcessor extends AbstractProcessor {
         processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, message, element);
     }
 
+    private boolean decorate() {
+        return enabled(DECORATE);
+    }
+
+    /// @param option Processor option
+    /// @return False if the option is `false`, else true
+    private boolean enabled(String option) {
+        return !"false".equalsIgnoreCase(processingEnv.getOptions().get(option));
+    }
+
     private Optional<Generator.Provenance> provenance() {
-        return Boolean.parseBoolean(processingEnv.getOptions().get(REPRODUCIBLE))
+        return enabled(REPRODUCIBLE)
                 ? Optional.empty()
                 : Optional.of(new Generator.Provenance(time(), System.getProperty("user.name")));
     }
