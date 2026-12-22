@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.records.RecordReader;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
+import com.github.kjetilv.uplift.json.rw.RecordReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;

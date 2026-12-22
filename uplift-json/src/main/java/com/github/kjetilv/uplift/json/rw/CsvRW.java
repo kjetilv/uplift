@@ -3,10 +3,9 @@ package com.github.kjetilv.uplift.json.rw;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
-import com.github.kjetilv.uplift.json.records.CsvRecordReader;
-import com.github.kjetilv.uplift.json.records.CsvRecordWriter;
-import com.github.kjetilv.uplift.json.records.RecordReader;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
+import com.github.kjetilv.uplift.json.rw.records.CsvRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.CsvRecordWriter;
 
 /// Reading and writing of a record type as CSV. Generated for records annotated with
 /// [`@CsvRecord`][com.github.kjetilv.uplift.json.anno.CsvRecord]. A record that is

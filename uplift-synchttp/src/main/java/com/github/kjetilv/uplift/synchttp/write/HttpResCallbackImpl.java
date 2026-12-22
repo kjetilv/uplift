@@ -7,7 +7,7 @@ import com.github.kjetilv.uplift.util.Throwables;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-final class HttpResCallbackImpl
+public final class HttpResCallbackImpl
         implements HttpResponseCallback, HttpResponseCallback.Headers, HttpResponseCallback.Body {
     private static final Logger log = LoggerFactory.getLogger(HttpResCallbackImpl.class);
     private final WritableByteChannel out;
@@ -24,7 +24,7 @@ final class HttpResCallbackImpl
     /// @param buffer          Buffer for the status line and headers
     /// @param closeConnection True if the server will close the connection after this response. A
     ///                        `connection: close` header is added, unless the handler sets a connection header.
-    HttpResCallbackImpl(WritableByteChannel out, ByteBuffer buffer, boolean closeConnection) {
+    public HttpResCallbackImpl(WritableByteChannel out, ByteBuffer buffer, boolean closeConnection) {
         this.out = Objects.requireNonNull(out, "out");
         this.buffer = Objects.requireNonNull(buffer, "buffer");
         this.closeConnection = closeConnection;

@@ -5,7 +5,7 @@ import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
+import com.github.kjetilv.uplift.json.gen.TokenTable;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;

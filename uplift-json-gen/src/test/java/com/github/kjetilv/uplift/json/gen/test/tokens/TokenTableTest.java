@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.gen.tokens.TokenTable;
+import com.github.kjetilv.uplift.json.gen.TokenTable;
 import org.junit.jupiter.api.Test;
 
 class TokenTableTest {

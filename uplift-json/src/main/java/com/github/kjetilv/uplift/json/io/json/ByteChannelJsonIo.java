@@ -7,7 +7,7 @@ import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
-import com.github.kjetilv.uplift.json.records.ChannelRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.ChannelRecordReader;
 
 /// Reads JSON from a channel, and writes JSON to a channel.
 ///

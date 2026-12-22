@@ -10,7 +10,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.jmh.Tweet;
 import com.github.kjetilv.uplift.jmh.TweetRW;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
-import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.rw.RecordReader;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openjdk.jmh.annotations.Benchmark;

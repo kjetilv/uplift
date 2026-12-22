@@ -5,8 +5,8 @@ import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
 import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
-import com.github.kjetilv.uplift.json.records.RecordReader;
-import com.github.kjetilv.uplift.json.records.RecordWriter;
+import com.github.kjetilv.uplift.json.rw.RecordReader;
+import com.github.kjetilv.uplift.json.rw.RecordWriter;
 import com.github.kjetilv.uplift.json.samplegen.User;
 import com.github.kjetilv.uplift.json.samplegen.Users;
 import java.time.Instant;

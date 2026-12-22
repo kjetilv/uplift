@@ -120,15 +120,27 @@
         <module>uplift-synchttp-jmh</module>
         <module>uplift-flogs-jmh</module>
 
-        <!-- Examples -->
-        <module>examples/hello-web</module>
 
         <!-- Build logic, shared by the Gradle tasks and the Maven mojos. -->
         <module>uplift-plugin-core</module>
         <module>uplift-maven-plugin</module>
         <module>uplift-jenesis-plugin</module>
-
     </modules>
+
+    <profiles>
+        <profile>
+            <id>example</id>
+            <activation>
+                <property>
+                    <name>uplift.examples</name>
+                </property>
+            </activation>
+            <modules>
+                <!-- Examples -->
+                <module>examples/hello-web</module>
+            </modules>
+        </profile>
+    </profiles>
 
     <dependencyManagement>
         <dependencies>

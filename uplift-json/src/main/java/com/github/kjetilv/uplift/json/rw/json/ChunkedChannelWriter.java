@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.sink.ChunkedTransferByteChannelSink;
-import com.github.kjetilv.uplift.json.records.RecordWriter;
+import com.github.kjetilv.uplift.json.rw.RecordWriter;
 
 public final class ChunkedChannelWriter<R extends Record> implements RecordWriter<Void, R, WritableByteChannel> {
     private final Charset charset;

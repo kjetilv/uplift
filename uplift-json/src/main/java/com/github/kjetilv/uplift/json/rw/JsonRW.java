@@ -5,20 +5,18 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.records.BufferedChannelRecordWriter;
-import com.github.kjetilv.uplift.json.records.BytesRecordReader;
-import com.github.kjetilv.uplift.json.records.BytesRecordWriter;
-import com.github.kjetilv.uplift.json.records.ChannelRecordReader;
-import com.github.kjetilv.uplift.json.records.ChannelRecordWriter;
-import com.github.kjetilv.uplift.json.records.InputStreamRecordReader;
-import com.github.kjetilv.uplift.json.records.PathReader;
-import com.github.kjetilv.uplift.json.records.PathWriter;
-import com.github.kjetilv.uplift.json.records.RecordReader;
-import com.github.kjetilv.uplift.json.records.RecordWriter;
-import com.github.kjetilv.uplift.json.records.StringRecordReader;
-import com.github.kjetilv.uplift.json.records.StringRecordWriter;
 import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
 import com.github.kjetilv.uplift.json.rw.json.FromMap;
+import com.github.kjetilv.uplift.json.rw.records.BufferedChannelRecordWriter;
+import com.github.kjetilv.uplift.json.rw.records.BytesRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.BytesRecordWriter;
+import com.github.kjetilv.uplift.json.rw.records.ChannelRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.ChannelRecordWriter;
+import com.github.kjetilv.uplift.json.rw.records.InputStreamRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.PathReader;
+import com.github.kjetilv.uplift.json.rw.records.PathWriter;
+import com.github.kjetilv.uplift.json.rw.records.StringRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.StringRecordWriter;
 
 /// Reading and writing of a record type as Json. Generated for records annotated with
 /// [`@JsonRecord`][com.github.kjetilv.uplift.json.anno.JsonRecord]. A record that is
