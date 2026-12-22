@@ -8,9 +8,11 @@ import com.github.kjetilv.uplift.json.records.CsvRecordWriter;
 import com.github.kjetilv.uplift.json.records.RecordReader;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 
-/// Reading and writing of a record type as CSV. Generated for records annotated with `@CsvRecord`. A record that is
+/// Reading and writing of a record type as CSV. Generated for records annotated with
+/// [`@CsvRecord`][com.github.kjetilv.uplift.json.anno.CsvRecord]. A record that is
 /// also
-/// annotated with `@JsonRecord` gets a class that implements both this and [JsonRW].
+/// annotated with [`@JsonRecord`][com.github.kjetilv.uplift.json.anno.CsvRecord] gets a class that implements both this
+/// and [JsonRW].
 ///
 /// The readers read CSV with a header row, see [CsvTokens]. With
 /// `read(source, consumer)`, the consumer gets one record per data row. `read(source)` is for input with at most

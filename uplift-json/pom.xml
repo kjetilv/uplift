@@ -17,12 +17,14 @@
         <dependency>
             <groupId>com.github.kjetilv.uplift</groupId>
             <artifactId>uplift-hash</artifactId>
-            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.kjetilv.uplift</groupId>
+            <artifactId>uplift-json-anno</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.kjetilv.uplift</groupId>
             <artifactId>uplift-util</artifactId>
-            <version>${project.version}</version>
         </dependency>
     </dependencies>
 </project>

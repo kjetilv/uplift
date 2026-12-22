@@ -20,6 +20,13 @@ import com.github.kjetilv.uplift.json.records.StringRecordWriter;
 import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
 import com.github.kjetilv.uplift.json.rw.json.FromMap;
 
+/// Reading and writing of a record type as Json. Generated for records annotated with
+/// [`@JsonRecord`][com.github.kjetilv.uplift.json.anno.JsonRecord]. A record that is
+/// also
+/// annotated with [`@CsvRecord`][com.github.kjetilv.uplift.json.anno.CsvRecord] gets a class that implements both this
+/// and [CsvRW].
+///
+/// @param <R> Type of record
 @SuppressWarnings("unused")
 public interface JsonRW<R extends Record> extends RW<R> {
 
