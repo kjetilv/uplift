@@ -4,10 +4,23 @@ module uplift.json {
     requires uplift.hash;
 
     exports com.github.kjetilv.uplift.json;
-    exports com.github.kjetilv.uplift.json.bytes;
     exports com.github.kjetilv.uplift.json.callbacks;
-    exports com.github.kjetilv.uplift.json.events;
-    exports com.github.kjetilv.uplift.json.rw;
-    exports com.github.kjetilv.uplift.json.io to
+    exports com.github.kjetilv.uplift.json.io.csv to
+            uplift.json.test,
+            uplift.json.gen.test;
+    exports com.github.kjetilv.uplift.json.io.sink to
             uplift.json.test;
+    exports com.github.kjetilv.uplift.json.io.source to
+            uplift.json.test,
+            uplift.json.samplegen.test;
+    exports com.github.kjetilv.uplift.json.io.common to
+            uplift.json.test;
+    exports com.github.kjetilv.uplift.json.rw;
+    exports com.github.kjetilv.uplift.json.rw.json to
+            uplift.json.test;
+    exports com.github.kjetilv.uplift.json.rw.csv to
+            uplift.json.test;
+    exports com.github.kjetilv.uplift.json.io.json to
+            uplift.json.test;
+    exports com.github.kjetilv.uplift.json.records;
 }

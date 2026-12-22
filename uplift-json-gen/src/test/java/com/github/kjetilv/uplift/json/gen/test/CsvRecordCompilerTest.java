@@ -21,7 +21,7 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 .contains("public static final com.github.kjetilv.uplift.json.rw.CsvRW<Row> INSTANCE")
                 .doesNotContain("JsonRW")
                 .contains("objectWriter")
-                .doesNotContain("onDone");
+                .contains("callbacks(java.util.function.Consumer<Row> onDone)");
     }
 
     @Test

@@ -2,9 +2,9 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.ByteChannelSink;
-import com.github.kjetilv.uplift.json.io.StreamSink;
-import com.github.kjetilv.uplift.json.io.StringSink;
+import com.github.kjetilv.uplift.json.io.sink.ByteChannelSink;
+import com.github.kjetilv.uplift.json.io.sink.StreamSink;
+import com.github.kjetilv.uplift.json.io.sink.StringSink;
 
 public final class Sinks {
     public static Sink stream(OutputStream outputStream) {

@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.bytes.CsvTokens;
+import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 
 public interface Session {
     default Path generatedFilesDir() {

@@ -5,8 +5,8 @@ import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
 import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
-import com.github.kjetilv.uplift.json.rw.JsonReader;
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import com.github.kjetilv.uplift.json.samplegen.User;
 import com.github.kjetilv.uplift.json.samplegen.Users;
 import java.time.Instant;
@@ -78,8 +78,8 @@ public class JsonRecordTest {
           }
         }
         """;
-    public static final JsonReader<String, User> STRING_READER = Users.INSTANCE.stringReader();
-    public static final JsonWriter<String, User, StringBuilder> WRITER = Users.INSTANCE.stringWriter();
+    public static final RecordReader<String, User> STRING_READER = Users.INSTANCE.jsonStringReader();
+    public static final RecordWriter<String, User, StringBuilder> WRITER = Users.INSTANCE.jsonStringWriter();
 
     @Test
     void mapToUser() {
@@ -104,8 +104,9 @@ public class JsonRecordTest {
                   }
                 }
                 """;
-        var readUser =
-                Users.INSTANCE.stringReader(MemoizingJsonSessions.create128()).read(json);
+        var readUser = Users.INSTANCE
+                .jsonStringReader(MemoizingJsonSessions.create128())
+                .read(json);
 
         assertThat(readUser.tags().get("foos"))
                 .asInstanceOf(MAP)
@@ -119,7 +120,7 @@ public class JsonRecordTest {
         var json = JSON_USER.formatted(uuid);
         var readUser = STRING_READER.read(json);
         var expectedUser = expectedUser(uuid);
-        var genUser = Users.INSTANCE.stringReader().read(json);
+        var genUser = Users.INSTANCE.jsonStringReader().read(json);
         assertThat(genUser).isEqualTo(expectedUser);
 
         assertThat(readUser.toString()).isEqualTo(expectedUser.toString());

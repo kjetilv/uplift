@@ -5,8 +5,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.github.kjetilv.uplift.json.rw.JsonReader;
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Fork;
 import org.openjdk.jmh.annotations.Measurement;
@@ -80,10 +80,10 @@ public class ReadBenchmark {
             Thread.currentThread().getContextClassLoader().getResource("48.jsonl"), "resource");
     private static final Path PATH_L = Paths.get(RESOURCE_L.getPath());
     private static final byte[] data;
-    private static final JsonReader<String, Tweet> reader;
-    private static final JsonReader<byte[], Tweet> bReader;
+    private static final RecordReader<String, Tweet> reader;
+    private static final RecordReader<byte[], Tweet> bReader;
     private static final int X = 50_000;
-    private static final JsonWriter<String, Tweet, StringBuilder> writer;
+    private static final RecordWriter<String, Tweet, StringBuilder> writer;
 
     static {
         try (var out = new ByteArrayOutputStream()) {
@@ -102,9 +102,9 @@ public class ReadBenchmark {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        bReader = TweetRW.INSTANCE.bytesReader();
-        reader = TweetRW.INSTANCE.stringReader();
-        writer = TweetRW.INSTANCE.stringWriter();
+        bReader = TweetRW.INSTANCE.jsonBytesReader();
+        reader = TweetRW.INSTANCE.jsonStringReader();
+        writer = TweetRW.INSTANCE.jsonStringWriter();
     }
 
     private static void doUplift(List<String> lines, LongAdder longAdder, int split) {

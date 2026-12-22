@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.JsonStrings;
+import com.github.kjetilv.uplift.json.io.sink.JsonStrings;
 
 /// Writes a map as a JSON object. Strings, numbers, booleans and maps are written through the matching
 /// [FieldEvents] methods. Other values are written by [FieldEvents#value(String, Object)].

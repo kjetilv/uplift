@@ -1,39 +1,19 @@
 package com.github.kjetilv.uplift.json.match.test;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.Json.Io;
 
 final class JsonDings {
+
     public static String write(Object json) {
-        try {
-            return Json.write(json);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to write: " + json, e);
-        }
+        return Json.write(json);
     }
 
     static Object json(String content) {
-        try {
-            return Io.strings().read(content);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to parse: " + content, e);
-        }
-    }
-
-    static Object jsonObject(String content) {
-        try {
-            return Io.strings().read(content);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to parse: " + content, e);
-        }
+        return Json.Io.strings().read(content);
     }
 
     static Object map(String content) {
-        try {
-            return Io.strings().read(content);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to parse: " + content, e);
-        }
+        return Json.Io.strings().read(content);
     }
 
     private JsonDings() {}

@@ -8,7 +8,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
+import com.github.kjetilv.uplift.json.JsonSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -81,6 +81,6 @@ class ByteChannelJsonIoTest {
     }
 
     private static Callbacks collecting(List<Object> lines) {
-        return new DefaultJsonSession().callbacks(lines::add);
+        return JsonSession.defaultSession().callbacks(lines::add);
     }
 }

@@ -11,7 +11,6 @@ import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -210,7 +209,7 @@ class CsvTest {
     @Test
     void sessionBuildsTheValues() {
         var built = new ArrayList<Object>();
-        JsonSession session = onDone -> new DefaultJsonSession().callbacks(value -> {
+        JsonSession session = onDone -> JsonSession.defaultSession().callbacks(value -> {
             built.add(value);
             onDone.accept(value);
         });
@@ -239,6 +238,8 @@ class CsvTest {
         assertThat(Csv.Io.byteBuffers(null)).isSameAs(Csv.Io.byteBuffers());
         assertThat(Csv.Io.memorySegments(null)).isSameAs(Csv.Io.memorySegments());
         assertThat(Csv.Io.paths(null)).isSameAs(Csv.Io.paths());
+        assertThat(Csv.Io.charArrays(null)).isSameAs(Csv.Io.charArrays());
+        assertThat(Csv.Io.channels(null)).isSameAs(Csv.Io.channels());
     }
 
     private List<Object> list(String csv) {
@@ -249,7 +250,9 @@ class CsvTest {
                 Csv.Io.streams()::list,
                 Csv.Io.byteBuffers()::list,
                 Csv.Io.memorySegments()::list,
-                Csv.Io.paths()::list);
+                Csv.Io.paths()::list,
+                Csv.Io.charArrays()::list,
+                Csv.Io.channels()::list);
     }
 
     private List<List<Object>> lists(String csv) {
@@ -260,7 +263,9 @@ class CsvTest {
                 Csv.Io.streams()::lists,
                 Csv.Io.byteBuffers()::lists,
                 Csv.Io.memorySegments()::lists,
-                Csv.Io.paths()::lists);
+                Csv.Io.paths()::lists,
+                Csv.Io.charArrays()::lists,
+                Csv.Io.channels()::lists);
     }
 
     private List<Map<String, Object>> maps(String csv) {
@@ -271,7 +276,9 @@ class CsvTest {
                 Csv.Io.streams()::maps,
                 Csv.Io.byteBuffers()::maps,
                 Csv.Io.memorySegments()::maps,
-                Csv.Io.paths()::maps);
+                Csv.Io.paths()::maps,
+                Csv.Io.charArrays()::maps,
+                Csv.Io.channels()::maps);
     }
 
     /// Reads from each source type, and checks that all give the same result as the string
@@ -283,7 +290,9 @@ class CsvTest {
             Function<InputStream, T> stream,
             Function<ByteBuffer, T> buffer,
             Function<MemorySegment, T> segment,
-            Function<Path, T> path) {
+            Function<Path, T> path,
+            Function<char[], T> chars,
+            Function<ReadableByteChannel, T> channel) {
         var data = csv.getBytes(StandardCharsets.UTF_8);
         var expected = string.apply(csv);
         assertThat(bytes.apply(data)).describedAs("bytes").isEqualTo(expected);
@@ -308,6 +317,13 @@ class CsvTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        assertThat(chars.apply(csv.toCharArray())).describedAs("chars").isEqualTo(expected);
+        assertThat(channel.apply(Channels.newChannel(new ByteArrayInputStream(data))))
+                .describedAs("channel")
+                .isEqualTo(expected);
+        assertThat(channel.apply(Channels.newChannel(trickle(data))))
+                .describedAs("channel, 1 byte per read")
+                .isEqualTo(expected);
         return expected;
     }
 

@@ -56,7 +56,7 @@ public class FlambdaTest {
                 var lambdaGet = getRequest(client, lambdaUri);
                 assertThat(lambdaGet.statusCode()).isEqualTo(200);
 
-                var requestOut = RequestOutRW.INSTANCE.stringReader().read(lambdaGet.body());
+                var requestOut = RequestOutRW.INSTANCE.jsonStringReader().read(lambdaGet.body());
                 var requestId = lambdaGet
                         .headers()
                         .firstValue("lambda-runtime-aws-request-id")
@@ -96,7 +96,7 @@ public class FlambdaTest {
     private static void postResponse(HttpClient client, URI lambdaUri, ResponseIn response)
             throws IOException, InterruptedException {
         var postUri = lambdaUri.resolve("/2018-06-01/runtime/invocation/" + response.reqId() + "/response");
-        var write = ResponseInRW.INSTANCE.stringWriter().write(response).toString();
+        var write = ResponseInRW.INSTANCE.jsonStringWriter().write(response).toString();
         log.info("Posting response to: {} with body: {}", postUri, write);
         var lambdaPost = client.send(
                 HttpRequest.newBuilder()

@@ -11,8 +11,8 @@ import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.Tokens;
-import com.github.kjetilv.uplift.json.bytes.ByteInput;
-import com.github.kjetilv.uplift.json.bytes.CsvTokens;
+import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import org.junit.jupiter.api.Test;
 
 /// Number cells must give the same type, value and scale as [BigDecimal#BigDecimal(String)], with or without

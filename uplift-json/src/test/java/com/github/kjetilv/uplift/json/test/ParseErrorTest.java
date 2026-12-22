@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json.Io;
+import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.bytes.ChannelIntSource;
-import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
+import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 import org.junit.jupiter.api.Test;
 
 /// Invalid input always fails with a [ReadException], not wrapped, with the position in the input.
@@ -51,7 +51,8 @@ class ParseErrorTest {
                 .forEach(json -> assertThat(catchThrowable(() -> Io.strings().read(json)))
                         .as(json)
                         .isInstanceOf(ReadException.class));
-        assertThat(catchThrowable(() -> Io.strings().parse("{} {}", new DefaultJsonSession().callbacks(_ -> {}))))
+        assertThat(catchThrowable(() ->
+                        Io.strings().parse("{} {}", JsonSession.defaultSession().callbacks(_ -> {}))))
                 .isInstanceOf(ReadException.class);
     }
 
@@ -76,7 +77,7 @@ class ParseErrorTest {
         Io.defaults()
                 .parse(
                         new ChannelIntSource(Channels.newChannel(input), 8),
-                        new DefaultJsonSession().callbacks(reference::set));
+                        JsonSession.defaultSession().callbacks(reference::set));
 
         assertThat(reference).hasValue(Map.of("a", 1L));
         assertThat(input.readAllBytes()).asString(StandardCharsets.UTF_8).isEqualTo("NEXT");

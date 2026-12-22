@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.json.test.io;
 
-import com.github.kjetilv.uplift.json.io.StringSink;
-import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
+import com.github.kjetilv.uplift.json.io.sink.StringSink;
+import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 class JsonFieldEventsTest {

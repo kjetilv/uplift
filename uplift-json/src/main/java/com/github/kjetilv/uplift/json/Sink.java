@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.AbstractSink;
+import com.github.kjetilv.uplift.json.io.sink.AbstractSink;
 
 /// Output for JSON and CSV text. Get an instance from [Sinks].
 public sealed interface Sink extends AutoCloseable permits AbstractSink {

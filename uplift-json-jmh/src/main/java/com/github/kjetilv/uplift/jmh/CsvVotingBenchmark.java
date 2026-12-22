@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -68,7 +68,7 @@ public class CsvVotingBenchmark {
         FlatStringVotingRecordRW.INSTANCE.csvBytesReader().read(bytes, blackhole::consume);
     }
 
-    private <R extends Record> List<R> read(JsonReader<byte[], R> reader) {
+    private <R extends Record> List<R> read(RecordReader<byte[], R> reader) {
         var rows = new ArrayList<R>();
         reader.read(bytes, rows::add);
         return rows;

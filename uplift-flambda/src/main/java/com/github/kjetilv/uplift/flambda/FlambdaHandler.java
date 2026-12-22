@@ -166,7 +166,7 @@ record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) imple
     }
 
     private static String toJson(RequestOut request) {
-        return RequestOutRW.INSTANCE.stringWriter().write(request).toString();
+        return RequestOutRW.INSTANCE.jsonStringWriter().write(request).toString();
     }
 
     /// An X-Ray trace header with a new root id, not sampled

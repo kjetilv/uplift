@@ -7,8 +7,8 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.Tokens;
-import com.github.kjetilv.uplift.json.bytes.ByteInput;
-import com.github.kjetilv.uplift.json.bytes.CsvTokens;
+import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import org.junit.jupiter.api.Test;
 
 /// All inputs must give the same CSV tokens for the same document, and fail in the same way on invalid

@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -28,9 +28,9 @@ import tools.jackson.databind.ObjectMapper;
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class TweetReadBenchmark {
     private ObjectMapper objectMapper;
-    private JsonReader<byte[], Tweet> bytesReader;
-    private JsonReader<String, Tweet> stringReader;
-    private JsonReader<InputStream, Tweet> streamReader;
+    private RecordReader<byte[], Tweet> bytesReader;
+    private RecordReader<String, Tweet> stringReader;
+    private RecordReader<InputStream, Tweet> streamReader;
     private byte[] bytes;
     private String string;
     private List<byte[]> lines;
@@ -38,9 +38,9 @@ public class TweetReadBenchmark {
     @Setup
     public void setup() {
         this.objectMapper = BenchmarkData.objectMapper();
-        this.bytesReader = TweetRW.INSTANCE.bytesReader();
-        this.stringReader = TweetRW.INSTANCE.stringReader();
-        this.streamReader = TweetRW.INSTANCE.streamReader();
+        this.bytesReader = TweetRW.INSTANCE.jsonBytesReader();
+        this.stringReader = TweetRW.INSTANCE.jsonStringReader();
+        this.streamReader = TweetRW.INSTANCE.jsonStreamReader();
         this.bytes = BenchmarkData.bytes(BenchmarkData.TWEET);
         this.string = new String(bytes, StandardCharsets.UTF_8);
         this.lines = BenchmarkData.lines(BenchmarkData.TWEET_LINES, Integer.MAX_VALUE);

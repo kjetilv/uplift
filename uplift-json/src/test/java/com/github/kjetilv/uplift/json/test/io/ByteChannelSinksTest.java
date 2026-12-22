@@ -10,10 +10,10 @@ import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
-import com.github.kjetilv.uplift.json.io.BufferedByteChannelSink;
-import com.github.kjetilv.uplift.json.io.ByteChannelSink;
-import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
-import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
+import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
+import com.github.kjetilv.uplift.json.io.sink.ByteChannelSink;
+import com.github.kjetilv.uplift.json.io.sink.ChunkedTransferByteChannelSink;
+import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// The buffered and chunked channel sinks must write all output for any buffer size, including writes larger

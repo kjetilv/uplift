@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -32,23 +32,23 @@ import tools.jackson.databind.ObjectMapper;
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 public class TweetWriteBenchmark {
     private ObjectMapper objectMapper;
-    private JsonWriter<String, Tweet, StringBuilder> stringWriter;
-    private JsonWriter<byte[], Tweet, ByteArrayOutputStream> bytesWriter;
+    private RecordWriter<String, Tweet, StringBuilder> stringWriter;
+    private RecordWriter<byte[], Tweet, ByteArrayOutputStream> bytesWriter;
     private Tweet tweet;
     private List<Tweet> tweets;
-    private JsonWriter<Void, Tweet, WritableByteChannel> channelWriter;
+    private RecordWriter<Void, Tweet, WritableByteChannel> channelWriter;
     private ByteArrayOutputStream out;
     private WritableByteChannel channel;
 
     @Setup
     public void setup() {
         this.objectMapper = BenchmarkData.objectMapper();
-        this.stringWriter = TweetRW.INSTANCE.stringWriter();
-        this.bytesWriter = TweetRW.INSTANCE.bytesWriter();
-        this.channelWriter = TweetRW.INSTANCE.channelWriter(8192);
+        this.stringWriter = TweetRW.INSTANCE.jsonStringWriter();
+        this.bytesWriter = TweetRW.INSTANCE.jsonBytesWriter();
+        this.channelWriter = TweetRW.INSTANCE.jsonChannelWriter(8192);
         this.out = new ByteArrayOutputStream(1 << 20);
         this.channel = Channels.newChannel(out);
-        var reader = TweetRW.INSTANCE.bytesReader();
+        var reader = TweetRW.INSTANCE.jsonBytesReader();
         this.tweet = reader.read(BenchmarkData.bytes(BenchmarkData.TWEET));
         this.tweets = BenchmarkData.nonNull(
                 BenchmarkData.lines(BenchmarkData.TWEET_LINES, Integer.MAX_VALUE).stream()

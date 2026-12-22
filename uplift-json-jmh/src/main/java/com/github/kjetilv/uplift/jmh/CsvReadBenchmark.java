@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -60,12 +60,12 @@ public class CsvReadBenchmark {
     @Param({"5", "50"})
     public int words;
 
-    private JsonReader<byte[], Trade> bytesReader;
-    private JsonReader<String, Trade> stringReader;
-    private JsonReader<String, Trade> chunkedReader;
-    private JsonReader<InputStream, Trade> streamReader;
-    private JsonReader<byte[], NestedTrade> nestedBytesReader;
-    private JsonReader<InputStream, NestedTrade> nestedStreamReader;
+    private RecordReader<byte[], Trade> bytesReader;
+    private RecordReader<String, Trade> stringReader;
+    private RecordReader<String, Trade> chunkedReader;
+    private RecordReader<InputStream, Trade> streamReader;
+    private RecordReader<byte[], NestedTrade> nestedBytesReader;
+    private RecordReader<InputStream, NestedTrade> nestedStreamReader;
     private ObjectReader jacksonReader;
     private CSVFormat commonsCsvFormat;
     private byte[] bytes;

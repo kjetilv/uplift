@@ -40,7 +40,7 @@ class IOTest {
 
     @Test
     void channels() throws IOException {
-        var writer = Users.INSTANCE.channelWriter(64);
+        var writer = Users.INSTANCE.jsonChannelWriter(64);
         var baos = new ByteArrayOutputStream();
         try (var channel = Channels.newChannel(baos)) {
             writer.write(USER, channel);
@@ -48,7 +48,7 @@ class IOTest {
         var userJson = baos.toString();
         User user;
         try {
-            user = Users.INSTANCE.stringReader().read(userJson);
+            user = Users.INSTANCE.jsonStringReader().read(userJson);
         } catch (Exception e) {
             throw new IllegalStateException(userJson, e);
         }
@@ -57,17 +57,17 @@ class IOTest {
 
     @Test
     void files() {
-        var writer = Users.INSTANCE.fileWriter();
+        var writer = Users.INSTANCE.jsonFileWriter();
         var path = writer.write(USER);
 
-        var user = Users.INSTANCE.fileReader().read(path);
+        var user = Users.INSTANCE.jsonFileReader().read(path);
         assertThat(user).isEqualTo(USER);
     }
 
     @Test
     void testChunked() throws IOException {
         var instance = Users.INSTANCE;
-        var writer = instance.chunkedChannelWriter(50);
+        var writer = instance.jsonChunkedChannelWriter(50);
         var baos = new ByteArrayOutputStream();
         try (var channel = Channels.newChannel(baos)) {
             writer.write(USER, channel);

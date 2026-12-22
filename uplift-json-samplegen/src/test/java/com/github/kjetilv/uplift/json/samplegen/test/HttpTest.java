@@ -17,7 +17,7 @@ public class HttpTest {
         var handler = new HttpCallbackProcessor((_, callbacks) -> callbacks
                 .status(200)
                 .channel(channel -> {
-                    var writer = Users.INSTANCE.chunkedChannelWriter(50);
+                    var writer = Users.INSTANCE.jsonChunkedChannelWriter(50);
                     writer.write(IOTest.USER, channel);
                 }));
 

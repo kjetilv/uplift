@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
-import com.github.kjetilv.uplift.json.rw.JsonReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -161,8 +161,9 @@ class CsvRecordReaderTest {
         CsvJsonRowRW.INSTANCE.csvReader().read("id,code,active\n1,\"a,b\",true\n", rows::add);
 
         assertThat(rows).containsExactly(new CsvJsonRow(1, "a,b", true));
-        var json = CsvJsonRowRW.INSTANCE.stringWriter().write(rows.getFirst()).toString();
-        assertThat(CsvJsonRowRW.INSTANCE.stringReader().read(json)).isEqualTo(rows.getFirst());
+        var json =
+                CsvJsonRowRW.INSTANCE.jsonStringWriter().write(rows.getFirst()).toString();
+        assertThat(CsvJsonRowRW.INSTANCE.jsonStringReader().read(json)).isEqualTo(rows.getFirst());
     }
 
     @Test
@@ -271,7 +272,7 @@ class CsvRecordReaderTest {
         }
     }
 
-    private static <S> Object read(JsonReader<S, CsvRow> reader, S source, List<CsvRow> rows) {
+    private static <S> Object read(RecordReader<S, CsvRow> reader, S source, List<CsvRow> rows) {
         reader.read(source, rows::add);
         return rows;
     }

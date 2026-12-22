@@ -11,10 +11,10 @@ import static org.slf4j.LoggerFactory.getLogger;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.gen.JsonRecordProcessor;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
-import com.github.kjetilv.uplift.json.rw.JsonReader;
-import com.github.kjetilv.uplift.json.rw.JsonWriter;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
@@ -204,19 +204,19 @@ final class SessionsImpl {
             implements Session {
         @Override
         public Object read(String json) {
-            JsonReader<String, ?> reader = rwMethod(JsonRW.class, "stringReader");
+            RecordReader<String, ?> reader = rwMethod(JsonRW.class, "jsonStringReader");
             return type().cast(reader.read(json));
         }
 
         @Override
         public String write(Object object) {
-            JsonWriter<String, Record, StringBuilder> writer = rwMethod(JsonRW.class, "stringWriter");
+            RecordWriter<String, Record, StringBuilder> writer = rwMethod(JsonRW.class, "jsonStringWriter");
             return writer.write((Record) type().cast(object)).toString();
         }
 
         @Override
         public Object readCsv(String csv) {
-            JsonReader<String, ?> reader = rwMethod(CsvRW.class, "csvReader");
+            RecordReader<String, ?> reader = rwMethod(CsvRW.class, "csvReader");
             return type().cast(reader.read(csv));
         }
 

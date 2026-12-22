@@ -9,7 +9,7 @@ import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.Json.Io;
 import com.github.kjetilv.uplift.json.Sinks;
-import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
+import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// Numbers are formatted in one place, so untyped writes and field writes agree. Decimals use exponent

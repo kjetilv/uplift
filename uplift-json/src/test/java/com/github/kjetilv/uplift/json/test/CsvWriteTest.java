@@ -168,6 +168,65 @@ class CsvWriteTest {
     }
 
     @Test
+    void charBufferWritesFromPosition() {
+        var buffer = CharBuffer.allocate(64);
+        buffer.put('#');
+
+        var length = Csv.Io.charArrays().write(List.of("æ", 1L), buffer);
+
+        assertThat(length).isEqualTo(4);
+        assertThat(buffer.position()).isEqualTo(5);
+        assertThat(buffer.flip().toString()).isEqualTo("#æ,1\n");
+    }
+
+    @Test
+    void charBufferOverflowLeavesBufferUnchanged() {
+        var buffer = CharBuffer.allocate(8);
+        buffer.put('#');
+
+        assertThatThrownBy(() -> Csv.Io.charArrays().write(List.of("a".repeat(100)), buffer))
+                .isInstanceOf(BufferOverflowException.class);
+        assertThat(buffer.position()).isEqualTo(1);
+        assertThat(buffer.array()[1]).isEqualTo('\0');
+    }
+
+    @Test
+    void charBufferWithoutArray() {
+        var buffer = ByteBuffer.allocateDirect(64).asCharBuffer();
+
+        var length = Csv.Io.charArrays().write(List.of("a", 1L), buffer);
+
+        assertThat(length).isEqualTo(4);
+        assertThat(buffer.flip().toString()).isEqualTo("a,1\n");
+    }
+
+    @Test
+    void channelRoundTrip() throws IOException {
+        var file = tempDir.resolve("channel.csv");
+        var maps = List.of(map("id", 1L, "name", "Arthur"), map("id", 2L, "name", "Ford"));
+
+        try (var out = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            assertThat(Csv.Io.channels().write(maps, out)).isEqualTo(Files.size(file));
+        }
+        try (var in = FileChannel.open(file, StandardOpenOption.READ)) {
+            assertThat(Csv.Io.channels().maps(in)).isEqualTo(maps);
+        }
+    }
+
+    @Test
+    void nonBlockingChannelIsRejected() throws IOException {
+        var pipe = Pipe.open();
+        try (var source = pipe.source();
+                var sink = pipe.sink()) {
+            source.configureBlocking(false);
+
+            assertThatThrownBy(() -> Csv.Io.channels().lists(source))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("blocking");
+        }
+    }
+
+    @Test
     void pathIsTruncated() throws IOException {
         var file = Files.writeString(tempDir.resolve("old.csv"), "x".repeat(1000));
 
@@ -232,6 +291,16 @@ class CsvWriteTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+
+        var channelOut = new ByteArrayOutputStream();
+        Csv.Io.channels().write(object, Channels.newChannel(channelOut));
+        assertThat(channelOut.toByteArray()).describedAs("channel").isEqualTo(expected);
+
+        var expectedText = new String(expected, UTF_8);
+        var charBuffer = CharBuffer.allocate(expectedText.length() + 16);
+        var charLength = Csv.Io.charArrays().write(object, charBuffer);
+        assertThat(charLength).describedAs("char buffer length").isEqualTo(expectedText.length());
+        assertThat(charBuffer.flip().toString()).describedAs("char buffer").isEqualTo(expectedText);
 
         return reader.apply(expected);
     }

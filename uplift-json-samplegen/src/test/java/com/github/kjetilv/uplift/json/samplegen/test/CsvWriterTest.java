@@ -156,7 +156,7 @@ class CsvWriterTest {
     void csvAndJsonRecord() {
         var row = new CsvJsonRow(1, "a,b", true);
         assertThat(CsvJsonRowRW.INSTANCE.csvString(List.of(row))).isEqualTo("id,code,active\n1,\"a,b\",true\n");
-        assertThat(CsvJsonRowRW.INSTANCE.stringWriter().write(row).toString())
+        assertThat(CsvJsonRowRW.INSTANCE.jsonStringWriter().write(row).toString())
                 .isEqualTo("{\"id\":1,\"code\":\"a,b\",\"active\":true}");
     }
 

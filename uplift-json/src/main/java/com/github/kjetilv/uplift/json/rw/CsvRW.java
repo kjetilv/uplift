@@ -2,16 +2,17 @@ package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.events.CsvRecordReader;
-import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
+import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.records.CsvRecordReader;
+import com.github.kjetilv.uplift.json.records.CsvRecordWriter;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 
 /// Reading and writing of a record type as CSV. Generated for records annotated with `@CsvRecord`. A record that is
 /// also
 /// annotated with `@JsonRecord` gets a class that implements both this and [JsonRW].
 ///
-/// The readers read CSV with a header row, see [com.github.kjetilv.uplift.json.bytes.CsvTokens]. With
+/// The readers read CSV with a header row, see [CsvTokens]. With
 /// `read(source, consumer)`, the consumer gets one record per data row. `read(source)` is for input with at most
 /// one data row.
 ///
@@ -19,35 +20,35 @@ import com.github.kjetilv.uplift.json.events.CsvRecordWriter;
 /// [CsvFieldEvents]. The output can be read back with the readers.
 ///
 /// @param <R> Type of record
-public interface CsvRW<R extends Record> {
+public interface CsvRW<R extends Record> extends RW<R> {
     /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
-    default JsonReader<String, R> csvReader() {
+    default RecordReader<String, R> csvReader() {
         return CsvRecordReader.ofString(callbacks());
     }
 
     /// Encodes the string to UTF-8 one window at a time, so the whole document is never copied. This allocates
     /// less than [#csvReader()] for a long string, but it is slower.
-    default JsonReader<String, R> csvChunkedReader() {
+    default RecordReader<String, R> csvChunkedReader() {
         return CsvRecordReader.ofStringChunked(callbacks());
     }
 
-    default JsonReader<byte[], R> csvBytesReader() {
+    default RecordReader<byte[], R> csvBytesReader() {
         return CsvRecordReader.ofBytes(callbacks());
     }
 
     /// @return Reader for a stream. The reader does not close the stream
-    default JsonReader<InputStream, R> csvStreamReader() {
+    default RecordReader<InputStream, R> csvStreamReader() {
         return CsvRecordReader.ofStream(callbacks());
     }
 
     /// @param length Number of bytes to read. The reader never reads past this
     /// @return Reader for a channel. The reader does not close the channel
-    default JsonReader<ReadableByteChannel, R> csvChannelReader(long length) {
+    default RecordReader<ReadableByteChannel, R> csvChannelReader(long length) {
         return CsvRecordReader.ofChannel(callbacks(), length);
     }
 
     /// @return Reader for a file. The reader opens and closes the file
-    default JsonReader<Path, R> csvFileReader() {
+    default RecordReader<Path, R> csvFileReader() {
         return CsvRecordReader.ofFile(callbacks());
     }
 
@@ -137,12 +138,4 @@ public interface CsvRW<R extends Record> {
         }
         return out.toString();
     }
-
-    // Implementor responsibilities
-
-    /// @return Factory for callbacks that build one record, and give it to the consumer
-    Function<Consumer<R>, Callbacks> callbacks();
-
-    /// @return Writer that gives the fields of one record as events
-    ObjectWriter<R> objectWriter();
 }

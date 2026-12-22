@@ -2,14 +2,14 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.ByteArrayJsonIo;
-import com.github.kjetilv.uplift.json.io.ByteBufferJsonIo;
-import com.github.kjetilv.uplift.json.io.ByteChannelJsonIo;
-import com.github.kjetilv.uplift.json.io.BytesSourceJsonIo;
-import com.github.kjetilv.uplift.json.io.CharJsonIo;
-import com.github.kjetilv.uplift.json.io.MemorySegmentJsonIo;
-import com.github.kjetilv.uplift.json.io.StreamJsonIo;
-import com.github.kjetilv.uplift.json.io.StringJsonIo;
+import com.github.kjetilv.uplift.json.io.json.ByteArrayJsonIo;
+import com.github.kjetilv.uplift.json.io.json.ByteBufferJsonIo;
+import com.github.kjetilv.uplift.json.io.json.ByteChannelJsonIo;
+import com.github.kjetilv.uplift.json.io.json.BytesSourceJsonIo;
+import com.github.kjetilv.uplift.json.io.json.CharJsonIo;
+import com.github.kjetilv.uplift.json.io.json.MemorySegmentJsonIo;
+import com.github.kjetilv.uplift.json.io.json.StreamJsonIo;
+import com.github.kjetilv.uplift.json.io.json.StringJsonIo;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 public final class Json {

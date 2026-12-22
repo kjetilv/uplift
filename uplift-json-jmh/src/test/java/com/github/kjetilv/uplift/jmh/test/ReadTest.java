@@ -10,7 +10,7 @@ import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.jmh.Tweet;
 import com.github.kjetilv.uplift.jmh.TweetRW;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
-import com.github.kjetilv.uplift.json.rw.JsonReader;
+import com.github.kjetilv.uplift.json.records.RecordReader;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -29,7 +29,7 @@ public class ReadTest {
     //    @Threads(8)
     @Benchmark
     public Tweet readTweetUplift() {
-        var reader1 = TweetRW.INSTANCE.bytesReader();
+        var reader1 = TweetRW.INSTANCE.jsonBytesReader();
         return reader1.read(data);
     }
 
@@ -51,7 +51,7 @@ public class ReadTest {
     private static final URL RESOURCE = Objects.requireNonNull(
             Thread.currentThread().getContextClassLoader().getResource("48.json"), "resource");
     private static final byte[] data;
-    private static final JsonReader<byte[], Tweet> bReader;
+    private static final RecordReader<byte[], Tweet> bReader;
 
     static {
         try (var out = new ByteArrayOutputStream()) {
@@ -62,6 +62,6 @@ public class ReadTest {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        bReader = TweetRW.INSTANCE.bytesReader(MemoizingJsonSessions.create(HashKind.K128));
+        bReader = TweetRW.INSTANCE.jsonBytesReader(MemoizingJsonSessions.create(HashKind.K128));
     }
 }

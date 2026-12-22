@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.test.io;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.github.kjetilv.uplift.json.io.ChunkedTransferByteChannelSink;
+import com.github.kjetilv.uplift.json.io.sink.ChunkedTransferByteChannelSink;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.channels.Channels;

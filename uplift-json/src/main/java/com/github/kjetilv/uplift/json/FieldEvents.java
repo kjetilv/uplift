@@ -2,7 +2,8 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.JsonStrings;
+import com.github.kjetilv.uplift.json.io.json.JsonWrites;
+import com.github.kjetilv.uplift.json.io.sink.JsonStrings;
 
 @SuppressWarnings("unused") // Used from generated code
 public interface FieldEvents {
@@ -73,7 +74,7 @@ public interface FieldEvents {
 
     <T> FieldEvents boolArray(String field, List<? extends T> value, Function<T, Boolean> toBool);
 
-    /// Writes a value of any type that [com.github.kjetilv.uplift.json.io.JsonWrites] supports, such as
+    /// Writes a value of any type that [JsonWrites] supports, such as
     /// lists, maps and optionals. Values that
     /// [count as null][JsonStrings#writesNull(Object)] are left out, as
     /// nulls are by the other methods.

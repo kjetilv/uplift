@@ -2,12 +2,14 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.io.ByteArrayCsvIo;
-import com.github.kjetilv.uplift.json.io.ByteBufferCsvIo;
-import com.github.kjetilv.uplift.json.io.MemorySegmentCsvIo;
-import com.github.kjetilv.uplift.json.io.PathCsvIo;
-import com.github.kjetilv.uplift.json.io.StreamCsvIo;
-import com.github.kjetilv.uplift.json.io.StringCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.ByteArrayCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.ByteBufferCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.ByteChannelCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.CharCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.MemorySegmentCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.PathCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.StreamCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.StringCsvIo;
 
 /// Reads CSV with the same [Callbacks] as [Json], and writes plain values as CSV. [Io] gives a [CsvIo] for each pair
 /// of input and output types, see [CsvIo] for the methods.
@@ -59,6 +61,22 @@ public final class Csv {
             return jsonSession == null ? STRINGS : new StringCsvIo(jsonSession);
         }
 
+        public static CsvIo<char[], CharBuffer> charArrays() {
+            return charArrays(null);
+        }
+
+        public static CsvIo<char[], CharBuffer> charArrays(JsonSession jsonSession) {
+            return jsonSession == null ? CHAR_ARRAYS : new CharCsvIo(jsonSession);
+        }
+
+        public static CsvIo<ReadableByteChannel, WritableByteChannel> channels() {
+            return channels(null);
+        }
+
+        public static CsvIo<ReadableByteChannel, WritableByteChannel> channels(JsonSession jsonSession) {
+            return jsonSession == null ? CHANNELS : new ByteChannelCsvIo(jsonSession);
+        }
+
         public static CsvIo<Path, Path> paths() {
             return paths(null);
         }
@@ -74,6 +92,8 @@ public final class Csv {
         private static final CsvIo<ByteBuffer, ByteBuffer> BYTE_BUFFERS = new ByteBufferCsvIo();
         private static final CsvIo<byte[], ByteArrayOutputStream> BYTE_ARRAYS = new ByteArrayCsvIo();
         private static final CsvIo<String, StringBuilder> STRINGS = new StringCsvIo();
+        private static final CsvIo<char[], CharBuffer> CHAR_ARRAYS = new CharCsvIo();
+        private static final CsvIo<ReadableByteChannel, WritableByteChannel> CHANNELS = new ByteChannelCsvIo();
         private static final CsvIo<Path, Path> PATHS = new PathCsvIo();
     }
 }

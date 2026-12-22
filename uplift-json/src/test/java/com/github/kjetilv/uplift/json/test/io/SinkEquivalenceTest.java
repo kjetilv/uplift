@@ -9,7 +9,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
-import com.github.kjetilv.uplift.json.rw.JsonFieldEvents;
+import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
 /// The stream sink encodes directly into a buffer. Its output must equal the string sink's output, encoded

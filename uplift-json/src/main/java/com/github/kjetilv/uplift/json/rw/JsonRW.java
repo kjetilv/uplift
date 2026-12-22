@@ -4,20 +4,24 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.events.BufferedChannelJsonWriter;
-import com.github.kjetilv.uplift.json.events.BytesJsonReader;
-import com.github.kjetilv.uplift.json.events.BytesJsonWriter;
-import com.github.kjetilv.uplift.json.events.ChannelJsonReader;
-import com.github.kjetilv.uplift.json.events.ChannelJsonWriter;
-import com.github.kjetilv.uplift.json.events.InputStreamJsonReader;
-import com.github.kjetilv.uplift.json.events.StringJsonReader;
-import com.github.kjetilv.uplift.json.events.StringJsonWriter;
+import com.github.kjetilv.uplift.json.records.BufferedChannelRecordWriter;
+import com.github.kjetilv.uplift.json.records.BytesRecordReader;
+import com.github.kjetilv.uplift.json.records.BytesRecordWriter;
+import com.github.kjetilv.uplift.json.records.ChannelRecordReader;
+import com.github.kjetilv.uplift.json.records.ChannelRecordWriter;
+import com.github.kjetilv.uplift.json.records.InputStreamRecordReader;
+import com.github.kjetilv.uplift.json.records.PathReader;
+import com.github.kjetilv.uplift.json.records.PathWriter;
+import com.github.kjetilv.uplift.json.records.RecordReader;
+import com.github.kjetilv.uplift.json.records.RecordWriter;
+import com.github.kjetilv.uplift.json.records.StringRecordReader;
+import com.github.kjetilv.uplift.json.records.StringRecordWriter;
+import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
+import com.github.kjetilv.uplift.json.rw.json.FromMap;
 
 @SuppressWarnings("unused")
-public interface JsonRW<R extends Record> {
+public interface JsonRW<R extends Record> extends RW<R> {
 
     // READERS
 
@@ -31,109 +35,101 @@ public interface JsonRW<R extends Record> {
         new FromMap(callbacks().apply(set)).accept(userMap);
     }
 
-    default JsonReader<String, R> stringReader() {
-        return new StringJsonReader<>(callbacks());
+    default RecordReader<String, R> jsonStringReader() {
+        return new StringRecordReader<>(callbacks());
     }
 
-    default JsonReader<String, R> stringReader(JsonSession jsonSession) {
-        return new StringJsonReader<>(callbacks(), jsonSession);
+    default RecordReader<String, R> jsonStringReader(JsonSession jsonSession) {
+        return new StringRecordReader<>(callbacks(), jsonSession);
     }
 
-    default JsonReader<ReadableByteChannel, R> channelReader(int length) {
-        return channelReader((long) length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(int length) {
+        return jsonChannelReader((long) length);
     }
 
-    default JsonReader<ReadableByteChannel, R> channelReader(long length) {
-        return new ChannelJsonReader<>(callbacks(), length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(long length) {
+        return new ChannelRecordReader<>(callbacks(), length);
     }
 
-    default JsonReader<ReadableByteChannel, R> channelReader(JsonSession jsonSession, int length) {
-        return channelReader(jsonSession, (long) length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(JsonSession jsonSession, int length) {
+        return jsonChannelReader(jsonSession, (long) length);
     }
 
-    default JsonReader<ReadableByteChannel, R> channelReader(JsonSession jsonSession, long length) {
-        return new ChannelJsonReader<>(callbacks(), jsonSession, length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(JsonSession jsonSession, long length) {
+        return new ChannelRecordReader<>(callbacks(), jsonSession, length);
     }
 
-    default JsonReader<InputStream, R> streamReader() {
-        return new InputStreamJsonReader<>(callbacks());
+    default RecordReader<InputStream, R> jsonStreamReader() {
+        return new InputStreamRecordReader<>(callbacks());
     }
 
-    default JsonReader<InputStream, R> streamReader(JsonSession jsonSession) {
-        return new InputStreamJsonReader<>(callbacks(), jsonSession);
+    default RecordReader<InputStream, R> jsonStreamReader(JsonSession jsonSession) {
+        return new InputStreamRecordReader<>(callbacks(), jsonSession);
     }
 
-    default JsonReader<byte[], R> bytesReader() {
-        return new BytesJsonReader<>(callbacks());
+    default RecordReader<byte[], R> jsonBytesReader() {
+        return new BytesRecordReader<>(callbacks());
     }
 
-    default JsonReader<byte[], R> bytesReader(JsonSession jsonSession) {
-        return new BytesJsonReader<>(callbacks(), jsonSession);
+    default RecordReader<byte[], R> jsonBytesReader(JsonSession jsonSession) {
+        return new BytesRecordReader<>(callbacks(), jsonSession);
     }
 
-    default JsonReader<Path, R> fileReader() {
-        return new PathReader<>(this::channelReader);
+    default RecordReader<Path, R> jsonFileReader() {
+        return new PathReader<>(this::jsonChannelReader);
     }
 
     // WRITERS
 
-    default JsonWriter<String, R, StringBuilder> stringWriter() {
-        return new StringJsonWriter<>(objectWriter());
+    default RecordWriter<String, R, StringBuilder> jsonStringWriter() {
+        return new StringRecordWriter<>(objectWriter());
     }
 
-    default JsonWriter<byte[], R, ByteArrayOutputStream> bytesWriter() {
-        return new BytesJsonWriter<R, ByteArrayOutputStream>(objectWriter(), ByteArrayOutputStream::new);
+    default RecordWriter<byte[], R, ByteArrayOutputStream> jsonBytesWriter() {
+        return new BytesRecordWriter<R, ByteArrayOutputStream>(objectWriter(), ByteArrayOutputStream::new);
     }
 
-    default JsonWriter<byte[], R, OutputStream> bytesWriter(OutputStream outputStream) {
-        return new BytesJsonWriter<>(objectWriter(), outputStream);
+    default RecordWriter<byte[], R, OutputStream> jsonBytesWriter(OutputStream outputStream) {
+        return new BytesRecordWriter<>(objectWriter(), outputStream);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> channelWriter() {
-        return new ChannelJsonWriter<>(objectWriter(), UTF_8);
+    default RecordWriter<Void, R, WritableByteChannel> jsonChannelWriter() {
+        return new ChannelRecordWriter<>(objectWriter(), UTF_8);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> channelWriter(int bufferSize) {
-        return new BufferedChannelJsonWriter<>(objectWriter(), UTF_8, bufferSize);
+    default RecordWriter<Void, R, WritableByteChannel> jsonChannelWriter(int bufferSize) {
+        return new BufferedChannelRecordWriter<>(objectWriter(), UTF_8, bufferSize);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> chunkedChannelWriter() {
-        return chunkedChannelWriter(null, 0);
+    default RecordWriter<Void, R, WritableByteChannel> jsonChunkedChannelWriter() {
+        return jsonChunkedChannelWriter(null, 0);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> chunkedChannelWriter(int bufferSize) {
-        return chunkedChannelWriter(null, bufferSize);
+    default RecordWriter<Void, R, WritableByteChannel> jsonChunkedChannelWriter(int bufferSize) {
+        return jsonChunkedChannelWriter(null, bufferSize);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> chunkedChannelWriter(Charset charset) {
-        return chunkedChannelWriter(charset, 0);
+    default RecordWriter<Void, R, WritableByteChannel> jsonChunkedChannelWriter(Charset charset) {
+        return jsonChunkedChannelWriter(charset, 0);
     }
 
-    default JsonWriter<Void, R, WritableByteChannel> chunkedChannelWriter(Charset charset, int bufferSize) {
+    default RecordWriter<Void, R, WritableByteChannel> jsonChunkedChannelWriter(Charset charset, int bufferSize) {
         return new ChunkedChannelWriter<>(charset, bufferSize, objectWriter());
     }
 
-    default JsonWriter<Path, R, Path> fileWriter() {
-        return fileWriter(null, 0);
+    default RecordWriter<Path, R, Path> jsonFileWriter() {
+        return jsonFileWriter(null, 0);
     }
 
-    default JsonWriter<Path, R, Path> fileWriter(int bufferSize) {
-        return fileWriter(null, bufferSize);
+    default RecordWriter<Path, R, Path> jsonFileWriter(int bufferSize) {
+        return jsonFileWriter(null, bufferSize);
     }
 
-    default JsonWriter<Path, R, Path> fileWriter(Path path, OpenOption... openOptions) {
-        return fileWriter(path, 0, openOptions);
+    default RecordWriter<Path, R, Path> jsonFileWriter(Path path, OpenOption... openOptions) {
+        return jsonFileWriter(path, 0, openOptions);
     }
 
-    default JsonWriter<Path, R, Path> fileWriter(Path path, int bufferSize, OpenOption... openOptions) {
-        return new PathWriter<>(channelWriter(bufferSize), path, openOptions);
+    default RecordWriter<Path, R, Path> jsonFileWriter(Path path, int bufferSize, OpenOption... openOptions) {
+        return new PathWriter<>(jsonChannelWriter(bufferSize), path, openOptions);
     }
-
-    // Implementor responsibilities
-
-    Callbacks callbacks(Consumer<R> onDone);
-
-    Function<Consumer<R>, Callbacks> callbacks();
-
-    ObjectWriter<R> objectWriter();
 }

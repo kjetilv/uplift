@@ -16,11 +16,11 @@ public record LambdaPayload(
         String body,
         Map<?, ?> source) {
     public static LambdaPayload parse(String json) {
-        return payload(json, RequestOutRW.INSTANCE.stringReader().read(json));
+        return payload(json, RequestOutRW.INSTANCE.jsonStringReader().read(json));
     }
 
     public static LambdaPayload parse(InputStream json) {
-        return payload(json, RequestOutRW.INSTANCE.streamReader().read(json));
+        return payload(json, RequestOutRW.INSTANCE.jsonStreamReader().read(json));
     }
 
     public LambdaPayload {

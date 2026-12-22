@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.json;
 
-import com.github.kjetilv.uplift.json.bytes.CsvTokens;
-import com.github.kjetilv.uplift.json.io.AbstractCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.AbstractCsvIo;
+import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import java.util.List;
 import java.util.Map;
 

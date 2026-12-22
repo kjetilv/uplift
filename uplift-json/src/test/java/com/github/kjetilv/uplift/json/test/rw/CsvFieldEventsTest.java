@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.test.rw;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.github.kjetilv.uplift.json.Sinks;
-import com.github.kjetilv.uplift.json.rw.CsvFieldEvents;
+import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

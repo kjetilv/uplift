@@ -154,7 +154,7 @@ class LambdaPayloadTest {
     @Test
     void parsesResponseCookies() {
         var response = com.github.kjetilv.uplift.lambda.ResponseInRW.INSTANCE
-                .stringReader()
+                .jsonStringReader()
                 .read("{\"statusCode\":200,\"cookies\":[\"a=1\",\"b=2\"],\"body\":\"x\"}");
         assertThat(response.cookies()).containsExactly("a=1", "b=2");
         assertThat(response.statusCode()).isEqualTo(200);
@@ -163,7 +163,7 @@ class LambdaPayloadTest {
     @Test
     void parsesVer2Fields() {
         var event = com.github.kjetilv.uplift.lambda.RequestOutRW.INSTANCE
-                .stringReader()
+                .jsonStringReader()
                 .read(VER_2);
         assertThat(event.version()).isEqualTo("2.0");
         assertThat(event.routeKey()).isEqualTo("$default");

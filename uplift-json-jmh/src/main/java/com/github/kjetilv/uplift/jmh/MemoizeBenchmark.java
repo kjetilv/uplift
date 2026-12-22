@@ -5,7 +5,7 @@ import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.callbacks.DefaultJsonSession;
+import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Fork;
@@ -31,7 +31,7 @@ public class MemoizeBenchmark {
     @Benchmark
     public Object readJsonUnmemoized() {
         List<Object> list = new ArrayList<>();
-        Json.Io.byteArrays().parseMulti(DATA, new DefaultJsonSession().callbacks(list::add));
+        Json.Io.byteArrays().parseMulti(DATA, JsonSession.defaultSession().callbacks(list::add));
         return list;
     }
 

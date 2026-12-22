@@ -63,7 +63,8 @@ final class Generator {
     }
 
     /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
-    /// `callbacks()` and `objectWriter()`. Only [JsonRW] needs `callbacks(Consumer)`.
+    /// `callbacks()` and `objectWriter()`. Both also have a default `callbacks(Consumer)`. The class always overrides
+    /// it, because a class that implements both interfaces must choose one of the two defaults.
     private String rwSource() {
         var interfaces = Stream.of(
                         Optional.of(name(JsonRW.class)).filter(_ -> isJsonRoot()),
@@ -72,15 +73,13 @@ final class Generator {
                 .map(type -> type + "<" + recordName + ">")
                 .toList();
         var instanceType = interfaces.size() == 1 ? interfaces.getFirst() : factoryClass();
-        var jsonMethods = isJsonRoot()
-                ? """
+        var callbacksMethod = """
 
-                    @Override
-                    public %1$s callbacks(%2$s<%3$s> onDone) {
-                        return %4$s.create(onDone);
-                    }
-                """.formatted(name(Callbacks.class), name(Consumer.class), recordName, callbacksClass())
-                : "";
+                @Override
+                public %1$s callbacks(%2$s<%3$s> onDone) {
+                    return %4$s.create(onDone);
+                }
+            """.formatted(name(Callbacks.class), name(Consumer.class), recordName, callbacksClass());
         var writerMethod = """
 
                 @Override
@@ -111,7 +110,7 @@ final class Generator {
                                 recordName,
                                 name(Callbacks.class),
                                 callbacksClass(),
-                                jsonMethods,
+                                callbacksMethod,
                                 writerMethod);
     }
 

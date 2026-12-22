@@ -23,7 +23,7 @@ final class LambdaResponses {
         if (json instanceof Map<?, ?> map && map.containsKey("statusCode")) {
             ResponseIn in;
             try {
-                in = ResponseInRW.INSTANCE.bytesReader().read(bytes);
+                in = ResponseInRW.INSTANCE.jsonBytesReader().read(bytes);
             } catch (Exception e) {
                 return new Outcome.Malformed("Invalid response: " + e.getMessage());
             }
