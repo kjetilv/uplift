@@ -19,7 +19,7 @@
 /// SHA-256/dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3
 /// @jenesis.pin plugin/maven/org.openjdk.jmh/jmh-generator-annprocess 1.37
 /// SHA-256/6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77
-/// @jenesis.pin tools.jackson.core 3.2.4 SHA-256/494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651
+/// @jenesis.pin tools.jackson.core 3.3.1 SHA-256/8a5fb3771f8ead7123bde52b5cf8d704e2e528547f0a67a1cf12b459971226eb
 module uplift.json.jmh {
     requires java.net.http;
     requires uplift.json.gen;

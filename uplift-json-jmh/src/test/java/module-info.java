@@ -3,14 +3,15 @@
 /// @jenesis.test
 /// @jenesis.release 25
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom pin-jackson.properties
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.plugin uplift.json.gen
 /// @jenesis.alias jmh.core org.openjdk.jmh/jmh-core
 /// @jenesis.alias jmh.generator.annprocess org.openjdk.jmh/jmh-generator-annprocess
-/// @jenesis.pin com.fasterxml.jackson.annotation 2.22
-/// SHA-256/21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0
-/// @jenesis.pin com.fasterxml.jackson.core/jackson-annotations 2.22
-/// SHA-256/21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0
+/// @jenesis.pin com.fasterxml.jackson.annotation 2.23
+/// SHA-256/e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c
+/// @jenesis.pin com.fasterxml.jackson.core/jackson-annotations 2.23
+/// SHA-256/e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c
 /// @jenesis.pin net.sf.jopt-simple/jopt-simple 5.0.4
 /// SHA-256/df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28
 /// @jenesis.pin org.apache.commons/commons-math3 3.6.1
