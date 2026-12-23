@@ -1,5 +1,6 @@
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 @SuppressWarnings("module")
 module uplift.s3.test {

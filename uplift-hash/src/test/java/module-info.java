@@ -2,6 +2,7 @@
 ///
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 /// @jenesis.native uplift.hash
 module uplift.hash.test {

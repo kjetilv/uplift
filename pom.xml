@@ -86,7 +86,7 @@
         <!-- Dept of perf -->
         <jmh.version>1.37</jmh.version>
         <netty.version>4.2.19.Final</netty.version>
-        <jackson.version>3.2.4</jackson.version>
+        <jackson.version>3.3.1</jackson.version>
         <commons-csv.version>1.14.1</commons-csv.version>
 
         <!-- Dept of test -->
@@ -441,7 +441,7 @@
                     <dependency>
                         <groupId>dev.openjavaformat</groupId>
                         <artifactId>open-java-format</artifactId>
-                        <version>21.1.4</version>
+                        <version>21.2.0</version>
                     </dependency>
                 </dependencies>
             </plugin>

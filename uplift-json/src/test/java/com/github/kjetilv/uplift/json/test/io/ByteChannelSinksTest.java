@@ -74,9 +74,9 @@ class ByteChannelSinksTest {
         assertThat(chunked.indexOf("\r\n0\r\n")).isEqualTo(chunked.length() - "\r\n0\r\n\r\n".length());
     }
 
-    private static final List<Integer> BUFFER_SIZES = Stream.concat(
-                    IntStream.rangeClosed(0, 40).boxed(), Stream.of(255, 256, 1024, 4095, 4096, 8192))
-            .toList();
+    private static final List<Integer> BUFFER_SIZES =
+            Stream.concat(IntStream.rangeClosed(0, 40).boxed(), Stream.of(255, 256, 1024, 4095, 4096, 8192))
+                    .toList();
     private static final List<Object> VALUES = List.of(
             Map.of(),
             Map.of("k", "v"),

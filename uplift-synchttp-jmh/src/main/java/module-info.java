@@ -1,6 +1,7 @@
 /// @jenesis.alias jmh.core org.openjdk.jmh/jmh-core
 /// @jenesis.bom pin-jmh.properties
 /// @jenesis.bom pin-jackson.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 /// @jenesis.pin io.netty.buffer 4.2.19.Final SHA-256/863f09b46cfe7d83872c9499086b9681cd9878c30a319d9f1f3a681bbfb0b12f
 /// @jenesis.pin io.netty.codec 4.2.19.Final SHA-256/5702c8097cc81e939dd12e5b39ac2e81f83737c320f6f4d88553577842f9ceb6

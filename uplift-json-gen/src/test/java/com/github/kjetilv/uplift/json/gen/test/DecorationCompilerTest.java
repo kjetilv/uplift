@@ -111,8 +111,27 @@ class DecorationCompilerTest extends CompilerTestCase {
 
     /// `R`, rotated 90 degrees clockwise. Each line is a column of the glyph, the top of the glyph to the right. Each
     /// pixel is 2 lines high and 4 columns wide. The last two columns of the glyph are the space before the next letter
-    private static final List<String> R =
-            scaled(".#######", ".#######", "....#..#", "...##..#", ".#######", ".##..##.", "........", "........");
+    private static final List<String> R = scaled("""
+        .#######
+        .#######
+        ....#..#
+        ...##..#
+        .#######
+        .##..##.
+        ........
+        ........
+        """.lines());
+    private static final String REPRODUCIBLE = "-A" + JsonRecordProcessor.REPRODUCIBLE + "=true";
+    // language=java
+    private static final String ROW = """
+        package decoration.pkg;
+
+        public record Row(int id, List<String> tags, Nest nest) {
+
+            public record Nest(String name, int[] values) {
+            }
+        }
+        """;
 
     /// Check the title columns of lines. Documentation comment lines hide the canvas, and are not checked.
     ///
@@ -138,9 +157,8 @@ class DecorationCompilerTest extends CompilerTestCase {
 
     /// @param pixels Rotated glyph, one line per pixel, `#` for a set pixel
     /// @return Canvas lines: each pixel 2 lines high and 4 columns wide
-    private static List<String> scaled(String... pixels) {
-        return Arrays.stream(pixels)
-                .map(DecorationCompilerTest::scaledLine)
+    private static List<String> scaled(Stream<String> pixels) {
+        return pixels.map(DecorationCompilerTest::scaledLine)
                 .flatMap(line -> Stream.of(line, line))
                 .toList();
     }
@@ -150,19 +168,6 @@ class DecorationCompilerTest extends CompilerTestCase {
                 .mapToObj(pixel -> String.valueOf((char) pixel).repeat(4))
                 .collect(Collectors.joining());
     }
-
-    private static final String REPRODUCIBLE = "-A" + JsonRecordProcessor.REPRODUCIBLE + "=true";
-
-    // language=java
-    private static final String ROW = """
-        package decoration.pkg;
-
-        public record Row(int id, List<String> tags, Nest nest) {
-
-            public record Nest(String name, int[] values) {
-            }
-        }
-        """;
 
     private static String withoutTrailingSpace(String source) {
         return source.lines().map(String::stripTrailing).collect(Collectors.joining("\n"))

@@ -3,6 +3,7 @@
 /// @jenesis.test
 /// @jenesis.release 25
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.plugin uplift.json.gen
 /// @jenesis.alias jmh.core org.openjdk.jmh/jmh-core
 /// @jenesis.alias jmh.generator.annprocess org.openjdk.jmh/jmh-generator-annprocess

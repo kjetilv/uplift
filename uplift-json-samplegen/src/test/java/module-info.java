@@ -1,5 +1,6 @@
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 /// @jenesis.plugin uplift.json.gen
 module uplift.json.samplegen.test {

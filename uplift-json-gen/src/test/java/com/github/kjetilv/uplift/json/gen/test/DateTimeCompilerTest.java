@@ -41,10 +41,10 @@ class DateTimeCompilerTest extends CompilerTestCase {
             if (expected == null) {
                 assertThat(value(session.read(json))).as(text).isEqualTo(parse.apply(text));
             } else {
-                var actual = Stream.iterate(
-                                catchThrowable(() -> session.read(json)), Objects::nonNull, Throwable::getCause)
-                        .filter(DateTimeParseException.class::isInstance)
-                        .findFirst();
+                var actual =
+                        Stream.iterate(catchThrowable(() -> session.read(json)), Objects::nonNull, Throwable::getCause)
+                                .filter(DateTimeParseException.class::isInstance)
+                                .findFirst();
                 assertThat(actual)
                         .as(text)
                         .hasValueSatisfying(e -> assertThat(e).hasMessage(expected.getMessage()));

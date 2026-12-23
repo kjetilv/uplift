@@ -1,3 +1,4 @@
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 @SuppressWarnings("module")
 module uplift.s3 {

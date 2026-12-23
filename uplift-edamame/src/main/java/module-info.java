@@ -1,3 +1,4 @@
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module uplift.edamame {
     requires uplift.util;

@@ -61,9 +61,9 @@ final class Events {
     private static final String API_ID = "flambda";
     /// The client address is not available from the server
     private static final String SOURCE_IP = "127.0.0.1";
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern(
-                    "dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
-            .withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss Z", Locale.ENGLISH)
+                    .withZone(ZoneOffset.UTC);
 
     private static Map<String, Object> headers(HttpReq httpReq) {
         return httpReq.headers().stream()

@@ -1,3 +1,4 @@
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 module uplift.flogs {
     requires java.logging;
 

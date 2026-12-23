@@ -116,7 +116,7 @@ record Decoration(String title, char fill, char ink) {
     /// Smallest number of columns for a comment with canvas: a comment and a space between it and the code
     private static final int MIN_SEGMENT = OPEN.length() + CLOSE.length() + 1;
     /// Size of a glyph pixel, in lines
-    private static final int SCALE = 3;
+    private static final int SCALE = 2;
     /// Lines of one pixel of the title
     private static final int PIXEL_HEIGHT = SCALE;
     /// Columns of one pixel of the title

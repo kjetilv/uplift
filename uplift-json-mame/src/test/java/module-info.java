@@ -2,6 +2,7 @@
 ///
 /// @jenesis.test
 /// @jenesis.bom pin-test.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module uplift.json.mame.test {
     requires org.assertj.core;

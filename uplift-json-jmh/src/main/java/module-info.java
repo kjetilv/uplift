@@ -4,9 +4,13 @@
 /// @jenesis.alias jmh.generator.annprocess org.openjdk.jmh/jmh-generator-annprocess
 /// @jenesis.alias jopt.simple net.sf.jopt-simple/jopt-simple
 /// @jenesis.alias commons.math3 org.apache.commons/commons-math3
+/// @jenesis.alias org.apache.commons.csv org.apache.commons/commons-csv
 /// @jenesis.bom pin-jmh.properties
 /// @jenesis.bom pin-jackson.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
+/// @jenesis.pin org.apache.commons/commons-csv 1.14.1
+/// SHA-256/32be0e1e76673092f5d12cb790bd2acb6c2ab04c4ea6efc69ea5ee17911c24fe
 /// @jenesis.pin plugin/maven/net.sf.jopt-simple/jopt-simple 5.0.4
 /// SHA-256/df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28
 /// @jenesis.pin plugin/maven/org.apache.commons/commons-math3 3.6.1

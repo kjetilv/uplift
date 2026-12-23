@@ -1,4 +1,5 @@
 /// @jenesis.plugin uplift.json.gen
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module uplift.json.samplegen {
     requires java.compiler;

@@ -6,6 +6,7 @@
 /// @jenesis.alias jopt.simple net.sf.jopt-simple/jopt-simple
 /// @jenesis.alias commons.math3 org.apache.commons/commons-math3
 /// @jenesis.bom pin-jmh.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 /// @jenesis.pin plugin/maven/net.sf.jopt-simple/jopt-simple 5.0.4
 /// SHA-256/df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28

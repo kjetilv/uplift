@@ -1,6 +1,7 @@
 /// @jenesis.release 25
 /// @jenesis.bom pin-aws.properties
 /// @jenesis.bom pin-netty.properties
+/// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.exclude software.amazon.awssdk.auth org.slf4j/slf4j-api
 /// @jenesis.exclude software.amazon.awssdk.regions org.slf4j/slf4j-api
 /// @jenesis.exclude software.amazon.awssdk.services.cloudformation org.slf4j/slf4j-api
