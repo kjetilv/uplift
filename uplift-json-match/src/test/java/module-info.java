@@ -1,4 +1,5 @@
-// @jenesis.test
+/// @jenesis.test
+/// @jenesis.bom pin-test.properties
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
 module uplift.json.match.test {
     requires org.junit.jupiter.api;
