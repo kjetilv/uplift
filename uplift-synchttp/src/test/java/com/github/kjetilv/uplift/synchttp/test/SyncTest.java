@@ -1,5 +1,6 @@
 package com.github.kjetilv.uplift.synchttp.test;
 
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.fail;
 
@@ -50,8 +51,8 @@ public class SyncTest {
                             HttpRequest.newBuilder(server.uri()).build(), HttpResponse.BodyHandlers.ofString());
                 }
                 assertThat(future)
-                        .isCompletedWithValueMatching(
-                                response -> response.body().equals("world"));
+                        .succeedsWithin(10, SECONDS)
+                        .satisfies(response -> assertThat(response.body()).isEqualTo("world"));
 
                 server.close();
                 server.join();
