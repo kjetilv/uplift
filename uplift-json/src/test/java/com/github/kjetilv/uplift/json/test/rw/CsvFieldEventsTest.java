@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.test.rw;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 import java.util.List;
@@ -11,7 +12,7 @@ class CsvFieldEventsTest {
 
     @Test
     void nestedValuesAreRejected() {
-        var events = new CsvFieldEvents(Sinks.string(new StringBuilder()));
+        var events = new CsvFieldEvents(Sinks.string(new StringBuilder()), CsvFormat.COMMA);
         assertThatThrownBy(() -> events.numberArray("values", new int[] {1}))
                 .isInstanceOf(UnsupportedOperationException.class)
                 .hasMessageContaining("has no form for `values`, it is an array");

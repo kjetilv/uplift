@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.rw.csv;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
@@ -11,7 +12,8 @@ import com.github.kjetilv.uplift.json.Sink;
 ///
 /// * Every field gives a cell, in the order of the events. A null value gives an empty cell, so the columns do not
 ///   shift.
-/// * A string is quoted when it contains a comma, a quote, `\r` or `\n`. A quote in it is doubled. An empty string is
+/// * A string is quoted when it contains the separator, a quote, `\r` or `\n`. A quote in it is doubled. An empty
+/// string is
 ///   written as `""`, because the reader reads an empty cell as null.
 /// * After [#header()], the next row has the field names in place of the values.
 /// * A row ends with `\n`.
@@ -21,15 +23,17 @@ import com.github.kjetilv.uplift.json.Sink;
 /// Not thread-safe.
 public final class CsvFieldEvents implements FieldEvents {
     private final Sink sink;
+    private final char separator;
     /// Whether the current row has the field names
     private boolean header;
-    /// Whether a cell is written in the current row, so the next one needs a comma
+    /// Whether a cell is written in the current row, so the next one needs a separator
     private boolean started;
     /// Number of nested values being written. Their end is not the end of the row
     private int depth;
 
-    public CsvFieldEvents(Sink sink) {
+    public CsvFieldEvents(Sink sink, CsvFormat format) {
         this.sink = Objects.requireNonNull(sink, "sink");
+        this.separator = format == null ? DEFAULT_SEPARATOR : format.separator();
     }
 
     /// Makes the next row a header row, with the field names in place of the values
@@ -229,7 +233,7 @@ public final class CsvFieldEvents implements FieldEvents {
     /// @return True if the caller must write the value
     private boolean cell(String field) {
         if (started) {
-            sink.accept(',');
+            sink.accept(separator);
         } else {
             started = true;
         }
@@ -241,12 +245,14 @@ public final class CsvFieldEvents implements FieldEvents {
     }
 
     private void text(String value) {
-        sink.acceptCsv(value);
+        sink.acceptCsv(value, separator);
     }
 
     private UnsupportedOperationException unsupported(String field, String kind) {
         return new UnsupportedOperationException(this + " has no form for `" + field + "`, it is " + kind);
     }
+
+    private static final char DEFAULT_SEPARATOR = CsvFormat.DEFAULT.separator();
 
     @Override
     public String toString() {

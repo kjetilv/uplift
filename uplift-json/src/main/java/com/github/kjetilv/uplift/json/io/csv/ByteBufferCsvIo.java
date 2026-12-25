@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
@@ -17,11 +18,11 @@ import com.github.kjetilv.uplift.json.io.source.ByteInput;
 public final class ByteBufferCsvIo extends AbstractCsvIo<ByteBuffer, ByteBuffer> {
 
     public ByteBufferCsvIo() {
-        this(null);
+        this(null, null);
     }
 
-    public ByteBufferCsvIo(JsonSession jsonSession) {
-        super(jsonSession);
+    public ByteBufferCsvIo(JsonSession jsonSession, CsvFormat format) {
+        super(jsonSession, format);
     }
 
     @Override

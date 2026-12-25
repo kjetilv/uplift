@@ -3,6 +3,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.JsonSession;
@@ -31,12 +32,17 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
 
     private final JsonSession jsonSession;
 
+    private final CsvFormat format;
+
     /// True if lines are wrapped so that they cannot be changed
     private final boolean immutable;
 
-    AbstractCsvIo(JsonSession jsonSession) {
+    /// @param jsonSession Session, or null for the default session
+    /// @param format      Format, or null for [CsvFormat#DEFAULT]
+    AbstractCsvIo(JsonSession jsonSession, CsvFormat format) {
         this.jsonSession = jsonSession == null ? JsonSession.defaultSession() : jsonSession;
         this.immutable = jsonSession == null;
+        this.format = format;
     }
 
     @Override
@@ -56,24 +62,24 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
 
     @Override
     public Callbacks parse(I in, Callbacks callbacks) {
-        return read(in, source -> singleLine(source.arrays(), callbacks));
+        return read(in, source -> singleLine(source.arrays(format), callbacks));
     }
 
     @Override
     public Callbacks parseMulti(I in, Callbacks callbacks) {
-        return read(in, source -> all(source.arrays(), callbacks));
+        return read(in, source -> all(source.arrays(format), callbacks));
     }
 
     @Override
     public Callbacks parseRecords(I in, Callbacks callbacks) {
-        return read(in, source -> all(source.records(callbacks), callbacks));
+        return read(in, source -> all(source.records(callbacks, format), callbacks));
     }
 
     @Override
     public long write(Object object, O out) {
         return sink(out, sink -> {
             var start = sink.length();
-            CsvRows.write(object, sink);
+            CsvRows.write(object, sink, format);
             return sink.length() - start;
         });
     }
@@ -147,12 +153,14 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
     /// CSV input, as a byte array or as a stream of bytes. A byte array is read with a faster lexer.
     protected sealed interface CsvSource {
 
+        /// @param format Format, or null for the default
         /// @return Tokens for plain values, with no header row
-        Tokens arrays();
+        Tokens arrays(CsvFormat format);
 
         /// @param callbacks Callbacks, to resolve the header
+        /// @param format    Format, or null for the default
         /// @return Tokens for a header row and records
-        Tokens records(Callbacks callbacks);
+        Tokens records(Callbacks callbacks, CsvFormat format);
     }
 
     /// @param bytes CSV document
@@ -163,13 +171,13 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         }
 
         @Override
-        public Tokens arrays() {
-            return CsvTokens.arrays(bytes);
+        public Tokens arrays(CsvFormat format) {
+            return CsvTokens.arrays(bytes, format);
         }
 
         @Override
-        public Tokens records(Callbacks callbacks) {
-            return CsvTokens.of(bytes, callbacks);
+        public Tokens records(Callbacks callbacks, CsvFormat format) {
+            return CsvTokens.of(bytes, callbacks, format);
         }
     }
 
@@ -181,13 +189,13 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         }
 
         @Override
-        public Tokens arrays() {
-            return CsvTokens.arrays(input);
+        public Tokens arrays(CsvFormat format) {
+            return CsvTokens.arrays(input, format);
         }
 
         @Override
-        public Tokens records(Callbacks callbacks) {
-            return CsvTokens.of(input, callbacks);
+        public Tokens records(Callbacks callbacks, CsvFormat format) {
+            return CsvTokens.of(input, callbacks, format);
         }
     }
 }

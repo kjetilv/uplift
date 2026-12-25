@@ -110,10 +110,10 @@ public abstract sealed class AbstractSink implements Sink
     }
 
     @Override
-    public void acceptCsv(String value) {
+    public void acceptCsv(String value, char separator) {
         if (value.isEmpty()) {
             accept("\"\"");
-        } else if (csvQuoted(value)) {
+        } else if (csvQuoted(value, separator)) {
             accept('"' + value.replace("\"", "\"\"") + '"');
         } else {
             accept(value);
@@ -126,11 +126,12 @@ public abstract sealed class AbstractSink implements Sink
     /// Up to this length, [Sink#accept(String)] is used for a cell without quotes
     private static final int SHORT_LENGTH = 32;
 
-    /// @param sink    Sink
-    /// @param value   Cell value, not empty
-    /// @param encoder Encoder for the sink
-    protected static void writeCsvCell(Sink sink, String value, Encoder encoder) {
-        if (!csvQuoted(value)) {
+    /// @param sink      Sink
+    /// @param value     Cell value, not empty
+    /// @param separator Character between cells
+    /// @param encoder   Encoder for the sink
+    protected static void writeCsvCell(Sink sink, String value, char separator, Encoder encoder) {
+        if (!csvQuoted(value, separator)) {
             if (value.length() <= SHORT_LENGTH) {
                 sink.accept(value);
             } else {
@@ -153,11 +154,12 @@ public abstract sealed class AbstractSink implements Sink
         return "\"" + JsonStrings.escape(value) + "\"";
     }
 
-    /// @param value Cell value
+    /// @param value     Cell value
+    /// @param separator Character between cells
     /// @return Whether the cell must be quoted
-    protected static boolean csvQuoted(String value) {
+    protected static boolean csvQuoted(String value, char separator) {
         // String.indexOf(int) is faster than a loop over the chars, also when it runs four times
-        return value.indexOf(',') >= 0
+        return value.indexOf(separator) >= 0
                 || value.indexOf('"') >= 0
                 || value.indexOf('\n') >= 0
                 || value.indexOf('\r') >= 0;

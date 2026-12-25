@@ -5,6 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.Tokens;
@@ -18,56 +19,69 @@ import com.github.kjetilv.uplift.json.rw.RecordReader;
 /// @param <R> Type of record
 public final class CsvRecordReader<S, R extends Record> implements RecordReader<S, R> {
 
-    /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function)].
+    /// Copies the whole string to UTF-8 bytes before it reads. See also [#ofStringChunked(Function, CsvFormat)].
     ///
     /// @param callbacks Callbacks
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
-    public static <R extends Record> CsvRecordReader<String, R> ofString(Function<Consumer<R>, Callbacks> callbacks) {
-        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(source.getBytes(UTF_8), cb)));
+    public static <R extends Record> CsvRecordReader<String, R> ofString(
+            Function<Consumer<R>, Callbacks> callbacks, CsvFormat format) {
+        return new CsvRecordReader<>(
+                callbacks, format, direct((source, cb, f) -> CsvTokens.of(source.getBytes(UTF_8), cb, f)));
     }
 
     /// Encodes the string to UTF-8 one window at a time, with [ByteInput#of(String)], so the whole document is
-    /// never copied. This allocates less than [#ofString(Function)] for a long string, but it is slower: about 6%
+    /// never copied. This allocates less than [#ofString(Function, CsvFormat)] for a long string, but it is slower:
+    /// about 6%
     /// in `CsvReadBenchmark` with ASCII data and long cells.
     ///
     /// @param callbacks Callbacks
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     public static <R extends Record> CsvRecordReader<String, R> ofStringChunked(
-            Function<Consumer<R>, Callbacks> callbacks) {
-        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
+            Function<Consumer<R>, Callbacks> callbacks, CsvFormat format) {
+        return new CsvRecordReader<>(
+                callbacks, format, direct((source, cb, f) -> CsvTokens.of(ByteInput.of(source), cb, f)));
     }
 
-    public static <R extends Record> CsvRecordReader<byte[], R> ofBytes(Function<Consumer<R>, Callbacks> callbacks) {
-        return new CsvRecordReader<>(callbacks, direct(CsvTokens::of));
+    public static <R extends Record> CsvRecordReader<byte[], R> ofBytes(
+            Function<Consumer<R>, Callbacks> callbacks, CsvFormat format) {
+        return new CsvRecordReader<>(callbacks, format, direct(CsvTokens::of));
     }
 
     /// @param callbacks Callbacks
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Reader for a stream. The reader does not close the stream
     public static <R extends Record> CsvRecordReader<InputStream, R> ofStream(
-            Function<Consumer<R>, Callbacks> callbacks) {
-        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source), cb)));
+            Function<Consumer<R>, Callbacks> callbacks, CsvFormat format) {
+        return new CsvRecordReader<>(
+                callbacks, format, direct((source, cb, f) -> CsvTokens.of(ByteInput.of(source), cb, f)));
     }
 
     /// @param callbacks Callbacks
     /// @param length    Number of bytes to read. The reader never reads past this
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Reader for a channel. The reader does not close the channel
     public static <R extends Record> CsvRecordReader<ReadableByteChannel, R> ofChannel(
-            Function<Consumer<R>, Callbacks> callbacks, long length) {
+            Function<Consumer<R>, Callbacks> callbacks, long length, CsvFormat format) {
         if (length < 0) {
             throw new IllegalArgumentException("length must be >= 0: " + length);
         }
-        return new CsvRecordReader<>(callbacks, direct((source, cb) -> CsvTokens.of(ByteInput.of(source, length), cb)));
+        return new CsvRecordReader<>(
+                callbacks, format, direct((source, cb, f) -> CsvTokens.of(ByteInput.of(source, length), cb, f)));
     }
 
     /// @param callbacks Callbacks
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Reader for a file. The reader opens and closes the file
-    public static <R extends Record> CsvRecordReader<Path, R> ofFile(Function<Consumer<R>, Callbacks> callbacks) {
-        return new CsvRecordReader<>(callbacks, (path, cb, rows) -> {
+    public static <R extends Record> CsvRecordReader<Path, R> ofFile(
+            Function<Consumer<R>, Callbacks> callbacks, CsvFormat format) {
+        return new CsvRecordReader<>(callbacks, format, (path, cb, f, rows) -> {
             try (var channel = Files.newByteChannel(path)) {
-                rows.accept(CsvTokens.of(ByteInput.of(channel, channel.size()), cb));
+                rows.accept(CsvTokens.of(ByteInput.of(channel, channel.size()), cb, f));
             } catch (IOException e) {
                 throw new UncheckedIOException("Failed to read " + path, e);
             }
@@ -85,10 +99,12 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     ///
     /// @param callbacks Callbacks
     /// @param path      File
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Stream of records, one per data row
     /// @throws UncheckedIOException If the file cannot be opened
-    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, Path path) {
+    public static <R extends Record> Stream<R> stream(
+            Function<Consumer<R>, Callbacks> callbacks, Path path, CsvFormat format) {
         Objects.requireNonNull(callbacks, "callbacks");
         SeekableByteChannel channel;
         try {
@@ -97,7 +113,8 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
             throw new UncheckedIOException("Failed to open " + path, e);
         }
         try {
-            return stream(callbacks, ByteInput.of(channel, channel.size())).onClose(() -> close(channel, path));
+            return stream(callbacks, ByteInput.of(channel, channel.size()), format)
+                    .onClose(() -> close(channel, path));
         } catch (IOException e) {
             throw closing(channel, path, new UncheckedIOException("Failed to read size of " + path, e));
         } catch (RuntimeException e) {
@@ -110,10 +127,12 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     ///
     /// @param callbacks Callbacks
     /// @param source    Input stream
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Stream of records, one per data row
-    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, InputStream source) {
-        return stream(callbacks, ByteInput.of(source));
+    public static <R extends Record> Stream<R> stream(
+            Function<Consumer<R>, Callbacks> callbacks, InputStream source, CsvFormat format) {
+        return stream(callbacks, ByteInput.of(source), format);
     }
 
     /// Lazy stream of the records in the next `length` bytes of a channel. Closing the returned stream does not
@@ -122,11 +141,12 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     /// @param callbacks Callbacks
     /// @param source    Channel
     /// @param length    Number of bytes to read. The stream never reads past this
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Stream of records, one per data row
     public static <R extends Record> Stream<R> stream(
-            Function<Consumer<R>, Callbacks> callbacks, ReadableByteChannel source, long length) {
-        return stream(callbacks, ByteInput.of(source, length));
+            Function<Consumer<R>, Callbacks> callbacks, ReadableByteChannel source, long length, CsvFormat format) {
+        return stream(callbacks, ByteInput.of(source, length), format);
     }
 
     /// Lazy stream of the records in a byte array. The array is scanned in place, so do not change it while the
@@ -134,11 +154,13 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     ///
     /// @param callbacks Callbacks
     /// @param source    UTF-8 bytes
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>       Type of record
     /// @return Stream of records, one per data row
-    public static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, byte[] source) {
+    public static <R extends Record> Stream<R> stream(
+            Function<Consumer<R>, Callbacks> callbacks, byte[] source, CsvFormat format) {
         Objects.requireNonNull(callbacks, "callbacks");
-        return rows(CsvTokens.of(source, callbacks.apply(_ -> {})), callbacks);
+        return rows(CsvTokens.of(source, callbacks.apply(_ -> {}), format), callbacks);
     }
 
     /// Parses one value from the tokens. Tokens after the value are not read.
@@ -147,10 +169,12 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     }
 
     private final Function<Consumer<R>, Callbacks> callbacksInitializer;
+    private final CsvFormat format;
     private final Opener<S> opener;
 
-    private CsvRecordReader(Function<Consumer<R>, Callbacks> callbacksInitializer, Opener<S> opener) {
+    private CsvRecordReader(Function<Consumer<R>, Callbacks> callbacksInitializer, CsvFormat format, Opener<S> opener) {
         this.callbacksInitializer = Objects.requireNonNull(callbacksInitializer, "callbacksInitializer");
+        this.format = format;
         this.opener = Objects.requireNonNull(opener, "opener");
     }
 
@@ -169,7 +193,7 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
 
     @Override
     public void read(S source, Consumer<R> set) {
-        opener.open(source, callbacksInitializer.apply(set), tokens -> {
+        opener.open(source, callbacksInitializer.apply(set), format, tokens -> {
             while (!tokens.done()) {
                 parse(tokens, callbacksInitializer.apply(set));
             }
@@ -178,9 +202,10 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
 
     private static final PullParser PULL_PARSER = Json.pullParser();
 
-    private static <R extends Record> Stream<R> stream(Function<Consumer<R>, Callbacks> callbacks, ByteInput input) {
+    private static <R extends Record> Stream<R> stream(
+            Function<Consumer<R>, Callbacks> callbacks, ByteInput input, CsvFormat format) {
         Objects.requireNonNull(callbacks, "callbacks");
-        return rows(CsvTokens.of(input, callbacks.apply(_ -> {})), callbacks);
+        return rows(CsvTokens.of(input, callbacks.apply(_ -> {}), format), callbacks);
     }
 
     private static <R extends Record> Stream<R> rows(Tokens tokens, Function<Consumer<R>, Callbacks> callbacks) {
@@ -207,8 +232,8 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
         }
     }
 
-    private static <S> Opener<S> direct(BiFunction<S, Callbacks, Tokens> tokens) {
-        return (source, callbacks, rows) -> rows.accept(tokens.apply(source, callbacks));
+    private static <S> Opener<S> direct(Tokenizer<S> tokenizer) {
+        return (source, callbacks, format, rows) -> rows.accept(tokenizer.tokens(source, callbacks, format));
     }
 
     /// Reads one data row for each [#tryAdvance(Consumer)]. Each row gets new callbacks, and so a new builder.
@@ -237,7 +262,14 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
     private interface Opener<S> {
         /// @param source    Source
         /// @param callbacks Callbacks, to resolve the header
+        /// @param format    Format, or null for [CsvFormat#DEFAULT]
         /// @param rows      Row loop
-        void open(S source, Callbacks callbacks, Consumer<Tokens> rows);
+        void open(S source, Callbacks callbacks, CsvFormat format, Consumer<Tokens> rows);
+    }
+
+    /// Gives the tokens of a source that it does not open or close
+    @FunctionalInterface
+    private interface Tokenizer<S> {
+        Tokens tokens(S source, Callbacks callbacks, CsvFormat format);
     }
 }

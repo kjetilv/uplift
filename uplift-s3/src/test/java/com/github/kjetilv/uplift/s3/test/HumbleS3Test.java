@@ -10,7 +10,6 @@ import com.github.kjetilv.uplift.s3.DefaultS3Accessor;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.util.Range;
 import java.net.http.HttpClient;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 

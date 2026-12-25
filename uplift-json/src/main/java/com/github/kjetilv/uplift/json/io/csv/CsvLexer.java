@@ -4,6 +4,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.io.source.AbstractByteWindow;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
@@ -14,14 +15,21 @@ import com.github.kjetilv.uplift.json.io.source.ByteInput;
 /// The cell is the lexeme. It is a view into the window if it lies in the window and has no `""` escapes.
 /// Otherwise its bytes are collected in a separate buffer. The cell is valid until the next call.
 public final class CsvLexer extends AbstractByteWindow {
+    private final byte separator;
+    /// The separator in each byte of a word, see [#delimiters(long, long)]
+    private final long separators;
     private boolean quoted;
 
-    public CsvLexer(ByteInput input) {
+    public CsvLexer(ByteInput input, CsvFormat format) {
         super(input);
+        this.separator = separator(format);
+        this.separators = separator * ONES;
     }
 
-    public CsvLexer(byte[] bytes, int offset, int length) {
+    public CsvLexer(byte[] bytes, int offset, int length, CsvFormat format) {
         super(bytes, offset, length);
+        this.separator = separator(format);
+        this.separators = separator * ONES;
     }
 
     /// Skips line ends
@@ -38,7 +46,7 @@ public final class CsvLexer extends AbstractByteWindow {
         return true;
     }
 
-    /// Reads one cell, and the comma or line end after it. Call [#skipBlankLines()] before the first cell of a
+    /// Reads one cell, and the separator or line end after it. Call [#skipBlankLines()] before the first cell of a
     /// row.
     ///
     /// @return true iff the cell was the last in its row
@@ -152,7 +160,7 @@ public final class CsvLexer extends AbstractByteWindow {
         return i == to;
     }
 
-    /// Reads an unquoted cell, up to the next comma, line end or end of input
+    /// Reads an unquoted cell, up to the next separator, line end or end of input
     private void unquotedCell() {
         var start = pos;
         while (true) {
@@ -175,25 +183,27 @@ public final class CsvLexer extends AbstractByteWindow {
         }
     }
 
-    /// Finds the first comma or line end in the window.
+    /// Finds the first separator or line end in the window.
     ///
     /// Eight bytes are tested at a time, as a little-endian long. Reads stay below [#limit], since a source
     /// may scan part of a caller's array.
     ///
     /// @param from Index to start at
-    /// @return Index of the first comma or line end, or [#limit] if there is none
+    /// @return Index of the first separator or line end, or [#limit] if there is none
     private int delimiter(int from) {
         var i = from;
         var buf = this.buf;
         var limit = this.limit;
+        var separator = this.separator;
+        var separators = this.separators;
         while (i <= limit - Long.BYTES) {
-            var marks = delimiters((long) LONGS.get(buf, i));
+            var marks = delimiters((long) LONGS.get(buf, i), separators);
             if (marks != 0) {
                 return i + (Long.numberOfTrailingZeros(marks) >>> 3);
             }
             i += Long.BYTES;
         }
-        while (i < limit && !delimiter(buf[i])) {
+        while (i < limit && !delimiter(buf[i], separator)) {
             i++;
         }
         return i;
@@ -247,18 +257,19 @@ public final class CsvLexer extends AbstractByteWindow {
         }
     }
 
-    /// Reads the comma or line end after a cell
+    /// Reads the separator or line end after a cell
     ///
     /// @return true iff the row ended
     private boolean terminator() {
         if (!available()) {
             return true;
         }
-        return switch (buf[pos]) {
-            case ',' -> {
-                pos++;
-                yield false;
-            }
+        var b = buf[pos];
+        if (b == separator) {
+            pos++;
+            return false;
+        }
+        return switch (b) {
             case '\n' -> {
                 pos++;
                 yield true;
@@ -280,27 +291,32 @@ public final class CsvLexer extends AbstractByteWindow {
     private static final VarHandle LONGS = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.LITTLE_ENDIAN);
     private static final long ONES = 0x0101010101010101L;
     private static final long HIGH_BITS = 0x8080808080808080L;
-    private static final long COMMAS = ',' * ONES;
     private static final long LINE_FEEDS = '\n' * ONES;
     private static final long CARRIAGE_RETURNS = '\r' * ONES;
 
-    /// Marks the bytes of a word that are a comma, `\n` or `\r`, by setting their high bits. Each test is the
+    /// Marks the bytes of a word that are a separator, `\n` or `\r`, by setting their high bits. Each test is the
     /// classic "has zero byte" bit trick, on the word XOR the byte repeated. A test can also mark a byte after a
     /// true match, through a borrow, but never before the first true match. The lowest mark is therefore always
     /// the first delimiter. Bytes with the high bit set, as in multibyte UTF-8, are never marked.
     ///
-    /// @param word Eight bytes, the first in the lowest bits
+    /// @param word       Eight bytes, the first in the lowest bits
+    /// @param separators The separator in each byte. ASCII, so its high bit is not set
     /// @return Marks, or 0 if no byte is a delimiter
-    private static long delimiters(long word) {
-        var commas = word ^ COMMAS;
+    private static long delimiters(long word, long separators) {
+        var cellEnds = word ^ separators;
         var lineFeeds = word ^ LINE_FEEDS;
         var carriageReturns = word ^ CARRIAGE_RETURNS;
-        return (commas - ONES & ~commas | lineFeeds - ONES & ~lineFeeds | carriageReturns - ONES & ~carriageReturns)
+        return (cellEnds - ONES & ~cellEnds | lineFeeds - ONES & ~lineFeeds | carriageReturns - ONES & ~carriageReturns)
                 & HIGH_BITS;
     }
 
-    private static boolean delimiter(byte b) {
-        return b == ',' || b == '\n' || b == '\r';
+    /// @param format Format, or null for [CsvFormat#DEFAULT]
+    private static byte separator(CsvFormat format) {
+        return (byte) (format == null ? CsvFormat.DEFAULT : format).separator();
+    }
+
+    private static boolean delimiter(byte b, byte separator) {
+        return b == separator || b == '\n' || b == '\r';
     }
 
     /// @return Index of the first non-digit at or after `from`, or `to` if there is none

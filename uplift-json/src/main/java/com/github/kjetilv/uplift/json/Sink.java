@@ -67,11 +67,13 @@ public sealed interface Sink extends AutoCloseable permits AbstractSink {
     /// @param field Field name
     void acceptField(String field);
 
-    /// Writes a CSV cell, see RFC 4180. The cell is quoted if it contains `,`, `"`, `\r` or `\n`, and a quote in it
+    /// Writes a CSV cell, see RFC 4180. The cell is quoted if it contains the separator, `"`, `\r` or `\n`, and a quote
+    /// in it
     /// is doubled. An empty string is written as `""`, so that it is not read as null.
     ///
-    /// @param value Cell value, not null
-    void acceptCsv(String value);
+    /// @param value     Cell value, not null
+    /// @param separator Character between cells. This method does not write it
+    void acceptCsv(String value, char separator);
 
     long length();
 

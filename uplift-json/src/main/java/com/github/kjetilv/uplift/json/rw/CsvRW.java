@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.rw;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 import com.github.kjetilv.uplift.json.rw.records.CsvRecordReader;
@@ -20,37 +21,70 @@ import com.github.kjetilv.uplift.json.rw.records.CsvRecordWriter;
 /// The writers write a header row and one row per record, see [CsvWriter] and
 /// [CsvFieldEvents]. The output can be read back with the readers.
 ///
+/// Cells are separated by commas. Each method also has a form with a [CsvFormat], for another separator. A null
+/// format means [CsvFormat#DEFAULT].
+///
 /// @param <R> Type of record
 public interface CsvRW<R extends Record> extends RW<R> {
     /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
     default RecordReader<String, R> csvReader() {
-        return CsvRecordReader.ofString(callbacks());
+        return csvReader(null);
+    }
+
+    /// As [#csvReader()], with another format
+    default RecordReader<String, R> csvReader(CsvFormat format) {
+        return CsvRecordReader.ofString(callbacks(), format);
     }
 
     /// Encodes the string to UTF-8 one window at a time, so the whole document is never copied. This allocates
     /// less than [#csvReader()] for a long string, but it is slower.
     default RecordReader<String, R> csvChunkedReader() {
-        return CsvRecordReader.ofStringChunked(callbacks());
+        return csvChunkedReader(null);
+    }
+
+    /// As [#csvChunkedReader()], with another format
+    default RecordReader<String, R> csvChunkedReader(CsvFormat format) {
+        return CsvRecordReader.ofStringChunked(callbacks(), format);
     }
 
     default RecordReader<byte[], R> csvBytesReader() {
-        return CsvRecordReader.ofBytes(callbacks());
+        return csvBytesReader(null);
+    }
+
+    /// As [#csvBytesReader()], with another format
+    default RecordReader<byte[], R> csvBytesReader(CsvFormat format) {
+        return CsvRecordReader.ofBytes(callbacks(), format);
     }
 
     /// @return Reader for a stream. The reader does not close the stream
     default RecordReader<InputStream, R> csvStreamReader() {
-        return CsvRecordReader.ofStream(callbacks());
+        return csvStreamReader(null);
+    }
+
+    /// As [#csvStreamReader()], with another format
+    default RecordReader<InputStream, R> csvStreamReader(CsvFormat format) {
+        return CsvRecordReader.ofStream(callbacks(), format);
     }
 
     /// @param length Number of bytes to read. The reader never reads past this
     /// @return Reader for a channel. The reader does not close the channel
     default RecordReader<ReadableByteChannel, R> csvChannelReader(long length) {
-        return CsvRecordReader.ofChannel(callbacks(), length);
+        return csvChannelReader(length, null);
+    }
+
+    /// As [#csvChannelReader(long)], with another format
+    default RecordReader<ReadableByteChannel, R> csvChannelReader(long length, CsvFormat format) {
+        return CsvRecordReader.ofChannel(callbacks(), length, format);
     }
 
     /// @return Reader for a file. The reader opens and closes the file
     default RecordReader<Path, R> csvFileReader() {
-        return CsvRecordReader.ofFile(callbacks());
+        return csvFileReader(null);
+    }
+
+    /// As [#csvFileReader()], with another format
+    default RecordReader<Path, R> csvFileReader(CsvFormat format) {
+        return CsvRecordReader.ofFile(callbacks(), format);
     }
 
     // LAZY STREAMS
@@ -71,51 +105,91 @@ public interface CsvRW<R extends Record> extends RW<R> {
     /// @return Stream of records
     /// @throws UncheckedIOException If the file cannot be opened
     default Stream<R> csvStream(Path path) {
-        return CsvRecordReader.stream(callbacks(), path);
+        return csvStream(path, null);
+    }
+
+    /// As [#csvStream(Path)], with another format
+    default Stream<R> csvStream(Path path, CsvFormat format) {
+        return CsvRecordReader.stream(callbacks(), path, format);
     }
 
     /// @param source Input stream. Closing the returned stream does not close it
     /// @return Stream of records
     default Stream<R> csvStream(InputStream source) {
-        return CsvRecordReader.stream(callbacks(), source);
+        return csvStream(source, null);
+    }
+
+    /// As [#csvStream(InputStream)], with another format
+    default Stream<R> csvStream(InputStream source, CsvFormat format) {
+        return CsvRecordReader.stream(callbacks(), source, format);
     }
 
     /// @param source Channel. Closing the returned stream does not close it
     /// @param length Number of bytes to read. The stream never reads past this
     /// @return Stream of records
     default Stream<R> csvStream(ReadableByteChannel source, long length) {
-        return CsvRecordReader.stream(callbacks(), source, length);
+        return csvStream(source, length, null);
+    }
+
+    /// As [#csvStream(ReadableByteChannel, long)], with another format
+    default Stream<R> csvStream(ReadableByteChannel source, long length, CsvFormat format) {
+        return CsvRecordReader.stream(callbacks(), source, length, format);
     }
 
     /// @param source UTF-8 bytes, scanned in place. Do not change them while the stream is in use
     /// @return Stream of records
     default Stream<R> csvStream(byte[] source) {
-        return CsvRecordReader.stream(callbacks(), source);
+        return csvStream(source, null);
+    }
+
+    /// As [#csvStream(byte\[\])], with another format
+    default Stream<R> csvStream(byte[] source, CsvFormat format) {
+        return CsvRecordReader.stream(callbacks(), source, format);
     }
 
     /// @param out Output. The writer appends to it
     /// @return Writer
     default CsvWriter<R> csvWriter(StringBuilder out) {
-        return CsvRecordWriter.of(objectWriter(), out);
+        return csvWriter(out, null);
+    }
+
+    /// As [#csvWriter(StringBuilder)], with another format
+    default CsvWriter<R> csvWriter(StringBuilder out, CsvFormat format) {
+        return CsvRecordWriter.of(objectWriter(), out, format);
     }
 
     /// @param out Output. Closing the writer flushes to it, and does not close it
     /// @return Writer
     default CsvWriter<R> csvWriter(OutputStream out) {
-        return CsvRecordWriter.of(objectWriter(), out);
+        return csvWriter(out, null);
+    }
+
+    /// As [#csvWriter(OutputStream)], with another format
+    default CsvWriter<R> csvWriter(OutputStream out, CsvFormat format) {
+        return CsvRecordWriter.of(objectWriter(), out, format);
     }
 
     /// @param out Output. Closing the writer flushes to it, and does not close it
     /// @return Writer
     default CsvWriter<R> csvWriter(WritableByteChannel out) {
-        return CsvRecordWriter.of(objectWriter(), out);
+        return csvWriter(out, null);
+    }
+
+    /// As [#csvWriter(WritableByteChannel)], with another format
+    default CsvWriter<R> csvWriter(WritableByteChannel out, CsvFormat format) {
+        return CsvRecordWriter.of(objectWriter(), out, format);
     }
 
     /// @param path    File. Closing the writer closes it
     /// @param options Options for opening the file. With none, the file is created, or truncated if it exists
     /// @return Writer
     default CsvWriter<R> csvWriter(Path path, OpenOption... options) {
-        return CsvRecordWriter.of(objectWriter(), path, options);
+        return csvWriter(path, null, options);
+    }
+
+    /// As [#csvWriter(Path, OpenOption...)], with another format
+    default CsvWriter<R> csvWriter(Path path, CsvFormat format, OpenOption... options) {
+        return CsvRecordWriter.of(objectWriter(), path, format, options);
     }
 
     /// For a [Collection], the output is sized after the first record: the header and the first row are assumed to
@@ -125,8 +199,13 @@ public interface CsvRW<R extends Record> extends RW<R> {
     /// @param records Records
     /// @return CSV with a header row and one row per record. Empty if there are no records
     default String csvString(Iterable<? extends R> records) {
+        return csvString(records, null);
+    }
+
+    /// As [#csvString(Iterable)], with another format
+    default String csvString(Iterable<? extends R> records, CsvFormat format) {
         var out = new StringBuilder(1024);
-        try (var writer = csvWriter(out)) {
+        try (var writer = csvWriter(out, format)) {
             var iterator = records.iterator();
             if (iterator.hasNext()) {
                 writer.accept(iterator.next());

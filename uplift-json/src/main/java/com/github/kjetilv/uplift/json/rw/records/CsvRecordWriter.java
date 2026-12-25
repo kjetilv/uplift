@@ -7,6 +7,7 @@ import static java.nio.file.StandardOpenOption.WRITE;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
@@ -20,41 +21,48 @@ import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 public final class CsvRecordWriter<R extends Record> implements CsvWriter<R> {
     /// @param objectWriter Writer for the record type
     /// @param out          Output. The writer appends to it
+    /// @param format       Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>          Type of record
     /// @return Writer
-    public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, StringBuilder out) {
-        return new CsvRecordWriter<>(objectWriter, Sinks.string(out), null);
+    public static <R extends Record> CsvWriter<R> of(
+            ObjectWriter<R> objectWriter, StringBuilder out, CsvFormat format) {
+        return new CsvRecordWriter<>(objectWriter, Sinks.string(out), format, null);
     }
 
     /// @param objectWriter Writer for the record type
     /// @param out          Output. [#close()] flushes the writer's buffer to it, and does not close it
+    /// @param format       Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>          Type of record
     /// @return Writer
-    public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, OutputStream out) {
-        return new CsvRecordWriter<>(objectWriter, Sinks.stream(out, UTF_8), null);
+    public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, OutputStream out, CsvFormat format) {
+        return new CsvRecordWriter<>(objectWriter, Sinks.stream(out, UTF_8), format, null);
     }
 
     /// @param objectWriter Writer for the record type
     /// @param out          Output. [#close()] flushes the writer's buffer to it, and does not close it
+    /// @param format       Format, or null for [CsvFormat#DEFAULT]
     /// @param <R>          Type of record
     /// @return Writer
-    public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, WritableByteChannel out) {
-        return new CsvRecordWriter<>(objectWriter, channelSink(out), null);
+    public static <R extends Record> CsvWriter<R> of(
+            ObjectWriter<R> objectWriter, WritableByteChannel out, CsvFormat format) {
+        return new CsvRecordWriter<>(objectWriter, channelSink(out), format, null);
     }
 
     /// @param objectWriter Writer for the record type
     /// @param path         File. [#close()] closes it
+    /// @param format       Format, or null for [CsvFormat#DEFAULT]
     /// @param options      Options for opening the file. With none, the file is created, or truncated if it exists
     /// @param <R>          Type of record
     /// @return Writer
-    public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, Path path, OpenOption... options) {
+    public static <R extends Record> CsvWriter<R> of(
+            ObjectWriter<R> objectWriter, Path path, CsvFormat format, OpenOption... options) {
         FileChannel channel;
         try {
             channel = FileChannel.open(path, options.length == 0 ? DEFAULT_OPTIONS : Set.of(options));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to open " + path, e);
         }
-        return new CsvRecordWriter<>(objectWriter, channelSink(channel), channel);
+        return new CsvRecordWriter<>(objectWriter, channelSink(channel), format, channel);
     }
 
     private final ObjectWriter<R> objectWriter;
@@ -63,11 +71,11 @@ public final class CsvRecordWriter<R extends Record> implements CsvWriter<R> {
     private final CsvFieldEvents events;
     private boolean started;
 
-    private CsvRecordWriter(ObjectWriter<R> objectWriter, Sink sink, Closeable opened) {
+    private CsvRecordWriter(ObjectWriter<R> objectWriter, Sink sink, CsvFormat format, Closeable opened) {
         this.objectWriter = Objects.requireNonNull(objectWriter, "objectWriter");
         this.sink = sink;
         this.opened = opened;
-        this.events = new CsvFieldEvents(sink);
+        this.events = new CsvFieldEvents(sink, format);
     }
 
     @Override

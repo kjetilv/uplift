@@ -8,6 +8,7 @@ import static java.nio.file.StandardOpenOption.WRITE;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
@@ -20,11 +21,11 @@ import com.github.kjetilv.uplift.json.io.source.ByteInput;
 public final class PathCsvIo extends AbstractCsvIo<Path, Path> {
 
     public PathCsvIo() {
-        this(null);
+        this(null, null);
     }
 
-    public PathCsvIo(JsonSession jsonSession) {
-        super(jsonSession);
+    public PathCsvIo(JsonSession jsonSession, CsvFormat format) {
+        super(jsonSession, format);
     }
 
     @Override

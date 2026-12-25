@@ -44,10 +44,10 @@ public final class StringSink extends AbstractSink {
 
     /// Appends the cell without a copy. Runs between quotes are appended as they are.
     @Override
-    public void acceptCsv(String value) {
+    public void acceptCsv(String value, char separator) {
         if (value.isEmpty()) {
             sb.append("\"\"");
-        } else if (AbstractSink.csvQuoted(value)) {
+        } else if (AbstractSink.csvQuoted(value, separator)) {
             sb.append('"');
             var start = 0;
             for (var quote = value.indexOf('"'); quote >= 0; quote = value.indexOf('"', start)) {

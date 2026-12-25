@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.Sink;
 
 /// Writes plain values as CSV, so that [com.github.kjetilv.uplift.json.CsvIo] reads them back as equal values, when
@@ -24,7 +25,8 @@ import com.github.kjetilv.uplift.json.Sink;
 /// Cells:
 ///
 /// - null gives an empty cell
-/// - A string is quoted if it is empty, if it has `,`, `"`, `\r` or `\n`, or if it starts with a byte order mark. A
+/// - A string is quoted if it is empty, if it has the separator, `"`, `\r` or `\n`, or if it starts with a byte order
+/// mark. A
 ///   quote in it is doubled. It is also quoted if the reader would give it another type: `true`, `false` and JSON
 ///   numbers. Header names are read as text, so they are quoted only for the first reasons
 /// - Numbers and booleans are written as in JSON
@@ -36,8 +38,21 @@ final class CsvRows {
 
     /// @param object Rows
     /// @param sink   Sink
+    /// @param format Format, or null for [CsvFormat#DEFAULT]
     /// @throws IllegalArgumentException If the object is not an iterable, or has no CSV form
-    static void write(Object object, Sink sink) {
+    static void write(Object object, Sink sink, CsvFormat format) {
+        new CsvRows(sink, format).write(object);
+    }
+
+    private final Sink sink;
+    private final char separator;
+
+    private CsvRows(Sink sink, CsvFormat format) {
+        this.sink = sink;
+        this.separator = (format == null ? CsvFormat.DEFAULT : format).separator();
+    }
+
+    private void write(Object object) {
         if (!(object instanceof Iterable<?> iterable)) {
             throw new IllegalArgumentException("Not an iterable: " + object);
         }
@@ -47,45 +62,41 @@ final class CsvRows {
         }
         var first = iterator.next();
         switch (first) {
-            case Map<?, ?> map -> maps(map, iterator, sink);
-            case List<?> list -> lists(list, iterator, sink);
-            case null, default -> row(first, iterator, sink);
+            case Map<?, ?> map -> maps(map, iterator);
+            case List<?> list -> lists(list, iterator);
+            case null, default -> row(first, iterator);
         }
     }
 
-    private CsvRows() {}
-
-    private static final String BOM = "\uFEFF";
-
-    private static void maps(Map<?, ?> first, Iterator<?> rest, Sink sink) {
+    private void maps(Map<?, ?> first, Iterator<?> rest) {
         if (first.isEmpty()) {
             throw new IllegalArgumentException("The first map has no keys, so there is no header");
         }
         var keys = first.keySet().toArray();
         for (var i = 0; i < keys.length; i++) {
-            separator(i, sink);
-            text(String.valueOf(keys[i]), true, sink);
+            separate(i);
+            text(String.valueOf(keys[i]), true);
         }
         sink.accept('\n');
-        mapRow(first, keys, first, 0, sink);
+        mapRow(first, keys, first, 0);
         for (var index = 1; rest.hasNext(); index++) {
             if (rest.next() instanceof Map<?, ?> map) {
-                mapRow(map, keys, first, index, sink);
+                mapRow(map, keys, first, index);
             } else {
                 throw new IllegalArgumentException("Element " + index + " is not a map");
             }
         }
     }
 
-    private static void mapRow(Map<?, ?> map, Object[] keys, Map<?, ?> header, int index, Sink sink) {
+    private void mapRow(Map<?, ?> map, Object[] keys, Map<?, ?> header, int index) {
         var present = 0;
         for (var i = 0; i < keys.length; i++) {
-            separator(i, sink);
+            separate(i);
             var value = map.get(keys[i]);
             if (value != null || map.containsKey(keys[i])) {
                 present++;
             }
-            cell(value, sink);
+            cell(value);
         }
         sink.accept('\n');
         if (present < map.size()) {
@@ -96,45 +107,45 @@ final class CsvRows {
         }
     }
 
-    private static void lists(List<?> first, Iterator<?> rest, Sink sink) {
-        listRow(first, sink);
+    private void lists(List<?> first, Iterator<?> rest) {
+        listRow(first);
         for (var index = 1; rest.hasNext(); index++) {
             if (rest.next() instanceof List<?> list) {
-                listRow(list, sink);
+                listRow(list);
             } else {
                 throw new IllegalArgumentException("Element " + index + " is not a list");
             }
         }
     }
 
-    private static void listRow(List<?> list, Sink sink) {
+    private void listRow(List<?> list) {
         var i = 0;
         for (var value : list) {
-            separator(i++, sink);
-            cell(value, sink);
+            separate(i++);
+            cell(value);
         }
         sink.accept('\n');
     }
 
-    private static void row(Object first, Iterator<?> rest, Sink sink) {
-        cell(first, sink);
+    private void row(Object first, Iterator<?> rest) {
+        cell(first);
         while (rest.hasNext()) {
-            sink.accept(',');
-            cell(rest.next(), sink);
+            sink.accept(separator);
+            cell(rest.next());
         }
         sink.accept('\n');
     }
 
-    private static void separator(int i, Sink sink) {
+    private void separate(int i) {
         if (i > 0) {
-            sink.accept(',');
+            sink.accept(separator);
         }
     }
 
-    private static void cell(Object value, Sink sink) {
+    private void cell(Object value) {
         switch (value) {
             case null -> {}
-            case CharSequence chars -> text(chars.toString(), false, sink);
+            case CharSequence chars -> text(chars.toString(), false);
             case Number number -> sink.accept(number);
             case Boolean bool -> sink.accept(bool.booleanValue());
             default ->
@@ -143,13 +154,15 @@ final class CsvRows {
     }
 
     /// @param header True for a header name, which the reader reads as text
-    private static void text(String value, boolean header, Sink sink) {
+    private void text(String value, boolean header) {
         if (value.startsWith(BOM) || !header && readAsOtherType(value)) {
             sink.accept('"' + value.replace("\"", "\"\"") + '"');
         } else {
-            sink.acceptCsv(value);
+            sink.acceptCsv(value, separator);
         }
     }
+
+    private static final String BOM = "\uFEFF";
 
     /// @return true iff the reader reads the unquoted value as a boolean or a number
     private static boolean readAsOtherType(String value) {

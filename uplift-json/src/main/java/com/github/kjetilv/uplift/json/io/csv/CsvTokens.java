@@ -1,6 +1,7 @@
 package com.github.kjetilv.uplift.json.io.csv;
 
 import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.Tokens;
@@ -23,8 +24,9 @@ import com.github.kjetilv.uplift.json.io.source.ByteInput;
 /// values.
 ///
 /// Cells follow RFC 4180:
-/// - Cells are separated by commas. Rows end with `\n`, `\r\n` or the end of the input
-/// - A quoted cell may contain commas, line breaks, and quotes written as `""`
+/// - Cells are separated by commas, or by the separator of the [CsvFormat]. Rows end with `\n`, `\r\n` or the end of
+/// the input
+/// - A quoted cell may contain separators, line breaks, and quotes written as `""`
 /// - An empty cell is [Token#NULL]. For a string field, a quoted empty cell is an empty string
 /// - Each row must have as many cells as the header
 ///
@@ -39,7 +41,15 @@ public final class CsvTokens {
     /// @param callbacks Callbacks, to resolve the header
     /// @return Tokens
     public static Tokens of(byte[] bytes, Callbacks callbacks) {
-        return of(bytes, 0, bytes.length, callbacks);
+        return of(bytes, callbacks, null);
+    }
+
+    /// @param bytes     CSV document
+    /// @param callbacks Callbacks, to resolve the header
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
+    /// @return Tokens
+    public static Tokens of(byte[] bytes, Callbacks callbacks, CsvFormat format) {
+        return of(new CsvLexer(bytes, 0, bytes.length, format), callbacks);
     }
 
     /// @param bytes     Bytes with a CSV document
@@ -48,14 +58,22 @@ public final class CsvTokens {
     /// @param callbacks Callbacks, to resolve the header
     /// @return Tokens
     public static Tokens of(byte[] bytes, int offset, int length, Callbacks callbacks) {
-        return of(new CsvLexer(bytes, offset, length), callbacks);
+        return of(new CsvLexer(bytes, offset, length, null), callbacks);
     }
 
     /// @param input     Streaming input
     /// @param callbacks Callbacks, to resolve the header
     /// @return Tokens
     public static Tokens of(ByteInput input, Callbacks callbacks) {
-        return of(new CsvLexer(input), callbacks);
+        return of(input, callbacks, null);
+    }
+
+    /// @param input     Streaming input
+    /// @param callbacks Callbacks, to resolve the header
+    /// @param format    Format, or null for [CsvFormat#DEFAULT]
+    /// @return Tokens
+    public static Tokens of(ByteInput input, Callbacks callbacks, CsvFormat format) {
+        return of(new CsvLexer(input, format), callbacks);
     }
 
     private CsvTokens() {}
@@ -63,15 +81,16 @@ public final class CsvTokens {
     /// Tokens for plain values, with no header row. Each row is an array, and each value gets its type from its
     /// text, as with callbacks without a [TokenResolver]. Rows can have different numbers of cells.
     ///
-    /// @param input CSV
+    /// @param input  CSV
+    /// @param format Format, or null for [CsvFormat#DEFAULT]
     /// @return Tokens
-    public static Tokens arrays(ByteInput input) {
-        return new ArrayCsvTokens(new CsvLexer(input));
+    public static Tokens arrays(ByteInput input, CsvFormat format) {
+        return new ArrayCsvTokens(new CsvLexer(input, format));
     }
 
-    /// @see #arrays(ByteInput)
-    public static Tokens arrays(byte[] bytes) {
-        return new ArrayCsvTokens(new CsvLexer(bytes, 0, bytes.length));
+    /// @see #arrays(ByteInput, CsvFormat)
+    public static Tokens arrays(byte[] bytes, CsvFormat format) {
+        return new ArrayCsvTokens(new CsvLexer(bytes, 0, bytes.length, format));
     }
 
     private static Tokens of(CsvLexer lexer, Callbacks callbacks) {
