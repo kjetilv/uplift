@@ -4,7 +4,6 @@ import static com.github.kjetilv.uplift.lambda.Utils.printBody;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import com.github.kjetilv.uplift.util.Maps;
 
 @SuppressWarnings("unused")
@@ -136,7 +135,7 @@ public record LambdaPayload(
     }
 
     private static String base64(String bodyString) {
-        return BytesIO.stringFromBase64(bodyString);
+        return Base64Utils.stringFromBase64(bodyString);
     }
 
     @Override

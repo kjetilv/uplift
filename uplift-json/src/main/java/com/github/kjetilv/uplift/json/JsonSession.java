@@ -7,12 +7,12 @@ import com.github.kjetilv.uplift.json.callbacks.ValueCallbacks;
 public interface JsonSession {
 
     static JsonSession defaultSession() {
-        return new DefaultJsonSession();
+        return new Default();
     }
 
     Callbacks callbacks(Consumer<Object> onDone);
 
-    final class DefaultJsonSession implements JsonSession {
+    final class Default implements JsonSession {
         @Override
         public Callbacks callbacks(Consumer<Object> onDone) {
             return new ValueCallbacks(onDone);

@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.kernel.test.util;
+package com.github.kjetilv.uplift.util.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

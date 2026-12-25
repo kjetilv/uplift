@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 public class JsonRecordTest {
@@ -145,7 +144,7 @@ public class JsonRecordTest {
         assertThat(readUser).isEqualTo(read2);
     }
 
-    private static @NonNull User expectedUser(UUID uuid) {
+    private static User expectedUser(UUID uuid) {
         return new User(
                 "Kjetil",
                 1973,

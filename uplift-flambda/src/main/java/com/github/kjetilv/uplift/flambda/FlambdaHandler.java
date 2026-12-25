@@ -5,6 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.hash.HashKind.K128;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.lambda.RequestOut;
@@ -150,7 +151,7 @@ record FlambdaHandler(FlambdaSettings settings, FlambdaState flambdaState) imple
 
     private static Optional<Hash<K128>> hash(String id) {
         try {
-            return Optional.of(Hash.from(id));
+            return Optional.of(HashIo.from(id));
         } catch (Exception e) {
             return Optional.empty();
         }

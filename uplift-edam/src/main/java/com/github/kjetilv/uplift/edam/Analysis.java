@@ -78,6 +78,10 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
     /// @return The simple component of this analysis, if any.
     Optional<Repeats<H>> simpleMatch();
 
+    private static <H extends HashKind<H>> String toShortHashString(List<Hash<H>> hashes) {
+        return hashes.stream().map(Hash::toShortString).collect(Collectors.joining("—"));
+    }
+
     /// No repeats of the item in the given timespan/history length.
     ///
     /// @param trigger Occurrence
@@ -166,8 +170,7 @@ public sealed interface Analysis<H extends HashKind<H>> extends Timelined {
 
         @Override
         public String toPatternMatchesString() {
-            return Hash.toShortHashString(
-                    occurrences.stream().map(Occurrence::hash).toList());
+            return toShortHashString(occurrences.stream().map(Occurrence::hash).toList());
         }
 
         @Override

@@ -1,6 +1,5 @@
 package com.github.kjetilv.uplift.lambda;
 
-import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -11,7 +10,7 @@ final class Utils {
     }
 
     static String encodeResponseBody(byte[] body, boolean binary) {
-        return binary ? BytesIO.toBase64(body) : toPlainString(body);
+        return binary ? Base64Utils.toBase64(body) : toPlainString(body);
     }
 
     static String headers(Map<?, ?> headers) {

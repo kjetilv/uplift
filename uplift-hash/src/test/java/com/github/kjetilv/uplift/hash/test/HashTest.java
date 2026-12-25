@@ -5,6 +5,7 @@ import static com.github.kjetilv.uplift.hash.HashKind.K256;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.github.kjetilv.uplift.hash.Hash;
+import com.github.kjetilv.uplift.hash.HashIo;
 import com.github.kjetilv.uplift.hash.HashKind;
 import java.io.ByteArrayInputStream;
 import java.io.DataInput;
@@ -70,7 +71,7 @@ class HashTest {
     private static <K extends HashKind<K>> void assertBackAndForth(K kind) {
         var random = kind.random();
         var digest = random.digest();
-        Hash<K> hash = Hash.from(digest);
+        Hash<K> hash = HashIo.from(digest);
         assertEquals(random, hash, "Hashing the same digest twice should produce the same hash");
         assertEquals(digest, hash.digest(), "Hashing the same digest twice should produce the same hash");
     }

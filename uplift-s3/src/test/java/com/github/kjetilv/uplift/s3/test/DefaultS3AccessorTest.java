@@ -1,5 +1,6 @@
 package com.github.kjetilv.uplift.s3.test;
 
+import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -7,7 +8,6 @@ import module java.base;
 import module java.net.http;
 
 import com.github.kjetilv.uplift.kernel.Env;
-import com.github.kjetilv.uplift.kernel.io.BytesIO;
 import com.github.kjetilv.uplift.s3.DefaultS3Accessor;
 import com.github.kjetilv.uplift.s3.S3Accessor;
 import com.github.kjetilv.uplift.s3.test.FakeHttpClient.Reply;
@@ -146,7 +146,7 @@ class DefaultS3AccessorTest {
             default -> new Reply(200, "data");
         });
 
-        var data = accessor(client).stream("x").map(BytesIO::readUTF8);
+        var data = accessor(client).stream("x").map(DefaultS3AccessorTest::readUtf8);
 
         assertThat(data).hasValue("data");
         assertThat(client.exchanges()).hasSize(3);
@@ -154,22 +154,24 @@ class DefaultS3AccessorTest {
 
     @Test
     void givesUpAfterRetries() {
-        var client = new FakeHttpClient(_ -> new Reply(500, "<Error>InternalError</Error>"));
+        try (var client = new FakeHttpClient(_ -> new Reply(500, "<Error>InternalError</Error>"))) {
 
-        assertThatThrownBy(() -> accessor(client).stream("x"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("500");
-        assertThat(client.exchanges()).hasSize(4);
+            assertThatThrownBy(() -> accessor(client).stream("x"))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("500");
+            assertThat(client.exchanges()).hasSize(4);
+        }
     }
 
     @Test
     void doesNotRetryClientErrors() {
-        var client = new FakeHttpClient(_ -> new Reply(403, "<Error>AccessDenied</Error>"));
+        try (var client = new FakeHttpClient(_ -> new Reply(403, "<Error>AccessDenied</Error>"))) {
 
-        assertThatThrownBy(() -> accessor(client).stream("x"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("AccessDenied");
-        assertThat(client.exchanges()).hasSize(1);
+            assertThatThrownBy(() -> accessor(client).stream("x"))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("AccessDenied");
+            assertThat(client.exchanges()).hasSize(1);
+        }
     }
 
     @Test
@@ -193,6 +195,20 @@ class DefaultS3AccessorTest {
 
         assertThatThrownBy(() -> accessor.presign("x", Duration.ofDays(8)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static byte[] readBytesFrom(Object resource, InputStream stream) {
+        requireNonNull(stream, "stream");
+        try (var baos = new ByteArrayOutputStream()) {
+            stream.transferTo(baos);
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read" + (resource == null ? "" : " " + resource), e);
+        }
+    }
+
+    private static String readUtf8(InputStream inputStream) {
+        return new String(readBytesFrom(inputStream, inputStream), StandardCharsets.UTF_8);
     }
 
     private static DefaultS3Accessor accessor(HttpClient client) {

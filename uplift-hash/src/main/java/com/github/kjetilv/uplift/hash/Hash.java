@@ -1,14 +1,10 @@
 package com.github.kjetilv.uplift.hash;
 
-import static com.github.kjetilv.uplift.hash.HashBuilder.forInputStream;
 import static com.github.kjetilv.uplift.hash.HashKind.K128;
 import static com.github.kjetilv.uplift.hash.HashKind.K256;
-import static com.github.kjetilv.uplift.hash.StrUtils.denormalize;
 import static com.github.kjetilv.uplift.hash.StrUtils.normalize;
 import static com.github.kjetilv.uplift.hash.StrUtils.par;
-import static com.github.kjetilv.uplift.util.Bytes.bytesToLong;
 import static java.nio.charset.StandardCharsets.US_ASCII;
-import static java.util.Objects.requireNonNull;
 
 import module java.base;
 
@@ -18,57 +14,8 @@ import com.github.kjetilv.uplift.util.Bytes;
 /// [256 bits][K256#of(long, long, long, long)].
 ///
 /// Instances can provide a [digest][#digest()], which is a compact string representation.
-/// These can be parsed back to hash instances with other [factory methods][Hash#from(String)],
+/// These can be parsed back to hash instances with other [factory methods][HashIo#from(String)],
 public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> {
-    static Hash<K256> sha(Path path) {
-        return hashFile(path, forInputStream(K256));
-    }
-
-    static Hash<K128> md5(Path path) {
-        return hashFile(path, forInputStream(K128));
-    }
-
-    @SuppressWarnings("unchecked")
-    static <H extends HashKind<H>> Hash<H> from(byte[] bytes) {
-        requireNonNull(bytes, "bytes");
-        if (bytes.length == K128.byteCount()) {
-            return (Hash<H>) new H128(bytesToLong(bytes, 0), bytesToLong(bytes, 8));
-        }
-        if (bytes.length == K256.byteCount()) {
-            return (Hash<H>) new H256(
-                    bytesToLong(bytes, 0), bytesToLong(bytes, 8), bytesToLong(bytes, 16), bytesToLong(bytes, 24));
-        }
-        throw new IllegalStateException("Byte size for hash not recognized: " + bytes.length + " bytes");
-    }
-
-    /// Parse a digest
-    ///
-    /// @param digest Digest
-    /// @return Hash
-    /// @throws IllegalArgumentException If the digest was not valid
-    @SuppressWarnings("unchecked")
-    static <H extends HashKind<H>> Hash<H> from(String digest) {
-        var length = requireNonNull(digest, "digest").length();
-        var k256Length = K256.digestLength();
-        if (length >= k256Length) {
-            var substring = length == k256Length ? digest : digest.substring(0, k256Length);
-            var ls = toLongs(substring, new long[K256.longCount()]);
-            return (Hash<H>) new H256(ls[0], ls[1], ls[2], ls[3]);
-        }
-        var k128Length = K128.digestLength();
-        if (length >= k128Length) {
-            var substring = length == k128Length ? digest : digest.substring(0, k128Length);
-            var ls = toLongs(substring, new long[K128.longCount()]);
-            return (Hash<H>) new H128(ls[0], ls[1]);
-        }
-        var reportedString = digest.substring(0, Math.min(length, 10)) + (length > 10 ? "..." : "");
-        throw new IllegalArgumentException("Hash of length " + length + " not recognized: " + reportedString);
-    }
-
-    static <H extends HashKind<H>> String toShortHashString(List<Hash<H>> hashes) {
-        return hashes.stream().map(Hash::toShortString).collect(Collectors.joining("—"));
-    }
-
     /// @return Unique string representation
     default String digest() {
         var bytes = Bytes.longsToBytes(ls());
@@ -139,27 +86,6 @@ public sealed interface Hash<H extends HashKind<H>> extends Comparable<Hash<H>> 
     ///
     /// @return Longs
     long[] ls();
-
-    private static <H extends HashKind<H>> Hash<H> hashFile(Path path, HashBuilder<InputStream, H> builder) {
-        try (var stream = new BufferedInputStream(Files.newInputStream(path))) {
-            return builder.hash(stream).build();
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to open " + path, e);
-        }
-    }
-
-    private static long[] toLongs(String raw, long[] ls) {
-        try {
-            var digest = denormalize(raw);
-            var decoded = Base64.getDecoder().decode(digest);
-            for (var l = 0; l < ls.length; l++) {
-                ls[l] = bytesToLong(decoded, l * 8);
-            }
-            return ls;
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to parse " + raw, e);
-        }
-    }
 
     record H128(long long0, long long1) implements Hash<K128> {
         @Override

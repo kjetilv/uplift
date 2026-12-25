@@ -7,6 +7,7 @@ module uplift.s3.test {
     requires java.net.http;
     requires org.junit.jupiter.api;
     requires org.assertj.core;
+    requires uplift.util;
     requires uplift.kernel;
     requires uplift.s3;
 

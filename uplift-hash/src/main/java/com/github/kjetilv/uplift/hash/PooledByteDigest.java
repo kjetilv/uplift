@@ -47,7 +47,7 @@ final class PooledByteDigest<H extends HashKind<H>> implements ByteDigest<H> {
         engine = null;
         var bytes = current.finish();
         pool.release(current);
-        return Hash.from(bytes);
+        return HashIo.from(bytes);
     }
 
     private DigestEngine currentEngine() {

@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.lambda;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.util.Time;
 
 @SuppressWarnings("unused")
@@ -26,7 +26,7 @@ public final class Lambda {
 
     public static LamdbdaManaged managed(
             String name, LambdaHandler handler, Duration connectTimeout, Duration responseTimeout) {
-        var env = Env.actual();
+        var env = Envs.actual();
         return managed(
                 name,
                 env.awsLambdaUri(),

@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.lambda;
 
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
-import com.github.kjetilv.uplift.kernel.io.Range;
+import com.github.kjetilv.uplift.util.Range;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -93,7 +93,9 @@ public record RequestOut(
                         ? requestContext.http().method()
                         : null;
         return getClass().getSimpleName() + "[" + method + " " + (path != null ? path : rawPath)
-                + range().map(Range::rangeRequest).map(range -> "/" + range).orElse("")
+                + range().map(Range::rangeRequestHeader)
+                        .map(range -> "/" + range)
+                        .orElse("")
                 + " q:"
                 + Utils.printQueryParams(queryStringParameters) + " h:"
                 + Utils.headers(headers) + " b:"

@@ -1,14 +1,14 @@
 package com.github.kjetilv.uplift.s3;
 
 import static java.net.http.HttpClient.Version.HTTP_1_1;
+import static java.util.Objects.requireNonNull;
 
 import module java.base;
 import module java.net.http;
 
 import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.kernel.EnvLookup;
-import com.github.kjetilv.uplift.kernel.io.BytesIO;
-import com.github.kjetilv.uplift.kernel.io.Range;
+import com.github.kjetilv.uplift.util.Range;
 
 @SuppressWarnings("unused")
 public interface S3Accessor {
@@ -80,7 +80,7 @@ public interface S3Accessor {
     /// @param length      Expected number of bytes, or a negative number if not known
     /// @throws IllegalArgumentException If length is not negative and differs from the number of bytes read
     default void put(String remoteName, InputStream inputStream, long length) {
-        var bytes = BytesIO.readInputStream(inputStream);
+        var bytes = readStream(remoteName, requireNonNull(inputStream, "stream"));
         if (length >= 0 && bytes.length != length) {
             throw new IllegalArgumentException(
                     "Expected " + length + " bytes for " + remoteName + ", got " + bytes.length);
@@ -101,6 +101,17 @@ public interface S3Accessor {
     Map<String, RemoteInfo> remoteInfos(String prefix);
 
     void remove(Collection<String> objects);
+
+    private static byte[] readStream(String remoteName, InputStream stream) {
+        byte[] result;
+        try (var baos = new ByteArrayOutputStream()) {
+            stream.transferTo(baos);
+            result = baos.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to read" + remoteName, e);
+        }
+        return result;
+    }
 
     record RemoteInfo(String key, Instant lastModified, long size) {
         @Override

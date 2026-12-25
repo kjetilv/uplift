@@ -8,13 +8,13 @@ import module java.base;
 import module java.net.http;
 
 import com.github.kjetilv.uplift.kernel.Env;
-import com.github.kjetilv.uplift.kernel.io.Range;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthHeaderSigner;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthQueryParamSigner;
 import com.github.kjetilv.uplift.s3.util.UriEncoding;
 import com.github.kjetilv.uplift.s3.util.Xml;
 import com.github.kjetilv.uplift.util.Maps;
 import com.github.kjetilv.uplift.util.Print;
+import com.github.kjetilv.uplift.util.Range;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -198,7 +198,7 @@ public final class DefaultS3Accessor implements S3Accessor {
                 headers.put("x-amz-content-sha256", bodyHash = hash(body));
             }
             if (range != null) {
-                headers.put("Range", range.requestHeader());
+                headers.put("Range", range.rangeRequestHeader());
             }
             if (method.equals("POST")) {
                 headers.put("Content-MD5", md5(body));

@@ -1,9 +1,8 @@
-package com.github.kjetilv.uplift.kernel.io;
+package com.github.kjetilv.uplift.util;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.util.Print;
-
+/// Represents a range. Also capable of expressing it as an HTTP [byte range header][#rangeRequestHeader()].
 public record Range(Long start, Long exclusiveEnd, Long length) {
     public static Optional<Range> read(String value) {
         return Stream.ofNullable(value)
@@ -22,12 +21,8 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
         return new Range(start, exclusiveEnd, length);
     }
 
-    public String requestHeader() {
-        return BYTES_EQ + rangeRequest();
-    }
-
-    public String rangeRequest() {
-        return start + "-" + (exclusiveEnd == null ? "" : exclusiveEnd - 1);
+    public String rangeRequestHeader() {
+        return BYTES_PREAMBLE + start + "-" + (exclusiveEnd == null ? "" : exclusiveEnd - 1);
     }
 
     private Range combine(Range range) {
@@ -41,7 +36,6 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
                 Math.max(length(), range.length()));
     }
 
-    private static final String BYTES_EQ = "bytes=";
     private static final String BYTES_PREAMBLE = "bytes=";
     private static final int BYTES_PREAMBLE_LENGTH = BYTES_PREAMBLE.length();
     private static final Pattern COMMA = Pattern.compile(",");

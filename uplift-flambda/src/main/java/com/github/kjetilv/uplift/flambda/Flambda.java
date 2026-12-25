@@ -3,6 +3,7 @@ package com.github.kjetilv.uplift.flambda;
 import module java.base;
 import module java.net.http;
 
+import com.github.kjetilv.uplift.kernel.Env;
 import com.github.kjetilv.uplift.synchttp.HttpCallbackProcessor;
 import com.github.kjetilv.uplift.synchttp.HttpHandler;
 import com.github.kjetilv.uplift.synchttp.Server;
@@ -72,7 +73,7 @@ public final class Flambda implements AutoCloseable, Runnable {
     }
 
     /// @return URI for the next invocation, `.../2018-06-01/runtime/invocation/next`, like
-    ///     [com.github.kjetilv.uplift.kernel.Env#awsLambdaUri()]
+    ///     [Env#awsLambdaUri()]
     public URI lambdaUri() {
         return uri(lambdaServer.address()).resolve(NEXT_INVOCATION);
     }
