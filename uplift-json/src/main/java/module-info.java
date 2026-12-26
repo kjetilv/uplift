@@ -11,6 +11,7 @@ module uplift.json {
             uplift.json.gen.test;
     exports com.github.kjetilv.uplift.json.io.objects to
             uplift.json.test,
+            uplift.json.jmh,
             uplift.json.samplegen.test;
     exports com.github.kjetilv.uplift.json.io.sink to
             uplift.json.test;
@@ -21,6 +22,7 @@ module uplift.json {
             uplift.json.test;
     exports com.github.kjetilv.uplift.json.rw;
     exports com.github.kjetilv.uplift.json.rw.json to
+            uplift.json.jmh,
             uplift.json.test;
     exports com.github.kjetilv.uplift.json.rw.csv to
             uplift.json.test;
