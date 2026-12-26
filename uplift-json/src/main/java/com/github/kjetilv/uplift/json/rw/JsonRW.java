@@ -6,7 +6,6 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
-import com.github.kjetilv.uplift.json.rw.json.FromMap;
 import com.github.kjetilv.uplift.json.rw.records.BufferedChannelRecordWriter;
 import com.github.kjetilv.uplift.json.rw.records.BytesRecordReader;
 import com.github.kjetilv.uplift.json.rw.records.BytesRecordWriter;
@@ -27,18 +26,6 @@ import com.github.kjetilv.uplift.json.rw.records.StringRecordWriter;
 /// @param <R> Type of record
 @SuppressWarnings("unused")
 public interface JsonRW<R extends Record> extends RW<R> {
-
-    // READERS
-
-    default <K, V> R read(Map<K, V> userMap, Class<R> type) {
-        var ref = new AtomicReference<R>();
-        read(userMap, ref::set);
-        return ref.get();
-    }
-
-    default <K, V> void read(Map<K, V> userMap, Consumer<R> set) {
-        new FromMap(callbacks().apply(set)).accept(userMap);
-    }
 
     default RecordReader<String, R> jsonStringReader() {
         return new StringRecordReader<>(callbacks());
@@ -83,8 +70,6 @@ public interface JsonRW<R extends Record> extends RW<R> {
     default RecordReader<Path, R> jsonFileReader() {
         return new PathReader<>(this::jsonChannelReader);
     }
-
-    // WRITERS
 
     default RecordWriter<String, R, StringBuilder> jsonStringWriter() {
         return new StringRecordWriter<>(objectWriter());

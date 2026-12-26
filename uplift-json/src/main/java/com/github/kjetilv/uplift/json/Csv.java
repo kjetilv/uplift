@@ -132,7 +132,7 @@ public final class Csv {
         private static final CsvIo<Path, Path> PATHS = new PathCsvIo();
 
         private static boolean shared(JsonSession jsonSession, CsvFormat format) {
-            return jsonSession == null && format == null;
+            return jsonSession == null && (format == null || format.separator() == CsvFormat.DEFAULT.separator());
         }
     }
 }

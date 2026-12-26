@@ -85,7 +85,7 @@ public class JsonRecordTest {
         var uuid = UUID.randomUUID();
 
         var userMap = Io.strings().map(JSON_USER.formatted(uuid));
-        var user = Users.INSTANCE.read(userMap, User.class);
+        var user = Users.INSTANCE.read(userMap);
         assertThat(user).isEqualTo(expectedUser(uuid));
     }
 

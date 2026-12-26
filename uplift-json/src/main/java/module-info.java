@@ -9,6 +9,9 @@ module uplift.json {
     exports com.github.kjetilv.uplift.json.io.csv to
             uplift.json.test,
             uplift.json.gen.test;
+    exports com.github.kjetilv.uplift.json.io.objects to
+            uplift.json.test,
+            uplift.json.samplegen.test;
     exports com.github.kjetilv.uplift.json.io.sink to
             uplift.json.test;
     exports com.github.kjetilv.uplift.json.io.source to
