@@ -16,7 +16,7 @@ class ProvenanceCompilerTest extends CompilerTestCase {
         compiledWith(ROW);
 
         assertThat(generatedSource("Row_Builder"))
-                .contains("/// Generated using uplift\n")
+                .contains("/// Builder for [Row]\n")
                 .doesNotContain("Generated at")
                 .doesNotContain("date = ");
     }
@@ -26,7 +26,7 @@ class ProvenanceCompilerTest extends CompilerTestCase {
         compiledWithOptions(List.of("-A" + JsonRecordProcessor.REPRODUCIBLE + "=false"), ROW);
 
         assertThat(generatedSource("Row_Builder"))
-                .containsPattern("/// Generated at \\S+ by .+ using uplift\n")
+                .containsPattern("/// Generated at \\S+ by .+\n")
                 .contains("date = ");
     }
 

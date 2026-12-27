@@ -73,6 +73,14 @@ public interface S3Accessor {
         put(remoteName, contents.getBytes(StandardCharsets.UTF_8));
     }
 
+    default void put(String remoteName, Path path) {
+        try {
+            put(remoteName, Files.newInputStream(path), Files.size(path));
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to upload " + path, e);
+        }
+    }
+
     /// Reads the stream fully into memory and uploads it. The stream is not closed.
     ///
     /// @param remoteName  Object key

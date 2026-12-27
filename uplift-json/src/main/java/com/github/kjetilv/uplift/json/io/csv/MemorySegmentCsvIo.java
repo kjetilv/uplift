@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.common.MemorySegmentOutputStream;
@@ -20,8 +20,8 @@ public final class MemorySegmentCsvIo extends AbstractCsvIo<MemorySegment, Memor
         this(null, null);
     }
 
-    public MemorySegmentCsvIo(JsonSession jsonSession, CsvFormat format) {
-        super(jsonSession, format);
+    public MemorySegmentCsvIo(ReadSession readSession, CsvFormat format) {
+        super(readSession, format);
     }
 
     @Override

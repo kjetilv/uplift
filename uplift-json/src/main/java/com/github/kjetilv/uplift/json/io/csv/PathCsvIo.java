@@ -1,15 +1,12 @@
 package com.github.kjetilv.uplift.json.io.csv;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.nio.file.StandardOpenOption.CREATE;
-import static java.nio.file.StandardOpenOption.READ;
-import static java.nio.file.StandardOpenOption.TRUNCATE_EXISTING;
-import static java.nio.file.StandardOpenOption.WRITE;
+import static java.nio.file.StandardOpenOption.*;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
@@ -24,8 +21,8 @@ public final class PathCsvIo extends AbstractCsvIo<Path, Path> {
         this(null, null);
     }
 
-    public PathCsvIo(JsonSession jsonSession, CsvFormat format) {
-        super(jsonSession, format);
+    public PathCsvIo(ReadSession readSession, CsvFormat format) {
+        super(readSession, format);
     }
 
     @Override

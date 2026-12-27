@@ -5,10 +5,11 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Token;
 
-public final class FromMap implements Consumer<Object> {
+/// Invokes callback methods for a given Map/List structure.
+public final class JsonFromObject implements Consumer<Object> {
     private final Callbacks callbacks;
 
-    public FromMap(Callbacks callbacks) {
+    public JsonFromObject(Callbacks callbacks) {
         this.callbacks = Objects.requireNonNull(callbacks, "callbacks");
     }
 
@@ -27,7 +28,7 @@ public final class FromMap implements Consumer<Object> {
 
     private void doMap(Map<?, ?> map) {
         var objectCallbacks = callbacks.objectStarted();
-        var objectFromMap = new FromMap(objectCallbacks);
+        var objectFromMap = new JsonFromObject(objectCallbacks);
         objectFromMap.acceptFields(map);
         objectCallbacks.objectEnded();
     }

@@ -21,7 +21,7 @@ import java.util.Map;
 /// - `lists` reads all lines into a list of values for each line
 /// - `maps` reads a header line, and gives each following line as a map from column name to value
 ///
-/// `list`, `lists` and `maps` build their values with the callbacks of a [JsonSession], as [JsonIo] does.
+/// `list`, `lists` and `maps` build their values with the callbacks of a [ReadSession], as [JsonIo] does.
 ///
 /// All methods read the whole input before they return. They do not close an input given to them. A
 /// [java.nio.file.Path] is opened and closed by the method. The lists returned by `list`, `lists` and `maps` cannot

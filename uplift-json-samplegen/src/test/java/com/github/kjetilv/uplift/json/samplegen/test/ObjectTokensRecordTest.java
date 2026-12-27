@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.io.objects.ObjectTokens;
@@ -82,7 +83,7 @@ class ObjectTokensRecordTest {
         var reference = new AtomicReference<R>();
         var callbacks = rw.callbacks().apply(reference::set);
         var tokens = new ObjectTokens(object, TokenResolver.orDefault(callbacks));
-        Json.pullParser().pull(tokens, callbacks);
+        new DefaultPullParser().pull(tokens, callbacks);
         assertThat(tokens.done()).isTrue();
         return reference.get();
     }

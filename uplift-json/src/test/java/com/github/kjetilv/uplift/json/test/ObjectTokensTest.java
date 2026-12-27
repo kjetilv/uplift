@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.Token;
@@ -181,7 +182,7 @@ class ObjectTokensTest {
     private static Object pull(Object object) {
         var tokens = objectTokens(object);
         var reference = new AtomicReference<>();
-        Json.pullParser().pull(tokens, new ValueCallbacks(reference::set));
+        new DefaultPullParser().pull(tokens, new ValueCallbacks(reference::set));
         assertThat(tokens.done()).isTrue();
         return reference.get();
     }

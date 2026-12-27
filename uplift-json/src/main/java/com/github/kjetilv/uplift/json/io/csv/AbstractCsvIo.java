@@ -6,9 +6,9 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.DefaultPullParser;
-import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
@@ -30,18 +30,18 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
                 StreamCsvIo,
                 StringCsvIo {
 
-    private final JsonSession jsonSession;
+    private final ReadSession readSession;
 
     private final CsvFormat format;
 
     /// True if lines are wrapped so that they cannot be changed
     private final boolean immutable;
 
-    /// @param jsonSession Session, or null for the default session
+    /// @param readSession Session, or null for the default session
     /// @param format      Format, or null for [CsvFormat#DEFAULT]
-    AbstractCsvIo(JsonSession jsonSession, CsvFormat format) {
-        this.jsonSession = jsonSession == null ? JsonSession.defaultSession() : jsonSession;
-        this.immutable = jsonSession == null;
+    AbstractCsvIo(ReadSession readSession, CsvFormat format) {
+        this.readSession = readSession == null ? ReadSession.createDefault() : readSession;
+        this.immutable = readSession == null;
         this.format = format;
     }
 
@@ -103,7 +103,7 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
     @SuppressWarnings("unchecked")
     private <T> List<T> collect(Consumer<Callbacks> parse) {
         var results = new ArrayList<T>();
-        parse.accept(jsonSession.callbacks(value -> results.add((T) line(value))));
+        parse.accept(readSession.callbacks(value -> results.add((T) line(value))));
         return Collections.unmodifiableList(results);
     }
 

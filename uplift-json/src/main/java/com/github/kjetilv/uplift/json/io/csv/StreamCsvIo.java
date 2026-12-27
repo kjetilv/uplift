@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
@@ -15,8 +15,8 @@ public final class StreamCsvIo extends AbstractCsvIo<InputStream, OutputStream> 
         this(null, null);
     }
 
-    public StreamCsvIo(JsonSession jsonSession, CsvFormat format) {
-        super(jsonSession, format);
+    public StreamCsvIo(ReadSession readSession, CsvFormat format) {
+        super(readSession, format);
     }
 
     @Override

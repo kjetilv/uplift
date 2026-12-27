@@ -6,7 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.Tokens;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
@@ -200,7 +200,7 @@ public final class CsvRecordReader<S, R extends Record> implements RecordReader<
         });
     }
 
-    private static final PullParser PULL_PARSER = Json.pullParser();
+    private static final PullParser PULL_PARSER = new DefaultPullParser();
 
     private static <R extends Record> Stream<R> stream(
             Function<Consumer<R>, Callbacks> callbacks, ByteInput input, CsvFormat format) {

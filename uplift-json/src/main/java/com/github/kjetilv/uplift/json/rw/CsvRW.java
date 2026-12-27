@@ -5,6 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
+import com.github.kjetilv.uplift.json.rw.csv.CsvFromObject;
 import com.github.kjetilv.uplift.json.rw.records.CsvRecordReader;
 import com.github.kjetilv.uplift.json.rw.records.CsvRecordWriter;
 
@@ -26,6 +27,12 @@ import com.github.kjetilv.uplift.json.rw.records.CsvRecordWriter;
 ///
 /// @param <R> Type of record
 public interface CsvRW<R extends Record> extends RW<R> {
+
+    @Override
+    default <K, V> void read(Map<K, V> userMap, Consumer<R> set) {
+        new CsvFromObject(callbacks().apply(set)).accept(userMap);
+    }
+
     /// Copies the whole string to UTF-8 bytes before it reads. Use [#csvChunkedReader()] to allocate less.
     default RecordReader<String, R> csvReader() {
         return csvReader(null);
@@ -87,12 +94,6 @@ public interface CsvRW<R extends Record> extends RW<R> {
         return CsvRecordReader.ofFile(callbacks(), format);
     }
 
-    // LAZY STREAMS
-    //
-    // One record per data row. Each row is read when the stream asks for the next record, so a short-circuiting
-    // operation such as `limit` stops reading. A row that is not valid throws ReadException from the stream
-    // operation that reads it.
-
     /// The stream holds the file open. Close the stream to close the file:
     ///
     /// ```java
@@ -107,6 +108,12 @@ public interface CsvRW<R extends Record> extends RW<R> {
     default Stream<R> csvStream(Path path) {
         return csvStream(path, null);
     }
+    // LAZY STREAMS
+    //
+    // One record per data row. Each row is read when the stream asks for the next record, so a short-circuiting
+    // operation such as `limit` stops reading. A row that is not valid throws ReadException from the stream
+
+    // operation that reads it.
 
     /// As [#csvStream(Path)], with another format
     default Stream<R> csvStream(Path path, CsvFormat format) {

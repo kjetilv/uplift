@@ -6,9 +6,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +52,7 @@ class ParseErrorTest {
                         .as(json)
                         .isInstanceOf(ReadException.class));
         assertThat(catchThrowable(() ->
-                        Io.strings().parse("{} {}", JsonSession.defaultSession().callbacks(_ -> {}))))
+                        Io.strings().parse("{} {}", ReadSession.createDefault().callbacks(_ -> {}))))
                 .isInstanceOf(ReadException.class);
     }
 
@@ -77,7 +77,7 @@ class ParseErrorTest {
         Io.defaults()
                 .parse(
                         new ChannelIntSource(Channels.newChannel(input), 8),
-                        JsonSession.defaultSession().callbacks(reference::set));
+                        ReadSession.createDefault().callbacks(reference::set));
 
         assertThat(reference).hasValue(Map.of("a", 1L));
         assertThat(input.readAllBytes()).asString(StandardCharsets.UTF_8).isEqualTo("NEXT");

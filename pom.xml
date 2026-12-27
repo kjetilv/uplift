@@ -377,6 +377,14 @@
         </pluginManagement>
 
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <deployAtEnd>true</deployAtEnd>
+                </configuration>
+            </plugin>
             <!--
               Maven 3 does not replace ${revision} in installed and deployed poms. Without this,
               consumers see parent version ${revision} and cannot resolve it.

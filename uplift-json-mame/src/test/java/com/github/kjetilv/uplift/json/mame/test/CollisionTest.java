@@ -10,9 +10,9 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.hash.HashKind.K256;
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
-import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
+import com.github.kjetilv.uplift.json.mame.impl.MemoizingReadSession;
 import org.junit.jupiter.api.Test;
 
 /// Hash collisions are forced with a leaf hasher that gives the strings `"a"` and `"b"` the same hash.
@@ -81,7 +81,7 @@ class CollisionTest {
 
     @Test
     void noCollisionChecksGivesKnownValue() {
-        var session = new MemoizingJsonSession<>(HashKind.K256, new MemoizingSettings(false, true), null, COLLIDING);
+        var session = new MemoizingReadSession<>(HashKind.K256, new MemoizingSettings(false, true), null, COLLIDING);
         parse(session, """
             { "y": "a" }
             """);
@@ -95,11 +95,11 @@ class CollisionTest {
     /// Hashes `"b"` as `"a"`, and all other leaves correctly
     private static final LeafHasher<K256> COLLIDING = leaf -> REAL.hash("b".equals(leaf) ? "a" : leaf);
 
-    private static JsonSession session(BiConsumer<Hash<K256>, Object> collisionHandler) {
-        return new MemoizingJsonSession<>(HashKind.K256, null, collisionHandler, COLLIDING);
+    private static ReadSession session(BiConsumer<Hash<K256>, Object> collisionHandler) {
+        return new MemoizingReadSession<>(HashKind.K256, null, collisionHandler, COLLIDING);
     }
 
-    private static Object parse(JsonSession session, String json) {
+    private static Object parse(ReadSession session, String json) {
         var reference = new AtomicReference<>();
         Io.strings().parse(json, session.callbacks(reference::set));
         return reference.get();

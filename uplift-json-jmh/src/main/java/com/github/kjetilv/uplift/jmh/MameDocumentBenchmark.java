@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -49,7 +50,7 @@ public class MameDocumentBenchmark {
 
     private static final int LINES = 10_000;
 
-    private static Object parse(com.github.kjetilv.uplift.json.JsonSession session, InputStream in) {
+    private static Object parse(ReadSession session, InputStream in) {
         var reference = new AtomicReference<>();
         Json.Io.streams().parse(in, session.callbacks(reference::set));
         return reference.get();

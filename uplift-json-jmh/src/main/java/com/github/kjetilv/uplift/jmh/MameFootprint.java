@@ -4,6 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 
 /// Parses one large JSON file, as a plain parse or with a caching session, and prints the time and the heap
@@ -33,7 +34,7 @@ public final class MameFootprint {
 
     private MameFootprint() {}
 
-    private static Object parse(com.github.kjetilv.uplift.json.JsonSession session, InputStream in) {
+    private static Object parse(ReadSession session, InputStream in) {
         var reference = new AtomicReference<>();
         Json.Io.streams().parse(in, session.callbacks(reference::set));
         return reference.get();

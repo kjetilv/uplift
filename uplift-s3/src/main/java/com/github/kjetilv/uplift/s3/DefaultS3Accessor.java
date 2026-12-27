@@ -8,6 +8,7 @@ import module java.base;
 import module java.net.http;
 
 import com.github.kjetilv.uplift.kernel.Env;
+import com.github.kjetilv.uplift.kernel.Envs;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthHeaderSigner;
 import com.github.kjetilv.uplift.s3.auth.AwsAuthQueryParamSigner;
 import com.github.kjetilv.uplift.s3.util.UriEncoding;
@@ -33,11 +34,11 @@ public final class DefaultS3Accessor implements S3Accessor {
     }
 
     public DefaultS3Accessor(Env env, HttpClient httpClient, String bucket, String region, InstantSource time) {
-        requireNonNull(env, "env");
+        var environment = env == null ? Envs.actual() : env;
         this.httpClient = requireNonNull(httpClient, "httpClient");
-        this.accessKey = requireNonNull(env.accessKey(), "Env.accessKey()");
-        this.secretKey = requireNonNull(env.secretKey(), "Env.secretKey()");
-        this.sessionToken = env.sessionToken();
+        this.accessKey = requireNonNull(environment.accessKey(), "Env.accessKey()");
+        this.secretKey = requireNonNull(environment.secretKey(), "Env.secretKey()");
+        this.sessionToken = environment.sessionToken();
         this.bucket = requireNonNull(bucket, "bucket");
         this.region = region == null || region.isBlank() ? "eu-north-1" : region;
         this.time = requireNonNull(time, "time");

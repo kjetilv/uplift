@@ -40,10 +40,6 @@ public interface Callbacks {
         return this;
     }
 
-    default boolean multi() {
-        return false;
-    }
-
     default Callbacks line() {
         return this;
     }

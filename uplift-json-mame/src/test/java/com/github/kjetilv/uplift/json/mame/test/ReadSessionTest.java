@@ -11,7 +11,7 @@ import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
-class JsonSessionTest {
+class ReadSessionTest {
     @SuppressWarnings("unchecked")
     @Test
     void testLists() {
@@ -29,7 +29,7 @@ class JsonSessionTest {
         assertThat(reference)
                 .hasValueSatisfying(value -> assertThat(value)
                         .asInstanceOf(InstanceOfAssertFactories.LIST)
-                        .satisfies(JsonSessionTest::sameValues));
+                        .satisfies(ReadSessionTest::sameValues));
 
         var objects = (List<Object>) reference.get();
         var foobar = (Map<String, Object>) objects.getFirst();
@@ -49,7 +49,7 @@ class JsonSessionTest {
         var zip = (Map<String, Object>) reference2.get();
         var list = (List<Map<String, Object>>) zip.get("zip");
         assertThat(list)
-                .satisfies(JsonSessionTest::sameValues)
+                .satisfies(ReadSessionTest::sameValues)
                 .allSatisfy(m -> assertThat(m).isSameAs(foobar));
     }
 
@@ -139,7 +139,7 @@ class JsonSessionTest {
         assertThat(reference)
                 .hasValueSatisfying(value -> assertThat(value)
                         .asInstanceOf(InstanceOfAssertFactories.MAP)
-                        .satisfies(JsonSessionTest::sameValues));
+                        .satisfies(ReadSessionTest::sameValues));
 
         var foobar = ((Map<String, Object>) reference.get()).get("zip");
 

@@ -34,7 +34,7 @@ final class SessionsImpl {
         var classOut = createTemp(tmp, "classes");
         var srcOut = createTemp(tmp, "gen-src");
 
-        var src = source.trim();
+        var src = source.trim() + "\n";
         var fqName = derive(src);
         var file = fqName.replace('.', '/') + ".java";
         var sourceFile = writeSource(srcDir, file, src);
@@ -95,6 +95,8 @@ final class SessionsImpl {
     private SessionsImpl() {}
 
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\p{Alnum}.]+)\\s*;\\s*");
+    private static final Pattern PUBLIC_TYPE =
+            Pattern.compile("public\\s+(?:final\\s+)?(?:class|interface|enum|record)\\s+(\\w+)");
 
     /**
      * The snippets we compile live in the unnamed module, so javac resolves their types through
@@ -186,9 +188,6 @@ final class SessionsImpl {
         return packageName.replace('.', '/') + "/" + typeName + ".java";
     }
 
-    private static final Pattern PUBLIC_TYPE =
-            Pattern.compile("public\\s+(?:final\\s+)?(?:class|interface|enum|record)\\s+(\\w+)");
-
     private static Optional<String> partName(List<String> lines, String prefix, char stop) {
         return lines.stream()
                 .filter(line -> line.startsWith(prefix))
@@ -221,7 +220,7 @@ final class SessionsImpl {
 
     record SessionImpl(
             String fqName,
-            String source,
+            String generatedSource,
             Path generatedDir,
             Path classesDir,
             ClassLoader classLoader,
@@ -253,7 +252,7 @@ final class SessionsImpl {
 
         @Override
         public Optional<Path> packageDir() {
-            return Arrays.stream(source.split("\n"))
+            return Arrays.stream(generatedSource.split("\n"))
                     .flatMap(line -> Stream.of(PACKAGE.matcher(line))
                             .filter(Matcher::matches)
                             .map(matcher -> matcher.group(1))
@@ -278,7 +277,8 @@ final class SessionsImpl {
             return generatedDir.relativize(path);
         }
 
-        private Class<?> type() {
+        @Override
+        public Class<?> type() {
             try {
                 return classLoader.loadClass(fqName);
             } catch (Exception e) {

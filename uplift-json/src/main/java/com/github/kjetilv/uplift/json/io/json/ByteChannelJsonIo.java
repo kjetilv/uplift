@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.json;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
@@ -26,8 +26,8 @@ public final class ByteChannelJsonIo extends AbstractJsonIo<ReadableByteChannel,
         this(null, null);
     }
 
-    public ByteChannelJsonIo(JsonSession jsonSession, Charset charset) {
-        super(jsonSession);
+    public ByteChannelJsonIo(ReadSession readSession, Charset charset) {
+        super(readSession);
         this.charset = charset;
     }
 

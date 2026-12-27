@@ -4,8 +4,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
+import com.github.kjetilv.uplift.json.rw.json.JsonFromObject;
 import com.github.kjetilv.uplift.json.rw.records.BufferedChannelRecordWriter;
 import com.github.kjetilv.uplift.json.rw.records.BytesRecordReader;
 import com.github.kjetilv.uplift.json.rw.records.BytesRecordWriter;
@@ -27,12 +28,16 @@ import com.github.kjetilv.uplift.json.rw.records.StringRecordWriter;
 @SuppressWarnings("unused")
 public interface JsonRW<R extends Record> extends RW<R> {
 
+    default <K, V> void read(Map<K, V> userMap, Consumer<R> set) {
+        new JsonFromObject(callbacks().apply(set)).accept(userMap);
+    }
+
     default RecordReader<String, R> jsonStringReader() {
         return new StringRecordReader<>(callbacks());
     }
 
-    default RecordReader<String, R> jsonStringReader(JsonSession jsonSession) {
-        return new StringRecordReader<>(callbacks(), jsonSession);
+    default RecordReader<String, R> jsonStringReader(ReadSession readSession) {
+        return new StringRecordReader<>(callbacks(), readSession);
     }
 
     default RecordReader<ReadableByteChannel, R> jsonChannelReader(int length) {
@@ -43,28 +48,28 @@ public interface JsonRW<R extends Record> extends RW<R> {
         return new ChannelRecordReader<>(callbacks(), length);
     }
 
-    default RecordReader<ReadableByteChannel, R> jsonChannelReader(JsonSession jsonSession, int length) {
-        return jsonChannelReader(jsonSession, (long) length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(ReadSession readSession, int length) {
+        return jsonChannelReader(readSession, (long) length);
     }
 
-    default RecordReader<ReadableByteChannel, R> jsonChannelReader(JsonSession jsonSession, long length) {
-        return new ChannelRecordReader<>(callbacks(), jsonSession, length);
+    default RecordReader<ReadableByteChannel, R> jsonChannelReader(ReadSession readSession, long length) {
+        return new ChannelRecordReader<>(callbacks(), readSession, length);
     }
 
     default RecordReader<InputStream, R> jsonStreamReader() {
         return new InputStreamRecordReader<>(callbacks());
     }
 
-    default RecordReader<InputStream, R> jsonStreamReader(JsonSession jsonSession) {
-        return new InputStreamRecordReader<>(callbacks(), jsonSession);
+    default RecordReader<InputStream, R> jsonStreamReader(ReadSession readSession) {
+        return new InputStreamRecordReader<>(callbacks(), readSession);
     }
 
     default RecordReader<byte[], R> jsonBytesReader() {
         return new BytesRecordReader<>(callbacks());
     }
 
-    default RecordReader<byte[], R> jsonBytesReader(JsonSession jsonSession) {
-        return new BytesRecordReader<>(callbacks(), jsonSession);
+    default RecordReader<byte[], R> jsonBytesReader(ReadSession readSession) {
+        return new BytesRecordReader<>(callbacks(), readSession);
     }
 
     default RecordReader<Path, R> jsonFileReader() {

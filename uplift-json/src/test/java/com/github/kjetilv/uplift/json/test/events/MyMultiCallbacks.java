@@ -75,11 +75,6 @@ final class MyMultiCallbacks implements Callbacks {
     }
 
     @Override
-    public boolean multi() {
-        return true;
-    }
-
-    @Override
     public Callbacks line() {
         stuff.add(new ArrayList<>());
         return new MyMultiCallbacks(stuff);

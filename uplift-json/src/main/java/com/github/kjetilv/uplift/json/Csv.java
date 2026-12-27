@@ -23,101 +23,102 @@ public final class Csv {
     ///
     /// The [CsvFormat] gives the separator, for both read and write. Null means [CsvFormat#DEFAULT].
     public static final class Io {
+
         public static CsvIo<InputStream, OutputStream> streams() {
             return streams(null);
         }
 
-        public static CsvIo<InputStream, OutputStream> streams(JsonSession jsonSession) {
-            return streams(jsonSession, null);
+        public static CsvIo<InputStream, OutputStream> streams(ReadSession readSession) {
+            return streams(readSession, null);
         }
 
-        public static CsvIo<InputStream, OutputStream> streams(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? STREAMS : new StreamCsvIo(jsonSession, format);
+        public static CsvIo<InputStream, OutputStream> streams(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? STREAMS : new StreamCsvIo(readSession, format);
         }
 
         public static CsvIo<MemorySegment, MemorySegment> memorySegments() {
             return memorySegments(null);
         }
 
-        public static CsvIo<MemorySegment, MemorySegment> memorySegments(JsonSession jsonSession) {
-            return memorySegments(jsonSession, null);
+        public static CsvIo<MemorySegment, MemorySegment> memorySegments(ReadSession readSession) {
+            return memorySegments(readSession, null);
         }
 
-        public static CsvIo<MemorySegment, MemorySegment> memorySegments(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? MEMORY_SEGMENTS : new MemorySegmentCsvIo(jsonSession, format);
+        public static CsvIo<MemorySegment, MemorySegment> memorySegments(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? MEMORY_SEGMENTS : new MemorySegmentCsvIo(readSession, format);
         }
 
         public static CsvIo<ByteBuffer, ByteBuffer> byteBuffers() {
             return byteBuffers(null);
         }
 
-        public static CsvIo<ByteBuffer, ByteBuffer> byteBuffers(JsonSession jsonSession) {
-            return byteBuffers(jsonSession, null);
+        public static CsvIo<ByteBuffer, ByteBuffer> byteBuffers(ReadSession readSession) {
+            return byteBuffers(readSession, null);
         }
 
-        public static CsvIo<ByteBuffer, ByteBuffer> byteBuffers(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? BYTE_BUFFERS : new ByteBufferCsvIo(jsonSession, format);
+        public static CsvIo<ByteBuffer, ByteBuffer> byteBuffers(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? BYTE_BUFFERS : new ByteBufferCsvIo(readSession, format);
         }
 
         public static CsvIo<byte[], ByteArrayOutputStream> byteArrays() {
             return byteArrays(null);
         }
 
-        public static CsvIo<byte[], ByteArrayOutputStream> byteArrays(JsonSession jsonSession) {
-            return byteArrays(jsonSession, null);
+        public static CsvIo<byte[], ByteArrayOutputStream> byteArrays(ReadSession readSession) {
+            return byteArrays(readSession, null);
         }
 
-        public static CsvIo<byte[], ByteArrayOutputStream> byteArrays(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? BYTE_ARRAYS : new ByteArrayCsvIo(jsonSession, format);
+        public static CsvIo<byte[], ByteArrayOutputStream> byteArrays(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? BYTE_ARRAYS : new ByteArrayCsvIo(readSession, format);
         }
 
         public static CsvIo<String, StringBuilder> strings() {
             return strings(null);
         }
 
-        public static CsvIo<String, StringBuilder> strings(JsonSession jsonSession) {
-            return strings(jsonSession, null);
+        public static CsvIo<String, StringBuilder> strings(ReadSession readSession) {
+            return strings(readSession, null);
         }
 
-        public static CsvIo<String, StringBuilder> strings(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? STRINGS : new StringCsvIo(jsonSession, format);
+        public static CsvIo<String, StringBuilder> strings(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? STRINGS : new StringCsvIo(readSession, format);
         }
 
         public static CsvIo<char[], CharBuffer> charArrays() {
             return charArrays(null);
         }
 
-        public static CsvIo<char[], CharBuffer> charArrays(JsonSession jsonSession) {
-            return charArrays(jsonSession, null);
+        public static CsvIo<char[], CharBuffer> charArrays(ReadSession readSession) {
+            return charArrays(readSession, null);
         }
 
-        public static CsvIo<char[], CharBuffer> charArrays(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? CHAR_ARRAYS : new CharCsvIo(jsonSession, format);
+        public static CsvIo<char[], CharBuffer> charArrays(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? CHAR_ARRAYS : new CharCsvIo(readSession, format);
         }
 
         public static CsvIo<ReadableByteChannel, WritableByteChannel> channels() {
             return channels(null);
         }
 
-        public static CsvIo<ReadableByteChannel, WritableByteChannel> channels(JsonSession jsonSession) {
-            return channels(jsonSession, null);
+        public static CsvIo<ReadableByteChannel, WritableByteChannel> channels(ReadSession readSession) {
+            return channels(readSession, null);
         }
 
         public static CsvIo<ReadableByteChannel, WritableByteChannel> channels(
-                JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? CHANNELS : new ByteChannelCsvIo(jsonSession, format);
+                ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? CHANNELS : new ByteChannelCsvIo(readSession, format);
         }
 
         public static CsvIo<Path, Path> paths() {
             return paths(null);
         }
 
-        public static CsvIo<Path, Path> paths(JsonSession jsonSession) {
-            return paths(jsonSession, null);
+        public static CsvIo<Path, Path> paths(ReadSession readSession) {
+            return paths(readSession, null);
         }
 
-        public static CsvIo<Path, Path> paths(JsonSession jsonSession, CsvFormat format) {
-            return shared(jsonSession, format) ? PATHS : new PathCsvIo(jsonSession, format);
+        public static CsvIo<Path, Path> paths(ReadSession readSession, CsvFormat format) {
+            return shared(readSession, format) ? PATHS : new PathCsvIo(readSession, format);
         }
 
         private Io() {}
@@ -130,9 +131,10 @@ public final class Csv {
         private static final CsvIo<char[], CharBuffer> CHAR_ARRAYS = new CharCsvIo();
         private static final CsvIo<ReadableByteChannel, WritableByteChannel> CHANNELS = new ByteChannelCsvIo();
         private static final CsvIo<Path, Path> PATHS = new PathCsvIo();
+        private static final char DEFAULT_SEPARATOR = CsvFormat.DEFAULT.separator();
 
-        private static boolean shared(JsonSession jsonSession, CsvFormat format) {
-            return jsonSession == null && (format == null || format.separator() == CsvFormat.DEFAULT.separator());
+        private static boolean shared(ReadSession readSession, CsvFormat format) {
+            return readSession == null && (format == null || format.separator() == DEFAULT_SEPARATOR);
         }
     }
 }

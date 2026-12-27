@@ -52,7 +52,8 @@ class CsvRecordCompilerTest extends CompilerTestCase {
         assertThat(rw)
                 .contains("implements JsonRW<Row>, CsvRW<Row>")
                 .contains("public static final RowRW INSTANCE")
-                .contains("objectWriter");
+                .contains("objectWriter")
+                .contains("JsonRW.super.read(map, set);");
     }
 
     @Test
@@ -183,8 +184,14 @@ class CsvRecordCompilerTest extends CompilerTestCase {
                 public record Row(int id, String name, boolean active) {
                 }
                 """,
-                "id,name,active\n1,abc,true\n",
-                "id,name,active\n1,abc,true",
+                """
+                id,name,active
+                1,abc,true
+                """,
+                """
+                id,name,active
+                1,abc,true
+                """,
                 "id,name,active\r\n1,abc,true\r\n",
                 "name,active,id\nabc,false,-3\n",
                 "id,name,active\n2,,true\n",

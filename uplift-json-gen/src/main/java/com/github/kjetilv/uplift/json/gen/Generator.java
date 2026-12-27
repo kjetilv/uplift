@@ -68,6 +68,9 @@ final class Generator {
     /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
     /// `callbacks()` and `objectWriter()`. Both also have a default `callbacks(Consumer)`. The class always overrides
     /// it, because a class that implements both interfaces must choose one of the two defaults.
+    ///
+    /// Both also have a default `read(Map, Consumer)`. A class that implements both uses the one from [JsonRW], so that
+    /// nested maps give nested records.
     private Code rwSource() {
         var interfaces = Stream.of(
                         Optional.of(JsonRW.class).filter(_ -> isJsonRoot()),
@@ -91,8 +94,17 @@ final class Generator {
                     return new %3$s();
                 }
             """, ObjectWriter.class, recordName, writerClass(), Override.class);
+        var readMethod = isJsonRoot() && isCsv()
+                ? Code.format("""
+
+                        @%5$s
+                        public <K, V> void read(%1$s<K, V> map, %2$s<%3$s> set) {
+                            %4$s.super.read(map, set);
+                        }
+                    """, Map.class, Consumer.class, recordName, JsonRW.class, Override.class)
+                : Code.text("");
         return Code.concat(
-                header("Reading and writing"),
+                resolveHeader("Reading and writing"),
                 Code.format(
                         """
                         public final class %1$s implements %2$s {
@@ -103,7 +115,7 @@ final class Generator {
                             public %4$s<%5$s<%6$s>, %7$s> callbacks() {
                                 return %8$s::create;
                             }
-                        %9$s%10$s
+                        %9$s%10$s%12$s
                             private %1$s() {
                             }
                         }
@@ -118,7 +130,12 @@ final class Generator {
                         callbacksClass(),
                         callbacksMethod,
                         writerMethod,
-                        Override.class));
+                        Override.class,
+                        readMethod));
+    }
+
+    private Code resolveHeader(String purpose) {
+        return provenance == null ? simpleHeader(purpose) : header(purpose, provenance);
     }
 
     /// A CSV record has single values, and nested records with single values. The values of nested records are
@@ -183,7 +200,7 @@ final class Generator {
                 .map(attribute -> Code.format("\n            .%s", writeCall(attribute)))
                 .collect(Code.joining(""));
         return Code.concat(
-                header("Writer for"),
+                resolveHeader("Writer for"),
                 Code.format(
                         """
                         final class %1$s extends %2$s<%3$s> {
@@ -238,7 +255,7 @@ final class Generator {
                 .map(this::converter)
                 .collect(Code.joining(""));
         return Code.concat(
-                header("Builder for"),
+                resolveHeader("Builder for"),
                 Code.format(
                         """
                         final class %1$s implements %2$s<%3$s> {
@@ -274,7 +291,7 @@ final class Generator {
                 .flatMap(Function.identity())
                 .collect(Code.joining("\n"));
         return Code.concat(
-                header("Callbacks for"),
+                resolveHeader("Callbacks for"),
                 Code.format(
                         """
                         final class %1$s {
@@ -315,18 +332,16 @@ final class Generator {
                         initializers));
     }
 
-    private Code header(String description) {
-        var generatedBy = provenance == null
-                ? "Generated using uplift"
-                : "Generated at " + provenance.timestamp() + " by " + provenance.user() + " using uplift";
-        var date = provenance == null ? "" : "\n    date = " + quoted(provenance.timestamp()) + ",";
+    private Code header(String description, Provenance provenance) {
+        var generatedBy = "Generated at " + provenance.timestamp() + " by " + provenance.user();
         return Code.format(
                 """
                 /// %1$s [%2$s]
                 ///
                 /// %3$s
                 @%4$s(
-                    value = %5$s,%6$s
+                    value = %5$s,
+                    date = %6$s,
                     comments = %7$s
                 )
                 """,
@@ -335,7 +350,23 @@ final class Generator {
                 generatedBy,
                 Generated.class,
                 quoted(JsonRecordProcessor.class.getCanonicalName()),
-                date,
+                quoted(provenance.timestamp()),
+                quoted(description + " " + recordName));
+    }
+
+    private Code simpleHeader(String description) {
+        return Code.format(
+                """
+                /// %1$s [%2$s]
+                @%3$s(
+                    value = %4$s,
+                    comments = %5$s
+                )
+                """,
+                description,
+                recordName,
+                Generated.class,
+                quoted(JsonRecordProcessor.class.getCanonicalName()),
                 quoted(description + " " + recordName));
     }
 
@@ -511,8 +542,6 @@ final class Generator {
         return TypeRef.of(utils.packageOf(typeElement), List.of(flatName(typeElement) + suffix));
     }
 
-    private static final String DEFAULT_FACTORY_SUFFIX = "RW";
-
     private Code constructorArgument(RecordAttribute attribute) {
         var name = attribute.javaName();
         if (attribute.cardinality() != RecordAttribute.Cardinality.ARRAY) {
@@ -523,6 +552,8 @@ final class Generator {
                 : Code.format("%s.toArray(%s[]::new)", name, utils.render(attribute.componentType()));
         return Code.format("%s == null ? null : %s", name, conversion);
     }
+
+    private static final String DEFAULT_FACTORY_SUFFIX = "RW";
 
     /// @return What a component is, if it is not a single value
     private static String description(RecordAttribute attribute) {

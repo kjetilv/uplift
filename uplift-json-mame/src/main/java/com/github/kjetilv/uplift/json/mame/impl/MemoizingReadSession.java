@@ -8,7 +8,7 @@ import com.github.kjetilv.uplift.edamame.PojoBytes;
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Token;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import com.github.kjetilv.uplift.util.Bytes;
@@ -18,9 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/// A [JSON session][JsonSession] that shares equal values between parses. Create it with
+/// A [JSON session][ReadSession] that shares equal values between parses. Create it with
 /// [com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions].
-public final class MemoizingJsonSession<H extends HashKind<H>> implements JsonSession {
+public final class MemoizingReadSession<H extends HashKind<H>> implements ReadSession {
     private final Canonicalizer<String, H> canonicalizer;
     private final boolean collisionChecks;
     /// Called on collisions. If null, a collision throws [IllegalStateException]. See [ValueClimber].
@@ -31,7 +31,7 @@ public final class MemoizingJsonSession<H extends HashKind<H>> implements JsonSe
     /// @param kind             Hash kind
     /// @param memoizingSettings  Settings, null means the defaults
     /// @param collisionHandler Called on collisions, null means that a collision throws
-    public MemoizingJsonSession(
+    public MemoizingReadSession(
             H kind, MemoizingSettings memoizingSettings, BiConsumer<Hash<H>, Object> collisionHandler) {
         this(kind, memoizingSettings, collisionHandler, LeafHasher.create(kind, PojoBytes.UNSUPPORTED));
     }
@@ -40,7 +40,7 @@ public final class MemoizingJsonSession<H extends HashKind<H>> implements JsonSe
     /// @param memoizingSettings  Settings, null means the defaults
     /// @param collisionHandler Called on collisions, null means that a collision throws
     /// @param leafHasher       Hashes leaf values. Tests use this to cause collisions.
-    public MemoizingJsonSession(
+    public MemoizingReadSession(
             H kind,
             MemoizingSettings memoizingSettings,
             BiConsumer<Hash<H>, Object> collisionHandler,

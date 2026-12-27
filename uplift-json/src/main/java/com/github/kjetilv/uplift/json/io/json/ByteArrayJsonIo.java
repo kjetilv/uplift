@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.json;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.source.ByteArrayIntsBytesSource;
@@ -16,12 +16,12 @@ public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], ByteArrayOutpu
         this(null, null);
     }
 
-    public ByteArrayJsonIo(JsonSession jsonSession) {
-        this(jsonSession, null);
+    public ByteArrayJsonIo(ReadSession readSession) {
+        this(readSession, null);
     }
 
-    public ByteArrayJsonIo(JsonSession jsonSession, Charset charset) {
-        super(jsonSession);
+    public ByteArrayJsonIo(ReadSession readSession, Charset charset) {
+        super(readSession);
         this.charset = charset;
     }
 

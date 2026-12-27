@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.json;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.io.sink.StringSink;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
@@ -15,8 +15,8 @@ public final class StringJsonIo extends AbstractJsonIo<String, StringBuilder> {
         this(null);
     }
 
-    public StringJsonIo(JsonSession jsonSession) {
-        super(jsonSession);
+    public StringJsonIo(ReadSession readSession) {
+        super(readSession);
     }
 
     @Override

@@ -2,12 +2,13 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.io.objects.ObjectTokens;
 import com.github.kjetilv.uplift.json.rw.RW;
-import com.github.kjetilv.uplift.json.rw.json.FromMap;
+import com.github.kjetilv.uplift.json.rw.json.JsonFromObject;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -20,7 +21,7 @@ import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 import org.openjdk.jmh.infra.Blackhole;
 
-/// Converts maps to records, with [FromMap] and with [ObjectTokens] and the pull parser.
+/// Converts maps to records, with [JsonFromObject] and with [ObjectTokens] and the pull parser.
 ///
 /// * `tweets*`: All tweets in `48.jsonl`. Nested, with many fields, and some that [Tweet] does not have
 /// * `trade*`: One flat [Trade] with six fields
@@ -87,11 +88,11 @@ public class MapToRecordBenchmark {
                 });
     }
 
-    private static final PullParser PULL_PARSER = Json.pullParser();
+    private static final PullParser PULL_PARSER = new DefaultPullParser();
 
     private static <R extends Record> R fromMap(Map<?, ?> map, RW<R> rw) {
         var reference = new AtomicReference<R>();
-        new FromMap(rw.callbacks(reference::set)).accept(map);
+        new JsonFromObject(rw.callbacks(reference::set)).accept(map);
         return reference.get();
     }
 

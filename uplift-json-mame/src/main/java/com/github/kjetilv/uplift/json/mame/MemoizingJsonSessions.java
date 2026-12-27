@@ -4,10 +4,10 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
-import com.github.kjetilv.uplift.json.JsonSession;
-import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
+import com.github.kjetilv.uplift.json.mame.impl.MemoizingReadSession;
 
-/// Creates [JSON sessions][JsonSession] that share equal values between parses. A session keeps one
+/// Creates [JSON sessions][ReadSession] that share equal values between parses. A session keeps one
 /// canonical instance of each distinct map, list and leaf value it has parsed. A later parse that contains
 /// an equal value gets the same instance.
 ///
@@ -22,35 +22,35 @@ import com.github.kjetilv.uplift.json.mame.impl.MemoizingJsonSession;
 ///   document is complete. A large document with repeated content therefore needs less memory while it is
 ///   parsed. This also applies to values that are dropped later, such as the first value of a duplicate key,
 ///   and to the parts of a document that fails to parse: they stay in the session.
-/// * Sessions are thread-safe. Each call to [JsonSession#callbacks(Consumer)] is for one parse at a time.
+/// * Sessions are thread-safe. Each call to [ReadSession#callbacks(Consumer)] is for one parse at a time.
 @SuppressWarnings("unused")
 public final class MemoizingJsonSessions {
-    public static JsonSession create128() {
+    public static ReadSession create128() {
         return create(HashKind.K128);
     }
 
-    public static JsonSession create256() {
+    public static ReadSession create256() {
         return create(HashKind.K256);
     }
 
-    public static <H extends HashKind<H>> JsonSession create(H kind) {
+    public static <H extends HashKind<H>> ReadSession create(H kind) {
         return create(kind, (Consumer<Object>) null);
     }
 
-    public static <H extends HashKind<H>> JsonSession create(H kind, Consumer<Object> collisionHandler) {
+    public static <H extends HashKind<H>> ReadSession create(H kind, Consumer<Object> collisionHandler) {
         return create(kind, biConsumer(collisionHandler));
     }
 
-    public static <H extends HashKind<H>> JsonSession create(
+    public static <H extends HashKind<H>> ReadSession create(
             H kind, Consumer<Object> collisionHandler, MemoizingSettings memoizingSettings) {
         return create(kind, biConsumer(collisionHandler), memoizingSettings);
     }
 
-    public static <H extends HashKind<H>> JsonSession create(H kind, BiConsumer<Hash<H>, Object> collisionHandler) {
+    public static <H extends HashKind<H>> ReadSession create(H kind, BiConsumer<Hash<H>, Object> collisionHandler) {
         return create(kind, collisionHandler, null);
     }
 
-    public static <H extends HashKind<H>> JsonSession create(H kind, MemoizingSettings memoizingSettings) {
+    public static <H extends HashKind<H>> ReadSession create(H kind, MemoizingSettings memoizingSettings) {
         return create(kind, (BiConsumer<Hash<H>, Object>) null, memoizingSettings);
     }
 
@@ -60,8 +60,8 @@ public final class MemoizingJsonSessions {
         return collisionHandler == null ? null : (_, item) -> collisionHandler.accept(item);
     }
 
-    private static <H extends HashKind<H>> JsonSession create(
+    private static <H extends HashKind<H>> ReadSession create(
             H kind, BiConsumer<Hash<H>, Object> collisionHandler, MemoizingSettings memoizingSettings) {
-        return new MemoizingJsonSession<>(kind, memoizingSettings, collisionHandler);
+        return new MemoizingReadSession<>(kind, memoizingSettings, collisionHandler);
     }
 }

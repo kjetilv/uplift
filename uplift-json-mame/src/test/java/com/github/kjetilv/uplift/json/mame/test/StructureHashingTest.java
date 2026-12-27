@@ -6,7 +6,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.junit.jupiter.api.Test;
@@ -102,15 +102,15 @@ class StructureHashingTest {
     }
 
     /// Nulls are kept by default, so these sessions ask to drop them
-    private static JsonSession droppingNullsSession() {
+    private static ReadSession droppingNullsSession() {
         return MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(false, false));
     }
 
-    private static JsonSession session(boolean preserveNulls) {
+    private static ReadSession session(boolean preserveNulls) {
         return MemoizingJsonSessions.create(HashKind.K256, new MemoizingSettings(preserveNulls, true));
     }
 
-    private static Object parse(JsonSession session, String json) {
+    private static Object parse(ReadSession session, String json) {
         var reference = new AtomicReference<>();
         Io.strings().parse(json, session.callbacks(reference::set));
         return reference.get();

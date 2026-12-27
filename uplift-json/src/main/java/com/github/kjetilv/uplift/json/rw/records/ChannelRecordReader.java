@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 
 public final class ChannelRecordReader<R extends Record> extends AbstractRecordReader<ReadableByteChannel, R> {
@@ -15,8 +15,8 @@ public final class ChannelRecordReader<R extends Record> extends AbstractRecordR
     }
 
     public ChannelRecordReader(
-            Function<Consumer<R>, Callbacks> callbacksInitializer, JsonSession jsonSession, long length) {
-        super(callbacksInitializer, jsonSession);
+            Function<Consumer<R>, Callbacks> callbacksInitializer, ReadSession readSession, long length) {
+        super(callbacksInitializer, readSession);
         if (length < 0) {
             throw new IllegalArgumentException("len must be >= 0: " + length);
         }

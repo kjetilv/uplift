@@ -6,9 +6,9 @@ import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.JsonIo;
-import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.Tokens;
@@ -24,10 +24,10 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
                 StreamJsonIo,
                 StringJsonIo {
 
-    private final JsonSession jsonSession;
+    private final ReadSession readSession;
 
-    AbstractJsonIo(JsonSession jsonSession) {
-        this.jsonSession = jsonSession == null ? JsonSession.defaultSession() : jsonSession;
+    AbstractJsonIo(ReadSession readSession) {
+        this.readSession = readSession == null ? ReadSession.createDefault() : readSession;
     }
 
     @Override
@@ -70,7 +70,7 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
             return null;
         }
         var ref = new AtomicReference<>();
-        doParse(bytesSource, jsonSession.callbacks(ref::set));
+        doParse(bytesSource, readSession.callbacks(ref::set));
         return ref.get();
     }
 

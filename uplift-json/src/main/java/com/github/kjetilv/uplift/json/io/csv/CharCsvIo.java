@@ -5,7 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.common.CharBuffers;
@@ -23,8 +23,8 @@ public final class CharCsvIo extends AbstractCsvIo<char[], CharBuffer> {
         this(null, null);
     }
 
-    public CharCsvIo(JsonSession jsonSession, CsvFormat format) {
-        super(jsonSession, format);
+    public CharCsvIo(ReadSession readSession, CsvFormat format) {
+        super(readSession, format);
     }
 
     @Override

@@ -5,7 +5,7 @@ import module java.base;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Csv;
 import com.github.kjetilv.uplift.json.CsvIo;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -19,7 +19,7 @@ import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 
-/// Reads CSV into maps with [CsvIo#maps(Object)] for byte arrays, with and without a memoizing [JsonSession].
+/// Reads CSV into maps with [CsvIo#maps(Object)] for byte arrays, with and without a memoizing [ReadSession].
 ///
 /// The CSV has [#ROWS] rows, picked at random from `distinct` different rows of the [CsvReadBenchmark] data, with
 /// 5 words for each description. So with 100 distinct rows, each row repeats about 100 times. With 10,000, about 63%

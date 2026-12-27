@@ -83,6 +83,10 @@ public interface Session {
 
     Path generatedFile(Path path);
 
+    Class<?> type();
+
+    String generatedSource();
+
     /// @param csv CSV document with a header row and one data row
     /// @return Cells by column name, as strings. An empty cell is null, a quoted empty cell is an empty string
     private static Map<String, String> cells(String csv) {

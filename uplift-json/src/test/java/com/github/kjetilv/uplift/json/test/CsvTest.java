@@ -8,8 +8,8 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Csv;
 import com.github.kjetilv.uplift.json.CsvIo;
-import com.github.kjetilv.uplift.json.JsonSession;
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Token;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -209,7 +209,7 @@ class CsvTest {
     @Test
     void sessionBuildsTheValues() {
         var built = new ArrayList<Object>();
-        JsonSession session = onDone -> JsonSession.defaultSession().callbacks(value -> {
+        ReadSession session = onDone -> ReadSession.createDefault().callbacks(value -> {
             built.add(value);
             onDone.accept(value);
         });

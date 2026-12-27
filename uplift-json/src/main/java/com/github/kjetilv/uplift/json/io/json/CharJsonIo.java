@@ -5,7 +5,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.BytesSource;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.common.CharBuffers;
 import com.github.kjetilv.uplift.json.io.source.ByteBufferIntsBytesSource;
@@ -21,8 +21,8 @@ public final class CharJsonIo extends AbstractJsonIo<char[], CharBuffer> {
         this(null);
     }
 
-    public CharJsonIo(JsonSession jsonSession) {
-        super(jsonSession);
+    public CharJsonIo(ReadSession readSession) {
+        super(readSession);
     }
 
     @Override

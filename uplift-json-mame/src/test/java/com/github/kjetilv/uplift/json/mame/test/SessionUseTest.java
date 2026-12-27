@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Json.Io;
-import com.github.kjetilv.uplift.json.JsonSession;
+import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import org.junit.jupiter.api.Test;
@@ -131,7 +131,7 @@ class SessionUseTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<String, Object> parse(JsonSession session, String json) {
+    private static Map<String, Object> parse(ReadSession session, String json) {
         var reference = new AtomicReference<>();
         Io.strings().parse(json, session.callbacks(reference::set));
         return (Map<String, Object>) reference.get();
