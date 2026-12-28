@@ -7,10 +7,14 @@ public final class Throwables {
         return chain(throwable).map(Throwable::toString).collect(Collectors.joining(" -> "));
     }
 
+    /// @param e Exception
+    /// @return True if the exception, or one of its causes, shows that the client closed the connection. An
+    ///         [IOException] without a message, such as [ClosedChannelException], does not show this.
     public static boolean clientFailure(Exception e) {
         return chain(e).filter(IOException.class::isInstance)
                 .map(Throwable::getMessage)
-                .anyMatch(clientFailure());
+                .filter(Objects::nonNull)
+                .anyMatch(IO_EXCEPTION_MESSAGES::contains);
     }
 
     public static Stream<Throwable> chain(Throwable t) {
@@ -37,13 +41,6 @@ public final class Throwables {
 
     private static boolean hasNext(Throwable throwable) {
         return throwable != null && throwable.getCause() != throwable;
-    }
-
-    private static Predicate<String> clientFailure() {
-        return msg -> {
-            var firstChar = msg.charAt(0);
-            return (firstChar == 'B' || firstChar == 'C') && IO_EXCEPTION_MESSAGES.contains(msg);
-        };
     }
 
     private static Stream<Throwable> suppressed(Throwable throwable) {
