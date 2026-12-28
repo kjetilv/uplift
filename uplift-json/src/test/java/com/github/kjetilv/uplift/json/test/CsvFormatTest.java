@@ -124,6 +124,7 @@ class CsvFormatTest {
         assertThat(Files.readAllBytes(file)).isEqualTo(bytes);
         assertThat(Csv.Io.paths(null, format).maps(file)).isEqualTo(maps);
     }
+
     private static final List<CsvFormat> FORMATS =
             List.of(CsvFormat.COMMA, CsvFormat.SEMICOLON, CsvFormat.TAB, new CsvFormat('|'));
 

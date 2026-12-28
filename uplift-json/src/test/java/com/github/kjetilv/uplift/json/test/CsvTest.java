@@ -19,11 +19,13 @@ import org.junit.jupiter.api.io.TempDir;
 class CsvTest {
 
     @TempDir
-    Path tempDir;
+    private Path tempDir;
 
     @Test
     void listHasTypedValues() {
-        assertThat(list("abc,\"quoted\",,\"\",true,false,TRUE,null,42,-7,0,-0,3.25,-0.5,1e3,2.5E-2\n"))
+        assertThat(list("""
+            abc,"quoted",,"",true,false,TRUE,null,42,-7,0,-0,3.25,-0.5,1e3,2.5E-2
+            """))
                 .containsExactly(
                         "abc",
                         "quoted",
@@ -51,8 +53,13 @@ class CsvTest {
 
     @Test
     void quotedValuesAreStrings() {
-        assertThat(list("\"42\",\"true\",\"a,b\",\"say \"\"hi\"\"\",\"two\nlines\""))
-                .containsExactly("42", "true", "a,b", "say \"hi\"", "two\nlines");
+        assertThat(list("""
+            "42","true","a,b","say ""hi""\","two
+            lines\"\
+            """)).containsExactly("42", "true", "a,b", "say \"hi\"", """
+                two
+                lines\
+                """);
     }
 
     @Test
@@ -74,14 +81,23 @@ class CsvTest {
 
     @Test
     void listOfMoreLinesFails() {
-        assertThatThrownBy(() -> CSV.list("1,2\n3,4\n"))
+        assertThatThrownBy(() -> CSV.list("""
+            1,2
+            3,4
+            """))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("More than one line");
     }
 
     @Test
     void listsHaveAllLines() {
-        assertThat(lists("a,1\r\n\nb,2,true\n\"c\"\n,\n"))
+        assertThat(lists("""
+            a,1\r
+
+            b,2,true
+            "c"
+            ,
+            """))
                 .containsExactly(
                         Arrays.asList("a", 1L), Arrays.asList("b", 2L, true), List.of("c"), Arrays.asList(null, null));
         assertThat(lists("")).isEmpty();
@@ -119,17 +135,26 @@ class CsvTest {
 
     @Test
     void mapsFailOnWrongCellCount() {
-        assertThatThrownBy(() -> CSV.maps("a,b\n1\n"))
+        assertThatThrownBy(() -> CSV.maps("""
+            a,b
+            1
+            """))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Too few cells in row");
-        assertThatThrownBy(() -> CSV.maps("a,b\n1,2,3\n"))
+        assertThatThrownBy(() -> CSV.maps("""
+            a,b
+            1,2,3
+            """))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Too many cells in row");
     }
 
     @Test
     void mapsFailOnRepeatedColumnName() {
-        assertThatThrownBy(() -> CSV.maps("a,b,a\n1,2,3\n"))
+        assertThatThrownBy(() -> CSV.maps("""
+            a,b,a
+            1,2,3
+            """))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Repeated column name");
     }
@@ -141,7 +166,10 @@ class CsvTest {
             1
             2
             """).getFirst().add(3L)).isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> CSV.maps("a\n1").getFirst().put("b", 2L))
+        assertThatThrownBy(() -> CSV.maps("""
+            a
+            1\
+            """).getFirst().put("b", 2L))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -215,21 +243,27 @@ class CsvTest {
         });
         var csv = Csv.Io.strings(session);
 
-        var maps = csv.maps("a,b\n1,x\n2,y\n");
+        var maps = csv.maps("""
+            a,b
+            1,x
+            2,y
+            """);
         assertThat(maps).containsExactly(Map.of("a", 1L, "b", "x"), Map.of("a", 2L, "b", "y"));
         assertThat(maps.get(0)).isSameAs(built.get(0));
         assertThat(maps.get(1)).isSameAs(built.get(1));
 
         built.clear();
         var lists = csv.lists("""
-                1,x
-                2,y
-                """);
+            1,x
+            2,y
+            """);
         assertThat(lists).containsExactly(List.of(1L, "x"), List.of(2L, "y"));
         assertThat(lists.getFirst()).isSameAs(built.getFirst());
 
         built.clear();
-        var list = csv.list("1,x\n");
+        var list = csv.list("""
+            1,x
+            """);
         assertThat(list).containsExactly(1L, "x").isSameAs(built.getFirst());
     }
 
@@ -329,6 +363,7 @@ class CsvTest {
                 .isEqualTo(expected);
         return expected;
     }
+
     private static final CsvIo<String, StringBuilder> CSV = Csv.Io.strings();
 
     private static Map<String, Object> map(Object... keysAndValues) {
