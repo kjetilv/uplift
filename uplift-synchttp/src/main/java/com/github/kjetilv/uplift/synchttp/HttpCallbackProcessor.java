@@ -90,6 +90,10 @@ public final class HttpCallbackProcessor implements Server.Processor {
         try {
             httpHandler.handle(httpReq, callback);
             if (!callback.finish()) {
+                if (callback.terminated()) {
+                    log.debug("Client closed connection during {}", httpReq);
+                    return false;
+                }
                 log.error("Handler did not complete response: {}", httpReq);
                 if (!callback.committed()) {
                     writeError(out, 500);

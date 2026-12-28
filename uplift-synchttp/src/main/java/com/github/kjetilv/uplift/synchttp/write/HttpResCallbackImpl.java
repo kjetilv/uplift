@@ -19,6 +19,7 @@ public final class HttpResCallbackImpl
     private boolean committed;
     private boolean done;
     private boolean failed;
+    private boolean terminated;
 
     /// @param out             Connection
     /// @param buffer          Buffer for the status line and headers
@@ -40,7 +41,12 @@ public final class HttpResCallbackImpl
         if (started && !done && contentLength == -1) {
             nobody();
         }
-        return done && !failed;
+        return done && !failed && !terminated;
+    }
+
+    @Override
+    public boolean terminated() {
+        return terminated;
     }
 
     @Override
@@ -72,7 +78,17 @@ public final class HttpResCallbackImpl
                 header("transfer-encoding", "chunked");
             }
             flushHeaders();
-            channelWriter.accept(out);
+            if (terminated) {
+                return;
+            }
+            try {
+                channelWriter.accept(new HandlerChannel());
+            } catch (RuntimeException e) {
+                if (!terminated) {
+                    throw e;
+                }
+                log.warn("Handler stopped writing, connection was closed: {}", Throwables.summary(e));
+            }
         });
     }
 
@@ -274,7 +290,11 @@ public final class HttpResCallbackImpl
         buffer.put(delta);
     }
 
+    /// Writes the buffer, unless the client has closed the connection
     private WriteResult stream(ByteBuffer buffer) {
+        if (terminated) {
+            return new WriteResult(0L, true);
+        }
         var written = 0L;
         try {
             while (buffer.hasRemaining()) {
@@ -288,21 +308,31 @@ public final class HttpResCallbackImpl
 
     /// Writes the buffers in order, with a gathering write if the channel supports it
     private WriteResult stream(ByteBuffer first, ByteBuffer second) {
+        if (terminated) {
+            return new WriteResult(0L, true);
+        }
+        if (!(out instanceof GatheringByteChannel gathering)) {
+            return stream(first).add(stream(second));
+        }
         var written = 0L;
         try {
-            if (out instanceof GatheringByteChannel gathering) {
-                var buffers = new ByteBuffer[] {first, second};
-                while (second.hasRemaining()) {
-                    written += gathering.write(buffers);
-                }
-            } else {
-                written += stream(first).count();
-                written += stream(second).count();
+            var buffers = new ByteBuffer[] {first, second};
+            while (second.hasRemaining()) {
+                written += gathering.write(buffers);
             }
             return new WriteResult(written, false);
         } catch (Exception e) {
             return failed(e, written, second);
         }
+    }
+
+    private WriteResult failed(Exception e, long written, ByteBuffer buffer) {
+        if (Throwables.clientFailure(e)) {
+            terminated = true;
+            log.warn("Failed to write {}, connection was closed: {}", buffer, Throwables.summary(e));
+            return new WriteResult(written, true);
+        }
+        throw new IllegalArgumentException("Failed to write " + buffer, e);
     }
 
     private static final String COLON = ": ";
@@ -311,14 +341,6 @@ public final class HttpResCallbackImpl
     /// Digits in Long.MAX_VALUE
     private static final int MAX_DIGITS = 19;
     private static final String CONNECTION = "connection";
-
-    private static WriteResult failed(Exception e, long written, ByteBuffer buffer) {
-        if (Throwables.clientFailure(e)) {
-            log.warn("Failed to write {}, connection was closed: {}", buffer, Throwables.summary(e));
-            return new WriteResult(written, true);
-        }
-        throw new IllegalArgumentException("Failed to write " + buffer, e);
-    }
 
     private static boolean isConnectionHeader(String line) {
         return line.regionMatches(true, 0, CONNECTION + ":", 0, CONNECTION.length() + 1);
@@ -345,6 +367,37 @@ public final class HttpResCallbackImpl
 
         WriteResult minus(long bytes) {
             return new WriteResult(count - bytes, terminated);
+        }
+    }
+
+    /// The connection, as the handler sees it. Records that the client closed the connection, so that this failure is
+    /// not confused with other failures in the handler. The handler still gets the exception, so that it stops writing.
+    private final class HandlerChannel implements WritableByteChannel {
+        @Override
+        public int write(ByteBuffer source) throws IOException {
+            try {
+                return out.write(source);
+            } catch (IOException e) {
+                if (Throwables.clientFailure(e)) {
+                    terminated = true;
+                }
+                throw e;
+            }
+        }
+
+        @Override
+        public boolean isOpen() {
+            return out.isOpen();
+        }
+
+        @Override
+        public void close() throws IOException {
+            out.close();
+        }
+
+        @Override
+        public String toString() {
+            return getClass().getSimpleName() + "[" + out + "]";
         }
     }
 

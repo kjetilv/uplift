@@ -36,6 +36,10 @@ public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
     /// @return True if the response is complete, and was written without failure
     boolean finish();
 
+    /// @return True if the client closed the connection before the response was written. The rest of the response is
+    ///         discarded, and [#finish()] returns false.
+    boolean terminated();
+
     Headers status(int statusCode);
 
     interface Body {
@@ -45,6 +49,12 @@ public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
 
         void body(ReadableByteChannel channel);
 
+        /// Gives the connection to the writer, after the headers. If the client closes the connection, the writer gets
+        /// an
+        /// [java.io.IOException]. An unchecked exception that the writer then throws is not passed on. The writer is
+        /// not called if the client closed the connection before the headers were written.
+        ///
+        /// @param channelWriter Writes the body
         void channel(Consumer<WritableByteChannel> channelWriter);
     }
 
@@ -58,6 +68,12 @@ public sealed interface HttpResponseCallback permits HttpResCallbackImpl {
             return this;
         }
 
+        /// Gives the connection to the writer, after the headers. If the client closes the connection, the writer gets
+        /// an
+        /// [java.io.IOException]. An unchecked exception that the writer then throws is not passed on. The writer is
+        /// not called if the client closed the connection before the headers were written.
+        ///
+        /// @param channelWriter Writes the body
         void channel(Consumer<WritableByteChannel> channelWriter);
 
         Body contentLength(long contentLength);
