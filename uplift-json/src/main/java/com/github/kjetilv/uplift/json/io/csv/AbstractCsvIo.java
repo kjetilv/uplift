@@ -136,9 +136,8 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         return walker;
     }
 
-    /// Parses each line, and calls [Callbacks#line()] between lines. Unlike
-    /// [com.github.kjetilv.uplift.json.JsonIo#parseMulti(Object, Callbacks)], it does not call [Callbacks#line()]
-    /// after the last line, and gives back the callbacks if there are no lines.
+    /// Parses each line, and calls [Callbacks#line()] between lines, but not after the last line. Gives back the
+    /// callbacks if there are no lines.
     private static Callbacks all(Tokens tokens, Callbacks callbacks) {
         var walker = callbacks;
         while (!tokens.done()) {

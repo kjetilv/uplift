@@ -65,6 +65,20 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         return doParseMulti(bytesSource(in), callbacks);
     }
 
+    @Override
+    public Stream<Object> stream(I in) {
+        return stream(in, readSession::callbacks);
+    }
+
+    @Override
+    public <T> Stream<T> stream(I in, Function<Consumer<T>, Callbacks> callbacks) {
+        Objects.requireNonNull(callbacks, "callbacks");
+        var knownTokens = TokenResolver.orDefault(callbacks.apply(_ -> {}));
+        return StreamSupport.stream(
+                new ValuesSpliterator<>(
+                        new JsonTokens(bytesSource(in), knownTokens), callbacks), false);
+    }
+
     protected Object process(BytesSource bytesSource) {
         if (bytesSource.done()) {
             return null;
@@ -126,12 +140,44 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         var knownTokens = TokenResolver.orDefault(callbacks);
         Tokens tokens = new JsonTokens(bytesSource, knownTokens);
         var walker = callbacks;
-        while (true) {
+        while (!tokens.done()) {
             walker = JSON_PULL_PARSER.pull(tokens, walker);
-            if (tokens.done()) {
-                return walker;
+            if (!tokens.done()) {
+                walker = walker.line();
             }
-            walker = walker.line();
+        }
+        return walker;
+    }
+
+    /// Reads one value for each [#tryAdvance(Consumer)]. Each value gets new callbacks, and so a new builder.
+    ///
+    /// The end of input is checked before a value, not after it. Then a value from an open source, such as a socket,
+    /// does not wait for the next one.
+    private static final class ValuesSpliterator<T> extends Spliterators.AbstractSpliterator<T> {
+        private final Tokens tokens;
+        private final Function<Consumer<T>, Callbacks> callbacks;
+
+        private ValuesSpliterator(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
+            super(Long.MAX_VALUE, ORDERED);
+            this.tokens = tokens;
+            this.callbacks = callbacks;
+        }
+
+        @Override
+        public boolean tryAdvance(Consumer<? super T> action) {
+            if (tokens.done()) {
+                return false;
+            }
+            // Callbacks for a record give no result for a number, and several for an array of objects. The first would
+            // end the stream too early, and the second would mix values between records
+            var results = new ArrayList<T>(1);
+            JSON_PULL_PARSER.pull(tokens, callbacks.apply(results::add));
+            if (results.size() != 1) {
+                throw new ReadException(
+                        "Expected one result from value, got " + results.size(), null, tokens.position());
+            }
+            action.accept(results.getFirst());
+            return true;
         }
     }
 }

@@ -51,18 +51,21 @@ final class Generator {
         this.recordName = relativeName(jsonRecord);
     }
 
-    void write() {
+    Map<GenTarget, Path> generate() {
         if (isCsv()) {
             csvViolation().ifPresent(violation -> {
                 throw violation;
             });
         }
+        Map<GenTarget, Path> paths = new HashMap<>();
         if (isRoot()) {
-            write(factoryClass(), rwSource());
+            paths.put(GenTarget.RW, write(factoryClass(), rwSource()));
         }
-        write(writerClass(), writerSource());
-        write(builderClass(), builderSource());
-        write(callbacksClass(), callbacksSource());
+        paths.putAll(Map.of(
+                GenTarget.WRITER, write(writerClass(), writerSource()),
+                GenTarget.BUILDER, write(builderClass(), builderSource()),
+                GenTarget.CALLBACKS, write(callbacksClass(), callbacksSource())));
+        return paths;
     }
 
     /// The class implements [JsonRW] for a root [JsonRecord], and [CsvRW] for a [CsvRecord]. Both declare
@@ -231,7 +234,8 @@ final class Generator {
                 .map(attribute -> attribute.kind() == RecordAttribute.Kind.RECORD
                         ? Code.format(
                                 "\n            .object(%s, null, new %s())",
-                                quoted(attribute.jsonName()), generatedClass(attribute.componentType(), "_Writer"))
+                                quoted(attribute.jsonName()),
+                                generatedClass(attribute.componentType(), GenTarget.WRITER.suffix))
                         : Code.format("\n            .value(%s, null)", quoted(attribute.jsonName())))
                 .collect(Code.joining(""));
         return Code.format("""
@@ -283,7 +287,7 @@ final class Generator {
                 .map(attribute -> Code.format("        PRESETS.%s;", callbackRegistration(attribute)));
         var subs = attributes.stream()
                 .filter(RecordAttribute::isRecord)
-                .map(attribute -> generatedClass(attribute.componentType(), "_Callbacks"))
+                .map(attribute -> generatedClass(attribute.componentType(), GenTarget.CALLBACKS.suffix))
                 .distinct()
                 .map(callbacksClass -> Code.format("        PRESETS.sub(%s.PRESETS);", callbacksClass));
         var buildTokens = Stream.of(Code.text("        PRESETS.buildTokens();")).filter(_ -> isRoot());
@@ -383,7 +387,9 @@ final class Generator {
             case RECORD ->
                 Code.format(
                         "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))",
-                        jsonName, generatedClass(attribute.componentType(), "_Callbacks"), attribute.mutator());
+                        jsonName,
+                        generatedClass(attribute.componentType(), GenTarget.CALLBACKS.suffix),
+                        attribute.mutator());
             case MAP ->
                 Code.format(
                         "onObject(%s, (callbacks, builder) -> %s.create(callbacks, builder::%s))",
@@ -394,7 +400,8 @@ final class Generator {
     private Code writeCall(RecordAttribute attribute) {
         var writer = switch (attribute.kind()) {
             case MAP -> Code.format(", new %s()", MapWriter.class);
-            case RECORD -> Code.format(", new %s()", generatedClass(attribute.componentType(), "_Writer"));
+            case RECORD ->
+                Code.format(", new %s()", generatedClass(attribute.componentType(), GenTarget.WRITER.suffix));
             case VALUE, ENUM -> Code.text(attribute.requiresConversion() ? ", this::value" : "");
         };
         return Code.format(
@@ -469,19 +476,22 @@ final class Generator {
     /// Resolve the type references in the code, and write the source with package declaration and imports.
     ///
     /// @param className Simple name of the class that the code declares
-    /// @param code Code
-    private void write(String className, Code code) {
+    /// @param code      Code
+    /// @return Path of generated file
+    private Path write(String className, Code code) {
         var name = qualified(jsonRecordPackage, className);
         var imports = Imports.resolve(
                 packageName(), reservedNames(className), code.refs().toList());
         var packageDeclaration = jsonRecordPackage.isUnnamed() ? "" : "package " + packageName() + ";\n\n";
         var importDeclarations = imports.lines().isEmpty() ? "" : String.join("\n", imports.lines()) + "\n\n";
         var source = Code.concat(Code.text(packageDeclaration), Code.text(importDeclarations), code);
-        try (var writer = fileForName.apply(name).openWriter()) {
+        var file = fileForName.apply(name);
+        try (var writer = file.openWriter()) {
             writer.write((decorate ? source.decorated(Decoration.of(className)) : source).expand(imports::name));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to write " + name, e);
         }
+        return Path.of(file.getName());
     }
 
     private String packageName() {
@@ -523,15 +533,19 @@ final class Generator {
     }
 
     private String writerClass() {
-        return flatName(jsonRecord) + "_Writer";
+        return targetClass(GenTarget.WRITER);
     }
 
     private String builderClass() {
-        return flatName(jsonRecord) + "_Builder";
+        return targetClass(GenTarget.BUILDER);
     }
 
     private String callbacksClass() {
-        return flatName(jsonRecord) + "_Callbacks";
+        return targetClass(GenTarget.CALLBACKS);
+    }
+
+    private String targetClass(GenTarget target) {
+        return flatName(jsonRecord) + target.suffix;
     }
 
     /// @param recordType Another record type
@@ -581,5 +595,17 @@ final class Generator {
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" + jsonRecord.getQualifiedName() + "]";
+    }
+
+    enum GenTarget {
+        RW("RW"),
+        WRITER("_Writer"),
+        BUILDER("_Builder"),
+        CALLBACKS("_Callbacks");
+        private final String suffix;
+
+        GenTarget(String suffix) {
+            this.suffix = suffix;
+        }
     }
 }

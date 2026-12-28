@@ -4,7 +4,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ReadSession;
+import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
 import com.github.kjetilv.uplift.json.rw.json.JsonFromObject;
 import com.github.kjetilv.uplift.json.rw.records.BufferedChannelRecordWriter;
@@ -13,6 +15,7 @@ import com.github.kjetilv.uplift.json.rw.records.BytesRecordWriter;
 import com.github.kjetilv.uplift.json.rw.records.ChannelRecordReader;
 import com.github.kjetilv.uplift.json.rw.records.ChannelRecordWriter;
 import com.github.kjetilv.uplift.json.rw.records.InputStreamRecordReader;
+import com.github.kjetilv.uplift.json.rw.records.JsonFileStream;
 import com.github.kjetilv.uplift.json.rw.records.PathReader;
 import com.github.kjetilv.uplift.json.rw.records.PathWriter;
 import com.github.kjetilv.uplift.json.rw.records.StringRecordReader;
@@ -74,6 +77,49 @@ public interface JsonRW<R extends Record> extends RW<R> {
 
     default RecordReader<Path, R> jsonFileReader() {
         return new PathReader<>(this::jsonChannelReader);
+    }
+
+    // LAZY STREAMS
+    //
+    // One record per JSON object, from a source with a series of objects, such as JSON Lines. See
+    // JsonIo#stream(Object, Function) for the rules, also for values that are not valid.
+
+    /// The stream holds the file open. Close the stream to close the file:
+    ///
+    /// ```java
+    /// try (var users = Users.INSTANCE.jsonStream(path)) {
+    ///     users.filter(User::roadWarrior).forEach(this::process);
+    /// }
+    /// ```
+    ///
+    /// @param path File
+    /// @return Stream of records
+    /// @throws UncheckedIOException If the file cannot be opened
+    /// @see com.github.kjetilv.uplift.json.JsonIo#stream(Object, Function)
+    default Stream<R> jsonStream(Path path) {
+        return JsonFileStream.of(callbacks(), path);
+    }
+
+    /// @param source Input stream. Closing the returned stream does not close it
+    /// @return Stream of records
+    /// @see com.github.kjetilv.uplift.json.JsonIo#stream(Object, Function)
+    default Stream<R> jsonStream(InputStream source) {
+        return Json.Io.streams().stream(source, callbacks());
+    }
+
+    /// @param source Channel. Closing the returned stream does not close it
+    /// @param length Number of bytes to read. The stream never reads past this
+    /// @return Stream of records
+    /// @see com.github.kjetilv.uplift.json.JsonIo#stream(Object, Function)
+    default Stream<R> jsonStream(ReadableByteChannel source, long length) {
+        return Json.Io.defaults().stream(new ChannelIntSource(source, length), callbacks());
+    }
+
+    /// @param source UTF-8 bytes, scanned in place. Do not change them while the stream is in use
+    /// @return Stream of records
+    /// @see com.github.kjetilv.uplift.json.JsonIo#stream(Object, Function)
+    default Stream<R> jsonStream(byte[] source) {
+        return Json.Io.byteArrays().stream(source, callbacks());
     }
 
     default RecordWriter<String, R, StringBuilder> jsonStringWriter() {

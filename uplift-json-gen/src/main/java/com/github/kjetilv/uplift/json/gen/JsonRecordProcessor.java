@@ -4,6 +4,9 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
+import com.github.kjetilv.uplift.json.gen.Generator.GenTarget;
+import com.github.kjetilv.uplift.json.gen.Generator.Provenance;
+import java.util.Map.Entry;
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
@@ -14,6 +17,7 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
 import javax.tools.Diagnostic;
+import javax.tools.Diagnostic.Kind;
 import javax.tools.JavaFileObject;
 
 // Class imports, because maven-compiler-plugin 3.14.0 fails on module imports
@@ -67,28 +71,44 @@ public final class JsonRecordProcessor extends AbstractProcessor {
             return true;
         }
         var provenance = provenance();
-        annotated.stream()
+        var generatedPaths = annotated.stream()
                 .map(TypeElement.class::cast)
                 .flatMap(JsonRecordProcessor::withNestedRecords)
                 .distinct()
-                .forEach(jsonRecord -> generate(jsonRecord, provenance.orElse(null)));
+                .map(jsonRecord -> generate(jsonRecord, provenance.orElse(null)))
+                .map(Map::entrySet)
+                .flatMap(Set::stream)
+                .collect(Collectors.groupingBy(Entry::getKey));
+        if (generatedPaths.isEmpty() || generatedPaths.values().stream().allMatch(List::isEmpty)) {
+            warn("No source files were generated for " + annotated.size() + " elements");
+        } else {
+            var fileCount =
+                    generatedPaths.values().stream().mapToInt(List::size).sum();
+            var commonPath = Paths.longestCommonPrefix(generatedPaths.values().stream()
+                            .flatMap(Collection::stream)
+                            .map(Entry::getValue)
+                            .map(Path::normalize))
+                    .map(Path::toString)
+                    .orElse("<no common path>");
+            info("Generated %d files in %s".formatted(fileCount, commonPath));
+        }
         return true;
     }
 
-    private void generate(TypeElement jsonRecord, Generator.Provenance provenance) {
+    private Map<GenTarget, Path> generate(TypeElement jsonRecord, Provenance provenance) {
         try {
-            new Generator(
+            return new Generator(
                             jsonRecord,
                             genUtils.packageOf(jsonRecord),
                             provenance,
                             decorate(),
                             name -> sourceFile(name, jsonRecord),
                             genUtils)
-                    .write();
-        } catch (GenException e) {
-            error(e.getMessage(), e.element());
+                    .generate();
         } catch (Exception e) {
-            error("Failed to generate code for " + jsonRecord.getQualifiedName() + ": " + e, jsonRecord);
+            var element = e instanceof GenException ge ? ge.element() : jsonRecord;
+            error("Failed to generate code for " + jsonRecord.getQualifiedName() + ": " + e, element);
+            return Map.of();
         }
     }
 
@@ -102,6 +122,14 @@ public final class JsonRecordProcessor extends AbstractProcessor {
 
     private void error(String message, Element element) {
         processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, message, element);
+    }
+
+    private void warn(String message) {
+        processingEnv.getMessager().printMessage(Kind.WARNING, message);
+    }
+
+    private void info(String message) {
+        processingEnv.getMessager().printMessage(Kind.NOTE, message);
     }
 
     private boolean decorate() {
