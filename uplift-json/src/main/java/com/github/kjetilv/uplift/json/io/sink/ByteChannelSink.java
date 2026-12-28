@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.io.sink;
 
 import module java.base;
 
+/// Writes to a channel without a buffer. Each write continues until the channel has accepted all the bytes.
 public final class ByteChannelSink extends AbstractEncodingSink {
     private final WritableByteChannel byteChannel;
     private final LongAdder bytesWritten = new LongAdder();
@@ -40,7 +41,10 @@ public final class ByteChannelSink extends AbstractEncodingSink {
     /// @param bytes Bytes. They may be shared, and are only read.
     private void write(byte[] bytes) {
         try {
-            byteChannel.write(ByteBuffer.wrap(bytes));
+            var source = ByteBuffer.wrap(bytes);
+            while (source.hasRemaining()) {
+                byteChannel.write(source);
+            }
             bytesWritten.add(bytes.length);
         } catch (Exception e) {
             throw new RuntimeException(this + " failed to write " + bytes.length + " bytes", e);

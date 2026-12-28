@@ -39,13 +39,12 @@ public class ChannelWriter<T> implements Writer<T> {
     }
 
     private void doWrite(ByteBuffer byteBuffer) {
-        var written = 0;
-        while (written < byteBuffer.capacity()) {
-            try {
-                written += byteChannel.write(byteBuffer);
-            } catch (Exception e) {
-                throw new IllegalStateException("Could not write to " + randomAccessFile, e);
+        try {
+            while (byteBuffer.hasRemaining()) {
+                byteChannel.write(byteBuffer);
             }
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not write to " + randomAccessFile, e);
         }
     }
 }

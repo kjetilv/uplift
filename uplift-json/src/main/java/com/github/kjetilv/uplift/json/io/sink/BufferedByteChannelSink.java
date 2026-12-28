@@ -4,15 +4,19 @@ import module java.base;
 
 /// Writes to a channel through a buffer. The buffer is written when the next write does not fit, and on
 /// [#close()]. A write larger than the buffer goes straight to the channel, after the buffer.
+///
+/// The buffer is on the heap, because the JDK encoder has a fast path for arrays.
 public final class BufferedByteChannelSink extends AbstractBufferedSink {
     private final WritableByteChannel byteChannel;
     private final ByteBuffer buffer;
     private long length;
+    /// Encodes long and quoted CSV cells. Created on the first CSV cell, and reused for all cells
+    private Utf8Cells cells;
 
     public BufferedByteChannelSink(WritableByteChannel byteChannel, Charset charset, int bufferSize) {
         super(charset, bufferSize);
         this.byteChannel = Objects.requireNonNull(byteChannel, "byteChannel");
-        this.buffer = ByteBuffer.allocateDirect(bufferSize());
+        this.buffer = ByteBuffer.allocate(bufferSize());
     }
 
     /// With UTF-8, writes shared bytes, without a string
@@ -59,6 +63,20 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
         } else {
             super.accept(c);
         }
+    }
+
+    /// With UTF-8, encodes the cell straight into the buffer, without [String#getBytes(Charset)]. A short cell
+    /// without quotes goes through [#accept(String)].
+    @Override
+    public void acceptCsv(String value, char separator) {
+        if (!utf8() || value.isEmpty() || buffer.capacity() < MAX_SHORT_LENGTH) {
+            super.acceptCsv(value, separator);
+            return;
+        }
+        if (cells == null) {
+            cells = new Utf8Cells(new CellOutput());
+        }
+        writeCsvCell(this, value, separator, cells);
     }
 
     @Override
@@ -145,6 +163,20 @@ public final class BufferedByteChannelSink extends AbstractBufferedSink {
             digits++;
         }
         return digits;
+    }
+
+    private final class CellOutput implements Utf8Cells.Output {
+        @Override
+        public void encode(CharsetEncoder encoder, CharBuffer in) {
+            var start = buffer.position();
+            encoder.encode(in, buffer, true);
+            length += buffer.position() - start;
+        }
+
+        @Override
+        public void flush() {
+            BufferedByteChannelSink.this.flush();
+        }
     }
 
     @Override

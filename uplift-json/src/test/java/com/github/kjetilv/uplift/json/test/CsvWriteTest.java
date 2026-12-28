@@ -213,6 +213,41 @@ class CsvWriteTest {
         }
     }
 
+    /// The channel takes a part of the bytes in each write
+    @Test
+    void channelWritesAreBufferedAndComplete() {
+        var rows = IntStream.range(0, 1000)
+                .mapToObj(i -> List.<Object>of("row " + i, (long) i, "æ, \"€\" 😀"))
+                .toList();
+        var expected = text(rows).getBytes(UTF_8);
+        var out = new ByteArrayOutputStream();
+        var writes = new AtomicInteger();
+        var channel = new WritableByteChannel() {
+            @Override
+            public int write(ByteBuffer source) {
+                writes.incrementAndGet();
+                var bytes = new byte[Math.min(5000, source.remaining())];
+                source.get(bytes);
+                out.writeBytes(bytes);
+                return bytes.length;
+            }
+
+            @Override
+            public boolean isOpen() {
+                return true;
+            }
+
+            @Override
+            public void close() {
+                throw new AssertionError("Channel is not closed by the writer");
+            }
+        };
+
+        assertThat(Csv.Io.channels().write(rows, channel)).isEqualTo(expected.length);
+        assertThat(out.toByteArray()).isEqualTo(expected);
+        assertThat(writes.get()).isLessThan(20);
+    }
+
     @Test
     void nonBlockingChannelIsRejected() throws IOException {
         var pipe = Pipe.open();

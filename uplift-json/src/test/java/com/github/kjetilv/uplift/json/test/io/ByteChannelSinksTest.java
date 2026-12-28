@@ -37,6 +37,20 @@ class ByteChannelSinksTest {
         }));
     }
 
+    /// A channel can accept only a part of the bytes in each write
+    @Test
+    void unbufferedWritesEverythingToSlowChannel() {
+        VALUES.forEach(value -> {
+            var expected = Json.write(value).getBytes(UTF_8);
+            var out = new ByteArrayOutputStream();
+            try (var sink = new ByteChannelSink(new SlowChannel(out), null)) {
+                sink.write(value);
+                assertThat(sink.length()).isEqualTo(expected.length);
+            }
+            assertThat(out.toByteArray()).isEqualTo(expected);
+        });
+    }
+
     /// Field names are written from a shared cache for UTF-8. Names with equal content but another identity,
     /// names that need escapes, and names written again must all come out as the string sink writes them.
     @Test
@@ -64,6 +78,39 @@ class ByteChannelSinksTest {
                 .isEqualTo(expected);
         assertThat(writeFields(channel -> new ByteChannelSink(channel, ISO_8859_1)))
                 .isEqualTo(expected);
+    }
+
+    /// CSV cells are encoded straight into the buffer. The lengths put each char at each offset around the end of the
+    /// buffer, and around the end of the chunk of 512 chars. The channel takes a few bytes at a time.
+    @Test
+    void bufferedWritesCsvCellsSameAsStringSink() {
+        var samples = List.of("", "æ", "€", "😀", "\uD83D", "\uDE00", "\"", "\"\"😀\"", ",\n", "€\"æ");
+        BUFFER_SIZES.forEach(bufferSize -> {
+            var lengths = IntStream.concat(
+                            IntStream.of(0, 1, 32, 33, 509, 510, 511, 512, 513),
+                            IntStream.rangeClosed(Math.max(0, bufferSize - 6), bufferSize + 6))
+                    .boxed()
+                    .toList();
+            samples.forEach(sample -> {
+                Consumer<Sink> cells = sink -> lengths.forEach(length -> {
+                    sink.acceptCsv("a".repeat(length) + sample + "b", ',');
+                    sink.acceptCsv(sample, ',');
+                });
+                var sb = new StringBuilder();
+                try (var sink = Sinks.string(sb)) {
+                    cells.accept(sink);
+                }
+                var expected = sb.toString().getBytes(UTF_8);
+                var out = new ByteArrayOutputStream();
+                try (var sink = new BufferedByteChannelSink(new SlowChannel(out), null, bufferSize)) {
+                    cells.accept(sink);
+                    assertThat(sink.length()).isEqualTo(expected.length);
+                }
+                assertThat(out.toByteArray())
+                        .describedAs("Buffer size %d, sample `%s`", bufferSize, sample)
+                        .isEqualTo(expected);
+            });
+        });
     }
 
     @Test
@@ -202,5 +249,24 @@ class ByteChannelSinksTest {
             }
         }
         return -1;
+    }
+
+    /// Takes at most 100 bytes in each write
+    private record SlowChannel(ByteArrayOutputStream out) implements WritableByteChannel {
+        @Override
+        public int write(ByteBuffer source) {
+            var bytes = new byte[Math.min(100, source.remaining())];
+            source.get(bytes);
+            out.writeBytes(bytes);
+            return bytes.length;
+        }
+
+        @Override
+        public boolean isOpen() {
+            return true;
+        }
+
+        @Override
+        public void close() {}
     }
 }
