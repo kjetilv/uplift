@@ -63,8 +63,10 @@ public sealed interface CsvIo<I, O> permits AbstractCsvIo {
     /// @throws IllegalArgumentException If the object has no CSV form
     long write(Object object, O out);
 
+    /// @return List of values in a single-row input
     List<Object> list(I in);
 
+    /// @return List of lists of values in a multi-row input
     List<List<Object>> lists(I in);
 
     List<Map<String, Object>> maps(I in);

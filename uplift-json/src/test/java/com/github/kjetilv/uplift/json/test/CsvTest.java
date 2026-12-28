@@ -21,8 +21,6 @@ class CsvTest {
     @TempDir
     Path tempDir;
 
-    private static final CsvIo<String, StringBuilder> CSV = Csv.Io.strings();
-
     @Test
     void listHasTypedValues() {
         assertThat(list("abc,\"quoted\",,\"\",true,false,TRUE,null,42,-7,0,-0,3.25,-0.5,1e3,2.5E-2\n"))
@@ -139,8 +137,10 @@ class CsvTest {
     @Test
     void resultsCannotBeChanged() {
         assertThatThrownBy(() -> CSV.list("1,2").add(3L)).isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> CSV.lists("1\n2").getFirst().add(3L))
-                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> CSV.lists("""
+            1
+            2
+            """).getFirst().add(3L)).isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> CSV.maps("a\n1").getFirst().put("b", 2L))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
@@ -176,14 +176,14 @@ class CsvTest {
             }
 
             @Override
-            public Callbacks arrayEnded() {
-                events.add("]");
+            public Callbacks number(Token.Number number) {
+                events.add(String.valueOf(number.number()));
                 return this;
             }
 
             @Override
-            public Callbacks number(Token.Number number) {
-                events.add(String.valueOf(number.number()));
+            public Callbacks arrayEnded() {
+                events.add("]");
                 return this;
             }
 
@@ -221,9 +221,12 @@ class CsvTest {
         assertThat(maps.get(1)).isSameAs(built.get(1));
 
         built.clear();
-        var lists = csv.lists("1,x\n2,y\n");
+        var lists = csv.lists("""
+                1,x
+                2,y
+                """);
         assertThat(lists).containsExactly(List.of(1L, "x"), List.of(2L, "y"));
-        assertThat(lists.get(0)).isSameAs(built.get(0));
+        assertThat(lists.getFirst()).isSameAs(built.getFirst());
 
         built.clear();
         var list = csv.list("1,x\n");
@@ -326,6 +329,7 @@ class CsvTest {
                 .isEqualTo(expected);
         return expected;
     }
+    private static final CsvIo<String, StringBuilder> CSV = Csv.Io.strings();
 
     private static Map<String, Object> map(Object... keysAndValues) {
         var map = new LinkedHashMap<String, Object>();

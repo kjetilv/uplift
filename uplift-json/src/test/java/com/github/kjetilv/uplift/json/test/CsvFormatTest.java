@@ -20,7 +20,10 @@ class CsvFormatTest {
 
     @Test
     void readsOnlyItsOwnSeparator() {
-        assertThat(Csv.Io.strings(null, CsvFormat.SEMICOLON).lists("a,b;c;\"d;e\"\n1;2.5;3,14\n"))
+        assertThat(Csv.Io.strings(null, CsvFormat.SEMICOLON).lists("""
+            a,b;c;"d;e"
+            1;2.5;3,14
+            """))
                 .containsExactly(List.of("a,b", "c", "d;e"), List.of(1L, new BigDecimal("2.5"), "3,14"));
         assertThat(Csv.Io.strings(null, CsvFormat.TAB).list("a,b\tc;d\t\t\"e\tf\""))
                 .containsExactly("a,b", "c;d", null, "e\tf");
@@ -48,21 +51,25 @@ class CsvFormatTest {
         FORMATS.forEach(CsvFormatTest::findsSeparatorAtEachOffset);
     }
 
-    private static void findsSeparatorAtEachOffset(CsvFormat format) {
-        var csv = Csv.Io.strings(null, format);
-        for (var length = 1; length < 40; length++) {
-            var cells = List.<Object>of("æ" + "x".repeat(length), "y".repeat(length), "z");
-            var line = cells.stream().map(String::valueOf).collect(Collectors.joining("" + format.separator()));
-
-            assertThat(csv.list(line)).isEqualTo(cells);
-        }
-    }
-
     @Test
     void roundTripsThroughAllTypes() throws IOException {
         for (var format : FORMATS) {
             roundTripsThroughAllTypes(format);
         }
+    }
+
+    @Test
+    void nullFormatIsShared() {
+        assertThat(Csv.Io.strings(null, null)).isSameAs(Csv.Io.strings());
+    }
+
+    @Test
+    void separatorsThatCannotBeReadBackAreRejected() {
+        "\"\r\n+-.0eTæ\u00a0\uFEFF"
+                .chars()
+                .forEach(separator -> assertThatThrownBy(() -> new CsvFormat((char) separator))
+                        .describedAs("code " + separator)
+                        .isInstanceOf(IllegalArgumentException.class));
     }
 
     @SuppressWarnings("resource") // Arena.ofAuto() rejects close()
@@ -117,23 +124,18 @@ class CsvFormatTest {
         assertThat(Files.readAllBytes(file)).isEqualTo(bytes);
         assertThat(Csv.Io.paths(null, format).maps(file)).isEqualTo(maps);
     }
-
-    @Test
-    void nullFormatIsShared() {
-        assertThat(Csv.Io.strings(null, null)).isSameAs(Csv.Io.strings());
-    }
-
-    @Test
-    void separatorsThatCannotBeReadBackAreRejected() {
-        "\"\r\n+-.0eTæ\u00a0\uFEFF"
-                .chars()
-                .forEach(separator -> assertThatThrownBy(() -> new CsvFormat((char) separator))
-                        .describedAs("code " + separator)
-                        .isInstanceOf(IllegalArgumentException.class));
-    }
-
     private static final List<CsvFormat> FORMATS =
             List.of(CsvFormat.COMMA, CsvFormat.SEMICOLON, CsvFormat.TAB, new CsvFormat('|'));
+
+    private static void findsSeparatorAtEachOffset(CsvFormat format) {
+        var csv = Csv.Io.strings(null, format);
+        for (var length = 1; length < 40; length++) {
+            var cells = List.<Object>of("æ" + "x".repeat(length), "y".repeat(length), "z");
+            var line = cells.stream().map(String::valueOf).collect(Collectors.joining("" + format.separator()));
+
+            assertThat(csv.list(line)).isEqualTo(cells);
+        }
+    }
 
     private static Map<String, Object> map(Object... keysAndValues) {
         return IntStream.range(0, keysAndValues.length / 2)

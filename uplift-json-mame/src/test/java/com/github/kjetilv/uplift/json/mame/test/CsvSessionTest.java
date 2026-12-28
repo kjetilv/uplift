@@ -13,10 +13,19 @@ class CsvSessionTest {
     void equalLinesAreShared() {
         var csv = Csv.Io.strings(MemoizingJsonSessions.create128());
 
-        var maps = csv.maps("a,b\n1,x\n2,y\n1,x\n");
+        var maps = csv.maps("""
+            a,b
+            1,x
+            2,y
+            1,x
+            """);
         assertThat(maps.get(0)).isEqualTo(maps.get(2)).isSameAs(maps.get(2)).isNotSameAs(maps.get(1));
 
-        var lists = csv.lists("1,x\n2,y\n1,x\n");
+        var lists = csv.lists("""
+            1,x
+            2,y
+            1,x
+            """);
         assertThat(lists.get(0)).isEqualTo(lists.get(2)).isSameAs(lists.get(2));
     }
 
