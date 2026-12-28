@@ -16,7 +16,7 @@ final class LambdaResponses {
     static Outcome response(byte[] bytes) {
         Object json;
         try {
-            json = Json.Io.byteArrays().read(bytes);
+            json = Json.Io.byteArrays().object(bytes);
         } catch (Exception e) {
             return new Outcome.Malformed("Response is not JSON: " + e.getMessage());
         }
@@ -45,7 +45,7 @@ final class LambdaResponses {
     static Outcome error(byte[] bytes, String errorType) {
         Map<?, ?> error;
         try {
-            error = bytes.length > 0 && Json.Io.byteArrays().read(bytes) instanceof Map<?, ?> map ? map : Map.of();
+            error = bytes.length > 0 && Json.Io.byteArrays().object(bytes) instanceof Map<?, ?> map ? map : Map.of();
         } catch (Exception e) {
             error = Map.of();
         }

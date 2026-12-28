@@ -66,7 +66,7 @@ class ObjectTokensTest {
                         "{\"a\": [], \"b\": {}, \"c\": null}",
                         "{\"a\": [1, {\"b\": [2.5, false]}, \"c\"], \"d\": {\"e\": {\"f\": [3]}}, \"g\": \"h\"}")
                 .forEach(json -> {
-                    var value = Json.Io.strings().read(json);
+                    var value = Json.Io.strings().object(json);
                     assertThat(pull(value)).as(json).isEqualTo(value);
                 });
     }

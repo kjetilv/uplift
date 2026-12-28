@@ -49,19 +49,19 @@ class StringEscapeTest {
 
     @Test
     void rejectsMalformedUnicodeEscapes() {
-        assertThatThrownBy(() -> Io.strings().read("\"\\u12G4\"")).isInstanceOf(ReadException.class);
-        assertThatThrownBy(() -> Io.strings().read("\"\\u12\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> Io.strings().object("\"\\u12G4\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> Io.strings().object("\"\\u12\"")).isInstanceOf(ReadException.class);
     }
 
     @Test
     void rejectsRawControlCharacters() {
-        assertThatThrownBy(() -> Io.strings().read("\"a\tb\"")).isInstanceOf(ReadException.class);
-        assertThatThrownBy(() -> Io.strings().read("{\"a\nb\": 1}")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> Io.strings().object("\"a\tb\"")).isInstanceOf(ReadException.class);
+        assertThatThrownBy(() -> Io.strings().object("{\"a\nb\": 1}")).isInstanceOf(ReadException.class);
     }
 
     @Test
     void rejectsUnterminatedString() {
-        assertThatThrownBy(() -> Io.strings().read("\"abc"))
+        assertThatThrownBy(() -> Io.strings().object("\"abc"))
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Unterminated");
     }
@@ -78,7 +78,7 @@ class StringEscapeTest {
         var written = Json.write(Map.of("a", value));
 
         assertThat(written).isEqualTo("{\"a\":\"x\\ny\\t\\u0001\\\"\\\\\\b\\f\\r\"}");
-        assertThat(Io.strings().read(written)).isEqualTo(Map.of("a", value));
+        assertThat(Io.strings().object(written)).isEqualTo(Map.of("a", value));
     }
 
     @Test
@@ -87,7 +87,7 @@ class StringEscapeTest {
         var written = Json.write(Map.of(key, 1L));
 
         assertThat(written).isEqualTo("{\"k\\\"\\n\\\\\":1}");
-        assertThat(Io.strings().read(written)).isEqualTo(Map.of(key, 1L));
+        assertThat(Io.strings().object(written)).isEqualTo(Map.of(key, 1L));
     }
 
     @Test
@@ -103,11 +103,11 @@ class StringEscapeTest {
     /// Reads through all byte source kinds, and checks that they agree.
     private static Object readAll(String json) {
         var bytes = json.getBytes(StandardCharsets.UTF_8);
-        var fromString = Io.strings().read(json);
-        assertThat(Io.byteArrays().read(bytes)).isEqualTo(fromString);
-        assertThat(Io.streams().read(new ByteArrayInputStream(bytes))).isEqualTo(fromString);
-        assertThat(Io.byteBuffers().read(ByteBuffer.wrap(bytes))).isEqualTo(fromString);
-        assertThat(Io.memorySegments().read(MemorySegment.ofArray(bytes))).isEqualTo(fromString);
+        var fromString = Io.strings().object(json);
+        assertThat(Io.byteArrays().object(bytes)).isEqualTo(fromString);
+        assertThat(Io.streams().object(new ByteArrayInputStream(bytes))).isEqualTo(fromString);
+        assertThat(Io.byteBuffers().object(ByteBuffer.wrap(bytes))).isEqualTo(fromString);
+        assertThat(Io.memorySegments().object(MemorySegment.ofArray(bytes))).isEqualTo(fromString);
         return fromString;
     }
 }

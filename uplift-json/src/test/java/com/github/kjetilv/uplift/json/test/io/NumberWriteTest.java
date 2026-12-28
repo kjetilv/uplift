@@ -27,7 +27,7 @@ class NumberWriteTest {
 
     @Test
     void decimalsReadFromJsonStayCompact() {
-        var written = Json.write(Io.strings().read("{\"a\":1e100000}"));
+        var written = Json.write(Io.strings().object("{\"a\":1e100000}"));
         assertThat(written).isEqualTo("{\"a\":1E+100000}");
     }
 

@@ -38,7 +38,7 @@ class JsonTest {
 
     static void assertFailedParse(String bytesSource, Consumer<? super Exception> failer) {
         try {
-            fail("Unexpected success: " + Json.Io.strings().read(bytesSource));
+            fail("Unexpected success: " + Json.Io.strings().object(bytesSource));
         } catch (ReadException e) {
             failer.accept(e);
         } catch (Exception e) {
@@ -55,7 +55,7 @@ class JsonTest {
 
     static void failedParse(String bytesSource, Consumer<? super ParseException> failer) {
         try {
-            fail("Unexpected success: " + Json.Io.strings().read(bytesSource));
+            fail("Unexpected success: " + Json.Io.strings().object(bytesSource));
         } catch (ParseException e) {
             failer.accept(e);
         } catch (Exception e) {
@@ -70,10 +70,10 @@ class JsonTest {
     @Test
     void emptyArray() {
         // language=json
-        var read1 = Json.Io.strings().read("[]");
+        var read1 = Json.Io.strings().object("[]");
         assertThat(read1).asInstanceOf(LIST).isEmpty();
         // language=json
-        var read2 = Json.Io.strings().read("""
+        var read2 = Json.Io.strings().object("""
             { "foo": [] }
             """);
         assertThat(read2)
@@ -109,7 +109,7 @@ class JsonTest {
              "b": true
              }
             """;
-        var read = Json.Io.strings().read(string);
+        var read = Json.Io.strings().object(string);
         assertThat(read).asInstanceOf(MAP).containsAllEntriesOf(Map.of("a", """
             This is a \\"quoted\\" string\
             """, "b", true));
@@ -129,7 +129,7 @@ class JsonTest {
               "show_number": "3834"
             }
             """;
-        var read = Json.Io.strings().read(sdf);
+        var read = Json.Io.strings().object(sdf);
         assertThat(read).asInstanceOf(MAP).containsEntry("question", """
             'The 1996 musical "Play On!" gets its title from the first line of this Shakespeare play, on which it is based'\
             """).containsEntry("answer", """
@@ -198,7 +198,7 @@ class JsonTest {
     @Test
     void malformednumbers1() {
         assertThatThrownBy(() -> Json.Io.strings()
-                        .read(
+                        .object(
                                 // language=JSON
                                 """
                                 {
@@ -214,7 +214,7 @@ class JsonTest {
 
     @Test
     void malformednumbers2() {
-        assertThatThrownBy(() -> Json.Io.strings().read("""
+        assertThatThrownBy(() -> Json.Io.strings().object("""
             {
               "bar": -
             }
@@ -231,7 +231,7 @@ class JsonTest {
         try {
             fail("Should not scan: "
                     + Json.Io.strings()
-                            .read(
+                            .object(
                                     // language=json
                                     """
                                     {
@@ -246,7 +246,7 @@ class JsonTest {
 
     @Test
     void malformednumbers4() {
-        assertThatThrownBy(() -> Json.Io.strings().read("""
+        assertThatThrownBy(() -> Json.Io.strings().object("""
             {
               "bar": -.
             }
@@ -259,7 +259,7 @@ class JsonTest {
 
     @Test
     void malformednumbers5() {
-        assertThatThrownBy(() -> Json.Io.strings().read("""
+        assertThatThrownBy(() -> Json.Io.strings().object("""
             {
               "bar": .-
             }
@@ -273,7 +273,7 @@ class JsonTest {
     @Test
     void malformednumbers6() {
         try {
-            fail("Should not scan: " + Json.Io.strings().read("""
+            fail("Should not scan: " + Json.Io.strings().object("""
                 {
                   "bar": 0.-
                 }
@@ -316,7 +316,7 @@ class JsonTest {
 
     @Test
     void numberValue() {
-        var read = Json.Io.strings().read("""
+        var read = Json.Io.strings().object("""
             { "foo": 0.42 }
             """);
         assertThat(read).asInstanceOf(MAP).containsEntry("foo", new BigDecimal("0.42"));
@@ -338,7 +338,7 @@ class JsonTest {
         var bytesSource = """
             { "foo":  "\\x"}
             """.replace('x', '\n');
-        var json = Json.Io.strings().read(bytesSource);
+        var json = Json.Io.strings().object(bytesSource);
         assertThat(json).asInstanceOf(MAP).containsEntry("foo", "\n");
     }
 
@@ -403,13 +403,13 @@ class JsonTest {
 
     @Test
     void singleValueDec() {
-        var read = Json.Io.strings().read("0.42");
+        var read = Json.Io.strings().object("0.42");
         assertThat(read).isEqualTo(new BigDecimal("0.42"));
     }
 
     @Test
     void singleValueField() {
-        var read = Json.Io.strings().read("""
+        var read = Json.Io.strings().object("""
             {
               "foo": 234.234,
               "bar": -54.32
@@ -423,20 +423,20 @@ class JsonTest {
 
     @Test
     void singleValueString() {
-        var read = Json.Io.strings().read("\"foo\"");
+        var read = Json.Io.strings().object("\"foo\"");
         assertThat(read).isEqualTo("foo");
     }
 
     @Test
     void singleValueStringmoji() {
-        var read = Json.Io.strings().read("\"🃑\"");
+        var read = Json.Io.strings().object("\"🃑\"");
         assertThat(read).isEqualTo("🃑");
     }
 
     // language=json
     @Test
     void singleValueTrue() {
-        var read = Json.Io.strings().read("true");
+        var read = Json.Io.strings().object("true");
         assertThat(read).isEqualTo(true);
     }
 
@@ -524,7 +524,7 @@ class JsonTest {
     @Test
     void testExpt() {
         // language=json
-        var read = Json.Io.strings().read("""
+        var read = Json.Io.strings().object("""
             {
               "foo": 4.2e-2,
               "bar": 5.4e3,
@@ -651,7 +651,7 @@ class JsonTest {
 
     private static void failedRead(String bytesSource, Consumer<? super ReadException> failer) {
         try {
-            fail("Unexpected success: " + Json.Io.strings().read(bytesSource));
+            fail("Unexpected success: " + Json.Io.strings().object(bytesSource));
         } catch (ReadException e) {
             failer.accept(e);
         } catch (Exception e) {
@@ -666,12 +666,12 @@ class JsonTest {
     private static Object roundtrip(
             // language=json
             String bytesSource) {
-        var json = Json.Io.strings().read(bytesSource);
+        var json = Json.Io.strings().object(bytesSource);
         var source2 = Json.write(json);
         var bytes = bytesSource.getBytes(StandardCharsets.UTF_8);
-        var json2 = Json.Io.streams().read(new ByteArrayInputStream(bytes));
-        assertEquals(withoutNulls(json), Json.Io.strings().read(source2));
-        assertEquals(withoutNulls(json2), Json.Io.strings().read(source2));
+        var json2 = Json.Io.streams().object(new ByteArrayInputStream(bytes));
+        assertEquals(withoutNulls(json), Json.Io.strings().object(source2));
+        assertEquals(withoutNulls(json2), Json.Io.strings().object(source2));
         return json;
     }
 

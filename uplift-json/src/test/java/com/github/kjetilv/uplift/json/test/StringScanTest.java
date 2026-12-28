@@ -23,7 +23,7 @@ class StringScanTest {
                     var json = "{\"" + padding + sample.encoded() + "\":\"" + padding + sample.encoded() + padding
                             + " \u007f\"}";
                     var bytes = json.getBytes(UTF_8);
-                    Stream.of(Io.byteArrays().read(bytes), Io.streams().read(new TrickleInputStream(bytes)))
+                    Stream.of(Io.byteArrays().object(bytes), Io.streams().object(new TrickleInputStream(bytes)))
                             .forEach(read -> assertThat(read)
                                     .describedAs("Offset %d, sample %s", offset, sample.encoded())
                                     .isEqualTo(Map.of(padding + sample.decoded(), expected)));
@@ -34,7 +34,7 @@ class StringScanTest {
     void rejectsControlCharactersAtEveryOffset() {
         IntStream.rangeClosed(0, 17).forEach(offset -> {
             var bytes = ("\"" + "a".repeat(offset) + "\u001f\"").getBytes(UTF_8);
-            assertThatThrownBy(() -> Io.byteArrays().read(bytes))
+            assertThatThrownBy(() -> Io.byteArrays().object(bytes))
                     .describedAs("Offset %d", offset)
                     .isInstanceOf(ReadException.class)
                     .hasMessageContaining("Unescaped control character");
@@ -47,7 +47,7 @@ class StringScanTest {
             var content = "\"" + "a".repeat(length);
             var bytes = (content + "bb\"" + "a".repeat(16)).getBytes(UTF_8);
             var source = new ByteArrayIntsBytesSource(bytes, 0, content.length());
-            assertThatThrownBy(() -> Io.defaults().read(source))
+            assertThatThrownBy(() -> Io.defaults().object(source))
                     .describedAs("Length %d", length)
                     .isInstanceOf(ReadException.class)
                     .hasMessageContaining("Unterminated string");

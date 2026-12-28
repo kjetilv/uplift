@@ -34,7 +34,7 @@ class CharJsonIoTest {
         var length = Io.charArrays().write(VALUE, CharBuffer.wrap(array, 1, array.length - 1));
 
         assertThat(array[0]).isEqualTo('#');
-        assertThat(Io.charArrays().read(Arrays.copyOfRange(array, 1, 1 + (int) length)))
+        assertThat(Io.charArrays().object(Arrays.copyOfRange(array, 1, 1 + (int) length)))
                 .isEqualTo(VALUE);
     }
 

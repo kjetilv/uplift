@@ -40,7 +40,7 @@ public class MapBenchmark {
         this.objectMapper = BenchmarkData.mapObjectMapper();
         this.data = BenchmarkData.lines(BenchmarkData.ISO_LINES, lines);
         this.maps = BenchmarkData.nonNull(
-                data.stream().map(Json.Io.byteArrays()::read).toList(), "uplift reads");
+                data.stream().map(Json.Io.byteArrays()::object).toList(), "uplift reads");
         BenchmarkData.nonNull(
                 data.stream()
                         .map(line -> objectMapper.readValue(line, Map.class))
@@ -51,7 +51,7 @@ public class MapBenchmark {
     @Benchmark
     public void upliftRead(Blackhole blackhole) {
         for (var line : data) {
-            blackhole.consume(Json.Io.byteArrays().read(line));
+            blackhole.consume(Json.Io.byteArrays().object(line));
         }
     }
 

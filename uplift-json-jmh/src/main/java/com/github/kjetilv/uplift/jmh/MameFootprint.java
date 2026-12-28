@@ -20,7 +20,7 @@ public final class MameFootprint {
         Object result;
         try (var in = new BufferedInputStream(Files.newInputStream(path), 1 << 16)) {
             result = switch (mode) {
-                case "plain" -> Json.Io.streams().read(in);
+                case "plain" -> Json.Io.streams().object(in);
                 case "K128" -> parse(MemoizingJsonSessions.create(HashKind.K128), in);
                 case "K256" -> parse(MemoizingJsonSessions.create(HashKind.K256), in);
                 default -> throw new IllegalArgumentException("Unknown mode: " + mode);

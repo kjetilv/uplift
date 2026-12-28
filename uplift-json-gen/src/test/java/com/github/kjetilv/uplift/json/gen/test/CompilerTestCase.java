@@ -69,9 +69,9 @@ public class CompilerTestCase {
                     .describedAs("Compilation failed:\n%s", session.compileError())
                     .isFalse();
             var written = session.write(session.read(json));
-            assertThat(Io.strings().read(written))
+            assertThat(Io.strings().object(written))
                     .describedAs("Written from %s: %s", json, written)
-                    .isEqualTo(Io.strings().read(expected));
+                    .isEqualTo(Io.strings().object(expected));
         }
     }
 
@@ -88,9 +88,9 @@ public class CompilerTestCase {
                     .isFalse();
             for (var json : jsons) {
                 var written = session.write(session.read(json));
-                assertThat(Io.strings().read(written))
+                assertThat(Io.strings().object(written))
                         .describedAs("Written from %s: %s", json, written)
-                        .isEqualTo(Io.strings().read(json));
+                        .isEqualTo(Io.strings().object(json));
             }
         }
     }

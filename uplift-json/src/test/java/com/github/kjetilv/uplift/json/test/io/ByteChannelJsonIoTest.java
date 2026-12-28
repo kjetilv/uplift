@@ -16,7 +16,7 @@ class ByteChannelJsonIoTest {
 
     @Test
     void readsFromChannel() {
-        assertThat(Io.channels().read(channel(Json.writeBytes(VALUE)))).isEqualTo(VALUE);
+        assertThat(Io.channels().object(channel(Json.writeBytes(VALUE)))).isEqualTo(VALUE);
     }
 
     @Test
@@ -30,12 +30,12 @@ class ByteChannelJsonIoTest {
     void readsMoreThanOneWindow() {
         var value = Map.of("s", "x".repeat(100_000));
 
-        assertThat(Io.channels().read(channel(Json.writeBytes(value)))).isEqualTo(value);
+        assertThat(Io.channels().object(channel(Json.writeBytes(value)))).isEqualTo(value);
     }
 
     @Test
     void readsEmptyChannelAsNull() {
-        assertThat(Io.channels().read(channel(new byte[0]))).isNull();
+        assertThat(Io.channels().object(channel(new byte[0]))).isNull();
     }
 
     @Test
@@ -45,7 +45,7 @@ class ByteChannelJsonIoTest {
             Io.channels().write(VALUE, out);
         }
         try (var in = FileChannel.open(file, StandardOpenOption.READ)) {
-            assertThat(Io.channels().read(in)).isEqualTo(VALUE);
+            assertThat(Io.channels().object(in)).isEqualTo(VALUE);
         }
     }
 
@@ -61,7 +61,7 @@ class ByteChannelJsonIoTest {
 
     @Test
     void rejectsTrailingContent() {
-        assertThatThrownBy(() -> Io.channels().read(channel("{} {}".getBytes(StandardCharsets.UTF_8))))
+        assertThatThrownBy(() -> Io.channels().object(channel("{} {}".getBytes(StandardCharsets.UTF_8))))
                 .hasMessageContaining("Unexpected content after value");
     }
 
@@ -70,7 +70,7 @@ class ByteChannelJsonIoTest {
         var pipe = Pipe.open();
         try (var source = pipe.source()) {
             source.configureBlocking(false);
-            assertThatThrownBy(() -> Io.channels().read(source)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> Io.channels().object(source)).isInstanceOf(IllegalArgumentException.class);
         }
     }
 

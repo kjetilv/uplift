@@ -85,7 +85,7 @@ class RuntimeApiTest {
 
     @SuppressWarnings("unchecked")
     static Map<String, Object> json(String json) {
-        return (Map<String, Object>) Io.strings().read(json);
+        return (Map<String, Object>) Io.strings().object(json);
     }
 
     static void pause(long millis) {

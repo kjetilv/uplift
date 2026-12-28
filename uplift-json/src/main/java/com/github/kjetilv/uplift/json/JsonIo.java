@@ -20,7 +20,7 @@ public sealed interface JsonIo<I, O> permits AbstractJsonIo {
 
     List<?> array(I in);
 
-    Object read(I in);
+    Object object(I in);
 
     Callbacks parse(I in, Callbacks callbacks);
 

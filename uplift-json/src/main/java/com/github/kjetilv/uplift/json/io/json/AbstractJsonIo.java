@@ -51,7 +51,7 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     }
 
     @Override
-    public Object read(I in) {
+    public Object object(I in) {
         return process(bytesSource(in));
     }
 
@@ -75,8 +75,7 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         Objects.requireNonNull(callbacks, "callbacks");
         var knownTokens = TokenResolver.orDefault(callbacks.apply(_ -> {}));
         return StreamSupport.stream(
-                new ValuesSpliterator<>(
-                        new JsonTokens(bytesSource(in), knownTokens), callbacks), false);
+                new ValuesSpliterator<>(new JsonTokens(bytesSource(in), knownTokens), callbacks), false);
     }
 
     protected Object process(BytesSource bytesSource) {
@@ -105,7 +104,7 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     /// @return The value as a map, or an empty map if the value is `null`
     /// @throws IllegalArgumentException If the value is not a JSON object
     @SuppressWarnings("unchecked")
-    protected static Map<String, Object> asMap(Object source, Object json) {
+    private static Map<String, Object> asMap(Object source, Object json) {
         if (json == null) {
             return Collections.emptySortedMap();
         }
@@ -115,7 +114,7 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         throw new IllegalArgumentException("Not an object: " + source + " => " + json);
     }
 
-    protected static List<?> asList(Object source, Object json) {
+    private static List<?> asList(Object source, Object json) {
         if (json == null) {
             return Collections.emptyList();
         }

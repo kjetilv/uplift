@@ -41,7 +41,7 @@ public class MameDocumentBenchmark {
     public Object parse() {
         var in = new ByteArrayInputStream(document);
         return switch (mode) {
-            case "plain" -> Json.Io.streams().read(in);
+            case "plain" -> Json.Io.streams().object(in);
             case "K128" -> parse(MemoizingJsonSessions.create(HashKind.K128), in);
             case "K256" -> parse(MemoizingJsonSessions.create(HashKind.K256), in);
             default -> throw new IllegalArgumentException("Unknown mode: " + mode);

@@ -9,11 +9,11 @@ final class JsonDings {
     }
 
     static Object json(String content) {
-        return Json.Io.strings().read(content);
+        return Json.Io.strings().object(content);
     }
 
     static Object map(String content) {
-        return Json.Io.strings().read(content);
+        return Json.Io.strings().object(content);
     }
 
     private JsonDings() {}

@@ -33,7 +33,7 @@ class ByteBufferJsonIoTest {
 
         Io.byteBuffers().write(VALUE, buffer);
 
-        assertThat(Io.byteBuffers().read(buffer.flip())).isEqualTo(VALUE);
+        assertThat(Io.byteBuffers().object(buffer.flip())).isEqualTo(VALUE);
     }
 
     @Test
@@ -43,7 +43,7 @@ class ByteBufferJsonIoTest {
 
         Io.byteBuffers().write(value, buffer);
 
-        assertThat(Io.byteBuffers().read(buffer.flip())).isEqualTo(value);
+        assertThat(Io.byteBuffers().object(buffer.flip())).isEqualTo(value);
     }
 
     @Test

@@ -17,7 +17,7 @@ final class MemoizerData {
             var json = Json.Io.strings();
             return reader.lines()
                     .limit(lines)
-                    .<Map<?, ?>>map(line -> (Map<?, ?>) json.read(line))
+                    .<Map<?, ?>>map(line -> (Map<?, ?>) json.object(line))
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);

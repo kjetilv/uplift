@@ -23,15 +23,15 @@ class SourceEquivalenceTest {
     void sourcesAgreeOnDocuments() {
         documents().forEach(json -> {
             var bytes = json.getBytes(StandardCharsets.UTF_8);
-            var expected = Io.byteArrays().read(bytes);
+            var expected = Io.byteArrays().object(bytes);
             sources(bytes)
                     .forEach((name, source) -> assertThat(read(source.get()))
                             .as("%s: %s", name, json)
                             .isEqualTo(expected));
-            assertThat(Io.charArrays().read(json.toCharArray()))
+            assertThat(Io.charArrays().object(json.toCharArray()))
                     .as("chars: %s", json)
                     .isEqualTo(expected);
-            assertThat(Io.strings().read(json)).as("string: %s", json).isEqualTo(expected);
+            assertThat(Io.strings().object(json)).as("string: %s", json).isEqualTo(expected);
         });
     }
 
@@ -61,8 +61,8 @@ class SourceEquivalenceTest {
         var direct = ByteBuffer.allocateDirect(10).put("xx[1, 2]yy".getBytes(StandardCharsets.UTF_8));
         direct.position(2).limit(8);
 
-        assertThat(Io.byteBuffers().read(buffer)).isEqualTo(List.of(1L, 2L));
-        assertThat(Io.byteBuffers().read(direct)).isEqualTo(List.of(1L, 2L));
+        assertThat(Io.byteBuffers().object(buffer)).isEqualTo(List.of(1L, 2L));
+        assertThat(Io.byteBuffers().object(direct)).isEqualTo(List.of(1L, 2L));
         assertThat(buffer.position()).isEqualTo(2);
         assertThat(direct.position()).isEqualTo(2);
     }
@@ -72,7 +72,7 @@ class SourceEquivalenceTest {
         var segment = MemorySegment.ofArray("xx{\"a\": \"b\"}yy".getBytes(StandardCharsets.UTF_8))
                 .asSlice(2, 10);
 
-        assertThat(Io.memorySegments().read(segment)).isEqualTo(Map.of("a", "b"));
+        assertThat(Io.memorySegments().object(segment)).isEqualTo(Map.of("a", "b"));
     }
 
     @SuppressWarnings("UnnecessaryUnicodeEscape")
@@ -118,7 +118,7 @@ class SourceEquivalenceTest {
     }
 
     private static Object read(BytesSource source) {
-        return Io.defaults().read(source);
+        return Io.defaults().object(source);
     }
 
     /// @return Stream that returns at most `chunk` bytes per read

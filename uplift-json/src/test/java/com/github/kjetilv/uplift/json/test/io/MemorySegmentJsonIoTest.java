@@ -24,7 +24,7 @@ class MemorySegmentJsonIoTest {
             assertThat(length).isEqualTo(expected.length);
             assertThat(segment.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE))
                     .isEqualTo(expected);
-            assertThat(Io.memorySegments().read(segment.asSlice(0, length))).isEqualTo(VALUE);
+            assertThat(Io.memorySegments().object(segment.asSlice(0, length))).isEqualTo(VALUE);
         }
     }
 
@@ -37,7 +37,7 @@ class MemorySegmentJsonIoTest {
             var length = Io.memorySegments().write(VALUE, segment.asSlice(1));
 
             assertThat(segment.get(ValueLayout.JAVA_BYTE, 0)).isEqualTo((byte) '#');
-            assertThat(Io.memorySegments().read(segment.asSlice(1, length))).isEqualTo(VALUE);
+            assertThat(Io.memorySegments().object(segment.asSlice(1, length))).isEqualTo(VALUE);
         }
     }
 
@@ -49,7 +49,7 @@ class MemorySegmentJsonIoTest {
 
             var length = Io.memorySegments().write(value, segment);
 
-            assertThat(Io.memorySegments().read(segment.asSlice(0, length))).isEqualTo(value);
+            assertThat(Io.memorySegments().object(segment.asSlice(0, length))).isEqualTo(value);
         }
     }
 
@@ -69,6 +69,6 @@ class MemorySegmentJsonIoTest {
 
         var length = Io.memorySegments().write(VALUE, segment);
 
-        assertThat(Io.memorySegments().read(segment.asSlice(0, length))).isEqualTo(VALUE);
+        assertThat(Io.memorySegments().object(segment.asSlice(0, length))).isEqualTo(VALUE);
     }
 }
