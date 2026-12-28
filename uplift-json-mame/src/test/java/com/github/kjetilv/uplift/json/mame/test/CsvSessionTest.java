@@ -18,22 +18,22 @@ class CsvSessionTest {
             1,x
             2,y
             1,x
-            """);
+            """).toList();
         assertThat(maps.get(0)).isEqualTo(maps.get(2)).isSameAs(maps.get(2)).isNotSameAs(maps.get(1));
 
         var lists = csv.lists("""
             1,x
             2,y
             1,x
-            """);
+            """).toList();
         assertThat(lists.get(0)).isEqualTo(lists.get(2)).isSameAs(lists.get(2));
     }
 
     @Test
     void equalLinesAreSharedBetweenReads() {
         var csv = Csv.Io.strings(MemoizingJsonSessions.create128());
-        var first = csv.maps("a,b\n1,x\n");
-        var second = csv.maps("b,a\nx,1\n");
+        var first = csv.maps("a,b\n1,x\n").toList();
+        var second = csv.maps("b,a\nx,1\n").toList();
         assertThat(first.getFirst()).isSameAs(second.getFirst());
     }
 }

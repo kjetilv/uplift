@@ -14,8 +14,8 @@ class ReadMapTest {
     void csvRecordReadsFlatColumns() {
         var csv = "name,id,street,note,zip_code\nArthur,1,Main,42,7\n";
 
-        CsvNestedRow row =
-                CsvNestedRowRW.INSTANCE.read(Csv.Io.strings().maps(csv).getFirst());
+        CsvNestedRow row = CsvNestedRowRW.INSTANCE.read(
+                Csv.Io.strings().maps(csv).findFirst().orElseThrow());
 
         assertThat(row)
                 .isEqualTo(new CsvNestedRow(

@@ -4,6 +4,7 @@ import com.github.kjetilv.uplift.json.io.csv.AbstractCsvIo;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /// Reads CSV of one input type, with the [CsvTokens] token stream and the same [Callbacks] as [JsonIo], and writes
 /// plain values as CSV to one output type. Get an instance from [Csv.Io].
@@ -22,17 +23,24 @@ import java.util.Map;
 /// values:
 ///
 /// - [`list`][#list(Object)] reads one line into a list of values
-/// - [`lists`][#lists(Object)] reads all lines into a list of values for each line
-/// - [`maps`][#maps(Object)] reads a header line, and gives each following line as a map from column name to value
+/// - [`lists`][#lists(Object)] gives a lazy stream with a list of values for each line
+/// - [`maps`][#maps(Object)] reads a header line, and gives a lazy stream with a map from column name to value for each
+///   following line
 ///
 /// [`list`][#list(Object)], [`lists`][#lists(Object)] and [`maps`][#maps(Object)] build their values with the callbacks
-/// of a [ReadSession], as [JsonIo] does.
+/// of a [ReadSession], as [JsonIo] does. The lists and maps can contain nulls. With the default session, they cannot be
+/// changed. With another session, they are as the session builds them.
 ///
-/// All methods read the whole input before they return. They do not close an input given to them. A
-/// [java.nio.file.Path] is opened and closed by the method. The lists returned by
-/// [`list`][#list(Object)], [`lists`][#lists(Object)] and [`maps`][#maps(Object)] cannot
-/// be changed, and can contain nulls. With the default session, the lists and maps for each line cannot be changed
-/// either. With another session, they are as the session builds them.
+/// The streams read a line when they are asked for the next element, so a short-circuiting operation such as `limit`
+/// stops reading. A line that is not valid throws [ReadException] from the stream operation that reads it. Do not use
+/// the stream after that. Do not change the input while a stream is in use.
+///
+/// The other methods read the whole input before they return.
+///
+/// No method closes an input given to it. A [java.nio.file.Path] is opened by the method. The streams hold the file
+/// open:
+/// close the stream, for example with try-with-resources, to close the file. The other methods close the file before
+/// they return.
 ///
 /// [`write`][#write(Object, Object)] is the reverse of [`list`][#list(Object)], [`lists`][#lists(Object)] and
 /// [`maps`][#maps(Object)]. Values of
@@ -66,10 +74,16 @@ public sealed interface CsvIo<I, O> permits AbstractCsvIo {
     /// @return List of values in a single-row input
     List<Object> list(I in);
 
-    /// @return List of lists of values in a multi-row input
-    List<List<Object>> lists(I in);
+    /// @param in Input. A [java.nio.file.Path] is open until the stream is closed
+    /// @return Lazy stream with a list of values for each row
+    Stream<List<Object>> lists(I in);
 
-    List<Map<String, Object>> maps(I in);
+    /// Reads the header row before it returns
+    ///
+    /// @param in Input. A [java.nio.file.Path] is open until the stream is closed
+    /// @return Lazy stream with a map from column name to value for each row after the header
+    /// @throws ReadException If the header is not valid
+    Stream<Map<String, Object>> maps(I in);
 
     Callbacks parse(I in, Callbacks callbacks);
 

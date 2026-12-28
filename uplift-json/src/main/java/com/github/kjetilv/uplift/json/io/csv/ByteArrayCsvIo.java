@@ -19,8 +19,8 @@ public final class ByteArrayCsvIo extends AbstractCsvIo<byte[], ByteArrayOutputS
     }
 
     @Override
-    protected <T> T read(byte[] bytes, Function<CsvSource, T> parse) {
-        return parse.apply(new BytesCsvSource(bytes));
+    protected CsvSource source(byte[] bytes) {
+        return new BytesCsvSource(bytes);
     }
 
     @Override

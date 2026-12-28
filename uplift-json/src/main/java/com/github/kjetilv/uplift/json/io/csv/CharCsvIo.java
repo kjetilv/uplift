@@ -28,8 +28,8 @@ public final class CharCsvIo extends AbstractCsvIo<char[], CharBuffer> {
     }
 
     @Override
-    protected <T> T read(char[] chars, Function<CsvSource, T> parse) {
-        return parse.apply(new BytesCsvSource(new String(Objects.requireNonNull(chars, "chars")).getBytes(UTF_8)));
+    protected CsvSource source(char[] chars) {
+        return new BytesCsvSource(new String(Objects.requireNonNull(chars, "chars")).getBytes(UTF_8));
     }
 
     @Override

@@ -79,7 +79,7 @@ class ObjectTokensTest {
 
     @Test
     void keysAreConvertedToStrings() {
-        var map = new LinkedHashMap<Object, Object>();
+        var map = new LinkedHashMap<>();
         map.put(1, "a");
         map.put(null, "b");
 

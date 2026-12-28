@@ -74,6 +74,19 @@ class SessionUseTest {
     }
 
     @Test
+    void streamsShareEqualValues() {
+        var session = MemoizingJsonSessions.create256();
+
+        var maps = Io.strings(session).maps("{\"a\": [1, 2]} {\"a\": [1, 2]}").toList();
+        var arrays = Io.strings(session).arrays("[1, 2] [1, 2]").toList();
+
+        assertThat(maps).hasSize(2);
+        assertThat(maps.get(1)).isSameAs(maps.get(0));
+        assertThat(arrays).hasSize(2);
+        assertThat(arrays.get(0)).isSameAs(arrays.get(1)).isSameAs(maps.get(0).get("a"));
+    }
+
+    @Test
     void concurrentParsesShareValues() throws Exception {
         var session = MemoizingJsonSessions.create256();
         var start = new CountDownLatch(1);

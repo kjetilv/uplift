@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CsvWriteTest {
 
     @TempDir
-    Path tempDir;
+    private Path tempDir;
 
     @Test
     void stringsThatLookLikeOtherTypesAreQuoted() {
@@ -209,15 +209,14 @@ class CsvWriteTest {
             assertThat(Csv.Io.channels().write(maps, out)).isEqualTo(Files.size(file));
         }
         try (var in = FileChannel.open(file, StandardOpenOption.READ)) {
-            assertThat(Csv.Io.channels().maps(in)).isEqualTo(maps);
+            assertThat(Csv.Io.channels().maps(in).toList()).isEqualTo(maps);
         }
     }
 
     @Test
     void nonBlockingChannelIsRejected() throws IOException {
         var pipe = Pipe.open();
-        try (var source = pipe.source();
-                var sink = pipe.sink()) {
+        try (var source = pipe.source()) {
             source.configureBlocking(false);
 
             assertThatThrownBy(() -> Csv.Io.channels().lists(source))
@@ -248,11 +247,11 @@ class CsvWriteTest {
     }
 
     private List<List<Object>> lists(List<?> rows) {
-        return sameFromAll(rows, Csv.Io.byteArrays()::lists);
+        return sameFromAll(rows, bytes -> Csv.Io.byteArrays().lists(bytes).toList());
     }
 
     private List<Map<String, Object>> maps(List<?> maps) {
-        return sameFromAll(maps, Csv.Io.byteArrays()::maps);
+        return sameFromAll(maps, bytes -> Csv.Io.byteArrays().maps(bytes).toList());
     }
 
     private static String text(Object object) {

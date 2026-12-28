@@ -3,12 +3,14 @@ package com.github.kjetilv.uplift.json.test.io;
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.sink.StreamSink;
 import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 import org.junit.jupiter.api.Test;
 
@@ -53,6 +55,77 @@ class SinkEquivalenceTest {
         var expected = toString(writer).getBytes(UTF_8);
         assertThat(toBytes(UTF_8, writer)).isEqualTo(expected);
         assertThat(toBytes(UTF_8, writer)).isEqualTo(expected);
+    }
+
+    /// CSV cells are encoded with buffers that are reused from cell to cell. Cells of different lengths, one after the
+    /// other, must not leave content from the cell before. The lengths put each char at each offset around the end of
+    /// the buffer, and around the end of the chunk of chars.
+    @Test
+    void writesCsvCellsSameAsStringSink() {
+        var samples = List.of("", "æ", "€", "😀", "\uD83D", "\uDE00", "\"", "\"\"😀\"", ",\n", "€\"æ");
+        for (var bufferSize : List.of(192, 512, 8192)) {
+            var lengths = IntStream.concat(
+                            IntStream.of(0, 1, 32, 33, 509, 510, 511, 512, 513),
+                            IntStream.rangeClosed(bufferSize - 6, bufferSize + 6))
+                    .boxed()
+                    .toList();
+            for (var sample : samples) {
+                Consumer<Sink> cells = sink -> lengths.forEach(length -> {
+                    sink.acceptCsv("a".repeat(length) + sample + "b", ',');
+                    sink.acceptCsv(sample, ',');
+                });
+                assertThat(toBytes(bufferSize, cells))
+                        .as("buffer %d, sample `%s`", bufferSize, sample)
+                        .isEqualTo(toString(cells).getBytes(UTF_8));
+            }
+            // Each cell alone, so that it starts at the start of the buffer
+            lengths.forEach(length -> samples.forEach(sample -> {
+                Consumer<Sink> cell = sink -> sink.acceptCsv("a".repeat(length) + sample + "b".repeat(40), ',');
+                assertThat(toBytes(bufferSize, cell))
+                        .as("buffer %d, length %d, sample `%s`", bufferSize, length, sample)
+                        .isEqualTo(toString(cell).getBytes(UTF_8));
+            }));
+        }
+    }
+
+    @Test
+    void csvCellsOfManyBuffersAreTheSame() {
+        Consumer<Sink> cells = sink ->
+                List.of("æ", "€", "😀", "\"", "a\"😀").forEach(sample -> sink.acceptCsv(sample.repeat(10_000), ','));
+
+        for (var bufferSize : List.of(192, 193, 512, 8192)) {
+            assertThat(toBytes(bufferSize, cells)).isEqualTo(toString(cells).getBytes(UTF_8));
+        }
+    }
+
+    @Test
+    void bufferSizeLimitsTheNumberOfWrites() {
+        var writes = new ArrayList<Integer>();
+        var out = new OutputStream() {
+            @Override
+            public void write(int b) {
+                writes.add(1);
+            }
+
+            @Override
+            public void write(byte[] bytes, int offset, int length) {
+                writes.add(length);
+            }
+        };
+
+        try (var sink = new StreamSink(out, UTF_8, 1000)) {
+            IntStream.range(0, 25).forEach(_ -> sink.acceptCsv("x".repeat(100), ','));
+            assertThat(sink.length()).isEqualTo(2500);
+        }
+
+        assertThat(writes).containsExactly(1000, 1000, 500);
+    }
+
+    @Test
+    void tooSmallBufferIsRejected() {
+        assertThatThrownBy(() -> new StreamSink(new ByteArrayOutputStream(), UTF_8, 191))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("191");
     }
 
     /// Strings with every kind of char, placed at every offset around the buffer boundary, and at the offsets
@@ -107,6 +180,14 @@ class SinkEquivalenceTest {
             writer.accept(sink);
         }
         return sb.toString();
+    }
+
+    private static byte[] toBytes(int bufferSize, Consumer<Sink> writer) {
+        var out = new ByteArrayOutputStream();
+        try (var sink = new StreamSink(out, UTF_8, bufferSize)) {
+            writer.accept(sink);
+        }
+        return out.toByteArray();
     }
 
     private static byte[] toBytes(Charset charset, Consumer<Sink> writer) {

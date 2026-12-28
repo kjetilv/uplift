@@ -12,6 +12,7 @@ import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Sinks;
 import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
+import com.github.kjetilv.uplift.json.io.sink.StreamSink;
 import com.github.kjetilv.uplift.json.rw.CsvWriter;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFieldEvents;
 
@@ -35,7 +36,7 @@ public final class CsvRecordWriter<R extends Record> implements CsvWriter<R> {
     /// @param <R>          Type of record
     /// @return Writer
     public static <R extends Record> CsvWriter<R> of(ObjectWriter<R> objectWriter, OutputStream out, CsvFormat format) {
-        return new CsvRecordWriter<>(objectWriter, Sinks.stream(out, UTF_8), format, null);
+        return new CsvRecordWriter<>(objectWriter, new StreamSink(out, UTF_8, BUFFER_SIZE), format, null);
     }
 
     /// @param objectWriter Writer for the record type

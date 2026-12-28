@@ -59,7 +59,7 @@ public class CsvMapsBenchmark {
                 .collect(Collectors.joining("\n", pool.getFirst() + "\n", "\n"));
         bytes = csv.getBytes(StandardCharsets.UTF_8);
         shared = Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K128));
-        var expected = Csv.Io.byteArrays().maps(bytes);
+        var expected = Csv.Io.byteArrays().maps(bytes).toList();
         if (expected.size() != ROWS) {
             throw new IllegalStateException("Expected " + ROWS + " rows, got " + expected.size());
         }
@@ -71,12 +71,16 @@ public class CsvMapsBenchmark {
     @Benchmark
     public List<Map<String, Object>> maps() {
         return switch (mode) {
-            case "plain" -> Csv.Io.byteArrays().maps(bytes);
+            case "plain" -> Csv.Io.byteArrays().maps(bytes).toList();
             case "K128" ->
-                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K128)).maps(bytes);
+                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K128))
+                        .maps(bytes)
+                        .toList();
             case "K256" ->
-                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K256)).maps(bytes);
-            case "K128shared" -> shared.maps(bytes);
+                Csv.Io.byteArrays(MemoizingJsonSessions.create(HashKind.K256))
+                        .maps(bytes)
+                        .toList();
+            case "K128shared" -> shared.maps(bytes).toList();
             default -> throw new IllegalArgumentException("Unknown mode: " + mode);
         };
     }

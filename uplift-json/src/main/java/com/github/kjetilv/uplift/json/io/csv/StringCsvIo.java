@@ -22,9 +22,8 @@ public final class StringCsvIo extends AbstractCsvIo<String, StringBuilder> {
     }
 
     @Override
-    protected <T> T read(String string, Function<CsvSource, T> parse) {
-        return parse.apply(
-                new BytesCsvSource(Objects.requireNonNull(string, "source").getBytes(UTF_8)));
+    protected CsvSource source(String string) {
+        return new BytesCsvSource(Objects.requireNonNull(string, "source").getBytes(UTF_8));
     }
 
     @Override

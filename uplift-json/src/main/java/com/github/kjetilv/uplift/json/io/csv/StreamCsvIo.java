@@ -20,8 +20,8 @@ public final class StreamCsvIo extends AbstractCsvIo<InputStream, OutputStream> 
     }
 
     @Override
-    protected <T> T read(InputStream inputStream, Function<CsvSource, T> parse) {
-        return parse.apply(new InputCsvSource(ByteInput.of(inputStream)));
+    protected CsvSource source(InputStream inputStream) {
+        return new InputCsvSource(ByteInput.of(inputStream));
     }
 
     @Override

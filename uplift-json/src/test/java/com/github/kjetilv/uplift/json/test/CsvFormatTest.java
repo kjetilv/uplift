@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CsvFormatTest {
 
     @TempDir
-    Path tempDir;
+    private Path tempDir;
 
     @Test
     void readsOnlyItsOwnSeparator() {
@@ -85,44 +85,51 @@ class CsvFormatTest {
         var bytes = text.toString().getBytes(UTF_8);
         assertThat(text.toString().lines().findFirst().orElseThrow())
                 .startsWith("id" + format.separator() + "\"a,b;c\td|e\"" + format.separator() + "price");
-        assertThat(Csv.Io.strings(null, format).maps(text.toString())).isEqualTo(maps);
+        assertThat(Csv.Io.strings(null, format).maps(text.toString()).toList()).isEqualTo(maps);
 
         var byteArray = new ByteArrayOutputStream();
         Csv.Io.byteArrays(null, format).write(maps, byteArray);
         assertThat(byteArray.toByteArray()).isEqualTo(bytes);
-        assertThat(Csv.Io.byteArrays(null, format).maps(bytes)).isEqualTo(maps);
+        assertThat(Csv.Io.byteArrays(null, format).maps(bytes).toList()).isEqualTo(maps);
 
         var stream = new ByteArrayOutputStream();
         Csv.Io.streams(null, format).write(maps, stream);
         assertThat(stream.toByteArray()).isEqualTo(bytes);
-        assertThat(Csv.Io.streams(null, format).maps(new ByteArrayInputStream(bytes)))
+        assertThat(Csv.Io.streams(null, format)
+                        .maps(new ByteArrayInputStream(bytes))
+                        .toList())
                 .isEqualTo(maps);
 
         var buffer = ByteBuffer.allocate(bytes.length);
         Csv.Io.byteBuffers(null, format).write(maps, buffer);
         assertThat(buffer.array()).isEqualTo(bytes);
-        assertThat(Csv.Io.byteBuffers(null, format).maps(buffer.flip())).isEqualTo(maps);
+        assertThat(Csv.Io.byteBuffers(null, format).maps(buffer.flip()).toList())
+                .isEqualTo(maps);
 
         var segment = Arena.ofAuto().allocate(bytes.length);
         Csv.Io.memorySegments(null, format).write(maps, segment);
         assertThat(segment.toArray(ValueLayout.JAVA_BYTE)).isEqualTo(bytes);
-        assertThat(Csv.Io.memorySegments(null, format).maps(segment)).isEqualTo(maps);
+        assertThat(Csv.Io.memorySegments(null, format).maps(segment).toList()).isEqualTo(maps);
 
         var chars = CharBuffer.allocate(text.length());
         Csv.Io.charArrays(null, format).write(maps, chars);
         assertThat(new String(chars.array())).isEqualTo(text.toString());
-        assertThat(Csv.Io.charArrays(null, format).maps(chars.array())).isEqualTo(maps);
+        assertThat(Csv.Io.charArrays(null, format).maps(chars.array()).toList()).isEqualTo(maps);
 
         var channel = new ByteArrayOutputStream();
         Csv.Io.channels(null, format).write(maps, Channels.newChannel(channel));
         assertThat(channel.toByteArray()).isEqualTo(bytes);
-        assertThat(Csv.Io.channels(null, format).maps(Channels.newChannel(new ByteArrayInputStream(bytes))))
+        assertThat(Csv.Io.channels(null, format)
+                        .maps(Channels.newChannel(new ByteArrayInputStream(bytes)))
+                        .toList())
                 .isEqualTo(maps);
 
         var file = tempDir.resolve("data.csv");
         Csv.Io.paths(null, format).write(maps, file);
         assertThat(Files.readAllBytes(file)).isEqualTo(bytes);
-        assertThat(Csv.Io.paths(null, format).maps(file)).isEqualTo(maps);
+        try (var rows = Csv.Io.paths(null, format).maps(file)) {
+            assertThat(rows.toList()).isEqualTo(maps);
+        }
     }
 
     private static final List<CsvFormat> FORMATS =

@@ -55,7 +55,7 @@ class CsvTest {
     void quotedValuesAreStrings() {
         assertThat(list("""
             "42","true","a,b","say ""hi""\","two
-            lines\"\
+            lines"
             """)).containsExactly("42", "true", "a,b", "say \"hi\"", """
                 two
                 lines\
@@ -138,13 +138,13 @@ class CsvTest {
         assertThatThrownBy(() -> CSV.maps("""
             a,b
             1
-            """))
+            """).toList())
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Too few cells in row");
         assertThatThrownBy(() -> CSV.maps("""
             a,b
             1,2,3
-            """))
+            """).toList())
                 .isInstanceOf(ReadException.class)
                 .hasMessageContaining("Too many cells in row");
     }
@@ -165,11 +165,12 @@ class CsvTest {
         assertThatThrownBy(() -> CSV.lists("""
             1
             2
-            """).getFirst().add(3L)).isInstanceOf(UnsupportedOperationException.class);
+            """).findFirst().orElseThrow().add(3L))
+                .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> CSV.maps("""
             a
             1\
-            """).getFirst().put("b", 2L))
+            """).findFirst().orElseThrow().put("b", 2L))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -189,6 +190,47 @@ class CsvTest {
         assertThatThrownBy(() -> Csv.Io.paths().lists(path))
                 .isInstanceOf(UncheckedIOException.class)
                 .hasMessageContaining(path.toString());
+    }
+
+    @Test
+    void rowsAreReadOnlyWhenAsked() {
+        assertThat(CSV.lists("1,2\n3,4\n\"x\"y\n").limit(2)).containsExactly(List.of(1L, 2L), List.of(3L, 4L));
+        assertThat(CSV.maps("a,b\n1,2\n3\n").limit(1)).containsExactly(map("a", 1L, "b", 2L));
+
+        var maps = CSV.maps("a,b\n1,2\n3\n").iterator();
+        assertThat(maps.next()).isEqualTo(map("a", 1L, "b", 2L));
+        assertThatThrownBy(maps::next).isInstanceOf(ReadException.class);
+    }
+
+    @Test
+    void closingTheStreamClosesTheFile() throws IOException {
+        var file = Files.writeString(tempDir.resolve("long.csv"), "a,b\n" + "1,2\n".repeat(100_000));
+        for (var rows : List.of(Csv.Io.paths().lists(file), Csv.Io.paths().maps(file))) {
+            var iterator = rows.iterator();
+            iterator.next();
+
+            rows.close();
+
+            assertThatThrownBy(() -> iterator.forEachRemaining(_ -> {}))
+                    .hasRootCauseInstanceOf(ClosedChannelException.class);
+        }
+    }
+
+    @Test
+    void closingTheStreamDoesNotCloseTheInput() {
+        var closed = new AtomicBoolean();
+        var input = new ByteArrayInputStream("1,2\n".getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public void close() {
+                closed.set(true);
+            }
+        };
+
+        try (var rows = Csv.Io.streams().lists(input)) {
+            assertThat(rows).containsExactly(List.of(1L, 2L));
+        }
+
+        assertThat(closed).isFalse();
     }
 
     /// Custom callbacks get each line as an array, and [Callbacks#line()] between lines
@@ -236,7 +278,7 @@ class CsvTest {
     /// them
     @Test
     void sessionBuildsTheValues() {
-        var built = new ArrayList<Object>();
+        var built = new ArrayList<>();
         ReadSession session = onDone -> ReadSession.createDefault().callbacks(value -> {
             built.add(value);
             onDone.accept(value);
@@ -247,7 +289,7 @@ class CsvTest {
             a,b
             1,x
             2,y
-            """);
+            """).toList();
         assertThat(maps).containsExactly(Map.of("a", 1L, "b", "x"), Map.of("a", 2L, "b", "y"));
         assertThat(maps.get(0)).isSameAs(built.get(0));
         assertThat(maps.get(1)).isSameAs(built.get(1));
@@ -256,7 +298,7 @@ class CsvTest {
         var lists = csv.lists("""
             1,x
             2,y
-            """);
+            """).toList();
         assertThat(lists).containsExactly(List.of(1L, "x"), List.of(2L, "y"));
         assertThat(lists.getFirst()).isSameAs(built.getFirst());
 
@@ -295,27 +337,27 @@ class CsvTest {
     private List<List<Object>> lists(String csv) {
         return sameFromAll(
                 csv,
-                CSV::lists,
-                Csv.Io.byteArrays()::lists,
-                Csv.Io.streams()::lists,
-                Csv.Io.byteBuffers()::lists,
-                Csv.Io.memorySegments()::lists,
-                Csv.Io.paths()::lists,
-                Csv.Io.charArrays()::lists,
-                Csv.Io.channels()::lists);
+                all(CSV::lists),
+                all(Csv.Io.byteArrays()::lists),
+                all(Csv.Io.streams()::lists),
+                all(Csv.Io.byteBuffers()::lists),
+                all(Csv.Io.memorySegments()::lists),
+                all(Csv.Io.paths()::lists),
+                all(Csv.Io.charArrays()::lists),
+                all(Csv.Io.channels()::lists));
     }
 
     private List<Map<String, Object>> maps(String csv) {
         return sameFromAll(
                 csv,
-                CSV::maps,
-                Csv.Io.byteArrays()::maps,
-                Csv.Io.streams()::maps,
-                Csv.Io.byteBuffers()::maps,
-                Csv.Io.memorySegments()::maps,
-                Csv.Io.paths()::maps,
-                Csv.Io.charArrays()::maps,
-                Csv.Io.channels()::maps);
+                all(CSV::maps),
+                all(Csv.Io.byteArrays()::maps),
+                all(Csv.Io.streams()::maps),
+                all(Csv.Io.byteBuffers()::maps),
+                all(Csv.Io.memorySegments()::maps),
+                all(Csv.Io.paths()::maps),
+                all(Csv.Io.charArrays()::maps),
+                all(Csv.Io.channels()::maps));
     }
 
     /// Reads from each source type, and checks that all give the same result as the string
@@ -362,6 +404,15 @@ class CsvTest {
                 .describedAs("channel, 1 byte per read")
                 .isEqualTo(expected);
         return expected;
+    }
+
+    /// Reads the whole stream, and closes it
+    private static <I, T> Function<I, List<T>> all(Function<I, Stream<T>> read) {
+        return in -> {
+            try (var stream = read.apply(in)) {
+                return stream.toList();
+            }
+        };
     }
 
     private static final CsvIo<String, StringBuilder> CSV = Csv.Io.strings();

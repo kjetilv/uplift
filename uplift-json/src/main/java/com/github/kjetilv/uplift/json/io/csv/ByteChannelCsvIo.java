@@ -25,11 +25,11 @@ public final class ByteChannelCsvIo extends AbstractCsvIo<ReadableByteChannel, W
     }
 
     @Override
-    protected <T> T read(ReadableByteChannel readableByteChannel, Function<CsvSource, T> parse) {
+    protected CsvSource source(ReadableByteChannel readableByteChannel) {
         if (readableByteChannel instanceof SelectableChannel selectable && !selectable.isBlocking()) {
             throw new IllegalArgumentException("Channel is not in blocking mode: " + readableByteChannel);
         }
-        return parse.apply(new InputCsvSource(ByteInput.of(readableByteChannel, Long.MAX_VALUE)));
+        return new InputCsvSource(ByteInput.of(readableByteChannel, Long.MAX_VALUE));
     }
 
     @Override

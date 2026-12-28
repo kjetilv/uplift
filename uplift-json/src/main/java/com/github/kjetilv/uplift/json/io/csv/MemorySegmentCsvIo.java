@@ -25,8 +25,8 @@ public final class MemorySegmentCsvIo extends AbstractCsvIo<MemorySegment, Memor
     }
 
     @Override
-    protected <T> T read(MemorySegment memorySegment, Function<CsvSource, T> parse) {
-        return parse.apply(new InputCsvSource(ByteInput.of(memorySegment)));
+    protected CsvSource source(MemorySegment memorySegment) {
+        return new InputCsvSource(ByteInput.of(memorySegment));
     }
 
     @Override

@@ -12,6 +12,7 @@ import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.common.ValuesSpliterator;
 import com.github.kjetilv.uplift.json.io.source.JsonTokens;
 
 public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
@@ -66,16 +67,26 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
     }
 
     @Override
-    public Stream<Object> stream(I in) {
+    public Stream<Object> objects(I in) {
         return stream(in, readSession::callbacks);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Stream<Map<String, Object>> maps(I in) {
+        return values(
+                bytesSource(in), "object", value -> value instanceof Map<?, ?> map ? (Map<String, Object>) map : null);
+    }
+
+    @Override
+    public Stream<List<?>> arrays(I in) {
+        return values(bytesSource(in), "array", value -> value instanceof List<?> list ? list : null);
     }
 
     @Override
     public <T> Stream<T> stream(I in, Function<Consumer<T>, Callbacks> callbacks) {
         Objects.requireNonNull(callbacks, "callbacks");
-        var knownTokens = TokenResolver.orDefault(callbacks.apply(_ -> {}));
-        return StreamSupport.stream(
-                new ValuesSpliterator<>(new JsonTokens(bytesSource(in), knownTokens), callbacks), false);
+        return values(bytesSource(in), callbacks);
     }
 
     protected Object process(BytesSource bytesSource) {
@@ -93,6 +104,23 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
 
     protected BytesSource bytesSource(I in) {
         throw new UnsupportedOperationException(this + " does not support read");
+    }
+
+    /// Lazy stream of session values of one type
+    ///
+    /// @param bytesSource Source
+    /// @param expected    Name of the JSON type, for the error message
+    /// @param cast        Casts a value, or gives null if it has another type
+    private <T> Stream<T> values(BytesSource bytesSource, String expected, Function<Object, T> cast) {
+        return values(
+                bytesSource,
+                onDone -> readSession.callbacks(value -> {
+                    var result = cast.apply(value);
+                    if (result == null) {
+                        throw new ReadException("Expected " + expected, "<" + value + ">", bytesSource.position());
+                    }
+                    onDone.accept(result);
+                }));
     }
 
     private static final PullParser JSON_PULL_PARSER = new DefaultPullParser();
@@ -124,6 +152,11 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
         throw new IllegalArgumentException("Not an array: " + source + " => " + json);
     }
 
+    private static <T> Stream<T> values(BytesSource bytesSource, Function<Consumer<T>, Callbacks> callbacks) {
+        var knownTokens = TokenResolver.orDefault(callbacks.apply(_ -> {}));
+        return ValuesSpliterator.stream(new JsonTokens(bytesSource, knownTokens), callbacks);
+    }
+
     /// Parses one value. Anything but whitespace after the value is an error; use
     /// [#doParseMulti(BytesSource, Callbacks)] for several values.
     private static Callbacks doParse(BytesSource bytesSource, Callbacks callbacks) {
@@ -146,37 +179,5 @@ public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
             }
         }
         return walker;
-    }
-
-    /// Reads one value for each [#tryAdvance(Consumer)]. Each value gets new callbacks, and so a new builder.
-    ///
-    /// The end of input is checked before a value, not after it. Then a value from an open source, such as a socket,
-    /// does not wait for the next one.
-    private static final class ValuesSpliterator<T> extends Spliterators.AbstractSpliterator<T> {
-        private final Tokens tokens;
-        private final Function<Consumer<T>, Callbacks> callbacks;
-
-        private ValuesSpliterator(Tokens tokens, Function<Consumer<T>, Callbacks> callbacks) {
-            super(Long.MAX_VALUE, ORDERED);
-            this.tokens = tokens;
-            this.callbacks = callbacks;
-        }
-
-        @Override
-        public boolean tryAdvance(Consumer<? super T> action) {
-            if (tokens.done()) {
-                return false;
-            }
-            // Callbacks for a record give no result for a number, and several for an array of objects. The first would
-            // end the stream too early, and the second would mix values between records
-            var results = new ArrayList<T>(1);
-            JSON_PULL_PARSER.pull(tokens, callbacks.apply(results::add));
-            if (results.size() != 1) {
-                throw new ReadException(
-                        "Expected one result from value, got " + results.size(), null, tokens.position());
-            }
-            action.accept(results.getFirst());
-            return true;
-        }
     }
 }

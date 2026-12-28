@@ -26,8 +26,8 @@ public final class ByteBufferCsvIo extends AbstractCsvIo<ByteBuffer, ByteBuffer>
     }
 
     @Override
-    protected <T> T read(ByteBuffer byteBuffer, Function<CsvSource, T> parse) {
-        return parse.apply(new InputCsvSource(ByteInput.of(byteBuffer)));
+    protected CsvSource source(ByteBuffer byteBuffer) {
+        return new InputCsvSource(ByteInput.of(byteBuffer));
     }
 
     @Override

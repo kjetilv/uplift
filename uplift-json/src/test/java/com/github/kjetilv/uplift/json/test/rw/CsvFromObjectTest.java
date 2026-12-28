@@ -61,7 +61,7 @@ class CsvFromObjectTest {
         row.put("code", "42");
         row.put("active", true);
         row.put("other", null);
-        var result = new AtomicReference<Object>();
+        var result = new AtomicReference<>();
 
         new CsvFromObject(new ValueCallbacks(result::set)).accept(row);
 
@@ -84,7 +84,7 @@ class CsvFromObjectTest {
     /// The CSV reader accepts this cell for a number field, but the plain map has a string
     @Test
     void numberTextFails() {
-        var row = Csv.Io.strings().maps("id\n007\n").getFirst();
+        var row = Csv.Io.strings().maps("id\n007\n").findFirst().orElseThrow();
 
         assertThat(row).isEqualTo(Map.of("id", "007"));
         assertThatThrownBy(() -> events(row))
@@ -105,7 +105,7 @@ class CsvFromObjectTest {
         new DefaultPullParser().pull(CsvTokens.of(csv.getBytes(UTF_8), callbacks), callbacks);
 
         assertThat(String.join(" ", read)).describedAs("reader").isEqualTo(expected);
-        assertThat(events(Csv.Io.strings().maps(csv).getFirst()))
+        assertThat(events(Csv.Io.strings().maps(csv).findFirst().orElseThrow()))
                 .describedAs("map")
                 .isEqualTo(expected);
     }

@@ -28,12 +28,26 @@ public sealed interface JsonIo<I, O> permits AbstractJsonIo {
     /// no values.
     Callbacks parseMulti(I in, Callbacks callbacks);
 
-    /// Lazy stream of plain values, built with the callbacks of the [ReadSession]. A JSON `null` gives a null element.
-    /// See [#stream(Object, Function)].
+    /// Lazy stream of plain values of any type, built with the callbacks of the [ReadSession]. A JSON `null` gives a
+    /// null element. See [#stream(Object, Function)] for the rules.
     ///
     /// @param in Input. Closing the returned stream does not close it
     /// @return Stream of values
-    Stream<Object> stream(I in);
+    Stream<Object> objects(I in);
+
+    /// As [#objects(Object)], for a series of JSON objects. Any other value is invalid, also `null`, and gives a
+    /// [ReadException].
+    ///
+    /// @param in Input. Closing the returned stream does not close it
+    /// @return Stream of maps
+    Stream<Map<String, Object>> maps(I in);
+
+    /// As [#objects(Object)], for a series of JSON arrays. Each array gives one list. Any other value is invalid, also
+    /// `null`, and gives a [ReadException].
+    ///
+    /// @param in Input. Closing the returned stream does not close it
+    /// @return Stream of lists
+    Stream<List<?>> arrays(I in);
 
     /// Lazy stream of the results from a series of JSON values, such as JSON Lines. White space between the values is
     /// optional, so line ends have no special meaning. Empty input gives an empty stream.

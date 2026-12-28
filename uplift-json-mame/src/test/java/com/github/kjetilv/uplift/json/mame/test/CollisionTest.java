@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class CollisionTest {
     @Test
     void handlerGetsCollidingPartAndOnDoneGetsWholeValue() {
-        var collisions = new ArrayList<Object>();
+        var collisions = new ArrayList<>();
         var session = session((_, value) -> collisions.add(value));
 
         var first = parse(session, """
@@ -36,7 +36,7 @@ class CollisionTest {
 
     @Test
     void collisionInListGivesWholeValue() {
-        var collisions = new ArrayList<Object>();
+        var collisions = new ArrayList<>();
         var session = session((_, value) -> collisions.add(value));
 
         parse(session, """
@@ -54,7 +54,7 @@ class CollisionTest {
     /// that fails to parse is therefore known to the session, and a later value collides with it.
     @Test
     void partsAreCanonicalizedBeforeTheDocumentIsComplete() {
-        var collisions = new ArrayList<Object>();
+        var collisions = new ArrayList<>();
         var session = session((_, value) -> collisions.add(value));
 
         assertThatThrownBy(() -> parse(session, """

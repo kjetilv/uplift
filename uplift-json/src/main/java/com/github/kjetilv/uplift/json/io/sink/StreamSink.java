@@ -4,7 +4,7 @@ import static com.github.kjetilv.uplift.json.io.sink.JsonStrings.hex;
 
 import module java.base;
 
-/// Writes to an output stream through a small buffer. The buffer is written to the stream when it is full and
+/// Writes to an output stream through a buffer. The buffer is written to the stream when it is full and
 /// on [#close()], so the sink must be closed. The stream itself is not closed.
 ///
 /// For UTF-8, short ASCII strings are written straight into the buffer. Other strings are encoded with
@@ -20,15 +20,29 @@ public final class StreamSink extends AbstractEncodingSink {
     private final byte[] buffer;
     private int position;
     private long flushed;
-    /// Encoder and chunk for long CSV cells, created on first use
-    private CharsetEncoder encoder;
-    private char[] chars;
+    /// Encodes long and quoted CSV cells. Created on the first CSV cell, and reused for all cells
+    private Utf8Cells cells;
 
+    /// Sink with a small buffer, for output such as one JSON object
+    ///
+    /// @param outputStream Output
+    /// @param charset      Charset, or null for UTF-8
     public StreamSink(OutputStream outputStream, Charset charset) {
+        this(outputStream, charset, DEFAULT_BUFFER_SIZE);
+    }
+
+    /// @param outputStream Output
+    /// @param charset      Charset, or null for UTF-8
+    /// @param bufferSize   Number of bytes to collect before a write to the stream. A larger buffer is better for
+    ///                     output with many rows
+    public StreamSink(OutputStream outputStream, Charset charset, int bufferSize) {
         super(charset);
+        if (bufferSize < MIN_BUFFER_SIZE) {
+            throw new IllegalArgumentException("bufferSize must be >= " + MIN_BUFFER_SIZE + ": " + bufferSize);
+        }
         this.outputStream = Objects.requireNonNull(outputStream, "outputStream");
         this.utf8 = isUtf8();
-        this.buffer = new byte[BUFFER_SIZE];
+        this.buffer = new byte[bufferSize];
     }
 
     @Override
@@ -109,7 +123,10 @@ public final class StreamSink extends AbstractEncodingSink {
             super.acceptCsv(value, separator);
             return;
         }
-        AbstractSink.writeCsvCell(this, value, separator, this::writeUtf8);
+        if (cells == null) {
+            cells = new Utf8Cells();
+        }
+        writeCsvCell(this, value, separator, cells);
     }
 
     @Override
@@ -127,42 +144,6 @@ public final class StreamSink extends AbstractEncodingSink {
     @Override
     public long length() {
         return flushed + position;
-    }
-
-    /// Encodes a range of a string as UTF-8 into the buffer. The chars are copied in chunks with
-    /// [String#getChars(int, int, char\[\], int)], and encoded with the JDK encoder, which has a fast path for
-    /// arrays. A surrogate without its pair becomes `?`, as with [String#getBytes(Charset)].
-    ///
-    /// @param string String
-    /// @param from   Start index
-    /// @param to     End index, exclusive
-    private void writeUtf8(String string, int from, int to) {
-        if (encoder == null) {
-            encoder = StandardCharsets.UTF_8
-                    .newEncoder()
-                    .onMalformedInput(CodingErrorAction.REPLACE)
-                    .onUnmappableCharacter(CodingErrorAction.REPLACE);
-            chars = new char[BUFFER_SIZE];
-        }
-        var next = from;
-        while (next < to) {
-            var count = Math.min(chars.length, to - next);
-            if (next + count < to && Character.isHighSurrogate(string.charAt(next + count - 1))) {
-                count--; // Keep a surrogate pair in one chunk
-            }
-            string.getChars(next, next + count, chars, 0);
-            var in = CharBuffer.wrap(chars, 0, count);
-            while (in.hasRemaining()) {
-                var out = ByteBuffer.wrap(buffer, position, buffer.length - position);
-                encoder.encode(in, out, true);
-                position = out.position();
-                if (in.hasRemaining()) {
-                    flush();
-                }
-            }
-            encoder.reset();
-            next += count;
-        }
     }
 
     /// Writes a short ASCII string straight into the buffer, without allocation. For short strings, such as
@@ -269,11 +250,15 @@ public final class StreamSink extends AbstractEncodingSink {
         }
     }
 
-    private static final int BUFFER_SIZE = 512;
+    private static final int DEFAULT_BUFFER_SIZE = 512;
     /// Longest escape: a six-character unicode escape
     private static final int MAX_ESCAPE_LENGTH = 6;
-    /// Longest string for [#writeShortAscii(String, boolean)]. Its worst case, all escapes, fits in the buffer.
+    /// Longest string for [#writeShortAscii(String, boolean)]. Its worst case, all escapes, fits in
+    /// the smallest buffer.
     private static final int MAX_SHORT_LENGTH = 32;
+    /// Number of chars to encode at a time. Larger than most cells, and small enough for short documents
+    private static final int CHUNK_LENGTH = 512;
+    private static final int MIN_BUFFER_SIZE = MAX_SHORT_LENGTH * MAX_ESCAPE_LENGTH;
     private static final byte[] TRUE = Canonical.TRUE.getBytes(StandardCharsets.UTF_8);
     private static final byte[] FALSE = Canonical.FALSE.getBytes(StandardCharsets.UTF_8);
     /// Sign and 19 digits
@@ -285,6 +270,45 @@ public final class StreamSink extends AbstractEncodingSink {
             digits++;
         }
         return digits;
+    }
+
+    /// Encodes ranges of strings as UTF-8 into the buffer. The chars are copied in chunks with
+    /// [String#getChars(int, int, char\[\], int)], and encoded with the JDK encoder, which has a fast path for
+    /// arrays. A surrogate without its pair becomes `?`, as with [String#getBytes(Charset)].
+    ///
+    /// The encoder, the chunk and the views are reused, so that a cell allocates nothing.
+    private final class Utf8Cells implements Encoder {
+        private final CharsetEncoder encoder = StandardCharsets.UTF_8
+                .newEncoder()
+                .onMalformedInput(CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        private final char[] chars = new char[CHUNK_LENGTH];
+        private final CharBuffer in = CharBuffer.wrap(chars);
+        /// View of [#buffer]
+        private final ByteBuffer out = ByteBuffer.wrap(buffer);
+
+        @Override
+        public void encode(String string, int from, int to) {
+            var next = from;
+            while (next < to) {
+                var count = Math.min(chars.length, to - next);
+                if (next + count < to && Character.isHighSurrogate(string.charAt(next + count - 1))) {
+                    count--; // Keep a surrogate pair in one chunk
+                }
+                string.getChars(next, next + count, chars, 0);
+                in.clear().limit(count);
+                while (in.hasRemaining()) {
+                    out.clear().position(position);
+                    encoder.encode(in, out, true);
+                    position = out.position();
+                    if (in.hasRemaining()) {
+                        flush();
+                    }
+                }
+                encoder.reset();
+                next += count;
+            }
+        }
     }
 
     @Override

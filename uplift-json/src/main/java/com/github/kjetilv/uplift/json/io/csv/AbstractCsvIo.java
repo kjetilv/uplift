@@ -11,10 +11,11 @@ import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.Sink;
 import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.common.ValuesSpliterator;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 
 /// Implements [CsvIo] for all input and output types. A subclass gives its input to the parse as a [CsvSource], with
-/// [#read(Object, Function)], and its output to the write as a [Sink], with [#sink(Object, ToLongFunction)]. The rows
+/// [#source(Object)], and its output to the write as a [Sink], with [#sink(Object, ToLongFunction)]. The rows
 /// are written by [CsvRows].
 ///
 /// The default session builds new, mutable lists and maps, so their lines are wrapped so that they cannot be changed.
@@ -51,13 +52,13 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
     }
 
     @Override
-    public List<List<Object>> lists(I in) {
-        return collect(callbacks -> parseMulti(in, callbacks));
+    public Stream<List<Object>> lists(I in) {
+        return stream(in, (source, _) -> source.arrays(format));
     }
 
     @Override
-    public List<Map<String, Object>> maps(I in) {
-        return collect(callbacks -> parseRecords(in, callbacks));
+    public Stream<Map<String, Object>> maps(I in) {
+        return stream(in, (source, callbacks) -> source.records(callbacks, format));
     }
 
     @Override
@@ -84,12 +85,9 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         });
     }
 
-    /// Gives the input to the parse. Closes what it opens, such as a file.
-    ///
-    /// @param in    Input
-    /// @param parse Parse of the CSV
-    /// @return Result of the parse
-    protected abstract <T> T read(I in, Function<CsvSource, T> parse);
+    /// @param in Input
+    /// @return Source, which closes what this method opens, such as a file
+    protected abstract CsvSource source(I in);
 
     /// Gives a sink for the output to the write, in UTF-8. Closes the sink, which flushes it, and closes what it
     /// opens, such as a file.
@@ -98,6 +96,35 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
     /// @param write Write of the CSV
     /// @return Result of the write
     protected abstract long sink(O out, ToLongFunction<Sink> write);
+
+    /// Gives the input to the parse, and closes the source after it
+    private <T> T read(I in, Function<CsvSource, T> parse) {
+        try (var source = source(in)) {
+            return parse.apply(source);
+        }
+    }
+
+    /// Lazy stream of the lines that the session builds. Closing the stream closes the source.
+    ///
+    /// @param in        Input
+    /// @param tokenizer Gives the tokens of the lines. The callbacks are used only to resolve a header
+    @SuppressWarnings("unchecked")
+    private <T> Stream<T> stream(I in, BiFunction<CsvSource, Callbacks, Tokens> tokenizer) {
+        Function<Consumer<T>, Callbacks> callbacks =
+                onDone -> readSession.callbacks(value -> onDone.accept((T) line(value)));
+        var source = source(in);
+        try {
+            var tokens = tokenizer.apply(source, callbacks.apply(_ -> {}));
+            return ValuesSpliterator.stream(tokens, callbacks).onClose(source::close);
+        } catch (RuntimeException e) {
+            try {
+                source.close();
+            } catch (RuntimeException closeFailure) {
+                e.addSuppressed(closeFailure);
+            }
+            throw e;
+        }
+    }
 
     /// Collects the lines that a parse gives to the session's callbacks
     @SuppressWarnings("unchecked")
@@ -150,7 +177,7 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
     }
 
     /// CSV input, as a byte array or as a stream of bytes. A byte array is read with a faster lexer.
-    protected sealed interface CsvSource {
+    protected sealed interface CsvSource extends AutoCloseable {
 
         /// @param format Format, or null for the default
         /// @return Tokens for plain values, with no header row
@@ -160,6 +187,10 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         /// @param format    Format, or null for the default
         /// @return Tokens for a header row and records
         Tokens records(Callbacks callbacks, CsvFormat format);
+
+        /// Closes what was opened to read the input. Does not close an input that the caller gave.
+        @Override
+        default void close() {}
     }
 
     /// @param bytes CSV document
@@ -180,11 +211,22 @@ public abstract sealed class AbstractCsvIo<I, O> implements CsvIo<I, O>
         }
     }
 
-    /// @param input Streaming input
-    protected record InputCsvSource(ByteInput input) implements CsvSource {
+    /// @param input  Streaming input
+    /// @param closer Closes what was opened to read the input
+    protected record InputCsvSource(ByteInput input, Runnable closer) implements CsvSource {
 
         public InputCsvSource {
             Objects.requireNonNull(input, "input");
+            Objects.requireNonNull(closer, "closer");
+        }
+
+        public InputCsvSource(ByteInput input) {
+            this(input, () -> {});
+        }
+
+        @Override
+        public void close() {
+            closer.run();
         }
 
         @Override

@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -141,6 +142,21 @@ class CsvWriterTest {
     @Test
     void noRecordsGiveNoOutput() {
         assertThat(RW.csvString(List.of())).isEmpty();
+    }
+
+    /// Many rows, so that cells of each kind cross the end of the buffer
+    @Test
+    void manyRowsToStreamMatchString() {
+        var rows = IntStream.range(0, 5_000)
+                .mapToObj(i -> new CsvWriteRow(i, "é \"😀\", ".repeat(i % 50), i / 4.0, i % 2 == 0, '€', CsvKind.PLAIN))
+                .toList();
+
+        var stream = new ByteArrayOutputStream();
+        try (var writer = RW.csvWriter(stream)) {
+            writer.write(rows);
+        }
+
+        assertThat(stream.toByteArray()).isEqualTo(RW.csvString(rows).getBytes(StandardCharsets.UTF_8));
     }
 
     @Test
