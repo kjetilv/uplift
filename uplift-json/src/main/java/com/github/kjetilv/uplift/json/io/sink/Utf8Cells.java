@@ -18,7 +18,7 @@ final class Utf8Cells implements AbstractSink.Encoder {
     private final CharBuffer in = CharBuffer.wrap(chars);
 
     Utf8Cells(Output output) {
-        this.output = output;
+        this.output = Objects.requireNonNull(output, "output");
     }
 
     @Override
