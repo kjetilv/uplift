@@ -102,7 +102,6 @@
         <module>uplift-json-anno</module>
         <module>uplift-hash</module>
         <module>uplift-json</module>
-        <module>uplift-json-gen</module>
         <module>uplift-edam</module>
         <module>uplift-edamame</module>
         <module>uplift-json-mame</module>
@@ -197,11 +196,6 @@
             <dependency>
                 <groupId>com.github.kjetilv.uplift</groupId>
                 <artifactId>uplift-json-anno</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.kjetilv.uplift</groupId>
-                <artifactId>uplift-json-gen</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

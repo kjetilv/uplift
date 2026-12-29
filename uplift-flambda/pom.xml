@@ -31,11 +31,6 @@
         </dependency>
         <dependency>
             <groupId>com.github.kjetilv.uplift</groupId>
-            <artifactId>uplift-json-gen</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.kjetilv.uplift</groupId>
             <artifactId>uplift-kernel</artifactId>
             <version>${project.version}</version>
         </dependency>

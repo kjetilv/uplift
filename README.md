@@ -28,10 +28,9 @@ These can be used by lambdas you want to deploy, but they are not required:
 * [`uplift-edam`](uplift-edam) logs exceptions, sparingly
 * [`uplift-edamame`](uplift-edamame) creates canonical trees
 * [`uplift-json`](./uplift-json) contains a minimal JSON parser. Why not, right? It can read and write `Map` and `List`
+  It also generates JSON and CSV r/w code from annotated records, so it can read and write records
 * [`uplift-json-mame`](./uplift-json-mame) reads json trees with edamame
-* [`uplift-json-gen`](./uplift-json-gen) generates JSON r/w code from annotated records, now we can read and write
-  records
-* [`uplift-json-anno`](./uplift-json-anno) the annotations for the above
+* [`uplift-json-anno`](./uplift-json-anno) the annotations for the records in `uplift-json`
 * [`uplift-s3`](./uplift-s3) home-made, artisan code to talk to S3. No need for AWS libraries, for most use
   cases.
 * [`uplift-lambda`](./uplift-lambda) handles setup of the infrastructure between AWS Lambda and your application,

@@ -9,7 +9,6 @@ module uplift.lambda.test {
     requires uplift.flogs;
     requires uplift.util;
     requires uplift.lambda;
-    requires uplift.json.gen;
     requires uplift.json;
 
     opens com.github.kjetilv.uplift.lambda.test to

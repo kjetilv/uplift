@@ -6,7 +6,7 @@
 /// @jenesis.bom tools.jackson/jackson-bom 3.3.1
 /// @jenesis.bom pin-jmh.properties
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
-/// @jenesis.plugin uplift.json.gen
+/// @jenesis.plugin uplift.json
 /// @jenesis.alias jmh.core org.openjdk.jmh/jmh-core
 /// @jenesis.alias jmh.generator.annprocess org.openjdk.jmh/jmh-generator-annprocess
 module uplift.json.jmh.test {
@@ -17,7 +17,6 @@ module uplift.json.jmh.test {
     requires tools.jackson.databind;
     requires uplift.hash;
     requires uplift.json;
-    requires uplift.json.gen;
     requires uplift.json.mame;
     requires uplift.json.jmh;
 

@@ -150,6 +150,17 @@ Updated 2026-12-29:
 
 Updated 2026-12-29. The rules for callers are in the documentation of `JsonIo` and `CsvIo`.
 
+### Code generation
+
+- The annotation processor, `JsonRecordProcessor`, is in the package `json.gen` of `uplift-json`.
+  The module `uplift-json-gen` no longer exists
+- Modules with annotated records name `uplift-json` in `annotationProcessorPaths` and in
+  `@jenesis.plugin`. They also need `requires java.compiler`, because generated code has `@Generated`
+- `uplift.json` has `requires static java.compiler`, so users of the library do not need that module
+  at run time
+- `AbstractObjectWriter`, `PresetCallbacks` and `PresetCallbacksInitializer` are used by generated
+  code at run time. Generated code is in the module of the record, so their package must be exported
+
 ### Reading
 
 - `JsonIo.objects`, `maps`, `arrays` and `stream(in, callbacks)` give lazy streams from a series

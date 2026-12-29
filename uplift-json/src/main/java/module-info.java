@@ -1,15 +1,17 @@
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module uplift.json {
-    requires uplift.util;
+    requires static java.compiler;
     requires uplift.hash;
+    requires uplift.json.anno;
+    requires uplift.util;
 
     exports com.github.kjetilv.uplift.json;
     exports com.github.kjetilv.uplift.json.callbacks;
+    exports com.github.kjetilv.uplift.json.gen;
     exports com.github.kjetilv.uplift.json.io;
     exports com.github.kjetilv.uplift.json.io.csv to
-            uplift.json.test,
-            uplift.json.gen.test;
+            uplift.json.test;
     exports com.github.kjetilv.uplift.json.io.objects to
             uplift.json.test,
             uplift.json.jmh,
@@ -32,4 +34,7 @@ module uplift.json {
     exports com.github.kjetilv.uplift.json.rw.records to
             uplift.json.jmh,
             uplift.json.test;
+
+    provides javax.annotation.processing.Processor with
+            com.github.kjetilv.uplift.json.gen.JsonRecordProcessor;
 }

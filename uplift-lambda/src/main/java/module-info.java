@@ -1,4 +1,4 @@
-/// @jenesis.plugin uplift.json.gen
+/// @jenesis.plugin uplift.json
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
 module uplift.lambda {
@@ -11,7 +11,6 @@ module uplift.lambda {
     requires uplift.util;
     requires uplift.json;
     requires uplift.json.anno;
-    requires uplift.json.gen;
 
     exports com.github.kjetilv.uplift.lambda;
 }

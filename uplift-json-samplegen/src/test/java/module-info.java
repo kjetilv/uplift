@@ -2,7 +2,7 @@
 /// @jenesis.bom pin-test.properties
 /// @jenesis.bom openjavaformat:tool/pin-format.properties
 /// @jenesis.release 25
-/// @jenesis.plugin uplift.json.gen
+/// @jenesis.plugin uplift.json
 module uplift.json.samplegen.test {
     requires java.compiler;
     requires java.net.http;
@@ -10,7 +10,6 @@ module uplift.json.samplegen.test {
     requires org.assertj.core;
     requires uplift.json;
     requires uplift.json.anno;
-    requires uplift.json.gen;
     requires uplift.json.mame;
     requires uplift.synchttp;
     requires uplift.json.samplegen;

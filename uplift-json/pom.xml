@@ -26,5 +26,10 @@
             <groupId>com.github.kjetilv.uplift</groupId>
             <artifactId>uplift-util</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.github.kjetilv.uplift</groupId>
+            <artifactId>uplift-flogs</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

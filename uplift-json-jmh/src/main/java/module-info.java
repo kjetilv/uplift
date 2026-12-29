@@ -1,4 +1,4 @@
-/// @jenesis.plugin uplift.json.gen
+/// @jenesis.plugin uplift.json
 /// @jenesis.plugin maven/org.openjdk.jmh/jmh-generator-annprocess
 /// @jenesis.alias jmh.core org.openjdk.jmh/jmh-core
 /// @jenesis.alias jmh.generator.annprocess org.openjdk.jmh/jmh-generator-annprocess
@@ -13,7 +13,6 @@
 /// @jenesis.pin org.apache.commons/commons-csv 1.14.1
 module uplift.json.jmh {
     requires java.net.http;
-    requires uplift.json.gen;
     requires tools.jackson.core;
     requires tools.jackson.databind;
     requires tools.jackson.dataformat.csv;

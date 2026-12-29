@@ -12,7 +12,6 @@ module uplift.flambda.test {
     requires uplift.synchttp;
     requires uplift.util;
     requires uplift.json;
-    requires uplift.json.gen;
     requires uplift.lambda;
     requires uplift.flambda;
     requires org.assertj.core;

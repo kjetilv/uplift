@@ -347,10 +347,8 @@ public class CompilerTestCase {
         try {
             var tempFiles = session.generatedDir();
             var localCopy = Path.of("build/generated/sources/annotationProcessor/java/main/");
-            var localCopyPackage = session.packageDir()
-                    .map(localCopy::resolve)
-                    .map(CompilerTestCase::createDirs)
-                    .orElse(localCopy);
+            var localCopyPackage =
+                    createDirs(session.packageDir().map(localCopy::resolve).orElse(localCopy));
             var tempfilesPackage = session.packageDir().map(tempFiles::resolve).orElse(tempFiles);
             try (var files = Files.walk(localCopyPackage).filter(Files::isRegularFile)) {
                 files.forEach(CompilerTestCase::rm);
