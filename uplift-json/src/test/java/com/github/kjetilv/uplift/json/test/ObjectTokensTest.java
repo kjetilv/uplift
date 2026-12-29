@@ -5,12 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.callbacks.ValueCallbacks;
+import com.github.kjetilv.uplift.json.io.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.objects.ObjectTokens;
 import org.junit.jupiter.api.Test;
 

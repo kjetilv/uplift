@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 
 public interface Session {

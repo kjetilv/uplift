@@ -2,9 +2,9 @@ package com.github.kjetilv.uplift.json.io.csv;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 
 /// [Tokens] for CSV with a header row. Each data row gives one object: [Token#BEGIN_OBJECT], then for each

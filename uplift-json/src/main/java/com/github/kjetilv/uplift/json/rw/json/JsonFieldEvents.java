@@ -2,9 +2,9 @@ package com.github.kjetilv.uplift.json.rw.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.FieldEvents;
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.io.FieldEvents;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.io.sink.JsonStrings;
 
 /// Writes the fields of one JSON object to a [Sink]. Null values and empty arrays are not written.

@@ -10,12 +10,12 @@ import module java.base;
 import module java.compiler;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.MapWriter;
-import com.github.kjetilv.uplift.json.ObjectWriter;
 import com.github.kjetilv.uplift.json.anno.CsvRecord;
 import com.github.kjetilv.uplift.json.anno.JsonRecord;
 import com.github.kjetilv.uplift.json.callbacks.MapCallbacks;
+import com.github.kjetilv.uplift.json.io.FieldEvents;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
 import com.github.kjetilv.uplift.json.rw.CsvRW;
 import com.github.kjetilv.uplift.json.rw.JsonRW;
 import javax.lang.model.type.TypeKind;

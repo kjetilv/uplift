@@ -2,6 +2,9 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 import com.github.kjetilv.uplift.json.io.json.ByteArrayJsonIo;
 import com.github.kjetilv.uplift.json.io.json.ByteBufferJsonIo;
 import com.github.kjetilv.uplift.json.io.json.ByteChannelJsonIo;

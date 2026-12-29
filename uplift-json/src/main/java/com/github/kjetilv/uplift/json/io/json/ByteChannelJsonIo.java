@@ -2,10 +2,10 @@ package com.github.kjetilv.uplift.json.io.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 import com.github.kjetilv.uplift.json.rw.records.ChannelRecordReader;
 

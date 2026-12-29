@@ -10,7 +10,7 @@ import com.github.kjetilv.uplift.json.Csv;
 import com.github.kjetilv.uplift.json.CsvIo;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

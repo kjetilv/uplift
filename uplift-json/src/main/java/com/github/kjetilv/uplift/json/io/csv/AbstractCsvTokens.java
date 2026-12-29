@@ -1,6 +1,6 @@
 package com.github.kjetilv.uplift.json.io.csv;
 
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.Tokens;
 import java.util.Objects;
 
 /// Base for [CsvTokens]: the header and the lexer. Each subclass sends the tokens of a row in its own way, and

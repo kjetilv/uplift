@@ -7,7 +7,7 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
-import com.github.kjetilv.uplift.json.rw.json.ChunkedChannelWriter;
+import com.github.kjetilv.uplift.json.rw.records.ChunkedChannelWriter;
 import com.github.kjetilv.uplift.json.rw.json.JsonFromObject;
 import com.github.kjetilv.uplift.json.rw.records.BufferedChannelRecordWriter;
 import com.github.kjetilv.uplift.json.rw.records.BytesRecordReader;

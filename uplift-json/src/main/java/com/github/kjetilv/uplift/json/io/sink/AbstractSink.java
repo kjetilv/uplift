@@ -6,7 +6,7 @@ import static com.github.kjetilv.uplift.json.io.sink.Canonical.TRUE;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.io.Sink;
 
 /// Base of all [Sink]s. Implements every method of [Sink] on [#accept(String)] and
 /// [#length()]. Subclasses override methods to write without allocation.

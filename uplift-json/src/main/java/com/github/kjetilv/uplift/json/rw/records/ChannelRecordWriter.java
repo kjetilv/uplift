@@ -4,8 +4,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.io.sink.ByteChannelSink;
 
 public final class ChannelRecordWriter<R extends Record> extends AbstractRecordWriter<Void, R, WritableByteChannel> {

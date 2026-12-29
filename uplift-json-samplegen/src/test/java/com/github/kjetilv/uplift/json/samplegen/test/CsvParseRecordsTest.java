@@ -3,13 +3,14 @@ package com.github.kjetilv.uplift.json.samplegen.test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.github.kjetilv.uplift.json.Csv;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /// [com.github.kjetilv.uplift.json.CsvIo#parseRecords(Object, com.github.kjetilv.uplift.json.Callbacks)] with
 /// generated callbacks, which have a
-/// [com.github.kjetilv.uplift.json.TokenResolver], so the columns get the types of the record fields
+/// [TokenResolver], so the columns get the types of the record fields
 class CsvParseRecordsTest {
 
     @Test

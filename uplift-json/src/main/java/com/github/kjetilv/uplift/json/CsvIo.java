@@ -1,5 +1,6 @@
 package com.github.kjetilv.uplift.json;
 
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.csv.AbstractCsvIo;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import java.util.List;

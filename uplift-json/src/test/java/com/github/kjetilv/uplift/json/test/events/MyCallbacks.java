@@ -1,7 +1,7 @@
 package com.github.kjetilv.uplift.json.test.events;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

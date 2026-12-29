@@ -3,10 +3,10 @@ package com.github.kjetilv.uplift.json.gen;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.TokenType;
 import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.io.TokenType;
 
 public final class PresetCallbacks<B extends Supplier<R>, R extends Record> implements Callbacks {
     private final Supplier<B> builders;

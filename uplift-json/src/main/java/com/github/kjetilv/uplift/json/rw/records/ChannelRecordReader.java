@@ -2,9 +2,9 @@ package com.github.kjetilv.uplift.json.rw.records;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.ReadSession;
+import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.source.ChannelIntSource;
 
 public final class ChannelRecordReader<R extends Record> extends AbstractRecordReader<ReadableByteChannel, R> {

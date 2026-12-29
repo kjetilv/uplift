@@ -1,10 +1,10 @@
 package com.github.kjetilv.uplift.json.test;
 
-import static com.github.kjetilv.uplift.json.TokenType.BOOL;
-import static com.github.kjetilv.uplift.json.TokenType.COMMA;
-import static com.github.kjetilv.uplift.json.TokenType.END_OBJECT;
-import static com.github.kjetilv.uplift.json.TokenType.NUMBER;
-import static com.github.kjetilv.uplift.json.TokenType.STRING;
+import static com.github.kjetilv.uplift.json.io.TokenType.BOOL;
+import static com.github.kjetilv.uplift.json.io.TokenType.COMMA;
+import static com.github.kjetilv.uplift.json.io.TokenType.END_OBJECT;
+import static com.github.kjetilv.uplift.json.io.TokenType.NUMBER;
+import static com.github.kjetilv.uplift.json.io.TokenType.STRING;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.BIG_DECIMAL;
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.TokenType;
+import com.github.kjetilv.uplift.json.io.TokenType;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.MalformedURLException;

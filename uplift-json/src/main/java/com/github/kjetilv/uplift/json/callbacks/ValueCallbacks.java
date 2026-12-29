@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.callbacks;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 
 public record ValueCallbacks(Consumer<Object> onDone) implements Callbacks {
     @Override

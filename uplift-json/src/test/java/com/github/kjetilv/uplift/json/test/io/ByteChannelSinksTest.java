@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.FieldEvents;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.FieldEvents;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.sink.ByteChannelSink;
 import com.github.kjetilv.uplift.json.io.sink.ChunkedTransferByteChannelSink;

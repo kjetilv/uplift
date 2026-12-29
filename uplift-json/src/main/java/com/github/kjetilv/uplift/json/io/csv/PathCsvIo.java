@@ -7,7 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.io.sink.BufferedByteChannelSink;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 

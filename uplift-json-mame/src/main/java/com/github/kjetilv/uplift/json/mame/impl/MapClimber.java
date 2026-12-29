@@ -9,7 +9,7 @@ import com.github.kjetilv.uplift.edamame.StructureHashes;
 import com.github.kjetilv.uplift.hash.HashBuilder;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.util.Bytes;
 
 final class MapClimber<H extends HashKind<H>> extends StructureClimber<H> {

@@ -1,8 +1,10 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
+
+import com.github.kjetilv.uplift.json.Callbacks;
 
 /// Resolves field names, given as UTF-8 bytes, to [Token.Field] instances. Implementations may return
 /// canonical instances, and `null` for names they do not know.

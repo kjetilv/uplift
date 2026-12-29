@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 
 /// [CsvTokens] for documents where a column is in a nested value. Reads each row, then sends its tokens from a
 /// script made from the header. A nested value with only empty cells is sent as [Token#NULL].

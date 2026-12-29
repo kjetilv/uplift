@@ -5,12 +5,12 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.CsvIo;
-import com.github.kjetilv.uplift.json.DefaultPullParser;
-import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.PullParser;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.common.ValuesSpliterator;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 

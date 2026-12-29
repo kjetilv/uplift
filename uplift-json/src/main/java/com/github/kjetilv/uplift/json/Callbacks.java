@@ -2,6 +2,10 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.io.TokenType;
+
 @SuppressWarnings("unused")
 public interface Callbacks {
     default Callbacks objectStarted() {

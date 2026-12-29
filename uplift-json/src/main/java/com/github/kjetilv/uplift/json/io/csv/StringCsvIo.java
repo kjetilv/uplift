@@ -6,8 +6,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 
 /// Reads CSV from a string, and appends CSV to a string builder. The whole string is copied to UTF-8 bytes before
 /// it is read.

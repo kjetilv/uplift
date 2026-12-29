@@ -2,9 +2,9 @@ package com.github.kjetilv.uplift.json.rw.records;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 
 public final class BytesRecordWriter<R extends Record, O extends OutputStream>
         extends AbstractRecordWriter<byte[], R, O> {

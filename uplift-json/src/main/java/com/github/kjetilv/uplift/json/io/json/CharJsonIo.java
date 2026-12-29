@@ -4,9 +4,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.io.Sinks;
 import com.github.kjetilv.uplift.json.io.common.CharBuffers;
 import com.github.kjetilv.uplift.json.io.source.ByteBufferIntsBytesSource;
 

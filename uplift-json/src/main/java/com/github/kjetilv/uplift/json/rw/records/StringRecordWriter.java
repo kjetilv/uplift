@@ -1,8 +1,8 @@
 package com.github.kjetilv.uplift.json.rw.records;
 
-import com.github.kjetilv.uplift.json.ObjectWriter;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 
 public final class StringRecordWriter<R extends Record> extends AbstractRecordWriter<String, R, StringBuilder> {
     public StringRecordWriter(ObjectWriter<R> objectWriter) {

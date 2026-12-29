@@ -1,10 +1,11 @@
-package com.github.kjetilv.uplift.json.rw.json;
+package com.github.kjetilv.uplift.json.rw.records;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
 import com.github.kjetilv.uplift.json.io.sink.ChunkedTransferByteChannelSink;
 import com.github.kjetilv.uplift.json.rw.RecordWriter;
+import com.github.kjetilv.uplift.json.rw.json.JsonFieldEvents;
 
 public final class ChunkedChannelWriter<R extends Record> implements RecordWriter<Void, R, WritableByteChannel> {
     private final Charset charset;

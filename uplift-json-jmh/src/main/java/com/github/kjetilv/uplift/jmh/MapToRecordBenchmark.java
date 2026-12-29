@@ -2,10 +2,10 @@ package com.github.kjetilv.uplift.jmh;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.Json;
-import com.github.kjetilv.uplift.json.PullParser;
-import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.io.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.PullParser;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.objects.ObjectTokens;
 import com.github.kjetilv.uplift.json.rw.RW;
 import com.github.kjetilv.uplift.json.rw.json.JsonFromObject;

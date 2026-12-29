@@ -1,5 +1,6 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
+import com.github.kjetilv.uplift.json.io.Token.Field;
 import com.github.kjetilv.uplift.util.Bytes;
 
 public interface BytesSource {
@@ -13,7 +14,7 @@ public interface BytesSource {
     ///
     /// @param resolver Resolver
     /// @return The field, or null if the resolver does not know it
-    default Token.Field spoolField(TokenResolver resolver) {
+    default Field spoolField(TokenResolver resolver) {
         var lexeme = spoolField();
         return resolver.get(lexeme.bytes(), lexeme.offset(), lexeme.length());
     }

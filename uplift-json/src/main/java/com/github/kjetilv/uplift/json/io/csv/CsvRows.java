@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.io.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.Sink;
+import com.github.kjetilv.uplift.json.io.Sink;
 
 /// Writes plain values as CSV, so that [com.github.kjetilv.uplift.json.CsvIo] reads them back as equal values, when
 /// the values have the types that the reader gives. Other number types read back as [Long], [BigInteger] or

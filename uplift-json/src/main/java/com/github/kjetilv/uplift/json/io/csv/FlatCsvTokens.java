@@ -1,6 +1,6 @@
 package com.github.kjetilv.uplift.json.io.csv;
 
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 
 /// [CsvTokens] for documents where no column is in a nested value. Sends each cell as it is read. A skipped
 /// column is sent as [Token#SKIP_FIELD] with a [Token#NULL] value.

@@ -3,8 +3,8 @@ package com.github.kjetilv.uplift.json.gen;
 import module java.base;
 
 import com.github.kjetilv.uplift.hash.Hash;
-import com.github.kjetilv.uplift.json.FieldEvents;
-import com.github.kjetilv.uplift.json.ObjectWriter;
+import com.github.kjetilv.uplift.json.io.FieldEvents;
+import com.github.kjetilv.uplift.json.io.ObjectWriter;
 
 @SuppressWarnings({"MethodMayBeStatic", "unused"})
 public abstract class AbstractObjectWriter<R extends Record> implements ObjectWriter<R> {

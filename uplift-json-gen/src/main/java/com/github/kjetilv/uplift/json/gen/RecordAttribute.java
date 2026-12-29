@@ -7,6 +7,7 @@ import module java.compiler;
 
 import com.github.kjetilv.uplift.json.anno.Field;
 import com.github.kjetilv.uplift.json.anno.Singular;
+import com.github.kjetilv.uplift.json.io.FieldEvents;
 
 /// A record component, classified for code generation.
 ///
@@ -73,7 +74,7 @@ record RecordAttribute(
         return cardinality == Cardinality.ARRAY && componentType.getKind().isPrimitive();
     }
 
-    /// @return Name of the [com.github.kjetilv.uplift.json.FieldEvents] method that writes the field
+    /// @return Name of the [FieldEvents] method that writes the field
     String fieldEvent() {
         var event = switch (kind) {
             case VALUE -> baseType.fieldEventType().getName();

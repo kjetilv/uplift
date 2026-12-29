@@ -2,16 +2,16 @@ package com.github.kjetilv.uplift.json.io.json;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.BytesSource;
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.DefaultPullParser;
 import com.github.kjetilv.uplift.json.JsonIo;
-import com.github.kjetilv.uplift.json.PullParser;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.BytesSource;
+import com.github.kjetilv.uplift.json.io.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.PullParser;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.common.ValuesSpliterator;
 import com.github.kjetilv.uplift.json.io.source.JsonTokens;
 

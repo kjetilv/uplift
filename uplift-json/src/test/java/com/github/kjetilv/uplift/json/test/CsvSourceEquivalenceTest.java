@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import org.junit.jupiter.api.Test;

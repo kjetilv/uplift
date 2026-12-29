@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import org.junit.jupiter.api.Test;
 
 /// The default resolver finds cached names by their first and last eight bytes and their length. Names that

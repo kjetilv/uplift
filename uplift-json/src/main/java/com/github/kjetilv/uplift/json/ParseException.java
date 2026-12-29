@@ -2,6 +2,9 @@ package com.github.kjetilv.uplift.json;
 
 import module java.base;
 
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenType;
+
 /// A valid token in the wrong place.
 public final class ParseException extends ReadException {
     private final Token token;

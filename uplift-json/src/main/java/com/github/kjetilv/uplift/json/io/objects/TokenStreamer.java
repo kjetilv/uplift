@@ -1,10 +1,10 @@
 package com.github.kjetilv.uplift.json.io.objects;
 
-import static com.github.kjetilv.uplift.json.Token.*;
+import static com.github.kjetilv.uplift.json.io.Token.*;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import java.lang.Number;
 import java.util.Map.Entry;
 

@@ -3,9 +3,9 @@ package com.github.kjetilv.uplift.json.rw.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
-import com.github.kjetilv.uplift.json.TokenType;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.io.TokenType;
 
 /// Invokes callback methods for one CSV row, given as a [Map] from column name to value. This is the shape of the
 /// rows from [com.github.kjetilv.uplift.json.CsvIo#maps(Object)].

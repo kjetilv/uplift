@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
 import com.github.kjetilv.uplift.json.gen.TokenTable;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 import org.junit.jupiter.api.Test;
 
 class TokenTableTest {

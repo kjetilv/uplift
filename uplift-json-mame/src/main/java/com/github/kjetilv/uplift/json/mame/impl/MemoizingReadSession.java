@@ -9,7 +9,7 @@ import com.github.kjetilv.uplift.hash.Hash;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.mame.MemoizingSettings;
 import com.github.kjetilv.uplift.util.Bytes;
 import java.util.Map;

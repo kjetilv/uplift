@@ -2,8 +2,8 @@ package com.github.kjetilv.uplift.json.gen;
 
 import module java.base;
 
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.TokenResolver;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenResolver;
 
 /// Resolves field names to canonical [Token.Field] instances, and unknown names to `null`.
 ///

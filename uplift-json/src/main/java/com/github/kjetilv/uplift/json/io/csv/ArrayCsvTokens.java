@@ -3,8 +3,8 @@ package com.github.kjetilv.uplift.json.io.csv;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.Token;
-import com.github.kjetilv.uplift.json.Tokens;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.Tokens;
 
 /// [CsvTokens] for CSV with no header. Each row is an array: [Token#BEGIN_ARRAY], the values separated by
 /// [Token#COMMA], then [Token#END_ARRAY]. Each value gets its type from its text, see

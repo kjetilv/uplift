@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
 public interface ObjectWriter<T> {
     /// Writes each field with no value, as for a null object, and does not end the object. Used by formats that

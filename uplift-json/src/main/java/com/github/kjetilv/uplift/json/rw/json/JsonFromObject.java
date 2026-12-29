@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.rw.json;
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 
 /// Invokes callback methods for a given Map/List structure.
 public final class JsonFromObject implements Consumer<Object> {

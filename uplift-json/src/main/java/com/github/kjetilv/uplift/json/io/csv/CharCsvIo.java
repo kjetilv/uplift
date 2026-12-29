@@ -6,8 +6,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.CsvFormat;
 import com.github.kjetilv.uplift.json.ReadSession;
-import com.github.kjetilv.uplift.json.Sink;
-import com.github.kjetilv.uplift.json.Sinks;
+import com.github.kjetilv.uplift.json.io.Sink;
+import com.github.kjetilv.uplift.json.io.Sinks;
 import com.github.kjetilv.uplift.json.io.common.CharBuffers;
 
 /// Reads CSV from a char array, and writes CSV into a char buffer. The whole array is copied to UTF-8 bytes before

@@ -7,7 +7,7 @@ import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.KeyHandler;
 import com.github.kjetilv.uplift.hash.HashKind;
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.Token;
+import com.github.kjetilv.uplift.json.io.Token;
 
 abstract sealed class AbstractClimber<H extends HashKind<H>> implements Climber permits StructureClimber, ValueClimber {
     private final KeyHandler<String> keyHandler;

@@ -1,14 +1,18 @@
-package com.github.kjetilv.uplift.json;
+package com.github.kjetilv.uplift.json.io;
 
-import static com.github.kjetilv.uplift.json.TokenType.BEGIN_ARRAY;
-import static com.github.kjetilv.uplift.json.TokenType.BEGIN_OBJECT;
-import static com.github.kjetilv.uplift.json.TokenType.BOOL;
-import static com.github.kjetilv.uplift.json.TokenType.COMMA;
-import static com.github.kjetilv.uplift.json.TokenType.END_OBJECT;
-import static com.github.kjetilv.uplift.json.TokenType.NULL;
-import static com.github.kjetilv.uplift.json.TokenType.NUMBER;
-import static com.github.kjetilv.uplift.json.TokenType.STRING;
-import static com.github.kjetilv.uplift.json.TokenType.valueTokens;
+import static com.github.kjetilv.uplift.json.io.TokenType.BEGIN_ARRAY;
+import static com.github.kjetilv.uplift.json.io.TokenType.BEGIN_OBJECT;
+import static com.github.kjetilv.uplift.json.io.TokenType.BOOL;
+import static com.github.kjetilv.uplift.json.io.TokenType.COMMA;
+import static com.github.kjetilv.uplift.json.io.TokenType.END_OBJECT;
+import static com.github.kjetilv.uplift.json.io.TokenType.NULL;
+import static com.github.kjetilv.uplift.json.io.TokenType.NUMBER;
+import static com.github.kjetilv.uplift.json.io.TokenType.STRING;
+import static com.github.kjetilv.uplift.json.io.TokenType.valueTokens;
+
+import com.github.kjetilv.uplift.json.Callbacks;
+import com.github.kjetilv.uplift.json.ParseException;
+import com.github.kjetilv.uplift.json.ReadException;
 
 public final class DefaultPullParser implements PullParser {
     @Override
