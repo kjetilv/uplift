@@ -6,7 +6,13 @@ import module java.base;
 ///
 /// @param <I> Id type, used to identify maps
 /// @param <K> Key type, used as keys in stored maps
-public interface MemoizedMaps<I, K> {
+public interface MemoizedMaps<I, K> extends Function<I, Map<K, ?>> {
+
+    @Override
+    default Map<K, ?> apply(I i) {
+        return get(i);
+    }
+
     /// @return The number of maps memoized
     int size();
 

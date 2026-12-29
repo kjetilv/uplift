@@ -2,7 +2,7 @@ package com.github.kjetilv.uplift.edamame;
 
 import com.github.kjetilv.uplift.util.Bytes;
 
-/// Say you have a Java object.  How do you turn it into a byte array for hashing?  This interface knows how.
+/// So you have a Java object.  How do you turn it into a byte array for hashing?  This interface knows how.
 ///
 /// Implement it or use [one][#HASHCODE] [of][#TOSTRING] [the][#UNSUPPORTED] presets.
 @SuppressWarnings("unused")

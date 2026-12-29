@@ -7,6 +7,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.edamame.CanonicalValue;
 import com.github.kjetilv.uplift.edamame.CanonicalValue.Collision;
+import com.github.kjetilv.uplift.edamame.CanonicalValue.Leaf;
 import com.github.kjetilv.uplift.edamame.Canonicalizer;
 import com.github.kjetilv.uplift.edamame.HashedTree;
 import com.github.kjetilv.uplift.edamame.HashedTree.Node;
@@ -42,40 +43,59 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
     public CanonicalValue<H> canonical(HashedTree<K, H> hashedTree) {
         return switch (hashedTree) {
             case Node<K, H>(var hash, var map) -> {
-                var known = maps.get(hash);
-                if (known != null && (noCollisions || sameAs(known, hashedTree))) {
-                    yield new CanonicalValue.Node<>(hash, known);
+                var value = maps.get(hash);
+                if (reuseCanonicalStructure(hashedTree, value)) {
+                    yield new CanonicalValue.Node<>(hash, value);
                 }
-                var node = transformMap(map, this::canonical);
-                var collision = noCollisions ? null : collision(node.values());
-                yield noCollisions || collision == null
-                        ? canonicalize(compact(node), hash, maps, t -> new CanonicalValue.Node<>(hash, t))
-                        : collision;
+                var canonicalNode = transformMap(map, this::canonical);
+                var collision = collision(canonicalNode.values());
+                if (collision != null) {
+                    yield collision;
+                }
+                yield canonicalizedOrCollision(
+                        compactForm(canonicalNode),
+                        hash,
+                        maps,
+                        value,
+                        canonicalizable -> new CanonicalValue.Node<>(hash, canonicalizable));
             }
             case Nodes<K, H>(var hash, var list) -> {
-                var known = lists.get(hash);
-                if (known != null && (noCollisions || sameAs(known, hashedTree))) {
-                    yield new CanonicalValue.Nodes<>(hash, known);
+                var value = lists.get(hash);
+                if (reuseCanonicalStructure(hashedTree, value)) {
+                    yield new CanonicalValue.Nodes<>(hash, value);
                 }
-                var nodes = transformList(list, this::canonical);
-                var collision = noCollisions ? null : collision(nodes);
-                yield noCollisions || collision == null
-                        ? canonicalize(
-                                transformList(nodes, CanonicalValue::value),
-                                hash,
-                                lists,
-                                t -> new CanonicalValue.Nodes<>(hash, t))
-                        : collision;
+                var canonicalNodes = transformList(list, this::canonical);
+                var collision = collision(canonicalNodes);
+                if (collision != null) {
+                    yield collision;
+                }
+                yield canonicalizedOrCollision(
+                        transformList(canonicalNodes, CanonicalValue::value),
+                        hash,
+                        lists,
+                        value,
+                        canonicalizable -> new CanonicalValue.Nodes<>(hash, canonicalizable));
             }
-            case HashedTree.Leaf<?, H>(var hash, var value) -> {
-                var known = leaves.get(hash);
-                yield known != null && (noCollisions || known.equals(value))
-                        ? new CanonicalValue.Leaf<>(hash, known)
-                        : canonicalize(value, hash, leaves, t -> new CanonicalValue.Leaf<>(hash, t));
+            case HashedTree.Leaf<?, H>(var hash, var leaf) -> {
+                var value = leaves.get(hash);
+                if (value == null || !(noCollisions || value.equals(leaf))) {
+                    yield canonicalizedOrCollision(
+                            leaf, hash, leaves, value, canonicalizable -> new Leaf<>(hash, canonicalizable));
+                }
+                yield new Leaf<>(hash, value);
             }
             case HashedTree.Null<?, H>(var kind) -> CanonicalValue.Null.instanceFor(kind);
             case HashedTree.Canonical<?, H>(var canonical) -> canonical;
         };
+    }
+
+    private boolean reuseCanonicalStructure(HashedTree<K, H> hashedTree, Object existing) {
+        if (noCollisions) {
+            // The existing value is the same as our tree, because collisions don't happen.
+            return existing != null;
+        }
+        // Verify that the hashed tree actually is the same
+        return sameAs(existing, hashedTree);
     }
 
     /// Compares a known canonical value with a hashed tree, without building anything. Used to confirm that a
@@ -116,21 +136,33 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return true;
     }
 
+    /// Are there any collisions detected?
     private Collision<H> collision(Iterable<CanonicalValue<H>> values) {
+        if (noCollisions) {
+            // No, because collisions don't happen
+            return null;
+        }
         for (var value : values) {
             if (value instanceof Collision<H> collision) {
+                // Yes, at least one
                 return collision;
             }
         }
+        // No collisions
         return null;
     }
 
-    private <T> CanonicalValue<H> canonicalize(
-            T value, Hash<H> hash, Map<Hash<H>, T> map, Function<T, CanonicalValue<H>> wrap) {
-        var existing = map.putIfAbsent(hash, value);
-        return existing == null
-                ? wrap.apply(value)
-                : noCollisions || existing.equals(value) ? wrap.apply(existing) : new Collision<>(hash, value);
+    private <T> CanonicalValue<H> canonicalizedOrCollision(
+            T value, Hash<H> hash, Map<Hash<H>, T> canonicals, T existing, Function<T, CanonicalValue<H>> wrap) {
+        // Another thread may have stored a value since we looked, and that value needs the same checks
+        var known = existing == null ? canonicals.putIfAbsent(hash, value) : existing;
+        if (known == null) {
+            return wrap.apply(value);
+        }
+        if (noCollisions || known.equals(value)) {
+            return wrap.apply(known);
+        }
+        return new Collision<>(hash, value);
     }
 
     /// Stores a map in compact form, without one entry object per entry, unless it holds a null value, which
@@ -139,7 +171,7 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
     /// @param node Canonical values by key
     /// @return Immutable map of the values
     @SuppressWarnings("unchecked")
-    private static <K, H extends HashKind<H>> Map<K, Object> compact(Map<K, CanonicalValue<H>> node) {
+    private static <K, H extends HashKind<H>> Map<K, Object> compactForm(Map<K, CanonicalValue<H>> node) {
         var entries = new Map.Entry[node.size()];
         var i = 0;
         for (var entry : node.entrySet()) {

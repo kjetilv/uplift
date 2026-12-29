@@ -24,9 +24,9 @@ public interface MapsMemoizer<I, H> extends MemoizedMaps<I, H> {
     /// calls to {@link #put(Object, Map) put}/{@link #putIfAbsent(Object, Map) putIfAbsent}, as it carries
     /// a risk of concurrent modifications.
     ///
-    /// To get thread-safe copy, invoke {@link #maps(boolean) maps}
-    /// with the copy flag.
+    /// To obtain a stable copy, invoke {@link #maps(boolean) maps} with the copy flag.
     ///
+    /// @see #maps(boolean)
     /// @return Lookup of canonical maps
     default MemoizedMaps<I, H> maps() {
         return maps(false);
