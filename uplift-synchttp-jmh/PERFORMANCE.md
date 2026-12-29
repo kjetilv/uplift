@@ -245,12 +245,18 @@ rather than per request, so it is no longer in the hot path.
 
 ## Running
 
+From the `uplift` directory:
+
 ```
-./gradlew :uplift-synchttp-jmh:jmh
+mvn package -DskipTests -pl uplift-synchttp-jmh -am
+java --enable-preview --add-modules jdk.incubator.vector \
+    -jar uplift-synchttp-jmh/target/uplift-synchttp-jmh-*-jmh.jar
 ```
 
 With GC profiler:
 
 ```
-./gradlew :uplift-synchttp-jmh:jmh --args="-wi 1 -i 1 -f 1 -t 1 -w 3s -r 3s -prof gc"
+java --enable-preview --add-modules jdk.incubator.vector \
+    -jar uplift-synchttp-jmh/target/uplift-synchttp-jmh-*-jmh.jar \
+    -wi 1 -i 1 -f 1 -t 1 -w 3s -r 3s -prof gc
 ```

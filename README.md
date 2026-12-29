@@ -5,7 +5,7 @@ Native images, to the cloud!
 To try it out, start by installing to local repo:
 
 ```bash
-./gradlew publishToMavenLocal publishPluginMavenPublicationToMavenLocal
+mvn install -DskipTests
 ```
 
 Then check out [an example](./examples/hello-web) that deploys a native service.
@@ -20,7 +20,7 @@ AWS Lambda, running as native images.
 These can be used by lambdas you want to deploy, but they are not required:
 
 * [`uplift-util`](uplift-util) contains various utilities
-* [`uplift.hash`](uplift.hash) hashes stuff
+* [`uplift-hash`](uplift-hash) hashes stuff
 * [`uplift-flogs`](uplift-flogs) contains mininmal, faked implementations of the dreaded slfj4 and apache commons logger interfaces.
   These will forward to the Java logging library. No other logging
   libraries needed,
@@ -44,7 +44,7 @@ taken to start up a Java-based runtime.
 ### Testing libraries
 
 * [`uplift-flambda`](./uplift-flambda) contains a faked lambda service, which can be used for testing.
-* [`uplift-asynchttp`](./uplift-asynchttp) contains a *cough* async http httpHandler, because the world needed one more of
+* [`uplift-synchttp`](./uplift-synchttp) contains a *cough* HTTP server, because the world needed just one more of
   those.
 
 None of these are required, but I use them. Personal learning opportunities may have trumped conventional choices in
@@ -52,17 +52,22 @@ some of the more interesting places.
 
 ### Plugins
 
-Gradle plugins:
+[`uplift-maven-plugin`](./uplift-maven-plugin) is a Maven plugin with these goals:
 
-* [`lambda-native`](uplift-gradle-plugins) builds a native binary in zip form, which is what AWS wants to deploy. It
-  sets up images needed to build an `aarch64` or `amd64` type binary for Linux.
-* [`uplift`](./uplift-gradle-plugins) deploys your app to Lambda, given AWS credentials, a region and
-    * the directory containing your credentials (by default the one in `~/.aws` / `$HOME`)
-    * optionally a profile in this file (by defalt `default`)
-    * a running docker daemon
+* `native-lambda` builds a native binary in zip form, which is what AWS wants to deploy. It sets up images needed to
+  build an `aarch64` or `x86_64` type binary for Linux. The default GraalVM download is for `aarch64`. Set
+  `uplift.javaDist` for `x86_64`.
+* `init`, `synth`, `bootstrap`, `deploy`, `ping` and `destroy` handle the deployment of your app to Lambda. They need
+    * an AWS account and region: `uplift.account` and `uplift.region`
+    * AWS credentials in `~/.aws`
+    * optionally a profile there: `uplift.profile` (by default `default`)
+    * a running docker daemon, except for `ping`
 
-The plugins will handle docker moves required to download and build native images with graal, and to deploy to AWS with
-`aws-cdk`.
+[`uplift-plugin-core`](./uplift-plugin-core) contains the build logic, without dependencies on a build system.
+[`uplift-jenesis-plugin`](./uplift-jenesis-plugin) is a placeholder for a Jenesis plugin, and does nothing yet.
+
+The Maven plugin will handle docker moves required to download and build native images with graal, and to deploy to AWS
+with `aws-cdk`.
 
 ### Examples
 

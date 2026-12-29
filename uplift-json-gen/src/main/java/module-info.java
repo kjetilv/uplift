@@ -5,8 +5,6 @@ module uplift.json.gen {
     requires uplift.hash;
     requires uplift.json;
     requires uplift.json.anno;
-    requires java.xml.crypto;
-    requires jdk.jshell;
 
     exports com.github.kjetilv.uplift.json.gen;
 

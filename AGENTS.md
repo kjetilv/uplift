@@ -131,9 +131,105 @@ Responses (`HttpResCallbackImpl`):
   the response gets it sent with no body. No status, or a declared length with no
   body, gives 500 and close. A handler exception gives 500 only if nothing was written
 
-## Build & test
+Updated 2026-12-29:
+
+- A channel can accept only a part of a write. All code that writes to a channel repeats the
+  write until the buffer has no remaining bytes. Keep this rule in new code
+- Client disconnects: `HttpResponseCallback.terminated()` is true and `finish()` is false.
+  The processor logs this at DEBUG and closes the connection. A disconnect is not an error
+  in the handler
+- `channel(..)` gives the handler a wrapper around the connection, not the `Connection` itself.
+  The wrapper records a disconnect, and has no gathering writes. The handler gets the
+  `IOException`, and the callback discards the unchecked exception that follows. Other
+  failures in the handler are passed on
+- `Throwables.clientFailure` recognizes a disconnect by the message of an `IOException`.
+  `ClosedChannelException` has no message, and is not a client failure. It usually means that
+  the server closed the connection
+
+## uplift-json: streams, CSV and sinks
+
+Updated 2026-12-29. The rules for callers are in the documentation of `JsonIo` and `CsvIo`.
+
+### Reading
+
+- `JsonIo.objects`, `maps`, `arrays` and `stream(in, callbacks)` give lazy streams from a series
+  of JSON values, such as JSON Lines. White space between values is optional, so line ends
+  have no meaning
+- `CsvIo.lists` and `maps` also give lazy streams. `CsvIo.list` reads one line
+- `JsonRW.jsonStream(..)` and `CsvRW.csvStream(..)` give streams of records
+- A stream from a `Path` holds the file open. Close the stream. Streams from other inputs do
+  not close the input
+- An invalid value throws from the stream operation that reads it. The stream must not be
+  used after that. There is no mode that skips invalid lines
+- `ValuesSpliterator` (`io.common`) is the shared implementation. Each value gets new callbacks,
+  because callbacks for records keep data from the previous value. It also checks that each
+  value gives exactly one result
+- `parseMulti` accepts empty input
+
+### Maps to records
+
+- `JsonFromObject` is the path from a map to a record, through `RW.read(Map, ..)`. It was
+  faster than `ObjectTokens` in `MapToRecordBenchmark`: 2.3x for a small flat record, 1.2x for
+  nested ones
+- `ObjectTokens` (`io.objects`) gives `Tokens` from lists and maps. It stays for completeness.
+  Do not merge or remove either of them
+- `ObjectTokens` needs the `TokenResolver` of the callbacks: `TokenResolver.orDefault(callbacks)`.
+  Without it, records are empty and there is no error
+
+### Sinks
+
+| Sink | Buffer | Used for |
+|---|---|---|
+| `StreamSink` | 512 bytes by default, 8192 for CSV records | Streams |
+| `BufferedByteChannelSink` | 8192 bytes by default, on the heap | CSV to channels and files, buffered JSON |
+| `ByteChannelSink` | None: each write goes to the channel | JSON to channels |
+| `ChunkedTransferByteChannelSink` | 8192 bytes by default, direct | HTTP chunked JSON |
+
+- `Utf8Cells` encodes CSV cells straight into the buffer of `StreamSink` and
+  `BufferedByteChannelSink`. It reuses the encoder and a chunk of 512 chars. The buffer must have
+  an array, because the JDK encoder has its fast path for arrays
+- The 8192-byte buffer for CSV is a decision: documents with few rows are not expected. A
+  document of 10 rows allocates about 11 kB
+- `SinkEquivalenceTest` and `ByteChannelSinksTest` compare the sinks with `StringSink`, also for
+  characters that cross the end of the buffer or of the chunk. Add new cases there
+
+### CSV benchmarks
+
+`CsvWriteBenchmark`, 2026-12-28, 10,000 records, ms per operation. The computer had other load,
+so use the ratios and not the absolute times.
+
+| Words in a cell | Output | uplift | Jackson | Commons CSV |
+|---|---|---|---|---|
+| 5 | stream | 1.30 | 1.74 | 5.15 |
+| 5 | string | 0.91 | 1.70 | 3.71 |
+| 50 | stream | 1.94 | 2.75 | 7.26 |
+| 50 | string | 1.62 | 2.98 | 5.85 |
+
+Allocation for streams is about the same as for Jackson, 0.9 to 1.4 MB. In `CsvReadBenchmark`,
+uplift was 2.0 to 2.7 times as fast as Jackson.
+
+Run, after `package`:
 
 ```
-./gradlew :uplift-synchttp:test
-./gradlew :uplift-synchttp-jmh:jmh
+java --add-modules jdk.incubator.vector -jar uplift-json-jmh/target/*-jmh.jar CsvWriteBenchmark -prof gc
 ```
+
+JMH writes numbers in the format of the locale, for example with a decimal comma.
+
+## Build & test
+
+Maven, from this directory. The wrapper is in the parent directory. `-am` also builds the modules
+that the named modules depend on.
+
+```
+../mvnw -f pom.xml test -pl uplift-synchttp -am
+../mvnw -f pom.xml package -T 4 -pl uplift-json,uplift-json-samplegen,uplift-json-mame,uplift-json-jmh -am
+```
+
+- The build formats the sources. Stage files after the build, not before
+- An automatic build in the IDE can replace class files during a Maven build, which can give a
+  `NoClassDefFoundError` in the tests. Run the build again
+- `taninim` uses the `uplift` that is installed in the local Maven repository, not the source.
+  Run `./build.sh uplift` in the parent directory before a build of `taninim`
+- Tests are in separate modules. A package that is not exported needs an export to the test
+  module in `module-info.java`

@@ -29,5 +29,7 @@ module uplift.json {
             uplift.json.test;
     exports com.github.kjetilv.uplift.json.io.json to
             uplift.json.test;
-    exports com.github.kjetilv.uplift.json.rw.records to uplift.json.jmh,uplift.json.test;
+    exports com.github.kjetilv.uplift.json.rw.records to
+            uplift.json.jmh,
+            uplift.json.test;
 }
