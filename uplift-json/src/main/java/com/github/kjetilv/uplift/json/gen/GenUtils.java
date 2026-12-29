@@ -173,9 +173,7 @@ final class GenUtils {
     /// @return True if the record, or a record it is nested in, is annotated, see [JsonRecordProcessor]
     private static boolean isAnnotated(TypeElement typeElement) {
         return Stream.iterate(
-                        (Element) typeElement,
-                        element -> element.getKind() == ElementKind.RECORD,
-                        Element::getEnclosingElement)
+                        typeElement, element -> element.getKind() == ElementKind.RECORD, Element::getEnclosingElement)
                 .anyMatch(element -> element.getAnnotation(JsonRecord.class) != null
                         || element.getAnnotation(CsvRecord.class) != null);
     }

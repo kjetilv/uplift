@@ -3,7 +3,7 @@ package com.github.kjetilv.uplift.json.gen;
 import module java.base;
 
 /// Decoration of generated sources, to discourage editing. Each line of the source is laid over a line of a canvas.
-/// A canvas line is [#CANVAS_WIDTH] characters inside a block comment, [#WIDTH] characters in total.
+/// A canvas line is [#WIDTH] characters in total.
 ///
 /// Each line of code keeps its columns:
 ///
@@ -111,8 +111,6 @@ record Decoration(String title, char fill, char ink) {
     private static final String DOC_COMMENT = "///";
     private static final String OPEN = "/* ";
     private static final String CLOSE = " */";
-    /// Width of the canvas, inside the comment
-    static final int CANVAS_WIDTH = WIDTH - OPEN.length() - CLOSE.length();
     /// Smallest number of columns for a comment with canvas: a comment and a space between it and the code
     private static final int MIN_SEGMENT = OPEN.length() + CLOSE.length() + 1;
     /// Size of a glyph pixel, in lines

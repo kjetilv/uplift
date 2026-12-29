@@ -22,11 +22,11 @@ import java.util.function.Consumer;
 /// [com.github.kjetilv.uplift.json.mame.MemoizingJsonSessions].
 public final class MemoizingReadSession<H extends HashKind<H>> implements ReadSession {
     private final Canonicalizer<String, H> canonicalizer;
-    private final boolean collisionChecks;
     /// Called on collisions. If null, a collision throws [IllegalStateException]. See [ValueClimber].
     private final BiConsumer<Hash<H>, Object> collisionHandler;
     private final HashStrategy<H> hashStrategy;
     private final KeyHandler<String> keyHandler = new StringHandler();
+    private final boolean collisionsNeverHappen;
 
     /// @param kind             Hash kind
     /// @param memoizingSettings  Settings, null means the defaults
@@ -47,8 +47,8 @@ public final class MemoizingReadSession<H extends HashKind<H>> implements ReadSe
             LeafHasher<H> leafHasher) {
         this.collisionHandler = collisionHandler;
         var settings = memoizingSettings == null ? MemoizingSettings.DEFAULT : memoizingSettings;
-        this.collisionChecks = !settings.collisionsNeverHappen();
-        this.canonicalizer = Canonicalizers.canonicalizer(!collisionChecks);
+        this.collisionsNeverHappen = settings.collisionsNeverHappen();
+        this.canonicalizer = Canonicalizers.canonicalizer(collisionsNeverHappen);
         this.hashStrategy = new DefaultHashStrategy<>(
                 kind, Objects.requireNonNull(leafHasher, "leafHasher"), settings.preserveNulls());
     }
@@ -78,7 +78,7 @@ public final class MemoizingReadSession<H extends HashKind<H>> implements ReadSe
     @Override
     public String toString() {
         return getClass().getSimpleName() + "["
-                + (!collisionChecks
+                + (collisionsNeverHappen
                         ? "noCollisionChecks"
                         : collisionHandler == null ? "collisionsThrow" : "collisionHandler:" + collisionHandler)
                 + " strategy:"

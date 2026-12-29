@@ -16,10 +16,6 @@ public final class ByteArrayJsonIo extends AbstractJsonIo<byte[], ByteArrayOutpu
         this(null, null);
     }
 
-    public ByteArrayJsonIo(ReadSession readSession) {
-        this(readSession, null);
-    }
-
     public ByteArrayJsonIo(ReadSession readSession, Charset charset) {
         super(readSession);
         this.charset = charset;

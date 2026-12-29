@@ -10,10 +10,6 @@ public final class ParseException extends ReadException {
     private final Token token;
     private final TokenType[] expected;
 
-    public ParseException(Object source, Token token, TokenType... expected) {
-        this(source, -1, token, expected);
-    }
-
     /// @param source   Source of the error, for the message
     /// @param position Approximate byte offset in the input, or -1 if not known
     /// @param token    Token found

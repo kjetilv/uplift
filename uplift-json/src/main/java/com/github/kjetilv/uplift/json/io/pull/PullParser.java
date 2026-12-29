@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json.io.pull;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 

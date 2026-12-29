@@ -9,6 +9,7 @@ import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
 
+@SuppressWarnings("unused")
 public interface Session {
     default Path generatedFilesDir() {
         return generatedFiles().stream()

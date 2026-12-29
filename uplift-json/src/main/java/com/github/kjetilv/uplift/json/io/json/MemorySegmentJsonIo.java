@@ -24,10 +24,6 @@ public final class MemorySegmentJsonIo extends AbstractJsonIo<MemorySegment, Mem
         this(null, null);
     }
 
-    public MemorySegmentJsonIo(ReadSession readSession) {
-        this(readSession, null);
-    }
-
     public MemorySegmentJsonIo(ReadSession readSession, Charset charset) {
         super(readSession);
         this.charset = charset;

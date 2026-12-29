@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json.io.pull;
 
 import static com.github.kjetilv.uplift.json.io.TokenType.BEGIN_ARRAY;
 import static com.github.kjetilv.uplift.json.io.TokenType.BEGIN_OBJECT;
@@ -13,6 +13,8 @@ import static com.github.kjetilv.uplift.json.io.TokenType.valueTokens;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.ParseException;
 import com.github.kjetilv.uplift.json.ReadException;
+import com.github.kjetilv.uplift.json.io.Token;
+import com.github.kjetilv.uplift.json.io.TokenType;
 
 public final class DefaultPullParser implements PullParser {
     @Override

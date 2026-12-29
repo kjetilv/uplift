@@ -6,7 +6,7 @@ import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.io.BytesSource;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
-import com.github.kjetilv.uplift.json.io.Tokens;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 
 public final class JsonTokens implements Tokens {
     private final BytesSource bytesSource;

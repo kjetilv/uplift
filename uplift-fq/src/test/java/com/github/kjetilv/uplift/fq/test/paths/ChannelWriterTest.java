@@ -19,7 +19,7 @@ class ChannelWriterTest {
     @Timeout(value = 10, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void writesRemainingBytes() throws IOException {
         var file = tempDir.resolve("lines.txt");
-        var writer = new ChannelWriter<ByteBuffer>(
+        var writer = new ChannelWriter<>(
                 new RandomAccessFile(file.toFile(), "rw"),
                 Function.identity(),
                 () -> ByteBuffer.wrap("\n".getBytes(UTF_8)));

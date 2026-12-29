@@ -1,6 +1,7 @@
-package com.github.kjetilv.uplift.json.io;
+package com.github.kjetilv.uplift.json.io.pull;
 
 import com.github.kjetilv.uplift.json.ParseException;
+import com.github.kjetilv.uplift.json.io.Token;
 
 public interface Tokens {
     default Token next() {

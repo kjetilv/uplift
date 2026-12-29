@@ -6,8 +6,8 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.io.Token;
-import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import org.junit.jupiter.api.Test;
 
@@ -212,6 +212,7 @@ class CsvSourceEquivalenceTest {
                 "a,b\n1,\"x");
     }
 
+    @SuppressWarnings("resource") // Arena.ofAuto does not support close
     private static Map<String, Supplier<ByteInput>> inputs(byte[] bytes) {
         var inputs = new LinkedHashMap<String, Supplier<ByteInput>>();
         inputs.put("stream", () -> ByteInput.of(new ByteArrayInputStream(bytes)));

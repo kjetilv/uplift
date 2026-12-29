@@ -1,9 +1,8 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.runtime;
 
 import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
-import com.github.kjetilv.uplift.json.callbacks.NullCallbacks;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.TokenType;
@@ -151,7 +150,7 @@ public final class PresetCallbacks<B extends Supplier<R>, R extends Record> impl
         return (BiConsumer<B, N>) numbers.get(currentField);
     }
 
-    private <R> R fail() {
+    private <X> X fail() {
         throw new IllegalStateException("Unexpected object value for `" + currentField + '`');
     }
 

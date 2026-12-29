@@ -9,11 +9,11 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.Csv;
 import com.github.kjetilv.uplift.json.callbacks.ValueCallbacks;
-import com.github.kjetilv.uplift.json.io.DefaultPullParser;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.TokenType;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.pull.DefaultPullParser;
 import com.github.kjetilv.uplift.json.rw.csv.CsvFromObject;
 import org.junit.jupiter.api.Test;
 

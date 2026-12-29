@@ -8,10 +8,10 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Json;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.callbacks.ValueCallbacks;
-import com.github.kjetilv.uplift.json.io.DefaultPullParser;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.objects.ObjectTokens;
+import com.github.kjetilv.uplift.json.io.pull.DefaultPullParser;
 import org.junit.jupiter.api.Test;
 
 class ObjectTokensTest {

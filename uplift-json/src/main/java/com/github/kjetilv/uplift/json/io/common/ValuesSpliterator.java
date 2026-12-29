@@ -4,9 +4,9 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.ReadException;
-import com.github.kjetilv.uplift.json.io.DefaultPullParser;
-import com.github.kjetilv.uplift.json.io.PullParser;
-import com.github.kjetilv.uplift.json.io.Tokens;
+import com.github.kjetilv.uplift.json.io.pull.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.pull.PullParser;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 
 /// Reads one value for each [#tryAdvance(Consumer)]. Each value gets new callbacks, and so a new builder.
 ///

@@ -5,12 +5,12 @@ import module java.base;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.io.Token;
 
-public final class ListCallbacks implements Callbacks {
+final class ListCallbacks implements Callbacks {
     private final Callbacks parent;
     private final Consumer<List<Object>> onDone;
     private final List<Object> list;
 
-    public ListCallbacks(Callbacks parent, Consumer<List<Object>> onDone) {
+    ListCallbacks(Callbacks parent, Consumer<List<Object>> onDone) {
         this.parent = parent;
         this.list = new ArrayList<>();
         this.onDone = onDone;

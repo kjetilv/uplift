@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.runtime;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -8,6 +8,8 @@ import module java.compiler;
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
+import com.github.kjetilv.uplift.json.runtime.impl.IsoDates;
+import com.github.kjetilv.uplift.json.runtime.impl.TokenTable;
 
 @SuppressWarnings({"SameParameterValue", "unused"})
 public final class PresetCallbacksInitializer<B extends Supplier<R>, R extends Record> {
@@ -206,18 +208,6 @@ public final class PresetCallbacksInitializer<B extends Supplier<R>, R extends R
         return new TokenTable(fields().toList());
     }
 
-    private <V> Map<Token.Field, V> replace(Map<Token.Field, V> map, TokenResolver tokenResolver) {
-        return map.keySet().stream()
-                .map(token -> canonical(tokenResolver, token))
-                .collect(Collectors.toMap(
-                        Function.identity(),
-                        map::get,
-                        (v1, v2) -> {
-                            throw new IllegalStateException("No conbime: " + v1 + " / " + v2);
-                        },
-                        IdentityHashMap::new));
-    }
-
     private <V, S extends V> void build(B builder, BiConsumer<B, V> consumer, S s) {
         try {
             consumer.accept(builder, s);
@@ -228,6 +218,18 @@ public final class PresetCallbacksInitializer<B extends Supplier<R>, R extends R
     }
 
     private static final Pattern BACKSLASHES = Pattern.compile("\\\\");
+
+    private static <V> Map<Token.Field, V> replace(Map<Token.Field, V> map, TokenResolver tokenResolver) {
+        return map.keySet().stream()
+                .map(token -> canonical(tokenResolver, token))
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        map::get,
+                        (v1, v2) -> {
+                            throw new IllegalStateException("No conbime: " + v1 + " / " + v2);
+                        },
+                        IdentityHashMap::new));
+    }
 
     private static Token.Field canonical(TokenResolver tokenResolver, Token.Field token) {
         var resolve = tokenResolver.get(token);
@@ -301,7 +303,7 @@ public final class PresetCallbacksInitializer<B extends Supplier<R>, R extends R
             }
             return value;
         } catch (ArithmeticException e) {
-            throw new ArithmeticException("Value " + number + " does not fit in " + type);
+            throw new ArithmeticException("Value " + number + " does not fit in " + type + ": " + e);
         }
     }
 

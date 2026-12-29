@@ -34,6 +34,7 @@ class ImportsCompilerTest extends CompilerTestCase {
                 .contains("private static int[] toIntArray(List<Integer> list)");
     }
 
+    @SuppressWarnings("EmptyClass")
     @Test
     void typesInPackageHideNothing() {
         compiledWith( // language=java
@@ -150,6 +151,7 @@ class ImportsCompilerTest extends CompilerTestCase {
         assertThat(generatedSource("Row_Writer")).contains("@Override").doesNotContain("other.pkg");
     }
 
+    @SuppressWarnings("EmptyClass")
     @Test
     void nestedTypeImportsOutermostType() {
         compiledWith( // language=java

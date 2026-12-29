@@ -6,10 +6,10 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.Callbacks;
 import com.github.kjetilv.uplift.json.CsvFormat;
-import com.github.kjetilv.uplift.json.io.DefaultPullParser;
-import com.github.kjetilv.uplift.json.io.PullParser;
-import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.pull.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.pull.PullParser;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import com.github.kjetilv.uplift.json.rw.RecordReader;
 

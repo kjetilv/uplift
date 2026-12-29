@@ -22,10 +22,6 @@ public final class ByteBufferJsonIo extends AbstractJsonIo<ByteBuffer, ByteBuffe
         this(null, null);
     }
 
-    public ByteBufferJsonIo(ReadSession readSession) {
-        this(readSession, null);
-    }
-
     public ByteBufferJsonIo(ReadSession readSession, Charset charset) {
         super(readSession);
         this.charset = charset;

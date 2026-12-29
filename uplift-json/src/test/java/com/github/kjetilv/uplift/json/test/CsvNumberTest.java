@@ -10,8 +10,8 @@ import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
 import com.github.kjetilv.uplift.json.io.TokenType;
-import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.csv.CsvTokens;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 import com.github.kjetilv.uplift.json.io.source.ByteInput;
 import org.junit.jupiter.api.Test;
 

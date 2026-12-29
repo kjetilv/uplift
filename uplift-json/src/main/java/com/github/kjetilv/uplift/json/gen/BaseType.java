@@ -67,7 +67,7 @@ enum BaseType {
         return convert;
     }
 
-    /// @return Suffix of the `on...` method in [PresetCallbacksInitializer]
+    /// @return Suffix of the `on...` method in [com.github.kjetilv.uplift.json.runtime.PresetCallbacksInitializer]
     String callbackEvent() {
         return type.getSimpleName();
     }

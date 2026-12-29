@@ -94,7 +94,7 @@ record RecordAttribute(
         };
     }
 
-    /// @return Suffix of the `on...` method in [PresetCallbacksInitializer]
+    /// @return Suffix of the `on...` method in [com.github.kjetilv.uplift.json.runtime.PresetCallbacksInitializer]
     String callbackEvent() {
         return switch (kind) {
             case VALUE -> baseType.callbackEvent();

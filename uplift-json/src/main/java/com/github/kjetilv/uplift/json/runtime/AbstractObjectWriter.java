@@ -1,4 +1,4 @@
-package com.github.kjetilv.uplift.json.gen;
+package com.github.kjetilv.uplift.json.runtime;
 
 import module java.base;
 

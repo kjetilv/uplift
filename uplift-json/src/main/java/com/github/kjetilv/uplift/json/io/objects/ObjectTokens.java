@@ -4,7 +4,7 @@ import module java.base;
 
 import com.github.kjetilv.uplift.json.io.Token;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
-import com.github.kjetilv.uplift.json.io.Tokens;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 
 /// [Tokens] from a structure of maps, collections, strings, numbers, booleans and nulls. The tokens are the same as
 /// for a JSON document with the same content.

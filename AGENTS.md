@@ -159,7 +159,10 @@ Updated 2026-12-29. The rules for callers are in the documentation of `JsonIo` a
 - `uplift.json` has `requires static java.compiler`, so users of the library do not need that module
   at run time
 - `AbstractObjectWriter`, `PresetCallbacks` and `PresetCallbacksInitializer` are used by generated
-  code at run time. Generated code is in the module of the record, so their package must be exported
+  code at run time. Generated code is in the module of the record, so their package, `json.runtime`,
+  must be exported to all modules. `TokenTable` and `IsoDates` are in `json.runtime.impl`
+- The packages `json.gen`, `json.runtime.impl` and `json.io.pull` are internal. They are exported only
+  to tests and benchmarks. A type that generated code names must not be in them
 
 ### Reading
 

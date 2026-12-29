@@ -7,12 +7,12 @@ import com.github.kjetilv.uplift.json.JsonIo;
 import com.github.kjetilv.uplift.json.ReadException;
 import com.github.kjetilv.uplift.json.ReadSession;
 import com.github.kjetilv.uplift.json.io.BytesSource;
-import com.github.kjetilv.uplift.json.io.DefaultPullParser;
-import com.github.kjetilv.uplift.json.io.PullParser;
 import com.github.kjetilv.uplift.json.io.Sink;
 import com.github.kjetilv.uplift.json.io.TokenResolver;
-import com.github.kjetilv.uplift.json.io.Tokens;
 import com.github.kjetilv.uplift.json.io.common.ValuesSpliterator;
+import com.github.kjetilv.uplift.json.io.pull.DefaultPullParser;
+import com.github.kjetilv.uplift.json.io.pull.PullParser;
+import com.github.kjetilv.uplift.json.io.pull.Tokens;
 import com.github.kjetilv.uplift.json.io.source.JsonTokens;
 
 public abstract sealed class AbstractJsonIo<I, O> implements JsonIo<I, O>
