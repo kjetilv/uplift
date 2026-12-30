@@ -65,12 +65,9 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
                 return collision;
             }
         }
-        return canonicalizedStructureOrCollision(
-                compactForm(canonicalNode),
-                hash,
-                maps,
-                value,
-                canonicalizable -> new CanonicalValue.Node<>(hash, canonicalizable));
+        var compactedForm = compactForm(canonicalNode);
+        Function<Map<K, Object>, CanonicalValue<H>> wrap = canonical -> new CanonicalValue.Node<>(hash, canonical);
+        return canonicalizedStructureOrCollision(compactedForm, hash, maps, value, wrap);
     }
 
     private CanonicalValue<H> canonicalNodesOrCollision(
@@ -86,12 +83,9 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
                 return collision;
             }
         }
-        return canonicalizedStructureOrCollision(
-                transformList(canonicalNodes, CanonicalValue::value),
-                hash,
-                lists,
-                value,
-                canonicalizable -> new CanonicalValue.Nodes<>(hash, canonicalizable));
+        var valueList = transformList(canonicalNodes, CanonicalValue::value);
+        Function<List<Object>, CanonicalValue<H>> wrap = canonical -> new CanonicalValue.Nodes<>(hash, canonical);
+        return canonicalizedStructureOrCollision(valueList, hash, lists, value, wrap);
     }
 
     /// Compares a known canonical value with a hashed tree, without building anything. Used to confirm that a
@@ -132,30 +126,6 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return true;
     }
 
-    private CanonicalValue<H> canonicalLeafOrCollision(Hash<H> hash, Object leaf) {
-        Object existing = leaves.putIfAbsent(hash, leaf);
-        if (existing == null) {
-            return new Leaf<>(hash, leaf);
-        }
-        if (noCollisions || existing.equals(leaf)) {
-            return new Leaf<>(hash, existing);
-        }
-        return new Collision<>(hash, leaf);
-    }
-
-    private <T> CanonicalValue<H> canonicalizedStructureOrCollision(
-            T value, Hash<H> hash, Map<Hash<H>, T> canonicals, T existing, Function<T, CanonicalValue<H>> wrap) {
-        // Another thread may have stored a value since we looked, and that value needs the same checks
-        var known = existing == null ? canonicals.putIfAbsent(hash, value) : existing;
-        if (known == null) {
-            return wrap.apply(value);
-        }
-        if (noCollisions || known.equals(value)) {
-            return wrap.apply(known);
-        }
-        return new Collision<>(hash, value);
-    }
-
     private Collision<H> foundCollision(Iterable<CanonicalValue<H>> values) {
         for (var value : values) {
             if (value instanceof Collision<H> collision) {
@@ -165,6 +135,30 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         }
         // No collisions
         return null;
+    }
+
+    private <T> CanonicalValue<H> canonicalizedStructureOrCollision(
+            T value, Hash<H> hash, Map<Hash<H>, T> hashed, T existing, Function<T, CanonicalValue<H>> wrap) {
+        // Another thread may have stored a value since we looked, and that value needs the same checks
+        var known = existing == null ? hashed.putIfAbsent(hash, value) : existing;
+        if (known == null) {
+            return wrap.apply(value);
+        }
+        if (noCollisions || known.equals(value)) {
+            return wrap.apply(known);
+        }
+        return new Collision<>(hash, value);
+    }
+
+    private CanonicalValue<H> canonicalLeafOrCollision(Hash<H> hash, Object leaf) {
+        Object existing = leaves.putIfAbsent(hash, leaf);
+        if (existing == null) {
+            return new Leaf<>(hash, leaf);
+        }
+        if (noCollisions || existing.equals(leaf)) {
+            return new Leaf<>(hash, existing);
+        }
+        return new Collision<>(hash, leaf);
     }
 
     /// Stores a map in compact form, without one entry object per entry, unless it holds a null value, which

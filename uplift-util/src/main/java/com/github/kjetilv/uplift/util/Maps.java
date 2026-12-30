@@ -29,10 +29,6 @@ public final class Maps {
                 : map.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> tv.apply(e.getValue())));
     }
 
-    public static <K, V> Supplier<Map<K, V>> getSizedMap(int size) {
-        return () -> sizedMap(size);
-    }
-
     /// Transforms the values of a map. Null values are passed to the transform, and null results are kept.
     ///
     /// @param map       Map
@@ -40,33 +36,12 @@ public final class Maps {
     /// @return Unmodifiable map with the same keys and transformed values
     public static <K, V, R> Map<K, R> transformMap(Map<K, V> map, Function<V, R> transform) {
         // Collectors.toMap rejects null values, so the map is filled directly
-        Map<K, R> transformed = sizedMap(map.size());
+        Map<K, R> transformed = HashMap.newHashMap(map.size());
         map.forEach((key, value) -> transformed.put(key, transform.apply(value)));
         return Collections.unmodifiableMap(transformed);
     }
 
-    public static <R> BinaryOperator<R> noMerge() {
-        return (r1, r2) -> {
-            throw new IllegalStateException("Duplicate key " + r1 + "/" + r2);
-        };
-    }
-
-    static <K, T, V, R> Map<K, R> transformMap(Map<T, V> map, Function<T, K> keyNormalizer, Function<V, R> transform) {
-        return Collections.unmodifiableMap(map.entrySet().stream()
-                .collect(Collectors.toMap(
-                        entry -> keyNormalizer.apply(entry.getKey()),
-                        entry -> transform.apply(entry.getValue()),
-                        (r1, r2) -> {
-                            throw new IllegalStateException("Duplicate key " + r1 + "/" + r2);
-                        },
-                        getSizedMap(map.size()))));
-    }
-
     private Maps() {}
-
-    private static <K, V> Map<K, V> sizedMap(int size) {
-        return HashMap.newHashMap(size);
-    }
 
     private static <V> BinaryOperator<V> noCombine() {
         return (v1, v2) -> {
