@@ -1,10 +1,7 @@
 package com.github.kjetilv.uplift.util;
 
-import static java.lang.Math.ceil;
-
 import module java.base;
 
-@SuppressWarnings("unused")
 public final class Maps {
     public static <K, V> Stream<V> get(Map<K, V> map, Predicate<K> keyLike) {
         return map.entrySet().stream().filter(e -> keyLike.test(e.getKey())).map(Map.Entry::getValue);
@@ -36,12 +33,6 @@ public final class Maps {
         return () -> sizedMap(size);
     }
 
-    public static <K, V> Map<K, V> sizedMap(Map<K, V> input) {
-        Map<K, V> sizedMap = sizedMap(input.size());
-        sizedMap.putAll(input);
-        return Collections.unmodifiableMap(sizedMap);
-    }
-
     /// Transforms the values of a map. Null values are passed to the transform, and null results are kept.
     ///
     /// @param map       Map
@@ -65,16 +56,16 @@ public final class Maps {
                 .collect(Collectors.toMap(
                         entry -> keyNormalizer.apply(entry.getKey()),
                         entry -> transform.apply(entry.getValue()),
-                        noMerge(),
+                        (r1, r2) -> {
+                            throw new IllegalStateException("Duplicate key " + r1 + "/" + r2);
+                        },
                         getSizedMap(map.size()))));
     }
 
     private Maps() {}
 
-    private static final int MAX_POWER_OF_TWO = 1 << Integer.SIZE - 2;
-
     private static <K, V> Map<K, V> sizedMap(int size) {
-        return new HashMap<>(capacity(size));
+        return HashMap.newHashMap(size);
     }
 
     private static <V> BinaryOperator<V> noCombine() {
@@ -91,11 +82,5 @@ public final class Maps {
                     throw new IllegalStateException("No combine: " + v1 + "/" + v2);
                 },
                 LinkedHashMap::new);
-    }
-
-    private static int capacity(int expectedSize) {
-        return expectedSize < 3
-                ? expectedSize + 1
-                : expectedSize < MAX_POWER_OF_TWO ? (int) ceil(expectedSize / 0.75) : Integer.MAX_VALUE;
     }
 }

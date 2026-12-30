@@ -30,9 +30,11 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
     private final Map<Hash<H>, List<Object>> lists = new ConcurrentHashMap<>();
     private final Map<Hash<H>, Object> leaves = new ConcurrentHashMap<>();
     private final boolean noCollisions;
+    private final boolean checkCollisions;
 
     CanonicalSubstructuresCataloguer(boolean noCollisions) {
         this.noCollisions = noCollisions;
+        this.checkCollisions = !noCollisions;
     }
 
     private CanonicalSubstructuresCataloguer() {
@@ -44,13 +46,15 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return switch (hashedTree) {
             case Node<K, H>(var hash, var map) -> {
                 var value = maps.get(hash);
-                if (reuseCanonicalStructure(hashedTree, value)) {
+                if (noCollisions && value != null || checkCollisions && sameAs(value, hashedTree)) {
                     yield new CanonicalValue.Node<>(hash, value);
                 }
                 var canonicalNode = transformMap(map, this::canonical);
-                var collision = collision(canonicalNode.values());
-                if (collision != null) {
-                    yield collision;
+                if (checkCollisions) {
+                    var collision = foundCollision(canonicalNode.values());
+                    if (collision != null) {
+                        yield collision;
+                    }
                 }
                 yield canonicalizedOrCollision(
                         compactForm(canonicalNode),
@@ -61,13 +65,15 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
             }
             case Nodes<K, H>(var hash, var list) -> {
                 var value = lists.get(hash);
-                if (reuseCanonicalStructure(hashedTree, value)) {
+                if (noCollisions && value != null || checkCollisions && sameAs(value, hashedTree)) {
                     yield new CanonicalValue.Nodes<>(hash, value);
                 }
                 var canonicalNodes = transformList(list, this::canonical);
-                var collision = collision(canonicalNodes);
-                if (collision != null) {
-                    yield collision;
+                if (checkCollisions) {
+                    var collision = foundCollision(canonicalNodes);
+                    if (collision != null) {
+                        yield collision;
+                    }
                 }
                 yield canonicalizedOrCollision(
                         transformList(canonicalNodes, CanonicalValue::value),
@@ -76,26 +82,10 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
                         value,
                         canonicalizable -> new CanonicalValue.Nodes<>(hash, canonicalizable));
             }
-            case HashedTree.Leaf<?, H>(var hash, var leaf) -> {
-                var value = leaves.get(hash);
-                if (value == null || !(noCollisions || value.equals(leaf))) {
-                    yield canonicalizedOrCollision(
-                            leaf, hash, leaves, value, canonicalizable -> new Leaf<>(hash, canonicalizable));
-                }
-                yield new Leaf<>(hash, value);
-            }
+            case HashedTree.Leaf<?, H>(var hash, var leaf) -> canonicalLeafOrCollision(hash, leaf);
             case HashedTree.Null<?, H>(var kind) -> CanonicalValue.Null.instanceFor(kind);
             case HashedTree.Canonical<?, H>(var canonical) -> canonical;
         };
-    }
-
-    private boolean reuseCanonicalStructure(HashedTree<K, H> hashedTree, Object existing) {
-        if (noCollisions) {
-            // The existing value is the same as our tree, because collisions don't happen.
-            return existing != null;
-        }
-        // Verify that the hashed tree actually is the same
-        return sameAs(existing, hashedTree);
     }
 
     /// Compares a known canonical value with a hashed tree, without building anything. Used to confirm that a
@@ -136,20 +126,15 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return true;
     }
 
-    /// Are there any collisions detected?
-    private Collision<H> collision(Iterable<CanonicalValue<H>> values) {
-        if (noCollisions) {
-            // No, because collisions don't happen
-            return null;
+    private CanonicalValue<H> canonicalLeafOrCollision(Hash<H> hash, Object leaf) {
+        Object existing = leaves.putIfAbsent(hash, leaf);
+        if (existing == null) {
+            return new Leaf<>(hash, leaf);
         }
-        for (var value : values) {
-            if (value instanceof Collision<H> collision) {
-                // Yes, at least one
-                return collision;
-            }
+        if (noCollisions || existing.equals(leaf)) {
+            return new Leaf<>(hash, existing);
         }
-        // No collisions
-        return null;
+        return new Collision<>(hash, leaf);
     }
 
     private <T> CanonicalValue<H> canonicalizedOrCollision(
@@ -165,19 +150,30 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return new Collision<>(hash, value);
     }
 
+    private Collision<H> foundCollision(Iterable<CanonicalValue<H>> values) {
+        for (var value : values) {
+            if (value instanceof Collision<H> collision) {
+                // Yes, at least one
+                return collision;
+            }
+        }
+        // No collisions
+        return null;
+    }
+
     /// Stores a map in compact form, without one entry object per entry, unless it holds a null value, which
     /// the compact form does not allow.
     ///
-    /// @param node Canonical values by key
+    /// @param map Canonical values by key
     /// @return Immutable map of the values
     @SuppressWarnings("unchecked")
-    private static <K, H extends HashKind<H>> Map<K, Object> compactForm(Map<K, CanonicalValue<H>> node) {
-        var entries = new Map.Entry[node.size()];
+    private static <K, H extends HashKind<H>> Map<K, Object> compactForm(Map<K, CanonicalValue<H>> map) {
+        var entries = new Map.Entry[map.size()];
         var i = 0;
-        for (var entry : node.entrySet()) {
+        for (var entry : map.entrySet()) {
             var value = entry.getValue().value();
             if (value == null) {
-                return transformMap(node, CanonicalValue::value);
+                return transformMap(map, CanonicalValue::value);
             }
             entries[i++] = Map.entry(entry.getKey(), value);
         }
