@@ -56,10 +56,8 @@ public record RequestOut(
 
     private static final String VERSION = "2.0";
 
-    private static Map<String, Object> resolve(Map<String, Object> queryStringParameters) {
-        return queryStringParameters == null || queryStringParameters.isEmpty()
-                ? Collections.emptyMap()
-                : Map.copyOf(queryStringParameters);
+    private static <K, V> Map<K, V> resolve(Map<K, V> map) {
+        return map == null || map.isEmpty() ? Collections.emptyMap() : Map.copyOf(map);
     }
 
     /// Request context. Format 1.0 events have more fields, which are not read.

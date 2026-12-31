@@ -17,8 +17,8 @@ public record ResponseIn(
         String reqId)
         implements Headered {
     public ResponseIn {
-        headers = headers == null || headers.isEmpty() ? Collections.emptyMap() : Map.copyOf(headers);
-        cookies = cookies == null || cookies.isEmpty() ? Collections.emptyList() : List.copyOf(cookies);
+        headers = resolve(headers);
+        cookies = resolve(cookies);
     }
 
     public ResponseIn(int statusCode, Map<String, Object> headers, String body, boolean isBase64Encoded, String reqId) {
@@ -43,6 +43,14 @@ public record ResponseIn(
     private static final byte[] EMPTY_BODY = new byte[0];
     private static final String BYTES = "bytes ";
     private static final int BYTES_LENGTH = BYTES.length();
+
+    private static <K, V> Map<K, V> resolve(Map<K, V> map) {
+        return map == null || map.isEmpty() ? Collections.emptyMap() : Map.copyOf(map);
+    }
+
+    private static <T> List<T> resolve(List<T> list) {
+        return list == null || list.isEmpty() ? Collections.emptyList() : List.copyOf(list);
+    }
 
     @Override
     public String toString() {

@@ -12,7 +12,6 @@ import java.io.DataInput;
 import java.io.DataInputStream;
 import org.junit.jupiter.api.Test;
 
-@SuppressWarnings("AccessStaticViaInstance")
 class HashTest {
     @Test
     void backAndForth128() {
@@ -60,7 +59,7 @@ class HashTest {
     @Test
     void testHash() {
         var hash = K128.of(0L, 234L);
-        assertEquals("⟨AAAAAAAA⟩", hash.toString());
+        assertEquals("[AAAAAAAA]", hash.toString());
     }
 
     @Test

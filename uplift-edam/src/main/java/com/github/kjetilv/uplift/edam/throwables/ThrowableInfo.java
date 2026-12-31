@@ -28,19 +28,12 @@ public record ThrowableInfo<H extends HashKind<H>>(
     }
 
     public String causeChain() {
-        if (messages.size() > 1) {
-            return messages().stream().limit(messages.size() - 1).collect(Collectors.joining(SEP, PREFIX, ""))
-                    + END
-                    + messages.getLast()
-                    + SUFFIX;
-        }
-        return PREFIX + messages.getFirst() + SUFFIX;
+        return messages().stream().collect(Collectors.joining(SEP, PREFIX, SUFFIX));
     }
 
-    private static final String SEP = " ⊢ ";
-    private static final String END = " ⟘ ";
-    private static final String PREFIX = "⟨";
-    private static final String SUFFIX = "⟩";
+    private static final String SEP = " <- ";
+    private static final String PREFIX = "[";
+    private static final String SUFFIX = "]";
 
     @Override
     public String toString() {

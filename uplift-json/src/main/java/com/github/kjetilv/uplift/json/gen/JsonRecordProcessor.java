@@ -1,5 +1,7 @@
 package com.github.kjetilv.uplift.json.gen;
 
+import static com.github.kjetilv.uplift.json.gen.JsonRecordProcessor.*;
+
 import module java.base;
 
 import com.github.kjetilv.uplift.json.anno.CsvRecord;
@@ -25,7 +27,7 @@ import javax.tools.JavaFileObject;
 /// Generates readers and writers for records annotated with [JsonRecord] or [CsvRecord], and for records nested
 /// in them.
 @SupportedAnnotationTypes("com.github.kjetilv.uplift.json.anno.*")
-@SupportedOptions({JsonRecordProcessor.REPRODUCIBLE, JsonRecordProcessor.DECORATE})
+@SupportedOptions({REPRODUCIBLE, DECORATE})
 public final class JsonRecordProcessor extends AbstractProcessor {
     /// Processor option. If `true`, the default, generated sources carry no timestamp and no user name. Set to `false`
     /// to write them.

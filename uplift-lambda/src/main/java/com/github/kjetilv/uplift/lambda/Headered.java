@@ -15,9 +15,5 @@ interface Headered {
         return Optional.of(value.toString());
     }
 
-    default Optional<Map<String, Object>> maybeHeaders() {
-        return Optional.ofNullable(headers());
-    }
-
     Map<String, Object> headers();
 }
