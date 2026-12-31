@@ -154,6 +154,13 @@ public final class PresetCallbacks<B extends Supplier<R>, R extends Record> impl
         throw new IllegalStateException("Unexpected object value for `" + currentField + '`');
     }
 
+    private record NullCallbacks(Callbacks parent) implements Callbacks {
+        @Override
+        public Callbacks objectEnded() {
+            return parent;
+        }
+    }
+
     @Override
     public String toString() {
         return getClass().getSimpleName() + "[" + builder + " -> " + parent + "]";
