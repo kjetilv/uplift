@@ -78,7 +78,7 @@ final class DefaultEnv implements Env {
         return !line.startsWith("[") && !line.isBlank();
     }
 
-    public static record AwsAuth(String key, String secret) {
+    public record AwsAuth(String key, String secret) {
         public AwsAuth {
             Objects.requireNonNull(key, "key");
             Objects.requireNonNull(secret, "secret");

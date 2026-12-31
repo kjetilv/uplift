@@ -88,23 +88,28 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return canonicalizedStructureOrCollision(valueList, hash, lists, value, wrap);
     }
 
-    /// Compares a known canonical value with a hashed tree, without building anything. Used to confirm that a
-    /// tree with a known hash is equal to the known value, and not a hash collision.
-    ///
-    /// @param canonical Known canonical value: map, list, leaf or null
-    /// @param tree      Hashed tree
-    /// @return true iff equal
-    private boolean sameAs(Object canonical, HashedTree<K, H> tree) {
-        return switch (tree) {
-            case Node<K, H>(_, var map) ->
-                canonical instanceof Map<?, ?> known && known.size() == map.size() && sameEntries(known, map);
-            case Nodes<K, H>(_, var list) ->
-                canonical instanceof List<?> known && known.size() == list.size() && sameElements(known, list);
-            case HashedTree.Leaf<?, H>(_, var value) -> value.equals(canonical);
-            case HashedTree.Null<?, H> _ -> canonical == null;
-            case HashedTree.Canonical<?, H>(var known) ->
-                canonical == known.value() || Objects.equals(canonical, known.value());
-        };
+    private CanonicalValue<H> canonicalLeafOrCollision(Hash<H> hash, Object leaf) {
+        Object existing = leaves.putIfAbsent(hash, leaf);
+        if (existing == null) {
+            return new Leaf<>(hash, leaf);
+        }
+        if (noCollisions || existing.equals(leaf)) {
+            return new Leaf<>(hash, existing);
+        }
+        return new Collision<>(hash, leaf);
+    }
+
+    private <T> CanonicalValue<H> canonicalizedStructureOrCollision(
+            T value, Hash<H> hash, Map<Hash<H>, T> hashed, T existing, Function<T, CanonicalValue<H>> wrap) {
+        // Another thread may have stored a value since we looked, and that value needs the same checks
+        var known = existing == null ? hashed.putIfAbsent(hash, value) : existing;
+        if (known == null) {
+            return wrap.apply(value);
+        }
+        if (noCollisions || known.equals(value)) {
+            return wrap.apply(known);
+        }
+        return new Collision<>(hash, value);
     }
 
     private boolean sameEntries(Map<?, ?> known, Map<K, HashedTree<K, H>> map) {
@@ -126,6 +131,25 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         return true;
     }
 
+    /// Compares a known canonical value with a hashed tree, without building anything. Used to confirm that a
+    /// tree with a known hash is equal to the known value, and not a hash collision.
+    ///
+    /// @param canonical Known canonical value: map, list, leaf or null
+    /// @param tree      Hashed tree
+    /// @return true iff equal
+    private boolean sameAs(Object canonical, HashedTree<K, H> tree) {
+        return switch (tree) {
+            case Node<K, H>(_, var map) ->
+                canonical instanceof Map<?, ?> known && known.size() == map.size() && sameEntries(known, map);
+            case Nodes<K, H>(_, var list) ->
+                canonical instanceof List<?> known && known.size() == list.size() && sameElements(known, list);
+            case HashedTree.Leaf<?, H>(_, var value) -> value.equals(canonical);
+            case HashedTree.Null<?, H> _ -> canonical == null;
+            case HashedTree.Canonical<?, H>(var known) ->
+                canonical == known.value() || Objects.equals(canonical, known.value());
+        };
+    }
+
     private Collision<H> foundCollision(Iterable<CanonicalValue<H>> values) {
         for (var value : values) {
             if (value instanceof Collision<H> collision) {
@@ -135,30 +159,6 @@ public final class CanonicalSubstructuresCataloguer<K, H extends HashKind<H>> im
         }
         // No collisions
         return null;
-    }
-
-    private <T> CanonicalValue<H> canonicalizedStructureOrCollision(
-            T value, Hash<H> hash, Map<Hash<H>, T> hashed, T existing, Function<T, CanonicalValue<H>> wrap) {
-        // Another thread may have stored a value since we looked, and that value needs the same checks
-        var known = existing == null ? hashed.putIfAbsent(hash, value) : existing;
-        if (known == null) {
-            return wrap.apply(value);
-        }
-        if (noCollisions || known.equals(value)) {
-            return wrap.apply(known);
-        }
-        return new Collision<>(hash, value);
-    }
-
-    private CanonicalValue<H> canonicalLeafOrCollision(Hash<H> hash, Object leaf) {
-        Object existing = leaves.putIfAbsent(hash, leaf);
-        if (existing == null) {
-            return new Leaf<>(hash, leaf);
-        }
-        if (noCollisions || existing.equals(leaf)) {
-            return new Leaf<>(hash, existing);
-        }
-        return new Collision<>(hash, leaf);
     }
 
     /// Stores a map in compact form, without one entry object per entry, unless it holds a null value, which

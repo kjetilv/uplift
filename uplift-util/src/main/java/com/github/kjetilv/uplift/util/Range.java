@@ -7,7 +7,9 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
     public static Optional<Range> read(String value) {
         return Stream.ofNullable(value)
                 .map(COMMA::split)
+                .filter(strings -> strings.length > 0)
                 .flatMap(Arrays::stream)
+                .filter(string -> !string.isBlank())
                 .map(String::trim)
                 .flatMap(Range::ranges)
                 .reduce(Range::combine);
@@ -15,6 +17,13 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
 
     public Range(Long start, Long exclusiveEnd) {
         this(start, exclusiveEnd, null);
+    }
+
+    public Range {
+        Objects.requireNonNull(start, "start");
+        if (exclusiveEnd != null && start > exclusiveEnd) {
+            throw new IllegalArgumentException("Invalid range: " + start + "-" + exclusiveEnd);
+        }
     }
 
     public Range withLength(long length) {
@@ -28,12 +37,10 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
     private Range combine(Range range) {
         return new Range(
                 Math.min(start(), range.start()),
-                exclusiveEnd() == null
-                        ? range.exclusiveEnd()
-                        : range.exclusiveEnd() == null
-                                ? exclusiveEnd()
-                                : Math.max(exclusiveEnd(), range.exclusiveEnd()),
-                Math.max(length(), range.length()));
+                exclusiveEnd() == null || range.exclusiveEnd == null
+                        ? null
+                        : Math.max(exclusiveEnd(), range.exclusiveEnd()),
+                length() == null || range.length() == null ? null : Math.max(length(), range.length()));
     }
 
     private static final String BYTES_PREAMBLE = "bytes=";
@@ -62,7 +69,7 @@ public record Range(Long start, Long exclusiveEnd, Long length) {
     public String toString() {
         return getClass().getSimpleName() + "["
                 + (start == null ? "" : Print.bytes(start))
-                + '-'
+                + "-"
                 + (exclusiveEnd == null ? "" : Print.bytes(exclusiveEnd))
                 + "]";
     }

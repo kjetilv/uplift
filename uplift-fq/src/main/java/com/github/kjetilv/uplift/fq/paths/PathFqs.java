@@ -103,13 +103,6 @@ public final class PathFqs<I, O> implements Fqs<O> {
                 new PathTombstone(directory.resolve("done")));
     }
 
-    private static String suffix(Path directory) {
-        var fileName = directory.getFileName().toString();
-        var index = fileName.lastIndexOf('.');
-        var suffix = index == -1 ? null : fileName.substring(index + 1);
-        return suffix;
-    }
-
     private static <I, O> Fio<I, O> fio(Function<I, O> read, Function<O, I> write) {
         return new Fio<>() {
             @Override
@@ -124,20 +117,15 @@ public final class PathFqs<I, O> implements Fqs<O> {
         };
     }
 
-    @SuppressWarnings("ResultOfMethodCallIgnored")
-    private static void waitFor(ReentrantLock lock, Condition condition, long ms) {
-        lock.lock();
-        try {
-            condition.await(ms, MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted", e);
-        } finally {
-            lock.unlock();
-        }
+    private static String suffix(Path directory) {
+        var fileName = directory.getFileName().toString();
+        var index = fileName.lastIndexOf('.');
+        var suffix = index == -1 ? null : fileName.substring(index + 1);
+        return suffix;
     }
 
     private record DirSynch(Name name, Lock lock, Condition condition, Supplier<Sleeper> sleeper) {
+
         private DirSynch(Name name) {
             var lock = new ReentrantLock();
             var condition = lock.newCondition();
@@ -156,6 +144,19 @@ public final class PathFqs<I, O> implements Fqs<O> {
             lock.lock();
             try {
                 condition.signalAll();
+            } finally {
+                lock.unlock();
+            }
+        }
+
+        @SuppressWarnings("ResultOfMethodCallIgnored")
+        private static void waitFor(ReentrantLock lock, Condition condition, long ms) {
+            lock.lock();
+            try {
+                condition.await(ms, MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted", e);
             } finally {
                 lock.unlock();
             }
