@@ -105,7 +105,6 @@
         <module>uplift-edam</module>
         <module>uplift-edamame</module>
         <module>uplift-json-mame</module>
-        <module>uplift-json-match</module>
         <module>uplift-kernel</module>
         <module>uplift-s3</module>
         <module>uplift-synchttp</module>
@@ -206,11 +205,6 @@
             <dependency>
                 <groupId>com.github.kjetilv.uplift</groupId>
                 <artifactId>uplift-json-mame</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.kjetilv.uplift</groupId>
-                <artifactId>uplift-json-match</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -2,6 +2,7 @@ package com.github.kjetilv.uplift.json.anno;
 
 import static java.lang.annotation.ElementType.*;
 import static java.lang.annotation.RetentionPolicy.*;
+
 import module java.base;
 
 /// Annotation which names the singular form of objects in a List or array record component.

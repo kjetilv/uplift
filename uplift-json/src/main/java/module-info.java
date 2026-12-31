@@ -28,6 +28,7 @@ module uplift.json {
             uplift.json.samplegen.test;
     exports com.github.kjetilv.uplift.json.io.common to
             uplift.json.test;
+    exports com.github.kjetilv.uplift.json.match;
     exports com.github.kjetilv.uplift.json.runtime;
     exports com.github.kjetilv.uplift.json.runtime.impl to
             uplift.json.jmh,

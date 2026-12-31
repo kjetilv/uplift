@@ -164,6 +164,11 @@ Updated 2026-12-29. The rules for callers are in the documentation of `JsonIo` a
 - The packages `json.gen`, `json.runtime.impl` and `json.io.pull` are internal. They are exported only
   to tests and benchmarks. A type that generated code names must not be in them
 
+### Structure matching
+
+- The package `json.match` compares and extracts parts of JSON structures. Start with `Structures`.
+  It was the module `uplift-json-match`, which no longer exists
+
 ### Reading
 
 - `JsonIo.objects`, `maps`, `arrays` and `stream(in, callbacks)` give lazy streams from a series
