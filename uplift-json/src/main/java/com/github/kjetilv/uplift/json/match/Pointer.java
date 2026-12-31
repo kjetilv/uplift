@@ -28,8 +28,6 @@ public sealed interface Pointer<T> extends Comparable<Pointer<T>> {
 
     non-sealed interface Array<T> extends Pointer<T> {
         int index();
-
-        Pointer<T> elem();
     }
 
     non-sealed interface Leaf<T> extends Pointer<T> {}

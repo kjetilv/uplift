@@ -5,12 +5,9 @@ import static com.github.kjetilv.uplift.json.match.Structures.ArrayStrategy.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.InstanceOfAssertFactories.MAP;
 
-import com.github.kjetilv.uplift.json.match.StructureExtractor;
 import org.junit.jupiter.api.Test;
 
 public class JsonExtractorTest {
-    private StructureExtractor<Object> subsetMatcher;
-
     @Test
     void canExtractSimple() {
         var main = JsonDings.json(
@@ -80,15 +77,21 @@ public class JsonExtractorTest {
         var extract = extractor.extract(mask);
         var singleExtract = extractor.extract(singleMask);
 
-        assertThat(singleExtract).hasValueSatisfying(e -> {
-            assertThat(e).asInstanceOf(MAP).hasEntrySatisfying("foo", fooValue -> {
-                assertThat(fooValue).asInstanceOf(MAP).hasEntrySatisfying("bar", barValue -> {
-                    assertThat(barValue).asInstanceOf(MAP).hasEntrySatisfying("zot", zotValue -> {
-                        assertThat(zotValue).isEqualTo(42L);
-                    });
-                });
-            });
-        });
+        assertThat(singleExtract)
+                .hasValueSatisfying(e -> assertThat(e)
+                        .asInstanceOf(MAP)
+                        .hasEntrySatisfying(
+                                "foo",
+                                fooValue -> assertThat(fooValue)
+                                        .asInstanceOf(MAP)
+                                        .hasEntrySatisfying(
+                                                "bar",
+                                                barValue -> assertThat(barValue)
+                                                        .asInstanceOf(MAP)
+                                                        .hasEntrySatisfying(
+                                                                "zot",
+                                                                zotValue -> assertThat(zotValue)
+                                                                        .isEqualTo(42L)))));
 
         assertThat(extract).hasValueSatisfying(subset -> {
             assertThat(structureMatcher.contains(subset)).isTrue();
